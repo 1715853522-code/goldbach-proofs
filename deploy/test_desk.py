@@ -219,7 +219,7 @@ class DeskTests(unittest.TestCase):
 
     def test_refutation_uses_original_opening_and_shares_first_acceptance(self):
         original, negative = GAPS[:2]
-        negative = {**negative, "statement": f'卢 ({original["statement"]})'}
+        negative = {**negative, "statement": f'¬ ({original["statement"]})'}
         db = self.db.with_name("refutation.sqlite3")
         desk = Desk(db, [original, negative], SECRET,
                     {original["id"]: START - 360, negative["id"]: START})
@@ -256,7 +256,7 @@ class DeskTests(unittest.TestCase):
 
     def test_submissions_registered_before_points_keep_their_registration_value(self):
         original, late, retired = GAPS[0]["id"], GAPS[2]["id"], "L-goldbach-retired"
-        catalogue = [GAPS[0], {**GAPS[1], "statement": f'卢 ({GAPS[0]["statement"]})'}, *GAPS[2:]]
+        catalogue = [GAPS[0], {**GAPS[1], "statement": f'¬ ({GAPS[0]["statement"]})'}, *GAPS[2:]]
         db = self.db.with_name("legacy-points.sqlite3")
         Desk(db, catalogue, SECRET, {original: START - 720, late: START + 100})
         with closing(sqlite3.connect(db)) as conn, conn:
