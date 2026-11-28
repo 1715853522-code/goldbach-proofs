@@ -1369,7 +1369,7 @@ document.addEventListener('keydown', event => {
 
 const stageNews = document.getElementById('stage-news-dialog');
 if (!topic && stageNews && typeof stageNews.showModal === 'function') {
-  const seenKey = 'goldbach.stage-news.2026-11-28';
+  const seenKey = 'goldbach.stage-news.all-even-one-plus-three';
   let seen = false;
   try { seen = localStorage.getItem(seenKey) === '1'; } catch {}
   stageNews.addEventListener('close', () => {
