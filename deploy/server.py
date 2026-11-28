@@ -528,15 +528,15 @@ def task_index(gap, *, delta):
 
 
 def task_detail(desk, gap_id):
-    data = board_snapshot(desk)
-    gap = next((g for g in data["gaps"] if g["id"] == gap_id), None)
-    if gap is None:
-        return None
     with desk.transaction() as conn:
+        gap = next(desk.research_gaps(conn, gap_id), None)
+        if gap is None:
+            return None
+        if desk.gap_is_resolved(conn, gap_id):
+            gap.update(takes_cuts=False, cut_reason="settled")
         active, pending = desk.claim_counts(conn, int(time.time()), gap_id).get(gap_id, (0, 0))
-    return {**board_task(desk, data, gap), **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
-            "active_claims": active, "pending_verifications": pending,
-            "dependents": [other["id"] for other in data["gaps"] if gap_id in other.get("depends_on", [])]}
+        return {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
+                "active_claims": active, "pending_verifications": pending}
 
 
 def available_tasks(desk, limit, offset=0):
@@ -1360,6 +1360,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 started = time.monotonic()
                 detail = task_detail(desk, key[0])
+                if detail is not None:
+                    data = board_snapshot(desk)
+                    gap = next((g for g in data["gaps"] if g["id"] == key[0]), None)
+                    if gap is not None:
+                        detail = {**board_task(desk, data, gap), **detail, "dependents": [
+                            other["id"] for other in data["gaps"] if key[0] in other.get("depends_on", [])
+                        ]}
             except sqlite3.Error:
                 return self.reply(503, b'{"error":"task unavailable"}')
             if detail is None:
