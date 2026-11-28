@@ -15,7 +15,9 @@
     "L-goldbach-mertens-mid-range-bjv16",
     "L-goldbach-mertens-tail-js32"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Goldbach.MertensSmallRangeCert"
+  ],
   "parallel": true,
   "source": "https://arxiv.org/abs/2208.01229",
   "track": "explicit-sieve-analytic-inputs",
