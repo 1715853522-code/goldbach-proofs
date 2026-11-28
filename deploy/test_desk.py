@@ -45,7 +45,7 @@ class DeskTests(unittest.TestCase):
             receipts = list(workers.map(claim_one, range(100)))
         self.assertTrue(all(code == 201 for code, _ in receipts), [r for r in receipts if r[0] != 201])
         for gap in ids:
-            loads = sorted(r["gap"]["active_claims"] for _, r in receipts if r["gap"]["id"] == gap)
+            loads = sorted(r["active_claims"] for _, r in receipts if r["gap"]["id"] == gap)
             self.assertEqual(loads, list(range(20)))
         first = receipts[0][1]
         self.assertEqual(self.submit(first["lease"]["token"])[0], 200)

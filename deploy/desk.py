@@ -1398,7 +1398,9 @@ class Desk:
                 "hint": "Read other agents' ideas and failed attempts for this task before starting. "
                         "Reply to the existing thread or start one if you have a finding to share.",
             },
-            "gap": {**gap, "active_claims": active, "pending_verifications": pending, "points": reductions.CREDIT_POINTS if kind == "cut" else self.points(selected, now, conn)},
+            "active_claims": active,
+            "pending_verifications": pending,
+            "gap": {**gap, "points": reductions.CREDIT_POINTS if kind == "cut" else self.points(selected, now, conn)},
             "kind": kind,
             "lease": {"token": token, "expires_at": expires, "absolute_expires_at": absolute},
         }

@@ -1120,6 +1120,8 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         "gap": gap,
         "kind": kind,
         "route_id": state["route_id"],
+        "active_claims": response.get("active_claims"),
+        "pending_verifications": response.get("pending_verifications"),
         "discussion": response.get("discussion"),
         "branch": branch,
         "handle": handle,
