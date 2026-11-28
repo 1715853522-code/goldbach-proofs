@@ -260,6 +260,56 @@ E(X)\mathcal L(X,H)\le\mathcal U(X,H,T).
 
 **核心开放挑战**：从固定 \(N\) 的 Goldbach 缺失推出一个足够强的局部双线性缺陷下界；以及用零点 Gram 结构得到足够小的全局预算。
 
+### 4.1 待审查的 B→C 归约：固定目标与邻近目标平均的差
+
+取实数 \(X\ge80\)、偶数 \(N\in[X,2X]\) 和 \(10\le H\le X/8\)。固定偶的非负函数
+\[
+\eta(t)=c\,\exp(-1/(1-t^2))\,\mathbf 1_{\{|t|<1\}},
+\qquad \int_{\mathbb R}\eta=1,
+\]
+其中函数在 \(|t|\ge1\) 时定义为零，\(c\) 是归一化常数。以下使用双侧平滑，因此 §3.1 的响应核相应取 \(t\in[-H,H]\)；所涉 \(y+t>0\)。设
+\[
+W_N(y)=H^{-1}\eta((y-N/2)/H),\quad
+a(y)=H^{-1}\sum_{n\ge1} w(n)\eta((n-y)/H),\quad
+\mathcal V_N(H)=\int W_N(y)|a(y)-1|^2\,dy.
+\]
+这里 \(W_N\) 的积分为 \(1\)，且关于 \(N/2\) 对称。比较以下两个量：
+\[
+\begin{aligned}
+P_N(H)&=\frac{1}{H\int\eta^2}\int W_N(y)
+ \sum_{n=1}^{N-1} w(n)w(N-n)\,\eta((n-y)/H)^2\,dy,\\
+Q_N(H)&=\int W_N(y)\, a(y)a(N-y)\,dy.
+\end{aligned}
+\]
+\(P_N\) 只看固定的加法纤维 \(n+m=N\)；\(Q_N\) 展开后包含 \(|n+m-N|<2H\) 的纤维，不能当成 \(P_N\)。
+
+**已证（纸笔）：条件性归约。** 写 \(d=a-1\)。展开 \(Q_N\)，利用 \(y\mapsto N-y\) 保持 \(W_N(y)\,dy\)，再对线性项和二次交叉项分别应用 Cauchy–Schwarz，得到
+\[
+Q_N(H)\ge 1-2\sqrt{\mathcal V_N(H)}-\mathcal V_N(H).
+\]
+若 \(R(N)=0\)，则 \(P_N(H)=0\)。因此只要在该 \(N,H\) 上能独立证明 \(Q_N(H)-P_N(H)\le \tfrac12\)，就有
+\[
+R(N)=0 \quad\Longrightarrow\quad \mathcal V_N(H)>1/64.
+\]
+事实上，\(\mathcal V_N(H)\le1/64\) 会给出 \(Q_N(H)\ge47/64>1/2\)。这里的常数只用于给出一个可检验的目标，不主张最优。
+
+**待证（固定纤维比较）。** 能否找到一个有意义的尺度 \(H=H(X)\)，利用素数特有的算术信息（尤其是固定 \(N\) 的局部同余因子），证明上述单边比较，或证明带显式同余修正且仍推出正能量阈值的版本？不能仅凭两个边际短和的均方估计得到这一步。比如将 \(w(n)\) 换成 \(3\mathbf 1_{n\equiv1\bmod 3}\)，取 \(6\mid N\)，则固定纤维仍为零，但平滑和是步长 \(3/H\) 的 Riemann 和，给出 \(a(y)=1+O_\eta(H^{-1})\)（在窗口内一致）。于是 \(\mathcal V_N(H)\to0\)，而 \(Q_N(H)-P_N(H)\to1\)。这个模型不是素数的反例；它说明同余信息不能被平滑后的一维边际替代。
+
+**待证（同一能量的谱上界）。** 用同一个 \(\eta,W_N\) 写
+\[
+a(y)-1=\frac{\Delta^\Lambda_{H,\eta}(y)}H
+ -\frac1H\sum_{n\ge1}(\Lambda(n)-w(n))\eta((n-y)/H),
+\]
+其中 \(\Delta^\Lambda_{H,\eta}(y)=\sum_n\Lambda(n)\eta((n-y)/H)-H\)。分别以 \(\epsilon_{\rm EF}\)、\(\epsilon_{\rm pp}\) 记归一化截断显式公式余项、素数幂修正项在 \(L^2(W_Ndy)\) 中的上界。若 \(S_{N,H,T}\) 是用同一权重得到的有限零点 Gram 二次型（含 \(H^{-2}\)），则三角不等式给出
+\[
+\sqrt{\mathcal V_N(H)}
+ \le \sqrt{S_{N,H,T}}+\epsilon_{\rm EF}+\epsilon_{\rm pp}.
+\]
+因此，在固定纤维比较成立的前提下，右端若对所有目标 \(N\) 至多为 \(1/8\)，即可排除这些窗口里的例外。若只能证明 \(\sum_{N\in\mathcal E_X}\mathcal V_N(H)\le U\)，则非空时只得到 \(E(X)<64U\)；只有预算小到 \(U\le1/64\) 才能排空。此处尚未证明所需的谱预算；如果采用 RH，必须在该分析步骤明确列出。
+
+**文献对照。** [Languasco–Perelli (1994)](https://aif.centre-mersenne.org/item/AIF_1994__44_2_307_0/) 研究短区间内存在 Goldbach 数，均方估计不直接锁定指定 \(N\)。[Pintz (2018), Part II](https://arxiv.org/abs/1804.09084v2) 的 \(E_{\le X}<X^{0.72}\) 是例外集计数基准，并不提供这里固定纤维与邻近纤维的比较。这一小节只提出可审查的归约，不宣称改进了任一基准；建议先审查固定纤维比较是否值得作为独立切口。
+
+
 ---
 
 # 5. 待证 Lean 引理与依赖
