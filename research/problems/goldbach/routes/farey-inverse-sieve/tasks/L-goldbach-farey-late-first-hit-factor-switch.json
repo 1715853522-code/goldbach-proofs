@@ -17,5 +17,7 @@
     "L-goldbach-farey-insertion-inverse",
     "L-goldbach-finite-rough-factor-power"
   ],
-  "imports": []
+  "imports": [
+    "Conjectures.Goldbach.FareyInsertionInverse"
+  ]
 }
