@@ -16,5 +16,7 @@
   "depends_on": [
     "L-twin-primes-square-log-mass"
   ],
-  "imports": []
+  "imports": [
+    "Conjectures.TwinPrimes.SquareLogMass"
+  ]
 }

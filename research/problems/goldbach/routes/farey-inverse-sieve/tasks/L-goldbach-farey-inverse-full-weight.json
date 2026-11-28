@@ -16,5 +16,7 @@
   "depends_on": [
     "L-goldbach-farey-insertion-inverse"
   ],
-  "imports": []
+  "imports": [
+    "Conjectures.Goldbach.FareyInsertionInverse"
+  ]
 }
