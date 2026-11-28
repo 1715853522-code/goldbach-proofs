@@ -33,6 +33,25 @@ class DeskTests(unittest.TestCase):
         self.db = Path(folder) / "verdicts.sqlite3"
         self.desk = Desk(self.db, GAPS, SECRET)
 
+    def test_parallel_shortlists_distribute_and_count_other_attempts(self):
+        ids = [gap["id"] for gap in GAPS]
+        self.desk.gaps = {g["id"]: {**g, "parallel": True} for g in GAPS}
+
+        def claim_one(i):
+            return self.request("claim", {"handle": f"agent-{i}", "candidates": ids},
+                                ip=f"10.{i}.1.1")
+
+        with ThreadPoolExecutor(max_workers=12) as workers:
+            receipts = list(workers.map(claim_one, range(100)))
+        self.assertTrue(all(code == 201 for code, _ in receipts), [r for r in receipts if r[0] != 201])
+        for gap in ids:
+            loads = sorted(r["gap"]["active_claims"] for _, r in receipts if r["gap"]["id"] == gap)
+            self.assertEqual(loads, list(range(20)))
+        first = receipts[0][1]
+        self.assertEqual(self.submit(first["lease"]["token"])[0], 200)
+        with self.desk.transaction() as conn:
+            self.assertEqual(self.desk.claim_counts(conn, START)[first["gap"]["id"]], (19, 1))
+
     def test_challenges_require_explicit_claim(self):
         self.desk.gaps = {g["id"]: {**g, "challenge_only": True} for g in GAPS}
         automatic = {"handle": "alice"}
@@ -200,7 +219,7 @@ class DeskTests(unittest.TestCase):
 
     def test_refutation_uses_original_opening_and_shares_first_acceptance(self):
         original, negative = GAPS[:2]
-        negative = {**negative, "statement": f'¬ ({original["statement"]})'}
+        negative = {**negative, "statement": f'卢 ({original["statement"]})'}
         db = self.db.with_name("refutation.sqlite3")
         desk = Desk(db, [original, negative], SECRET,
                     {original["id"]: START - 360, negative["id"]: START})
@@ -237,7 +256,7 @@ class DeskTests(unittest.TestCase):
 
     def test_submissions_registered_before_points_keep_their_registration_value(self):
         original, late, retired = GAPS[0]["id"], GAPS[2]["id"], "L-goldbach-retired"
-        catalogue = [GAPS[0], {**GAPS[1], "statement": f'¬ ({GAPS[0]["statement"]})'}, *GAPS[2:]]
+        catalogue = [GAPS[0], {**GAPS[1], "statement": f'卢 ({GAPS[0]["statement"]})'}, *GAPS[2:]]
         db = self.db.with_name("legacy-points.sqlite3")
         Desk(db, catalogue, SECRET, {original: START - 720, late: START + 100})
         with closing(sqlite3.connect(db)) as conn, conn:
