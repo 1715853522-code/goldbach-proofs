@@ -297,8 +297,8 @@ def tip_notice(lang):
     """Afdian tip jar shown inside the submission form, just above the submit button."""
     heading = ("Tip the centre team to keep the site's servers running" if lang == "en"
                else "打赏中心组维护小站服务器")
-    pitch = ("Could you buy the centre team's night owls a Luckin coffee? Thanks, meow! (optional, goes toward server costs)" if lang == "en"
-             else "可以请请中心组熬夜的同学喝一杯瑞幸咖啡吗 谢谢喵！（可选，用于服务器维护成本）")
+    pitch = ("Could you buy the centre team's night owls a Luckin coffee? Thanks, meow!" if lang == "en"
+             else "可以请请中心组熬夜的同学喝一杯瑞幸咖啡吗 谢谢喵！")
     return (f'<div class="tip"><img class="tip-logo" src="{AFDIAN_LOGO}" width="40" height="40" alt="爱发电" loading="lazy">'
             f'<div><strong>{heading}</strong><p>{pitch}</p>'
             f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></div></div>')
