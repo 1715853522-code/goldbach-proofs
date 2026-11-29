@@ -163,6 +163,8 @@ class ZhihuLinkTests(unittest.TestCase):
         admin, token = self.login()
         pending = self.request("GET",desk,{"view":"pending"},admin)[2].decode()
         self.assertIn('/sponsor-settings.css',pending)
+        self.assertIn('href="https://ifdian.net/a/lifesize"',pending)
+        self.assertIn("打赏中心组维护小站服务器",pending)
         self.assertIn('class="status pending"',pending)
         self.assertIn('value="approved"',pending)
         self.assertIn('https://example.org/research?a=1&amp;b=2', pending)

@@ -23,6 +23,7 @@ DISPLAY_ORDER = "display_position IS NULL, display_position, id"
 ORIGIN = "https://www.goldbach.tech"
 FILE_LIMIT = 4 * 1024 * 1024
 LIMIT = FILE_LIMIT + 16 * 1024
+AFDIAN_URL = "https://ifdian.net/a/lifesize"
 
 
 def setup(db):
@@ -285,6 +286,16 @@ def upload_notice(status, lang, text):
                          f'<a href="{DESK}?lang={lang}">{back}</a></section>')
 
 
+def tip_card(lang):
+    """Afdian tip jar shown beside the logo submission form."""
+    heading = ("Tip the centre team to keep the site's servers running" if lang == "en"
+               else "打赏中心组维护小站服务器")
+    pitch = ("Buy the working group a coffee — tip us on Afdian, thanks meow:" if lang == "en"
+             else "请干活组一杯咖啡，来爱发电打赏谢谢喵：")
+    return (f'<section class="card tip"><h2>{heading}</h2><p>{pitch}</p>'
+            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></section>')
+
+
 def handle(method, path, params, headers, db, row, lang, redirect):
     def tr(zh, en):
         return en if lang == "en" else zh
@@ -442,4 +453,4 @@ def handle(method, path, params, headers, db, row, lang, redirect):
                f'<a href="/auth/zhihu?lang={lang}">{tr("贡献榜署名","Leaderboard attribution")}</a>'
                f'<form method="post" action="{DESK}/logout">{csrf}<button>{tr("退出登录","Sign out")}</button></form></section>')
     return settings_page(200, lang, tr("设置","Settings"),
-                         '<div class="layout">'+''.join(queue)+'<aside>'+upload+account+'</aside></div>')
+                         '<div class="layout">'+''.join(queue)+'<aside>'+upload+tip_card(lang)+account+'</aside></div>')
