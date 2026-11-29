@@ -4,7 +4,7 @@ open scoped BigOperators
 
 namespace B13InnerLowFarDiagonalAndEdgesSavingProof
 
-/- Source PEqualNP.Outside.L_goldbach_frontier_type2_b1_b3 -/
+/- Source migrated Goldbach lemma L_goldbach_frontier_type2_b1_b3 -/
 section
 
 namespace GoldbachTypeII13
@@ -1142,7 +1142,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_right_cofactor -/
+/- Source migrated Goldbach lemma L_b13_right_cofactor -/
 section
 
 namespace GoldbachTypeII13
@@ -1162,7 +1162,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_left_type_one -/
+/- Source migrated Goldbach lemma L_b13_left_type_one -/
 section
 
 namespace GoldbachTypeII13
@@ -1185,7 +1185,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_left_zeta -/
+/- Source migrated Goldbach lemma L_b13_left_zeta -/
 section
 
 namespace GoldbachTypeII13
@@ -1219,7 +1219,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_vaughan_zeta -/
+/- Source migrated Goldbach lemma L_b13_vaughan_zeta -/
 section
 
 namespace GoldbachTypeII13
@@ -1241,7 +1241,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_bilateral_short -/
+/- Source migrated Goldbach lemma L_b13_bilateral_short -/
 section
 
 namespace GoldbachTypeII13
@@ -1277,7 +1277,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_left_medium_waves -/
+/- Source migrated Goldbach lemma L_b13_left_medium_waves -/
 section
 
 namespace GoldbachTypeII13
@@ -1299,7 +1299,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_left_bilinear_short -/
+/- Source migrated Goldbach lemma L_b13_left_bilinear_short -/
 section
 
 namespace GoldbachTypeII13
@@ -1326,7 +1326,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_right_bilinear_waves -/
+/- Source migrated Goldbach lemma L_b13_right_bilinear_waves -/
 section
 
 namespace GoldbachTypeII13
@@ -1354,7 +1354,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_joint_actual_waves -/
+/- Source migrated Goldbach lemma L_b13_joint_actual_waves -/
 section
 
 namespace GoldbachTypeII13
@@ -1467,7 +1467,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_joint_product_limit -/
+/- Source migrated Goldbach lemma L_b13_joint_product_limit -/
 section
 
 namespace GoldbachTypeII13
@@ -1537,7 +1537,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_long_lattice -/
+/- Source migrated Goldbach lemma L_b13_long_lattice -/
 section
 
 namespace GoldbachTypeII13
@@ -1620,7 +1620,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_subcritical_medium_residue -/
+/- Source migrated Goldbach lemma L_b13_subcritical_medium_residue -/
 section
 
 namespace GoldbachTypeII13
@@ -1660,7 +1660,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_medium_exact_partition -/
+/- Source migrated Goldbach lemma L_b13_medium_exact_partition -/
 section
 
 namespace GoldbachTypeII13
@@ -1683,7 +1683,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_extended_wide_approx -/
+/- Source migrated Goldbach lemma L_b13_extended_wide_approx -/
 section
 
 namespace GoldbachTypeII13
@@ -1702,7 +1702,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_residue_absolute_triple_mass -/
+/- Source migrated Goldbach lemma L_b13_residue_absolute_triple_mass -/
 section
 
 namespace GoldbachTypeII13
@@ -1744,7 +1744,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_extended_target_divisor_cut -/
+/- Source migrated Goldbach lemma L_b13_extended_target_divisor_cut -/
 section
 
 namespace GoldbachTypeII13
@@ -1763,7 +1763,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_expanded_high_divided_hyperbola_windows -/
+/- Source migrated Goldbach lemma L_b13_expanded_high_divided_hyperbola_windows -/
 section
 
 namespace GoldbachTypeII13
@@ -1784,7 +1784,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_short_low_divided_hyperbola_windows -/
+/- Source migrated Goldbach lemma L_b13_short_low_divided_hyperbola_windows -/
 section
 
 namespace GoldbachTypeII13
@@ -1804,7 +1804,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_square_multiple_support -/
+/- Source migrated Goldbach lemma L_b13_square_multiple_support -/
 section
 
 namespace GoldbachTypeII13
@@ -1824,7 +1824,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_thin_high_arithmetic_cuts -/
+/- Source migrated Goldbach lemma L_b13_thin_high_arithmetic_cuts -/
 section
 
 namespace GoldbachTypeII13
@@ -1845,7 +1845,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_expanded_wide_approx -/
+/- Source migrated Goldbach lemma L_b13_expanded_wide_approx -/
 section
 
 namespace GoldbachTypeII13
@@ -1864,7 +1864,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_bounded_outer_left_arithmetic -/
+/- Source migrated Goldbach lemma L_b13_bounded_outer_left_arithmetic -/
 section
 
 namespace GoldbachTypeII13
@@ -1885,7 +1885,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_high_far_strip_windows_geometry -/
+/- Source migrated Goldbach lemma L_b13_high_far_strip_windows_geometry -/
 section
 
 namespace GoldbachTypeII13
@@ -1903,7 +1903,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_far_inner_arithmetic -/
+/- Source migrated Goldbach lemma L_b13_far_inner_arithmetic -/
 section
 
 namespace GoldbachTypeII13
@@ -1925,7 +1925,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_wider_low_far_window -/
+/- Source migrated Goldbach lemma L_b13_wider_low_far_window -/
 section
 
 namespace GoldbachTypeII13
@@ -1945,7 +1945,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_low_product_families -/
+/- Source migrated Goldbach lemma L_b13_low_product_families -/
 section
 
 namespace GoldbachTypeII13
@@ -1964,7 +1964,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_target_divisor_support -/
+/- Source migrated Goldbach lemma L_b13_target_divisor_support -/
 section
 
 namespace GoldbachTypeII13
@@ -1982,7 +1982,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_outside_target_trimming -/
+/- Source migrated Goldbach lemma L_b13_outside_target_trimming -/
 section
 
 namespace GoldbachTypeII13
@@ -2001,7 +2001,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_after_short_right -/
+/- Source migrated Goldbach lemma L_b13_after_short_right -/
 section
 
 namespace GoldbachTypeII13
@@ -2022,7 +2022,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_high_prime_factor_weights -/
+/- Source migrated Goldbach lemma L_b13_high_prime_factor_weights -/
 section
 
 namespace GoldbachTypeII13
@@ -2067,7 +2067,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_high_proper_square_support -/
+/- Source migrated Goldbach lemma L_b13_high_proper_square_support -/
 section
 
 namespace GoldbachTypeII13
@@ -2087,7 +2087,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_left_prime_factor_weights -/
+/- Source migrated Goldbach lemma L_b13_left_prime_factor_weights -/
 section
 
 namespace GoldbachTypeII13
@@ -2124,7 +2124,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_weil_near_product_row -/
+/- Source migrated Goldbach lemma L_b13_weil_near_product_row -/
 section
 
 namespace GoldbachTypeII13
@@ -2143,7 +2143,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_weil_near_growth -/
+/- Source migrated Goldbach lemma L_b13_weil_near_growth -/
 section
 
 namespace GoldbachTypeII13
@@ -2210,7 +2210,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_prime_wider_inner_remainder -/
+/- Source migrated Goldbach lemma L_b13_prime_wider_inner_remainder -/
 section
 
 namespace GoldbachTypeII13
@@ -2229,7 +2229,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_middle_low_extension -/
+/- Source migrated Goldbach lemma L_b13_inner_middle_low_extension -/
 section
 
 namespace GoldbachTypeII13
@@ -2248,7 +2248,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_low_medium_prime_remainder -/
+/- Source migrated Goldbach lemma L_b13_low_medium_prime_remainder -/
 section
 
 namespace GoldbachTypeII13
@@ -2288,7 +2288,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_square_step_cut -/
+/- Source migrated Goldbach lemma L_b13_inner_square_step_cut -/
 section
 
 namespace GoldbachTypeII13
@@ -2313,7 +2313,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_square_step_remainder -/
+/- Source migrated Goldbach lemma L_b13_square_step_remainder -/
 section
 
 namespace GoldbachTypeII13
@@ -2332,7 +2332,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_long_low_geometry -/
+/- Source migrated Goldbach lemma L_b13_long_low_geometry -/
 section
 
 namespace GoldbachTypeII13
@@ -2366,7 +2366,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_weil_near_product_exact -/
+/- Source migrated Goldbach lemma L_b13_weil_near_product_exact -/
 section
 
 namespace GoldbachTypeII13
@@ -2387,7 +2387,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_low_remainder -/
+/- Source migrated Goldbach lemma L_b13_inner_low_remainder -/
 section
 
 namespace GoldbachTypeII13
@@ -2406,7 +2406,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_low_far_count -/
+/- Source migrated Goldbach lemma L_b13_inner_low_far_count -/
 section
 
 namespace GoldbachTypeII13
@@ -2438,7 +2438,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_low_far_diagonal -/
+/- Source migrated Goldbach lemma L_b13_inner_low_far_diagonal -/
 section
 
 namespace GoldbachTypeII13
@@ -2628,7 +2628,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_low_far_divisor_fibres -/
+/- Source migrated Goldbach lemma L_b13_inner_low_far_divisor_fibres -/
 section
 
 namespace GoldbachTypeII13
@@ -2763,7 +2763,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_inner_low_far_bulk -/
+/- Source migrated Goldbach lemma L_b13_inner_low_far_bulk -/
 section
 
 namespace GoldbachTypeII13
@@ -2908,7 +2908,7 @@ end GoldbachTypeII13
 
 end
 
-/- Source PEqualNP.Outside.L_b13_post_noon_inner_low -/
+/- Source migrated Goldbach lemma L_b13_post_noon_inner_low -/
 section
 
 namespace GoldbachTypeII13
