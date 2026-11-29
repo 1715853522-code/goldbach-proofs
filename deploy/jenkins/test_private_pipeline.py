@@ -5,6 +5,7 @@ import http.client
 import importlib.util
 import io
 import json
+import os
 import sqlite3
 import tempfile
 import time
@@ -410,6 +411,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(entered, ["throttled"])
 
+    @unittest.skipUnless(os.name == "posix", "Snapshot publication uses directory symlinks")
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

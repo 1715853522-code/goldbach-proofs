@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sqlite3
 import unittest
 from tempfile import TemporaryDirectory
@@ -18,7 +19,9 @@ class MergeProofTests(unittest.TestCase):
     proof = b"verified proof bytes"
 
     def setUp(self):
-        root = Path(self.enterContext(TemporaryDirectory()))
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
         self.base = root / "base"
         research = self.base / "research"
         research.mkdir(parents=True)
@@ -124,8 +127,11 @@ class MergeProofTests(unittest.TestCase):
         self.assertEqual(action.call_args.args[1], 51)
         publish.assert_called_once_with(store, self.base, self.merged, self.file, self.proof)
 
+    @unittest.skipUnless(os.name == "posix", "Snapshot publication uses directory symlinks")
     def test_prune_snapshots_preserves_current_recent_and_young_directories(self):
-        store = Path(self.enterContext(TemporaryDirectory()))
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = Path(temporary.name)
         now = 1_700_000_000
 
         def make_snapshot(idx, age):

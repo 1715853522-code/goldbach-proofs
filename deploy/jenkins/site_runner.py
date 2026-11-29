@@ -129,7 +129,10 @@ def run_with_keepalive(wfile, keepalive, action, *, on_tick=None, interval=HEART
     return outcome[0]
 
 
-class RunnerServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+_RunnerServerBase = getattr(socketserver, "UnixStreamServer", socketserver.TCPServer)
+
+
+class RunnerServer(socketserver.ThreadingMixIn, _RunnerServerBase):
     request_queue_size = 16
     daemon_threads = True
 
