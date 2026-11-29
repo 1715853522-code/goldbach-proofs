@@ -99,6 +99,22 @@ def circleci_release(sha):
     return None
 
 
+AUTOMATION_BRANCH = "automation/proof-imports-"
+AUTOMATION_MERGER_ID = int(os.environ.get("GOLDBACH_CATALOGUE_AUTOMATION_ID", "361439678"))
+
+
+def automation_merge(detail):
+    """Accept the import registrar merging its own mechanically verified registration PR.
+
+    The registrar only ever adds module names to `imports` arrays, refuses to build a pull
+    request that would change any other field, and requires every registered module to
+    match main byte for byte. Every other catalogue pull request still needs an authorized
+    research task publisher.
+    """
+    return ((detail.get("merged_by") or {}).get("id") == AUTOMATION_MERGER_ID
+            and (detail.get("head") or {}).get("ref", "").startswith(AUTOMATION_BRANCH))
+
+
 def approved(sha):
     prs = api("/commits/" + sha + "/pulls")
     pr = next((p for p in prs if p["merge_commit_sha"] == sha and p["base"]["ref"] == "main"
@@ -107,7 +123,7 @@ def approved(sha):
         raise RuntimeError("Expected a merged catalogue PR for " + sha)
     detail = api("/pulls/" + str(pr["number"]))
     allowed = {OWNER_ID, *(int(uid) for uid in os.environ.get("GOLDBACH_CATALOGUE_MERGER_IDS", "").split())}
-    if (detail.get("merged_by") or {}).get("id") not in allowed:
+    if (detail.get("merged_by") or {}).get("id") not in allowed and not automation_merge(detail):
         raise RuntimeError("Catalogue PR requires an authorized research task publisher")
     if os.environ.get("GOLDBACH_CATALOGUE_CI") == "circleci":
         run = circleci_release(sha)

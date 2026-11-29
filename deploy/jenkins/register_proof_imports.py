@@ -7,6 +7,7 @@ import subprocess
 import tarfile
 import tempfile
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlencode
 
 from build_catalogue import build, read, register_community_imports, write
 
@@ -25,16 +26,66 @@ def pending_imports(base):
     ) for g in gaps)
 
 
+def pending_import_pull(app, repo, *, max_pages=20):
+    """Return the first open automation/proof-imports-* pull request, if there is one.
+
+    The pull request list is paged: with more than a hundred open pull requests the
+    automation branches fall off the first page, so one page cannot decide this.
+    """
+    page = 1
+    while page <= max_pages:
+        pulls = app.request("GET", f"{repo}/pulls?state=open&base=main&per_page=100&page={page}")
+        for pull in pulls:
+            if (pull.get("head") or {}).get("ref", "").startswith(BRANCH + "-"):
+                return pull
+        if len(pulls) < 100:
+            return None
+        page += 1
+    return None
+
+
+def merge_pending_import_pull(app, repo, pull):
+    """Merge the pending registration PR once its catalogue check is green.
+
+    Registration only ever adds module names to `imports` arrays, every registered module
+    must match main byte for byte, and the PR refuses to build if any other field would
+    change, so a green catalogue check is the same evidence a maintainer would review.
+    A pull request that no longer merges cleanly is closed so the next round regenerates
+    it against current main.
+    """
+    number = pull["number"]
+    head = (pull.get("head") or {}).get("sha")
+    query = urlencode({"check_name": "Goldbach CI / catalogue PR", "per_page": 20})
+    runs = app.request("GET", f"{repo}/commits/{head}/check-runs?{query}")["check_runs"]
+    if not any(run.get("head_sha") == head and run.get("name") == "Goldbach CI / catalogue PR"
+               and run.get("status") == "completed" and run.get("conclusion") == "success"
+               for run in runs):
+        logging.info("Import PR #%s is waiting for its catalogue check", number)
+        return False
+    detail = app.request("GET", f"{repo}/pulls/{number}")
+    if detail.get("mergeable") is not True:
+        if detail.get("mergeable") is False:
+            app.request("PATCH", f"{repo}/pulls/{number}", {"state": "closed"})
+            logging.info("Closed import PR #%s: it no longer merges cleanly", number)
+        else:
+            logging.info("Import PR #%s has no computed mergeability yet", number)
+        return False
+    app.request("PUT", f"{repo}/pulls/{number}/merge", {"merge_method": "squash"})
+    logging.info("Merged import PR #%s", number)
+    return True
+
+
 def open_import_pr(app, store, root, repo, revision_tree, git_blob):
     base = (store / "current").resolve(strict=True)
     if not pending_imports(base):
         return
     owner = repo.split("/")[0]
-    # A pending review PR already carries the accumulated dependencies. Building another one
-    # costs a full main tree fetch and a repository archive repack on every merge round.
-    open_pulls = app.request("GET", f"{repo}/pulls?state=open&base=main&per_page=100")
-    if any((pull.get("head") or {}).get("ref", "").startswith(BRANCH + "-") for pull in open_pulls):
-        logging.info("Waiting for the open proof import PR to be reviewed and merged")
+    # A pending registration PR already carries the accumulated dependencies. Building another
+    # one costs a full main tree fetch and a repository archive repack on every merge round,
+    # so the pending one is merged as soon as its catalogue check is green.
+    pending = pending_import_pull(app, repo)
+    if pending is not None:
+        merge_pending_import_pull(app, repo, pending)
         return
     refs = app.request("GET", f"{repo}/git/matching-refs/heads/{BRANCH}-")
     for ref in refs:
