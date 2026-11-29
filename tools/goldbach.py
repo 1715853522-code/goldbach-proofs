@@ -533,7 +533,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     module = gap["module"]
     print(f"Compiling {module} locally for Fast-Track kernel verification...", file=sys.stderr)
     compile_res = subprocess.run(
-        ["lake", "build", module],
+        ["lake", "build", "ResearchSupport.Defs", module],
         cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
     if compile_res.returncode != 0:
