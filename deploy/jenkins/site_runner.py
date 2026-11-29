@@ -23,8 +23,10 @@ from verify_proof import KProofWorker, ProofCancelled
 ROOT = Path("/opt/goldbach-ci")
 TRUSTED_BASE = Path(os.environ.get("GOLDBACH_TRUSTED_BASE", ROOT / "lean-replay"))
 SOCKET = Path("/run/goldbach-ci-site/runner.sock")
-MAX_PARALLEL_CHECKS = 13
-MAX_SLOW_FORMAL_CHECKS = 9
+# The dispatcher may open extra pull-request-only slots; these limits stay overridable so a
+# drop-in can widen the runner without a code change. Unset values keep the reviewed defaults.
+MAX_PARALLEL_CHECKS = int(os.environ.get("GOLDBACH_MAX_PARALLEL_CHECKS", "13"))
+MAX_SLOW_FORMAL_CHECKS = int(os.environ.get("GOLDBACH_MAX_SLOW_FORMAL_CHECKS", "9"))
 MAX_THROTTLED_FORMAL_CHECKS = 2
 HEARTBEAT_SECONDS = 15.0
 PROOF_GITHUB = GitHubApp("/etc/goldbach-ci/github-app.pem", request_interval=0.25)
