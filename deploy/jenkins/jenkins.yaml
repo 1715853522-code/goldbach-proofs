@@ -16,7 +16,7 @@ jenkins:
         name: goldbach-isolated-site
         labelString: goldbach-isolated-site
         remoteFS: /workspace
-        numExecutors: 12
+        numExecutors: 13
         mode: EXCLUSIVE
         launcher:
           inbound: {}

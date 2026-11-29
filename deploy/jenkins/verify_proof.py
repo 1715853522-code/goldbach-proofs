@@ -17,7 +17,8 @@ from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path
 
 PROOF_CPUS = 4
 DEPENDENCY_COMPILE_SECONDS = 15 * 60
-SUBMISSION_COMPILE_SECONDS = 20 * 60
+SUBMISSION_COMPILE_SECONDS = 30 * 60
+KERNEL_VERIFY_SECONDS = 20 * 60
 KPROOF_CHECK_SECONDS = 30
 KPROOF_MAX_REUSE = 100
 KPROOF_LARGE_RECYCLE_BYTES = 16 * 1024 * 1024
@@ -153,7 +154,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         ], capture=submission)
         if submission:
             if result.returncode == 124:
-                raise ProofRejected("REJECTED (timeout): Lean compilation exceeded the 20-minute time limit")
+                raise ProofRejected("REJECTED (timeout): Lean compilation exceeded the 30-minute time limit")
             if result.returncode == 137:
                 raise ProofRejected("REJECTED (memory): Lean compilation exceeded the 16 GiB memory or time limit")
             if result.returncode == 1 and re.search(
@@ -187,7 +188,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                        lambda: compile_module(source, DEPENDENCY_COMPILE_SECONDS))
     compile_module(leaf, SUBMISSION_COMPILE_SECONDS, submission=True)
     verification = run_sandbox([
-        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(SUBMISSION_COMPILE_SECONDS),
+        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(KERNEL_VERIFY_SECONDS),
         "/project/.lake/build/bin/checklemma", module, "/input/statement.txt", kind,
     ], capture=True)
 

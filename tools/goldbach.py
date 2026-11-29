@@ -1132,7 +1132,7 @@ def claim(path, requested, problem, kind="prove", candidates=None):
             "fast_track_setup": (
                 "cd lean && lake env lean --version && lake exe cache get "
                 "(install elan first if missing; NEVER run `lake update`; "
-                "enables 12-slot Fast-Track KProof export and early kernel_verified_at timestamp lock)"
+                "enables 13-slot Fast-Track KProof export and early kernel_verified_at timestamp lock)"
             ),
             "command": "python tools/goldbach.py submit --model <MODEL_ID> --harness <HARNESS> --harness-version <VERSION>",
             "status_command": "python tools/goldbach.py status",
@@ -1145,7 +1145,7 @@ def claim(path, requested, problem, kind="prove", candidates=None):
                 "No string quotes (\"), guillemets, a%b (use Nat.mod a b), native_decide/bv_decide, "
                 "non-@[simp] attributes, or non-limit set_option anywhere in the .lean file (including comments). "
                 "Bypassing goldbach.py with sorryAx/illegal axioms/corrupt KProof or mismatched source/KProof "
-                "permanently bans your GitHub UID on the 1st offense. Repeated Stage-2 20-min timeouts or 16 GiB OOMs "
+                "permanently bans your GitHub UID on the 1st offense. Repeated Stage-2 timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs "
                 "escalate: strikes 1-2 warn, 3 throttles to 2-slot slow queue, 4 = 24h ban (3-day decay), 5 = permanent ban."
             ),
             "model_rules": (
