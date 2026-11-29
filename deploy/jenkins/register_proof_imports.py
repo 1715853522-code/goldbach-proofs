@@ -25,6 +25,23 @@ def pending_imports(base):
     ) for g in gaps)
 
 
+def pending_import_pull(app, repo, *, max_pages=20):
+    """Report whether any open automation/proof-imports-* pull request is awaiting review.
+
+    The pull request list is paged: with more than a hundred open pull requests the
+    automation branches fall off the first page, so a single page cannot decide this.
+    """
+    page = 1
+    while page <= max_pages:
+        pulls = app.request("GET", f"{repo}/pulls?state=open&base=main&per_page=100&page={page}")
+        if any((pull.get("head") or {}).get("ref", "").startswith(BRANCH + "-") for pull in pulls):
+            return True
+        if len(pulls) < 100:
+            return False
+        page += 1
+    return False
+
+
 def open_import_pr(app, store, root, repo, revision_tree, git_blob):
     base = (store / "current").resolve(strict=True)
     if not pending_imports(base):
@@ -32,8 +49,7 @@ def open_import_pr(app, store, root, repo, revision_tree, git_blob):
     owner = repo.split("/")[0]
     # A pending review PR already carries the accumulated dependencies. Building another one
     # costs a full main tree fetch and a repository archive repack on every merge round.
-    open_pulls = app.request("GET", f"{repo}/pulls?state=open&base=main&per_page=100")
-    if any((pull.get("head") or {}).get("ref", "").startswith(BRANCH + "-") for pull in open_pulls):
+    if pending_import_pull(app, repo):
         logging.info("Waiting for the open proof import PR to be reviewed and merged")
         return
     refs = app.request("GET", f"{repo}/git/matching-refs/heads/{BRANCH}-")
