@@ -517,7 +517,8 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     if not any(candidate.is_file() for candidate in mathlib_oleans):
         return False, "local Mathlib .olean cache not found (run `cd lean && lake exe cache get`)"
 
-    checklemma_bin = lean_dir / ".lake" / "build" / "bin" / "checklemma"
+    checklemma_name = "checklemma.exe" if sys.platform == "win32" else "checklemma"
+    checklemma_bin = lean_dir / ".lake" / "build" / "bin" / checklemma_name
     checklemma_src = lean_dir / "CheckLemma.lean"
     if not checklemma_bin.is_file() or (
         checklemma_src.is_file() and checklemma_bin.stat().st_mtime < checklemma_src.stat().st_mtime

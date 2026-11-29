@@ -394,7 +394,8 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             mathlib_olean = lean_dir / ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean"
             mathlib_olean.parent.mkdir(parents=True)
             mathlib_olean.write_bytes(b"olean")
-            checklemma_bin = lean_dir / ".lake/build/bin/checklemma"
+            checklemma_name = "checklemma.exe" if sys.platform == "win32" else "checklemma"
+            checklemma_bin = lean_dir / ".lake/build/bin" / checklemma_name
             checklemma_bin.parent.mkdir(parents=True)
             checklemma_bin.write_bytes(b"bin")
             out_path = repo_root / "proof.kproof"
@@ -419,6 +420,43 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             self.assertTrue(ok, note)
             self.assertIsNone(note)
             self.assertEqual(out_path.read_bytes(), b"KPRF\x01ok")
+
+    def test_try_export_local_kproof_uses_windows_executable(self):
+        for cached in (True, False):
+            with self.subTest(cached=cached), tempfile.TemporaryDirectory() as folder:
+                repo_root = Path(folder)
+                lean_dir = repo_root / "lean"
+                lean_dir.mkdir()
+                (lean_dir / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8")
+                mathlib_olean = lean_dir / ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean"
+                mathlib_olean.parent.mkdir(parents=True)
+                mathlib_olean.write_bytes(b"olean")
+                checklemma_bin = lean_dir / ".lake/build/bin/checklemma.exe"
+                checklemma_bin.parent.mkdir(parents=True)
+                if cached:
+                    checklemma_bin.write_bytes(b"bin")
+                out_path = repo_root / "proof.kproof"
+                checker_builds = []
+
+                def fake_run(cmd, **kwargs):
+                    if cmd == ["lake", "build", "checklemma"]:
+                        checker_builds.append(cmd)
+                        checklemma_bin.write_bytes(b"bin")
+                    elif cmd[:2] == ["lake", "env"]:
+                        self.assertEqual(cmd[2], str(checklemma_bin))
+                        if "--export-kproof" in cmd:
+                            out_path.write_bytes(b"KPRF\x01ok")
+                    return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+                with patch.object(cli.sys, "platform", "win32"), \
+                     patch.object(cli.shutil, "which", return_value="lake"), \
+                     patch.object(cli.subprocess, "check_output", return_value="Lean (version 4.36.0)\n"), \
+                     patch.object(cli.subprocess, "run", side_effect=fake_run):
+                    ok, note = cli.try_export_local_kproof(repo_root, SAMPLE_GAPS[0], "prove", out_path)
+
+                self.assertTrue(ok, note)
+                self.assertEqual(out_path.read_bytes(), b"KPRF\x01ok")
+                self.assertEqual(len(checker_builds), 0 if cached else 1)
 
 
 if __name__ == "__main__":
