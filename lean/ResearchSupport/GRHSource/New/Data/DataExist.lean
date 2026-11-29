@@ -25,12 +25,12 @@ lemma exists_three_term_free {G H} [CommGroup G] [CommGroup H] (φ : G →* H) c
   use image (c * g ^ map (L * M) ·) (sphere n M k)
   rw [card_image_iff.2 fun _ a _ b _ ↦ this.mono (fun v k ↦ show ∀ i, _ from fun i ↦ ?_)
     a b ?_] <;> simp_all
-    [← map_pow, sphere, Behrend.box, -Matrix.map_apply, ↓forall_mem_image] <;> try nlinarith [k.1 i]
+    [← map_pow, sphere, Behrend.box, -map_apply, ↓forall_mem_image] <;> try nlinarith [k.1 i]
   intro i j _ o _ u hu _ v hv _ w hw _ H
   obtain ⟨a, ha, rfl⟩ := lt_iff_exists_add.1 o
   have e := @this ((i + a) • v) (by simp; nlinarith [hv ·]) (i • w + a • u)
     (by simp; nlinarith [hu ·, hw ‹_›]) (by simpa [pow_add, pow_mul', ↓div_pow,
-    div_eq_iff_eq_mul, ← mul_assoc, -Matrix.map_apply, -nsmul_eq_mul] using H)
+    div_eq_iff_eq_mul, ← mul_assoc, -map_apply, -nsmul_eq_mul] using H)
   simp [by simpa [← mul_sum, *, ← add_mul, ha.ne', mul_left_comm i] using show
     ∑ l, (i + a) * (a * Int.natAbs (u l - v l) ^ 2 + i * v l ^ 2) =
     ∑ l, i * (i * w l ^ 2 + a * u l ^ 2) by simp [funext_iff] at e; zify at *; grind]
@@ -89,18 +89,34 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
     grw [← (le_div_iff₀ W0).1 k1, lx, ← hL, s8, s8]; ring; rfl)
     (@two_pow_le_of_pow_eq_one (M + 1) (mod_cast by
     simp) _ s (orderOf_pos _) (this ▸ Units.ext_iff.1 (pow_orderOf_eq_one _)))) (pos _))
+  have hprimes (v : Fin (classNumber P.K + 1)) :
+      (p v : ℝ) ∈ Set.Icc ((exp (W ^ 6)) ^ 10) ((exp (W ^ 6)) ^ 11) := by
+    have hpos : 0 < (p v : ℝ) := Nat.cast_pos.mpr (hp v).pos
+    rw [← Real.exp_nat_mul (W ^ 6) 10, ← Real.exp_nat_mul (W ^ 6) 11]
+    constructor
+    · apply (Real.le_log_iff_exp_le hpos).mp
+      push_cast
+      nlinarith only [l v, (i1 v).1]
+    · apply (Real.log_le_iff_le_exp hpos).mp
+      push_cast
+      nlinarith only [u v, (i1 v).2, w2, W0.le]
+  have hwindow : ∀ U ∈ Set.Icc (100 * W ^ 6) (2 ^ s : ℝ),
+      ∃ q : ℕ, q.Prime ∧ q ≡ 1 [MOD P.Mω s ^ 2] ∧
+        log (q : ℝ) ∈ Set.Icc U (U + √(W ^ 6)) := by
+    intro U hU
+    have hpow : W ≤ W ^ 6 := by simpa only [pow_one] using Y 1 6 (by decide)
+    have hlo : W ≤ U := by linarith only [hpow, hU.1, W0.le]
+    obtain ⟨q, hq, hm, hl, hu⟩ := hg U hlo (hU.2.trans s5)
+    exact ⟨q, hq, hm, hl, hu.trans (by linarith only [le_sqrt_of_sq_le w2])⟩
   refine ⟨⟨_, W ^ 6, W, s, _, _, s8, T, p ∘ ![i, j], α, ?_, ?_, ?_, ⟨o, rfl, rfl⟩, ⟨e, rfl⟩,
     fun _ k ↦ (by cases t1 · ·; simp [*, P.placeClass_placeOfInt isCoprime_one_left.neg_left,
     Units.ext_iff, (ZMod.natCast_eq_zero_iff M _).2 k]), t, ?_, ?_, fun _ ↦ (hm _).symm.dvd',
     (Fin.strictMono_iff_lt_succ.2 fun i ↦ by
     rify; grw [← log_lt_log_iff, u, ← l] <;> simp [(hp _).pos]; bound).injective.comp
-    (by simpa), by
-    simp [pow_le_iff_le_log, le_pow_iff_log_le, (hp _).pos, exp_pos]; grind, ?_, ?_⟩, ?_⟩ <;>
+    (by simpa), (fun v ↦ hprimes (![i, j] v)), ?_, hwindow⟩, ?_⟩ <;>
     simp [m2.le, r2.le, ← absNorm_span_eq_mul_star, ← hα, nI, nJ, hp, hN]
   simp [W]; and_intros <;> nlinarith only [e0, e1, w2, lx, h3, hf, h5]
   iterate 2 simpa [pow_succ']
-  grw [← le_sqrt_of_sq_le w2]; intros
-  apply hg <;> grind
   use by bound, by simp [W, field]
   grw [← t2, towerDeg, pow_add, Nat.pow_log_le_add_one]; simp; grw [k2, s8, pow_succ,
     pow_right_comm]
