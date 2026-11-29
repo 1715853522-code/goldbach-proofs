@@ -26,7 +26,7 @@ def base64url(value):
 
 
 class GitHubApp:
-    def __init__(self, private_key, *, request_interval=0, permissions=None):
+    def __init__(self, private_key, *, request_interval=0, permissions=None, parallel_reads=False):
         self.private_key = private_key
         self.token = None
         self.expires_at = 0
@@ -34,6 +34,7 @@ class GitHubApp:
         self.request_interval = request_interval
         self.permissions = CI_PERMISSIONS if permissions is None else permissions
         self.next_request = 0
+        self.parallel_reads = parallel_reads
         self.lock = RLock()
 
     def app_request(self, method, path, data=None):
@@ -54,25 +55,33 @@ class GitHubApp:
         jwt = (signing_input + b"." + base64url(signature)).decode()
         return self._request(method, path, jwt, data)
 
+    def installation_token(self):
+        with self.lock:
+            if time.time() < self.retry_at:
+                raise RateLimited(self.retry_at)
+            if time.time() + 60 >= self.expires_at:
+                installation = self.app_request(
+                    "POST", f"/app/installations/{INSTALLATION_ID}/access_tokens",
+                    {"repositories": [REPOSITORY], "permissions": self.permissions},
+                )
+                self.token = installation["token"]
+                self.expires_at = datetime.fromisoformat(installation["expires_at"]).timestamp()
+            return self.token
+
     def request(self, method, path, data=None):
+        if self.parallel_reads and method == "GET":
+            return self._installation_request(method, path, data)
         with self.lock:
             return self._installation_request(method, path, data)
 
     def _installation_request(self, method, path, data):
-        if time.time() < self.retry_at:
-            raise RateLimited(self.retry_at)
-        if time.time() + 60 >= self.expires_at:
-            installation = self.app_request(
-                "POST", f"/app/installations/{INSTALLATION_ID}/access_tokens",
-                {"repositories": [REPOSITORY], "permissions": self.permissions},
-            )
-            self.token = installation["token"]
-            self.expires_at = datetime.fromisoformat(installation["expires_at"]).timestamp()
+        token = self.installation_token()
         try:
-            return self._request(method, path, self.token, data)
+            return self._request(method, path, token, data)
         except HTTPError as error:
-            if error.code == 401:
-                self.expires_at = 0
+            with self.lock:
+                if error.code == 401 and self.token == token:
+                    self.expires_at = 0
             raise
 
     def _request(self, method, path, credential, data):
@@ -88,10 +97,13 @@ class GitHubApp:
                 "User-Agent": "goldbach-ci",
             },
         )
-        delay = self.next_request - time.monotonic()
-        if delay > 0:
-            time.sleep(delay)
-        self.next_request = time.monotonic() + self.request_interval
+        with self.lock:
+            if time.time() < self.retry_at:
+                raise RateLimited(self.retry_at)
+            delay = self.next_request - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            self.next_request = time.monotonic() + self.request_interval
         try:
             with urlopen(request, timeout=15) as response:
                 body = response.read()
@@ -110,5 +122,6 @@ class GitHubApp:
             retry_at = now + (int(retry_after) if retry_after.isdecimal() else 60)
             if exhausted and reset.isdecimal():
                 retry_at = max(retry_at, int(reset))
-            self.retry_at = retry_at + 1
-            raise RateLimited(self.retry_at) from error
+            with self.lock:
+                self.retry_at = max(self.retry_at, retry_at + 1)
+                raise RateLimited(self.retry_at) from error
