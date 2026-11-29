@@ -47,7 +47,8 @@ lemma siegel_weil {E n m p} [Field E] [CMType E]
     have D₂ := (σ.symm ⟨P.lagrangian, _, mulVec_single_one ..⟩).completeSplitting.1.2
     choose _ I J using IH _ (h ▸ by simp [D₁.card_eq]) D₂ (by bound [P.card_eq, D₂.card_eq,
       D₁.card_eq]) rfl
-    conv in ℓ _ => erw [hℓ, ← (sm _).of_norm.tsum_subtype_add_tsum_subtype_compl,
+    let A : Set (Lagrangian S) := {L | P.k.col ι ∈ L.val}
+    conv in ℓ _ => erw [hℓ, ← (sm _).of_norm.tsum_subtype_add_tsum_subtype_compl A,
       mul_add, add_sub_right_comm, ← σ.tsum_eq, funext (hσ · _), ← J, ← integral_sub (I _) (i _)]
     let w : C(𝔸 E × G E t, _) := ⟨_, (hΩ.prod c).continuous_sSup (f := fun a y ↦ ‖ϱ _ ((a.2⁻¹.mat
       * T.dualFrame.2).kronecker D₁.lCoordᵀ *ᵥ a.1 • y.1) y.2 - y.2‖ₑ) (by fun_prop [kronecker,
@@ -79,8 +80,9 @@ lemma siegel_weil {E n m p} [Field E] [CMType E]
       D₁.card_eq,
       ↓mulVec_smul, kronecker_mulVec_eq_matToVec, homSource_kAdelic, edist_eq_enorm_sub]; rfl
     obtain ⟨⟨_, D'⟩, rfl⟩ := L.completeSplitting
+    have hl : P.k.col ι ∉ D'.lagrangian.val := l
     choose Y hY hv using (reindex_equiv toLin').2.1.1
-      (((D'.lᴴ * S.J).toLin'.domRestrict _).exists_extend_of_notMem l 0)
+      (((D'.lᴴ * S.J).toLin'.domRestrict D'.lagrangian.val).exists_extend_of_notMem hl 0)
     use (exists_zeroTerm_normalisedTorus_le T P D' (Y.map toAdele * S.x.1) ?_
       isCompact_singleton).elim fun _ h ↦
       squeeze_zero_norm (fun x ↦ .trans ?_ ((h 1 rfl x.1 (indicator {ι}ᶜ x.1) ?_ _).trans (by

@@ -6,6 +6,20 @@ This file: Crystalline defect of the dual of a block at one place, by cases. -/
 
 open Lift CoeffRing Module Nat Classical NeZero NumberField Data Finset
 
+private lemma defect_scale_one {P} (D : Data P) :
+    (1000000000000 : ℝ) * P.c ≤ Real.log D.logB := by
+  have h := D.scale.1
+  rwa [show (1e12 : ℝ) = 1000000000000 by norm_num] at h
+
+local macro "defect_scale" d:ident p:ident : tactic => `(tactic|
+  (try simp only [max_def]) <;> (try simp) <;> (try split_ifs) <;>
+  (try exact False.elim (by
+    linarith only [‹2 * (40 * ($d).logX) ≤ 0›, ($d).scale.2.1, defect_scale_one $d,
+      (Data.c_ge (P := $p)).1])) <;>
+  linarith only [($d).scale.2.1, ($d).scale.2.2.1, ($d).scale.2.2.2.1,
+    ($d).scale.2.2.2.2, defect_scale_one $d, (Data.c_ge (P := $p)).1,
+    (Data.c_ge (P := $p)).2.1, (Data.c_ge (P := $p)).2.2.1])
+
 /-- Local loss at one place above ℓ. For O large take lattices: one of rank r with row jumps J,
 others with single jump c ∈ [0, t); and a class `Lift.InClass` with jumps among theirs, crystalline,
 or tame for ℓ ∣ g. For L among them and in the class, Z_f(L^∨(1)) modulo `Lift.cupOrthogonal` has
@@ -21,10 +35,12 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
   finrank O (L none) = r → ∀ c, let x := ite (c = none) 1 D.t; InClass F K U (L c) →
     O.normLength (relLength (crysCocycles (L c).tateDual.ρ) (cupOrthogonal (InClass F K U) _)) ≤
     𝒥.toGp.range.index * ↑(finrank O (L c) * (loss D ℓ / x)) := by
-  obtain ⟨⟨k, -, he, un, y, A, hy⟩, N, ⟨i, a, m⟩⟩ := exists_kummer_chart Γ,
-    D.nat_le_of_hasLogBound (B := D.k * D.t).trans' ∘
-    le_of_dvd one_le ∘ hp.out.dvd_of_dvd_pow ∘ (dvd_trans · P.N₁_mul_d_dvd_M_omega), hJ.low_or_high,
-    D.t_odd.pos, D.k_pos, hJ.t_le, (D.nat_le_of_hasLogBound : 3 * D.t ≤ D.h₂), D.h₂.le_mul_self
+  have N (h : ℓ ∣ D.cycloConductor) : ℓ ≤ D.k * D.t := by
+    have hd : ℓ ∣ P.N₀ * P.d :=
+      hp.out.dvd_of_dvd_pow (h.trans (P.N₁_mul_d_dvd_M_omega (s := D.s)))
+    exact (Nat.le_of_dvd one_le hd).trans (D.nat_le_of_hasLogBound (e := by defect_scale D P))
+  obtain ⟨⟨k, -, he, un, y, A, hy⟩, ⟨i, a, m⟩⟩ := exists_kummer_chart Γ, hJ.low_or_high,
+    D.t_odd.pos, D.k_pos, hJ.t_le, ((D.nat_le_of_hasLogBound (e := by defect_scale D P)) : 3 * D.t ≤ D.h₂), D.h₂.le_mul_self
   filter_upwards [eventually_primitiveRoot (ℓ ^ k.f.val - 1)] with O ⟨ζ, z⟩ L F K U Y B T rfl c x H
   choose r R using @coeffEmb_surjective _ _ O; replace T i g a := R g ▸ T i _ a
   simp [T, Option.exists, Fin.exists_iff] at B
@@ -40,10 +56,13 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
       g).elim (by simp [pow_eq_pow_of_modEq ((D.g_modEq_one _).pow _) hz]))
     refine normLength_defect_le hD.isPotCrys ?_ (tame_types_exponent (Γ :=
       ⟨Γ⟩) hj.1 G hD Y (hj.complexEmbOf_eq_iff.2
-      (G (_ / 1)) ▸ W ·) (by grw [sub_le, a]; split <;> use D.nat_lt_of_hasLogBound))
-    grw [finrank_linearMap_self, loss, ← one_le_padicValNat_of_dvd out, ← le_self_add, X]
-    gcongr; rify; use D.le_of_hasLogBound
-    clear * -; revert n; simp [gProd]
+      (G (_ / 1)) ▸ W ·) (by grw [sub_le, a]; split <;> use (D.nat_lt_of_hasLogBound (e := by defect_scale D P))))
+    have hv : 1 ≤ padicValNat (D.g n) D.gProd := by
+      rw [Nat.padicValNat_def]
+      apply one_le_multiplicity_of_dvd (NeZero.ne D.gProd)
+      fin_cases n <;> simp [gProd]
+    grw [finrank_linearMap_self, loss, ← hv, ← le_self_add, X]
+    gcongr; rify; use (D.le_of_hasLogBound (e := by defect_scale D P))
   let F := (coeffEmb O · ζ)
   have C {g g' k} (this : F g' = F g ^ k) :=
     cycCharMod_eq_iff.1 (cycCharMod_eq_of_isPrimitiveRoot (g := g' * g⁻¹) (.map_of_injective
@@ -55,16 +74,16 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
     hj.complexEmbOf_eq_iff.2 (k.chart_isChartOf _ ⟨(fixes_roots_iff_fixesLambda (g * g'⁻¹)).1
     (by simpa using C H), sub_eq_iff_eq_add.2 (u h).1 ▸ by simp [k.theta_E]⟩)
   refine crystalline_defect_le (Γ := ⟨Γ⟩) _ D.m D.h₂ (finrank O (L c) * D.m / (D.k * x))
-    D.nat_le_of_hasLogBound D.nat_le_of_hasLogBound D.nat_le_of_hasLogBound
-    D.nat_le_of_hasLogBound D.lt_of_hasLogBound (by grw [sub_le, a]; use D.nat_lt_of_hasLogBound)
-    D.nat_le_of_hasLogBound (W · |>.1) (fun g _ h ↦ (W g).2 _
+    (D.nat_le_of_hasLogBound (e := by defect_scale D P)) (D.nat_le_of_hasLogBound (e := by defect_scale D P)) (D.nat_le_of_hasLogBound (e := by defect_scale D P))
+    (D.nat_le_of_hasLogBound (e := by defect_scale D P)) (D.lt_of_hasLogBound (e := by defect_scale D P)) (by grw [sub_le, a]; use (D.nat_lt_of_hasLogBound (e := by defect_scale D P)))
+    (D.nat_le_of_hasLogBound (e := by defect_scale D P)) (W · |>.1) (fun g _ h ↦ (W g).2 _
     (filter_subset (jump (L c).tateDual.ρ g · ≠ 0) _ h)) (hD.imp_right (by simp +contextual)) ?_ (by
     simp [loss, finrank_linearMap]; grw [cast_div_le, cast_div_le, ← X]; field
     norm_cast; clear * -
     lia) k ⟨ζ, by erw [card_units, card_flatFq, z.1]⟩ (∃ g, .mk (complexEmbOf e g) ∈ D.thick ∧
     F g = ·) (cmSign ∘ complexEmbOf e ∘ epsilon ∘ w) hj.1 he (by
     grw [Nat.le_mul_of_pos_right k.e k.f.pos, he, hj.index_eq_card_range, Finite.card_subtype_le]
-    simpa [Embeddings.card, finrank_eq_two_mul_card_infinitePlace] using D.nat_le_of_hasLogBound)
+    simpa [Embeddings.card, finrank_eq_two_mul_card_infinitePlace] using (D.nat_le_of_hasLogBound (e := by defect_scale D P)))
     (fun g H ↦ by clear * - R σ H N C; grind [cmSign_eq_of_thick, @epsilon_spec _ (w (g ζ)) (by
     grind)]) (if h : _ then .inr ⟨N h, by simp [w, h]⟩ else .inl ⟨u h, le_of_not_ge (h ∘ (dvd_trans
     · (.trans (by cbv) ((P.3.mul_right _).mul_right _))) ∘ hp.out.dvd_primorial_iff.2)⟩) (by
@@ -72,13 +91,13 @@ lemma block_defect_le_at_place {P ℓ Γ} {D : Data P} [hp : ThePrime ℓ] [Padi
     rcases (pow_sub_one_mul out _).trans (apply_eq_pow_of_isFrob hy (not_dvd_ordCompl hp.out out)
       ((P.isPrimitiveRoot_zeta.pow_of_dvd out (ordProj_dvd ..)).map_of_injective
       e.injective).1).symm,
-      log_mono .refl hp.out.one_lt (D.nat_le_of_hasLogBound : D.h₂ ^ 3 ≤ (2 ^ D.s) ^ 12) with X
+      log_mono .refl hp.out.one_lt ((D.nat_le_of_hasLogBound (e := by defect_scale D P)) : D.h₂ ^ 3 ≤ (2 ^ D.s) ^ 12) with X
     simp [(hj.2 _).1 A, P.isPrimitiveRoot_zeta.ne_zero out, ← pow_mul 2] at *
     apply not_thick_of_short_arc c v (C B _ X) (C (by rwa [E, ← pow_mul, ← pow_add]) _ X)
       h <;> omega)
   cases c <;> [left; right] <;> simp [jump_tateDual H.isPotCrys, x,
-    le_div_iff_mul_le, *] <;> clear W T H hD C
+    Nat.le_div_iff_mul_le, *] <;> clear W T H hD C
   exact fun g ↦ ⟨by grind [Int.units_natAbs], (hJ.card_low_le _).trans' (by
-    gcongr; induction J _ using Multiset.induction <;> simp [Multiset.count_cons,
+    gcongr <;> induction J _ using Multiset.induction <;> simp [Multiset.count_cons,
     Multiset.countP_cons, sub_eq_iff_eq_add, neg_eq_iff_eq_neg]; lia)⟩
   grind
