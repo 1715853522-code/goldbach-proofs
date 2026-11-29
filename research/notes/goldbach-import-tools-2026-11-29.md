@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录八个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录九个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -15,8 +15,9 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.RepresentationWeightBridge` | 表示个数与对数权卷积的显式夹逼 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.ConvolutionBasics` | 任意权卷积的对称性、Cauchy–Schwarz 上界与支撑截断 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.HighWeightMajorUpperToGoldbach` | 主弧下界 + 截断权主弧上界 + 预算 ⇒ 单点素数对 | `MinorBilinearSupport`, `WeightArcSplit`, `LogCorrelationIff`（5 个） |
+| `Conjectures.Goldbach.MajorBilinearSupport` | 主弧侧双线性型：弧长界、ℓ¹ 上界与截断权的主弧转移 | `WeightArcSplit`, `CircleCoefficient`（2 个） |
 
-八个模块的社区依赖闭包都远小于平台上限 16。
+九个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -149,7 +150,24 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `re_bilin_self_ge` 把全权次弧下界化成高高项减预算，再与主弧下界相加得正卷积。
 `_aux` 命名空间提供 `minorU_eq_bilin`、`majorU_eq` 两个定义桥（`(S)²` 与 `S·S` 的写法差异）。
 
-## 9. 如何核验与使用
+## 9. `MajorBilinearSupport`：主弧侧的双线性工具与弧长界
+
+次弧侧有 `MinorBilinearSupport`，主弧侧对应地给出：
+
+* 弧长界 `volume (arcs n ∩ (0,1]) ≤ 4·Q(n)²/n`（把每个有理中心 `a/q` 的邻域按 `q` 与 `a ≤ q` 求和）；
+* 任意有界被积函数的主弧积分上界 `‖∫_{arcs} g‖ ≤ (4Q²/n)·sup‖g‖`；
+* 双线性主弧型 `majorB n a b` 的 ℓ¹ 上界 `‖majorB n a b‖ ≤ (4Q²/n)·(Σ|a|)(Σ|b|)`；
+* 截断权的主弧转移 `majorU n (restU K u) = majorU n u − 2·majorB n u (cutU K u) + majorU n (cutU K u)`；
+* 对素数对数权的显式界：`‖majorB n (cut K) (cut K)‖ ≤ (4Q²/n)·((K+1)log n)²`，
+  `‖majorB n w (cut K)‖ ≤ (4Q²/n)·((n+1)log n)·((K+1)log n)`。
+
+取 `K = ⌊n^(1/3)⌋` 时两项都是 `o(n)`，因此它把「截断权的主弧上界」归约为「全权的主弧上界 + 显式低段预算」，
+正好接上 `HighWeightMajorUpperToGoldbach` 所需的输入。
+`_aux` 命名空间：`majorB`、`w`、`cutU`、`restU`、`measurable_arcs`（来自 `WeightArcSplit`）、
+`measure_arcs_le`、`measureReal_arcs_le`、`norm_arcs_integral_le`、`majorB_self`、`majorB_sub_left/right`、
+`majorB_comm`、`majorU_rest`、`norm_majorB_le`、`sum_abs_cutU_le`、`sum_abs_w_le`。
+
+## 10. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -159,9 +177,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 10. 状态
+## 11. 状态
 
-八个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+九个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -169,7 +187,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Eight importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Nine importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -198,6 +216,12 @@ Eight importable tool modules derived from verified modules only (Lean `v4.36.0`
    major-arc floor `c * n` for the prime weight, a major-arc upper bound for the truncated weight
    `rest K` with error `(c/2) n`, and the explicit low-part budget `B(n, K) ≤ (c/4) n` give a prime
    pair at `n`; the `_aux` namespace provides the definitional bridges between the two tool modules.
+9. **`MajorBilinearSupport`** — the major-arc analogue of tool 1: the arc length bound
+   `volume (arcs n ∩ (0,1]) ≤ 4 Q(n)^2 / n`, an integral bound over the arcs for bounded integrands,
+   the bilinear major-arc form with an ℓ¹ bound, and the transfer
+   `majorU n (restU K u) = majorU n u − 2 majorB n u (cutU K u) + majorU n (cutU K u)`; with
+   `K = ⌊n^(1/3)⌋` the low-part terms are `o(n)`, so a major-arc upper bound for the full weight
+   yields one for the truncated weight.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
