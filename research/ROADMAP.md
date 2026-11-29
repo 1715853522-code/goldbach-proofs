@@ -10,6 +10,31 @@
 
 对每个偶数 $n\ge4$，要证明存在素数 $p,q$ 使 $p+q=n$。取素数权 $w(p)=\log p$，非素数处令 $w=0$。定义 $R(n)=\sum_{p=0}^n w(p)w(n-p)$。每项非负，每个真正的素数对贡献严格正值，故目标精确地等价于 $R(n)>0$。这给出了所有分析任务共用的终点。[强哥德巴赫命题](strong-goldbach.lean)
 
+## 接手研究路线 / Where to contribute
+
+| 工作 | 证明完成后交出什么 |
+| --- | --- |
+| **核对显式输入。** 按同一模数、余类与前缀范围对照 BMOR 的小模数 \(\psi\) 界。 | 将常数交给已核验的分段 Abel 传递，用于固定主弧的相位误差预算。[BMOR 输入](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [误差传递](https://www.goldbach.tech/?lemma=L-goldbach-finite-major-phase-bmor-three-ranges) |
+| **削减实际余项。** 沿 B22 的加权逆元差比较全圆与宽弧，使用同一个目标 \(n\) 和同一批因子对。 | 已证归约把删除项控制在 \(O(n^{125/128})\)。后续可针对保留区域再找一个可独立估计的误差，沿用同一扣除式。[B22 归约](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) |
+| **攻逐点估计。** 在固定偶数上控制次弧实部的负贡献。 | 已证正主弧下界与合成定理可将这一估计转为充分大偶数的真素数对。负能量输入另可经已证计数桥给出例外数界。[逐点估计](https://www.goldbach.tech/?lemma=L-goldbach-arc-minor-saving) · [负能量输入](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-negative-energy) |
+
+**English.** Start by matching the small-modulus BMOR constant to the verified Abel transfer for the major-arc phase error. For an intermediate analytical contribution, the verified B22 reduction has an \(O(n^{125/128})\) error and exposes the remaining reciprocal sum minus the wide-arc term for the same factors. The pointwise frontier is a signed minor-arc estimate at each even target, which feeds the verified eventual-positivity transfer. The negative-energy input instead bounds the number of exceptional targets through the separate counting bridge. [BMOR input](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [B22 reduction](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) · [Exception counting bridge](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-counting-bridge)
+
+### 有限覆盖记录 / Finite coverage record
+
+快照日期 / Snapshot date **2026-11-29**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
+
+| 范围 / Range | 真素数对证据 / Prime-pair evidence |
+| --- | --- |
+| \([4,C]\) | 已发表的计算验证 / Published computational verification. [原论文 / Paper](https://sweet.ua.pt/tos/bib/4.12.html) |
+| \([C+2,C+128]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-8001](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-prime-block) |
+| \([C+130,C+32768]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-9002](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-32768) |
+| \([C+262146,C+524288]\) | 已核验的独立区块 / Accepted separate block. [F02](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-524288) |
+
+按本表，连续覆盖到 \(B=C+32768\)，下一处缺口是 \(C+32770\)。已核验的阈值桥要求同一个 \(B\) 两侧分别有有限正性和逐偶数的主、次弧不等式。以当前记录的 \(B\) 交接时，解析估计须从 \(C+32770\) 起覆盖所有偶数。另行追踪的 \(p+P_2\) 指素数加一个按重数计至多有两个素因子的正整数。FR-9018 仍是指定子域 \(D_*\) 的加权筛挑战，进度单列。 [阈值桥](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
+
+The listed continuous coverage ends at \(B=C+32768\), and the next gap in this record is \(C+32770\). To use this \(B\), the verified endpoint bridge needs the analytic bounds on every even integer starting at \(C+32770\), with finite positivity through \(B\). The separate \(p+P_2\) objective allows a cofactor with up to two prime factors counted with multiplicity. FR-9018 is an open weighted-sieve input on the restricted domain \(D_*\). [Endpoint bridge](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
+
 ## 平方根量级加数的短窗挑战 / Short windows with a square-root-sized prime
 
 在 Li 的短窗尺度上，研究带平方根量级素数加数的表示。第一题要求在 13/225 窗内对漏点数取得幂次节省，第二题要求在更短的 26/1075 窗内排除全漏。两题均为待证；逐偶数消除例外仍是主猜想的独立瓶颈。[文献对照与证明切入口](problems/goldbach/routes/representations/dynamical-hitting.md#可对照文献的短窗目标--short-window-benchmarks)
