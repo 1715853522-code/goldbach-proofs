@@ -28,7 +28,7 @@ from verdict_manifest import MODULE, PROOF_MODULE, module_path
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
-BATCH = 16
+BATCH = 64
 CATALOGUES = ("research/gaps.json", "research/problems.json")
 DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
@@ -442,7 +442,7 @@ def sync_published_catalogue(app, store):
     logging.info("Published Jenkins catalogue from %s", revision)
 
 
-def eligible(db, first_job_id):
+def eligible(db, first_job_id, limit=BATCH):
     return db.execute("""SELECT j.id,j.pr,j.sha,o.payload,coalesce(m.attempts,0)
         FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
         JOIN desk_outbox o ON o.run=r.run_id AND o.attempt=1
@@ -451,7 +451,7 @@ def eligible(db, first_job_id):
         WHERE j.kind='authoritative' AND j.pr>=0 AND j.id>=? AND o.delivered=1
           AND json_extract(o.payload,'$.verdict')='ACCEPTED'
           AND (m.job_id IS NULL OR (m.state='retry' AND m.retry_at<=?))
-        ORDER BY j.id LIMIT ?""", (first_job_id, int(time.time()), BATCH)).fetchall()
+        ORDER BY j.id LIMIT ?""", (first_job_id, int(time.time()), limit)).fetchall()
 
 
 def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, desk_url=None, desk_secret=None):
@@ -496,9 +496,6 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
                 publish_source(store, base, revision, path, content)
                 state = "merged"
                 logging.info("PR %s proof source published from %s", pr, revision)
-        except RateLimited:
-            logging.info("GitHub requested a cooldown")
-            break
         except SkipMerge as error:
             state = "skipped"
             if pr == 0 and submissions_dir is not None and not dry_run:
@@ -521,7 +518,7 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
 SNAPSHOT_NAME = re.compile(r"^[0-9a-f]{40}-stage-[A-Za-z0-9_-]+$")
 
 
-def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_delete=25, now=None):
+def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_delete=BATCH + 1, now=None):
     current_link = store / "current"
     if not current_link.exists():
         return 0
@@ -554,15 +551,7 @@ def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_dele
     return removed
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", required=True, type=Path)
-    parser.add_argument("--private-key", required=True)
-    parser.add_argument("--store", required=True, type=Path)
-    parser.add_argument("--first-job-id", required=True, type=int)
-    parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+def run_batch(args):
     permissions = {"contents": "read", "pull_requests": "read"} if args.dry_run else CONTENTS_WRITE
     app = GitHubApp(args.private_key, permissions=permissions, request_interval=0.35)
     if not args.dry_run:
@@ -586,26 +575,58 @@ def main():
         if not args.dry_run:
             try:
                 sync_published_catalogue(app, store)
-            except (OSError, ValueError, KeyError, RateLimited, subprocess.SubprocessError) as error:
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 logging.warning("Catalogue sync deferred: %s", error)
-        drain(
-            db, app, store, args.first_job_id, dry_run=args.dry_run,
-            submissions_dir=submissions_dir, desk_url=desk_url, desk_secret=desk_secret,
-        )
+        try:
+            drain(
+                db, app, store, args.first_job_id, dry_run=args.dry_run,
+                submissions_dir=submissions_dir, desk_url=desk_url, desk_secret=desk_secret,
+            )
+        finally:
+            if not args.dry_run:
+                prune_snapshots(store)
         if not args.dry_run:
-            prune_snapshots(store)
             from register_proof_imports import open_import_pr, pending_imports
             try:
                 if pending_imports((store / "current").resolve(strict=True)):
                     if installation["permissions"].get("pull_requests") != "write":
                         logging.warning("Automatic import registration requires GitHub App Pull requests write")
-                        return
-                    registrar = GitHubApp(args.private_key, permissions={
-                        "contents": "write", "pull_requests": "write"
-                    }, request_interval=0.35)
-                    open_import_pr(registrar, store, ROOT, REPO, revision_tree, git_blob)
-            except (OSError, ValueError, KeyError, RateLimited, subprocess.SubprocessError) as error:
+                    else:
+                        registrar = GitHubApp(args.private_key, permissions={
+                            "contents": "write", "pull_requests": "write"
+                        }, request_interval=0.35)
+                        open_import_pr(registrar, store, ROOT, REPO, revision_tree, git_blob)
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 logging.warning("Automatic import registration deferred: %s", error)
+            if args.schedule_dir:
+                return bool(eligible(db, args.first_job_id, limit=1))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--database", required=True, type=Path)
+    parser.add_argument("--private-key", required=True)
+    parser.add_argument("--store", required=True, type=Path)
+    parser.add_argument("--first-job-id", required=True, type=int)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--schedule-dir", type=Path, help="Runtime directory shared with the systemd backlog trigger")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    schedule_dir = args.schedule_dir if not args.dry_run else None
+    if schedule_dir:
+        cooldown = schedule_dir / "cooldown"
+        if cooldown.exists() and cooldown.stat().st_mtime > time.time():
+            return
+    try:
+        more = run_batch(args)
+    except RateLimited as error:
+        logging.info("GitHub requested a cooldown until %s", error.retry_at)
+        if schedule_dir:
+            cooldown.touch()
+            os.utime(cooldown, (error.retry_at, error.retry_at))
+        return
+    if more and schedule_dir:
+        (schedule_dir / "next").touch()
 
 
 if __name__ == "__main__":

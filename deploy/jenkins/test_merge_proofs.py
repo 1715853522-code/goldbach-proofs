@@ -1,12 +1,16 @@
 import hashlib
 import json
+import os
 import sqlite3
+import sys
+import time
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import MagicMock, Mock, patch
 
-from merge_proofs import REPO, SkipMerge, drain, git_blob, merge, prune_snapshots
+from github_app import RateLimited
+from merge_proofs import REPO, SkipMerge, drain, git_blob, main, merge, prune_snapshots
 
 
 class MergeProofTests(unittest.TestCase):
@@ -124,6 +128,75 @@ class MergeProofTests(unittest.TestCase):
         self.assertEqual(action.call_args.args[1], 51)
         publish.assert_called_once_with(store, self.base, self.merged, self.file, self.proof)
 
+    def publisher_args(self, store):
+        return ["merge_proofs.py", "--database", str(store / "queue.db"), "--store", str(store),
+                "--private-key", "unused", "--first-job-id", "1", "--schedule-dir", str(store)]
+
+    def test_backlog_runs_in_batches_and_rechecks_for_new_deliveries_after_publication(self):
+        store = self.base.parent
+        (store / "current").symlink_to(self.base)
+        db = sqlite3.connect(store / "queue.db")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE ci_jobs (id INTEGER PRIMARY KEY, pr, sha, kind);
+            CREATE TABLE desk_runs (job_id, run_id);
+            CREATE TABLE desk_outbox (run, attempt, payload, delivered);
+            CREATE TABLE jenkins_dispatches (job_id, result);
+            CREATE TABLE proof_merges (job_id INTEGER PRIMARY KEY, state, revision, attempts, retry_at);
+        """)
+        with db:
+            for job in range(1, 68):
+                db.execute("INSERT INTO ci_jobs VALUES (?, ?, ?, 'authoritative')", (job, job, self.head))
+                db.execute("INSERT INTO desk_runs VALUES (?, ?)", (job, job))
+                db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'SUCCESS')", (job,))
+                db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
+                           (job, json.dumps(self.record | {"kind": "cut", "run_id": job}), job != 66))
+            db.execute("INSERT INTO proof_merges VALUES (67, 'retry', NULL, 1, ?)", (time.time() + 3600,))
+        app = self.enterContext(patch("merge_proofs.GitHubApp")).return_value
+        app.app_request.return_value = {"permissions": {"contents": "write", "checks": "write"}}
+        self.enterContext(patch("merge_proofs.sync_published_catalogue"))
+        self.enterContext(patch("merge_proofs.publish_source"))
+        merge_one = self.enterContext(patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)))
+        registrar = Mock()
+        self.enterContext(patch.dict(sys.modules, register_proof_imports=registrar))
+        registrar.pending_imports.return_value = False
+        self.enterContext(patch.object(sys, "argv", self.publisher_args(store)))
+        marker = store / "next"
+        main()
+        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 65)))
+        self.assertTrue(marker.is_file())
+        marker.unlink()
+
+        def late_delivery(_):
+            with db:
+                db.execute("UPDATE desk_outbox SET delivered=1 WHERE run=66")
+            return True
+
+        registrar.pending_imports.side_effect = late_delivery
+        main()
+        self.assertEqual(merge_one.call_count, 65)
+        self.assertTrue(marker.is_file())
+        marker.unlink()
+        main()
+        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 67)))
+        self.assertFalse(marker.exists())
+        self.assertEqual(db.execute("SELECT count(*) FROM proof_merges WHERE state='merged'").fetchone(), (66,))
+
+    def test_rate_limit_defers_subsequent_timer_runs_until_github_allows_retry(self):
+        store = self.base.parent
+        retry_at = int(time.time()) + 300
+        with patch.object(sys, "argv", self.publisher_args(store)), \
+             patch("merge_proofs.run_batch", side_effect=[RateLimited(retry_at), True]) as run:
+            main()
+            main()
+            run.assert_called_once()
+            self.assertEqual((store / "cooldown").stat().st_mtime, retry_at)
+            self.assertFalse((store / "next").exists())
+            os.utime(store / "cooldown", (1, 1))
+            main()
+            self.assertEqual(run.call_count, 2)
+            self.assertTrue((store / "next").exists())
+
     def test_prune_snapshots_preserves_current_recent_and_young_directories(self):
         store = Path(self.enterContext(TemporaryDirectory()))
         now = 1_700_000_000
@@ -133,7 +206,6 @@ class MergeProofTests(unittest.TestCase):
             folder.mkdir()
             (folder / "marker").write_text("ok")
             mtime = now - age
-            import os
             os.utime(folder, (mtime, mtime))
             return folder
 
