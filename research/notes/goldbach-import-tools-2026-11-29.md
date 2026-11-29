@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录六个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录八个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -13,8 +13,10 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.FullGoldbachFromMinor` | 有限核验 + 主弧下界 + 带符号次弧下界 ⇒ 全体偶数 | `ArcMajorFloor`, `EffectiveArcEndpointBridge`, `LogCorrelationIff`（3 个） |
 | `Conjectures.Goldbach.WeightArcSplit` | 任意权的主次弧分解与逐点等价 | `CircleCoefficient`（1 个） |
 | `Conjectures.Goldbach.RepresentationWeightBridge` | 表示个数与对数权卷积的显式夹逼 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.ConvolutionBasics` | 任意权卷积的对称性、Cauchy–Schwarz 上界与支撑截断 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.HighWeightMajorUpperToGoldbach` | 主弧下界 + 截断权主弧上界 + 预算 ⇒ 单点素数对 | `MinorBilinearSupport`, `WeightArcSplit`, `LogCorrelationIff`（5 个） |
 
-六个模块的社区依赖闭包都远小于平台上限 16。
+八个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -123,7 +125,31 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `_aux` 命名空间：`w`、`conv`、`reps`、`w_nonneg`、`conv_eq_sum_reps`、`reps_mem_bounds`、
 `log_three_sq_mul_card_le`、`conv_le_log_sq_mul_card`、`card_pos_iff`。本模块只依赖 Mathlib。
 
-## 7. 如何核验与使用
+## 7. `ConvolutionBasics`：任意权的卷积基础
+
+对任意权 `u, v` 与任意 `n`：
+
+* 对称性 `conv u v n = conv v u n`；
+* Cauchy–Schwarz 上界 `conv u v n ≤ √(Σ u²)·√(Σ v²)`（`conv` 可取负时结论平凡）；
+* 平方和反射 `Σ (u (n−k))² = Σ (u k)²`；
+* 辅助引理 `term_le_conv`（非负项下单项 ≤ 卷积）、`conv_nonneg`、`conv_eq_sum_of_support`
+  （`u` 在 `K` 以上为零时卷积只取前 `K+1` 项）。
+
+只依赖 Mathlib，可被任何需要加权卷积估计的任务直接 import。
+
+## 8. `HighWeightMajorUpperToGoldbach`：把高高项下界换成截断权的主弧上界
+
+把本目录的两个工具接起来，得到逐点判据：对 `1 ≤ n`、`K ≤ n`、`c > 0`，若
+
+* 主弧实部 `≥ c·n`（素数对数权）；
+* **截断权** `rest K` 的主弧实部 `≤ conv (rest K) (rest K) n + (c/2)·n`；
+* `MinorBilinearSupport` 的显式低段预算 `B(n,K) ≤ (c/4)·n`；
+
+则 `n` 是两个素数之和。证明：`WeightArcSplit.per_n` 把截断权的次弧下界化成主弧上界，
+`re_bilin_self_ge` 把全权次弧下界化成高高项减预算，再与主弧下界相加得正卷积。
+`_aux` 命名空间提供 `minorU_eq_bilin`、`majorU_eq` 两个定义桥（`(S)²` 与 `S·S` 的写法差异）。
+
+## 9. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -133,9 +159,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 8. 状态
+## 10. 状态
 
-六个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+八个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -143,7 +169,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Six importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Eight importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -165,6 +191,13 @@ Six importable tool modules derived from verified modules only (Lean `v4.36.0`, 
    (log n)^2 * #reps n` and `0 < conv w w n ↔ 0 < #reps n`, where `#reps n` counts ordered prime
    pairs; converts counting results into lower bounds for the logarithmically weighted convolution.
    Depends on Mathlib only.
+7. **`ConvolutionBasics`** — for arbitrary weights: `conv u v n = conv v u n`, the Cauchy–Schwarz
+   bound `conv u v n ≤ sqrt (Σ u²) * sqrt (Σ v²)`, the reflected sum of squares, a single-term lower
+   bound, non-negativity and support truncation. Depends on Mathlib only.
+8. **`HighWeightMajorUpperToGoldbach`** — per-target criterion combining the tools above: a
+   major-arc floor `c * n` for the prime weight, a major-arc upper bound for the truncated weight
+   `rest K` with error `(c/2) n`, and the explicit low-part budget `B(n, K) ≤ (c/4) n` give a prime
+   pair at `n`; the `_aux` namespace provides the definitional bridges between the two tool modules.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
