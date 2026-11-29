@@ -1792,7 +1792,7 @@ function initSponsorMarquee() {
   originals.forEach(prepCard);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const BASE_SPEED = 20; // px/s gentle drift
+  const BASE_SPEED = 40; // px/s drift
   let rafId = 0;
   let lastFrame = 0;
   let lastWidth = 0;
