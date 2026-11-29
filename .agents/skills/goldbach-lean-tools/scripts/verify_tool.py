@@ -33,8 +33,11 @@ AXIOM_RE = re.compile(r"depends on axioms: \[(.*?)\]")
 
 @contextlib.contextmanager
 def probe_dir():
-    """A scratch directory inside the workspace (system temp may be read-only in sandboxes)."""
-    path = ROOT / "scratch" / "verify-tool"
+    """A scratch directory inside the workspace (system temp may be read-only in sandboxes).
+
+    The directory is unique per process so that several agents can verify concurrently.
+    """
+    path = ROOT / "scratch" / f"verify-tool-{os.getpid()}"
     path.mkdir(parents=True, exist_ok=True)
     try:
         yield path

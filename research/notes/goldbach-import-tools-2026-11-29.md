@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录九个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录十三个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -16,8 +16,12 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.ConvolutionBasics` | 任意权卷积的对称性、Cauchy–Schwarz 上界与支撑截断 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.HighWeightMajorUpperToGoldbach` | 主弧下界 + 截断权主弧上界 + 预算 ⇒ 单点素数对 | `MinorBilinearSupport`, `WeightArcSplit`, `LogCorrelationIff`（5 个） |
 | `Conjectures.Goldbach.MajorBilinearSupport` | 主弧侧双线性型：弧长界、ℓ¹ 上界与截断权的主弧转移 | `WeightArcSplit`, `CircleCoefficient`（2 个） |
+| `Conjectures.Goldbach.HighWeightMajorUpperFromFull` | 全权主弧上界 + 预算 ⇒ 单点素数对（把上一条接完整） | 8 个 |
+| `Conjectures.Goldbach.ConvolutionAlgebra` | 卷积的加、减、数乘、零元与支撑截断代数 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.PhasePeriodicity` | 相位 `E` 与指数和 `S` 的周期、共轭与范数恒等式 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.PrimeWeightBasics` | 素数对数权与自卷积的基础事实 | 无（仅 Mathlib） |
 
-九个模块的社区依赖闭包都远小于平台上限 16。
+十三个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -167,7 +171,40 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `measure_arcs_le`、`measureReal_arcs_le`、`norm_arcs_integral_le`、`majorB_self`、`majorB_sub_left/right`、
 `majorB_comm`、`majorU_rest`、`norm_majorB_le`、`sum_abs_cutU_le`、`sum_abs_w_le`。
 
-## 10. 如何核验与使用
+## 10. `HighWeightMajorUpperFromFull`：全权主弧上界 ⇒ 截断权主弧上界 ⇒ 素数对
+
+把第 8、9 条接完整：对 `1 ≤ n`、`K ≤ n`、`c > 0`，若
+
+* 主弧实部 `≥ c·n`（素数对数权）；
+* **全权**主弧实部 `≤ conv w w n + (c/4)·n`；
+* `budgetMaj n K + budgetConv n K + budgetMin n K ≤ (c/4)·n`；
+
+则 `n` 是两个素数之和。其中 `budgetMaj` 是主弧转移的显式预算（`2·(4Q²/n)·A·B + (4Q²/n)·B²`，
+`A = (n+1)log n`，`B = (K+1)log n`），`budgetConv` 是卷积转移的预算（`2·√((n+1)log²n)·√((K+1)log²n)`），
+`budgetMin` 是 `MinorBilinearSupport` 的低段预算。取 `K = ⌊n^(1/3)⌋` 时三者都是 `o(n)`。
+`_aux` 命名空间：`budgetMaj`、`budgetConv`、`budgetMin`、`conv_rest_expand`、`re_majorU_rest_le`、
+`conv_w_le_conv_rest`、`high_major_upper_of_full`。
+
+## 11. `ConvolutionAlgebra`：卷积代数
+
+任意权的加、减、数乘、零元与支撑截断：`conv_add_left/right`、`conv_sub_left/right`、
+`conv_zero_left/right`、`conv_smul_left/right`、`conv_sub_sub`、`conv_eq_sum_of_support_left/right`
+（右侧截断按反射指标陈述）、`conv_symm`、`sum_range_reflect'`。只依赖 Mathlib。
+
+## 12. `PhasePeriodicity`：相位与指数和的周期恒等式
+
+`E (x+y) = E x · E y`、`E` 在整数处为 1、`E (x+m) = E x`、`‖E x‖ = 1`、`E (-x) = star (E x)`；
+`S n u (t+m) = S n u t`、`S n u (-t) = star (S n u t)`、`S_add`/`S_sub`/`S_smul`/`S_zero`、
+`norm_S_le`。只依赖 Mathlib。
+
+## 13. `PrimeWeightBasics`：素数对数权基础
+
+`w` 的支撑、正性、非负性与对数上界；`conv w w` 的非负性、单项下界、由素数对得到的正性
+（`conv_pos_of_pair`、`log_mul_log_le_conv`）、消失判据 `conv_eq_zero_iff` 与 Cauchy–Schwarz 上界
+`conv_le_sum_sq`。只依赖 Mathlib。注意它只给出「有素数对 ⇒ 卷积正」这一平凡方向和消失判据，
+反向（卷积正 ⇒ 素数对）由已核验的 `LogCorrelationIff` 提供。
+
+## 14. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -177,9 +214,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 11. 状态
+## 15. 状态
 
-九个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+十三个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -187,7 +224,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Nine importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Thirteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -222,6 +259,17 @@ Nine importable tool modules derived from verified modules only (Lean `v4.36.0`,
    `majorU n (restU K u) = majorU n u − 2 majorB n u (cutU K u) + majorU n (cutU K u)`; with
    `K = ⌊n^(1/3)⌋` the low-part terms are `o(n)`, so a major-arc upper bound for the full weight
    yields one for the truncated weight.
+10. **`HighWeightMajorUpperFromFull`** — closes the chain: a major-arc floor `c n`, a major-arc
+    upper bound for the *full* prime weight with error `(c/4) n` and the explicit budgets
+    `budgetMaj + budgetConv + budgetMin ≤ (c/4) n` give a prime pair at `n`.
+11. **`ConvolutionAlgebra`** — add/sub/scalar/zero linearity and support truncation for the
+    convolution of arbitrary weights. Mathlib only.
+12. **`PhasePeriodicity`** — `E (x+y) = E x * E y`, `E` equals one at integers, integer periodicity
+    of `E` and of the exponential sum `S`, conjugation identities and `‖E‖ = 1`, `norm_S_le`.
+    Mathlib only.
+13. **`PrimeWeightBasics`** — support, positivity and logarithmic bounds for the prime weight, non-
+    negativity and single-term bounds for its self-convolution, positivity from a prime pair and the
+    vanishing criterion. Mathlib only.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
