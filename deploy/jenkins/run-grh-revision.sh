@@ -15,7 +15,7 @@ docker run --rm --pull never --runtime runsc --network none --read-only \
   --mount "type=bind,source=$base/controller/check-grh.sh,target=/check-grh.sh,readonly" \
   --mount "type=bind,source=$tc,target=/toolchain,readonly" \
   --mount "type=bind,source=$project,target=/cache,readonly" \
-  --env PATH=/toolchain/bin:/usr/bin:/bin --env LEAN_NUM_THREADS=16 \
+  --env PATH=/toolchain/bin:/usr/bin:/bin --env LEAN_NUM_THREADS=4 \
   --entrypoint /usr/bin/timeout goldbach-site-agent:site-check --kill-after=15 1800 bash -euc '
     work=$(mktemp -d)
     cd "$work"

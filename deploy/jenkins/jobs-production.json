@@ -3,5 +3,6 @@
   "authoritative": "goldbach-formal-isolated",
   "catalogue": "goldbach-isolated-catalogue",
   "site": "goldbach-site-revision",
+  "grh": "goldbach-isolated-grh",
   "site-pr": "goldbach-isolated-site"
 }
