@@ -92,15 +92,33 @@ lemma l2_opNorm_le_of_apply {M} (h : ∀ i j, ‖A i j‖ ≤ M) : ‖A‖ ≤
 lemma norm_apply_le_l2_opNorm i j : ‖A i j‖ ≤ ‖A‖ := by
   simpa using (PiLp.norm_apply_le ..).trans (A.l2_opNorm_mulVec (.single j 1))
 
+set_option maxHeartbeats 1000000 in
 /-- Ostrowski–Taussky inequality: if H is a positive semidefinite complex n × n matrix and
 Θ + Θ* − H is positive semidefinite, then |det H| ≤ 2^n |det Θ|. -/
 lemma ostrowski_taussky {Θ H : Matrix n n ℂ} (hH : H.PosSemidef)
     (h : (Θ + Θᴴ - H).PosSemidef) : ‖H.det‖ ≤ 2 ^ Fintype.card n * ‖Θ.det‖ := by
   by_cases H.det = 0; simp [*]
-  have k := (H⁻¹ * (2 : ℂ) • Θ).charpoly.roots.prod_induction (1 ≤ ‖·‖)
-  simp [← det_eq_prod_roots_charpoly, field, eval_charpoly, ← exists_mulVec_eq_zero_iff] at k
-  refine k (by bound) fun l _ v o e ↦ ?_
-  apply_fun (star v ⬝ᵥ H *ᵥ · |>.re) at e
-  cases h.dotProduct_mulVec_nonneg v
-  simp_all [← star_mulVec_dotProduct, star_dotProduct (Θ *ᵥ v)]
-  nlinarith! [l.re_le_norm, (hH.posDef_iff_det_ne_zero.2 ‹_›).re_dotProduct_pos o]
+  let M := H⁻¹ * (2 : ℂ) • Θ
+  have hdet : 1 ≤ ‖M.det‖ := by
+    rw [det_eq_prod_roots_charpoly]
+    refine M.charpoly.roots.prod_induction (fun l ↦ 1 ≤ ‖l‖) (fun a b ha hb ↦ by rw [norm_mul]; exact one_le_mul_of_one_le_of_one_le ha hb) (by simp)
+      (fun l hl ↦ by
+        have root := (mem_roots'.mp hl).2
+        obtain ⟨v, o, e⟩ := exists_mulVec_eq_zero_iff.mpr (by
+          simpa only [IsRoot, eval_charpoly] using root)
+        apply_fun (star v ⬝ᵥ H *ᵥ · |>.re) at e
+        have hunit : IsUnit H.det := isUnit_iff_ne_zero.mpr ‹H.det ≠ 0›
+        rw [show M = (2 : ℂ) • (H⁻¹ * Θ) by simp [M],
+          sub_mulVec, (show (Matrix.scalar n) l = Matrix.diagonal (fun _ ↦ l) from rfl), diagonal_const_mulVec, smul_mulVec, mulVec_sub, mulVec_smul, mulVec_smul, mulVec_mulVec,
+          (mul_nonsing_inv_cancel_left (A := H) Θ hunit), dotProduct_sub, dotProduct_smul,
+          dotProduct_smul] at e
+        cases h.dotProduct_mulVec_nonneg v
+        simp_all [M, ← star_mulVec_dotProduct, star_dotProduct (Θ *ᵥ v)]
+        nlinarith! [l.re_le_norm, (hH.posDef_iff_det_ne_zero.2 ‹_›).re_dotProduct_pos o])
+  have hd : 0 < ‖H.det‖ := norm_pos_iff.mpr ‹H.det ≠ 0›
+  have hh : 1 ≤ ‖H.det‖⁻¹ * (2 ^ Fintype.card n * ‖Θ.det‖) := by
+    simpa only [M, det_mul, det_nonsing_inv, det_smul, norm_mul, norm_inv, norm_pow,
+      Complex.norm_ofNat, Ring.inverse_eq_inv] using hdet
+  have quotient : 1 ≤ (2 ^ Fintype.card n * ‖Θ.det‖) / ‖H.det‖ := by
+    simpa only [div_eq_mul_inv, mul_comm ‖H.det‖⁻¹] using hh
+  simpa only [one_mul] using (le_div_iff₀ hd).mp quotient

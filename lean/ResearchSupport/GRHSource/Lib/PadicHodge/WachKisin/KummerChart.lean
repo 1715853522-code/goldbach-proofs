@@ -139,7 +139,7 @@ lemma exists_derivative_dvd_p_pow : ∃ P : (WittFq k.f)[X], k.E ∣ aeval k.z P
     simp [degreeLT]; grind⟩ (dvd_sub_comm.1 H)
   simpa [by simpa [Padic.norm_eq_zpow_neg_valuation] using PadicComplex.norm_extends' p k.e, D,
     OC.dvd_iff_norm_le, norm_p_eq_inv, NeZero.one_le, inv_le_inv₀, pos, pow_le_pow_iff_right₀,
-    Fact.out] using
+    Fact.out, Nat.padicValNat_def] using
     (theta.comp (algebraMap ..)).map_dvd ⟨_, congr($(t).1.coeff k.e.pred).trans (nsmul_eq_mul ..)⟩
 
 /-- `Γ'` is a group over `G_p`. -/

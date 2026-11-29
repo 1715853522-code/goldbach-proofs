@@ -44,8 +44,15 @@ every continuous linear functional φ. -/
 lemma HCParam.IsKHighest.integral_conj_weightMinors_smul {h} {ν : HCParam ε} (hx :
   l.IsKHighest ρ ν v) [hg : l.HasGap h] (hν : IsKDominant ε (-l) ν) (φ :
   _ →L[ℂ] ℂ) : ∫ k, conj (weightMinors ν k) * φ (π k (ι v)) ∂haarK ε = ν.kTypeNormSq * φ (ι v) := by
-  simpa [mul_comm] using (isHolOfWeight_coeffMap hg.neg.1 (fun _ ↦ by simpa) (fun _ ↦
-    hd.isCoeffMap φ) (.mkPiAlgebra ..)).integral_mul_conj_weightMinors hg.neg.1 hν
+  let coeff : USign ε → M →ₗ[ℂ] ℂ := fun g ↦ (φ ∘L π g).1 ∘ₗ ι
+  have hcoeff : ρ.IsCoeffMap coeff := hd.isCoeffMap φ
+  have hcont (y : M) : Continuous (coeff · y) := by
+    change Continuous (fun g ↦ φ (π g (ι y)))
+    fun_prop
+  have hhol := isHolOfWeight_coeffMap (Φ := Unit) (c := fun _ ↦ coeff) hg.neg.1
+    (fun _ ↦ by simpa using hx) (fun _ ↦ hcoeff) (.mkPiAlgebra ..) (fun _ ↦ hcont)
+  have hresult := hhol.integral_mul_conj_weightMinors hg.neg.1 hν (by dsimp [coeff]; fun_prop)
+  simpa [coeff, mul_comm] using hresult
 
 include hu hf in
 lemma integrable_smul_rep x : Integrable fun g ↦ f g • π g x := by simpa [Pi.smul_def', smul_smul]
@@ -89,6 +96,7 @@ lemma exists_integration_by_parts : ∃ P : _ →ₗ[ℂ] _, integratedRep π l.
     |>.trans (congrArg _ (funext fun g ↦ (intervalIntegral.integral_of_le zero_le_one).symm.trans
     (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ (hasDerivAt_rightDeriv_expU ..).smul
     (hd.isCoeffMap 1 g Y v t)) (Continuous.intervalIntegrable (by fun_prop) ..)))))
+  simp only [Set.univ_inter, Real.volume_real_Ioc_of_le zero_le_one, sub_zero, one_smul] at k
   use l.formalDegree • P, (congrArg _ (funext (by simp))).trans (P.map_smul ..),
     (eq_unitaryLiePart_add_I_smul ε · ▸ by simp_intro .. [↓map_add, P, integratedRep, *]; abel)
 

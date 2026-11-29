@@ -17,10 +17,25 @@ lemma Parameters.herm_mem_quadInt {y} x (h : finiteImage id x ∈ Ô (P.E s)) (k
   .imp (by simp_all [coe_trace_eq_sum, Algebra.smul_def]) ((differentialIdeal_le_iff
   (K := P.K) (by simpa using mod_cast P.relDifferentGen_ne_zero s)).1
   (relDifferent_spec isPrimitiveRoot_zetaInt).2.1.ge ⟨x * star y, by
-  simpa [Submodule.mem_span_singleton, -map_inv₀] using ⟨⟨_, algebraMap_mem_Ô.1 (by
-  convert mul_mem (mem_Ô.2 (v_alpha_mul_relDifferentGen · |>.le))
-    (mul_mem h (star_mem_Ô k)); simp [finiteImage, WeilData.α]
-  grind [Units.mul_inv, star_mul, star_one])⟩, div_eq_of_eq_mul (by simp) rfl⟩, rfl⟩)
+  change x * star y ∈ ((↑(span {P.relDifferentGen s}) :
+    FractionalIdeal (nonZeroDivisors (NumberField.RingOfIntegers (P.E s))) (P.E s))⁻¹)
+  rw [FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_inv,
+    FractionalIdeal.mem_spanSingleton]
+  let a := P.α s
+  let m := algebraMap (P.E s) (𝔸f (P.E s))
+  have hunit : a.val * (a⁻¹).val = 1 := Units.mul_inv a
+  have hstar : star a.val * star (a⁻¹).val = 1 := by
+    rw [← star_mul, mul_comm, hunit, star_one]
+  have hx : m (x * star y * (P.relDifferentGen s).val) ∈ Ô (P.E s) := by
+    convert mul_mem (mem_Ô.2 (v_alpha_mul_relDifferentGen · |>.le))
+      (mul_mem h (star_mem_Ô k)) using 1
+    calc
+      _ = (a.val * (a⁻¹).val) * (star a.val * star (a⁻¹).val) *
+          (m x * m (star y) * m (P.relDifferentGen s).val) := by simp [hunit, hstar, map_mul]
+      _ = _ := by simp [finiteImage, WeilData.α, a, m, star_mul, -map_inv₀]; grind only [Units.mul_inv]
+  refine ⟨⟨_, algebraMap_mem_Ô.1 hx⟩, ?_⟩
+  change (x * star y * (P.relDifferentGen s).val) * (P.relDifferentGen s).val⁻¹ = _
+  exact mul_inv_cancel_right₀ (P.relDifferentGen_ne_zero s) (x * star y), rfl⟩)
 
 omit [PadicPlace p] in
 /-- For φ : E → ℂ_p, the component of the idele α at the place induced by φ, read through φ, is

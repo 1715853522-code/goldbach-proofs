@@ -114,6 +114,11 @@ lemma exists_prime_modEq_one_log_mem (M A : ℕ) [NeZero M] (hM : 4 ∣ M) : ∀
     sum_filter, (HasSum.sub (e z (by bound)) (hasSum_sum_of_ne_finset_zero (by grind [Nat.lt_ceil,
     lt_exp_of_log_lt]))).norm_le_of_bounded ((hC.add G).mul_left E.exp) fun n ↦ ?_, b]
   nlinarith [exp_pos E]
-  split <;> simp; bound
+  split <;> simp
+  · exact mul_nonneg (exp_pos E).le (add_nonneg (norm_nonneg _) (norm_nonneg _))
   by_cases U + W < .log n <;> [grw [key n D (by nlinarith)]; grw [← @norm_term_le a _ _ _
-    (by simp [a, indicator]; grind), key n (-4⁻¹) (by nlinarith)]] <;> bound
+    (by simp [a, indicator]; grind), key n (-4⁻¹) (by nlinarith)]]
+  · exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (norm_nonneg _)) (exp_pos E).le
+  · have hs : (1 : ℂ) + ↑(-4⁻¹ : ℝ) = 3 / 4 := by norm_num
+    rw [hs]
+    exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (norm_nonneg _)) (exp_pos E).le

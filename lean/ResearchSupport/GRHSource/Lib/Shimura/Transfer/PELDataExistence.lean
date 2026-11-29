@@ -96,8 +96,10 @@ lemma exists_test_function {w₀ w₁ J χ π} {φ : W} (h₂ : φ ∈ levelSpac
     -mem_levelSpace, by simpa using a₀.2 1 φ (by simpa using h₃)] using (Submodule.subtype _ ∘ₗ
     compactMean ρ.ρ proIwahori).exists_extend.elim fun T e ↦ ⟨a₁.1 ((_ : heckeAlgebra ..).2.2 h₂),
     ne_zero_of_map ((a₁.2 T _ fun j ↦ by simpa using! congr($e (ρ (j * _) ⟨_, _⟩))).trans_ne (mt
-    ((injective_iff_map_eq_zero _).1 I ⟨⟨_, .mono (residuePreimage ..).mem_nhds_one (by simpa using!
-    ih.1)⟩, (Subtype.ext <| ih.1 ·)⟩ ∘ Subtype.ext ∘ Submodule.coe_eq_zero.1) (ih.2 congr($(·)))))⟩
+    ((injective_iff_map_eq_zero _).1 I ⟨⟨_, .mono (⟨proIwahori, isOpen_proIwahori⟩ :
+    OpenSubgroup _).mem_nhds_one (fun x hx ↦ by simpa using! ih.1 ⟨x, hx⟩)⟩,
+    (Subtype.ext <| ih.1 ·)⟩ ∘ Subtype.ext ∘
+    Submodule.coe_eq_zero.1) (ih.2 congr($(·)))))⟩
   obtain ⟨g, ⟨t, ht, k, l, h⟩, e⟩ := spanOn.exists_mem_of_cosetFn_ne_zero (m.rec (by simpa) fun _ ↦
     (spanOn.mul · d (by exact fun _ ⟨t, ht, k, l, h⟩ _ ⟨s, hs, k', l', _⟩ ↦
     (exists_unipotent_conj_mem_proIwahori hs.monotone (l * k').2).elim fun x ⟨hx, H⟩ ↦
@@ -265,6 +267,9 @@ lemma exists_pel n {d E} [Field E] [NumberField E] [IsCMField E] [HasQuadSubfiel
     obtain ⟨⟨μ, hμ, rfl⟩, y, h, -⟩ := (coeIdeal_differentIdeal ..).ge (spanSingleton_le_iff_mem.1 ((
       le_div_iff_mul_le (by simp)).2 (e ▸ le_add_self))), h ((Φ · (a * γ / 2 / s) - ⟨0, C + C⟩), 0)
     let z : 𝓞 E := ⟨y, by simpa using! (b h).2⟩
+    have hm' : γ * algebraMap (𝓞 F) (𝓞 E) μ ∈ differentIdeal ℤ (𝓞 E) :=
+      (differentIdeal_eq_differentIdeal_mul_differentIdeal ℤ (𝓞 F) (𝓞 E)).ge
+        (Ideal.mul_mem_mul (by simp [F]) (Ideal.mem_map_of_mem (algebraMap (𝓞 F) (𝓞 E)) hμ))
     exact ⟨a * γ + ↑(s * (z - star z)), μ • γ * (z - star z) +
       c • 1, by simp [← coe_star_ringOfIntegers, k, mem_maximalRealSubfield_iff_star_eq.1,
       add_comm], fun v ↦ by simp; linarith! [by simpa [field] using (lt_add_of_le_of_pos
@@ -272,8 +277,7 @@ lemma exists_pel n {d E} [Field E] [NumberField E] [IsCMField E] [HasQuadSubfiel
       h ↦ (map_mul ..).subst (algebraMap_mem_Ô.2 (((mem_inv_iff (by simp)).1 ((
       coeIdeal_differentIdeal ..).le ⟨e, h, rfl⟩) _ (by apply_rules [smul_mem_dual_one (hx := o) ..,
       Submodule.add_mem, coe_mem_one, one_le_dual_one])).choose_spec.2.subst (Subtype.prop _))),
-      γ * _, (differentIdeal_eq_differentIdeal_mul_differentIdeal ..).ge (mul_mem_mul (by simp [F])
-      (mem_map_of_mem _ hμ)), by
+      γ * algebraMap (𝓞 F) (𝓞 E) μ, hm', by
       linear_combination (norm := (simp [smul_def]; ring!)) congr($e'.1 - μ • a * $i)⟩
   let R := s.succ
   have ⟨Λ, hM, hΛ⟩ := exists_lagrangian (ψf E <| xiForm (R ^ 2 * ξ) · ·) (by simp) (by

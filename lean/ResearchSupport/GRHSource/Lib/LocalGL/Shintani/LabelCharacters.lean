@@ -176,6 +176,7 @@ lemma exists_eq_evalGL {Y : GL n k → ℂ} (c : IsClassFunction Y) : ∃ X, Y =
     cases simClassOf_eq_iff.1 h.symm; convert c _ (toLin.symm (.ofLinearEquiv ‹_›))
     simp_all [← toLin.apply_eq_iff_eq, eq_mul_inv_iff_mul_eq, Units.ext_iff, DFunLike.ext_iff]
 
+set_option maxHeartbeats 1000000 in
 /-- Frobenius reciprocity: if each F_a is concentrated in the dimension of block a and Y is a
 class function on GL_n(k), the inner product of ∏F_a with Y is the mean over block upper
 triangular g of conj(∏F_a(g_a))·Y(g), g_a the diagonal blocks. -/
@@ -194,10 +195,12 @@ lemma classInner_evalGL_prod [Finite k] {s} (hs : ∀ i, b i ∈ s) Y : IsClassF
     (subtypeSubtypeEquivSubtype (· ▸ (hm a h).ne))], ih] <;> try grind [rankPart]
   simp [skew, ← classInner_evalGL, classInner, blockAverage_simClassOf, ← finMean_const_mul,
     ← finMean_prod (Prod.rec _), Hall.evalGL]
-  apply finMean_equiv ⟨fun g ↦ (⟨(u g).2.unit, g.2.submatrix⟩, (u g).1.unit,
+  refine finMean_equiv ⟨fun g ↦ (⟨(u g).2.unit, g.2.submatrix⟩, (u g).1.unit,
     (submatrix g.1 e e).toBlocks₂₁.toLin'), fun t ↦ ⟨(by simp : IsUnit (reindex e e (fromBlocks
     t.2.1 0 t.2.2.toMatrix' t.1.1))).unit, blockTriangular_reindex_iff.2 (by
-    simp [e, BlockTriangular]; grind [t.1.2 _])⟩, by aesop_cat, by aesop_cat⟩
+    simp [e, BlockTriangular]; grind [t.1.2 _])⟩, ?_, ?_⟩ ?_
+  · aesop_cat
+  · aesop_cat
   simp_intro _ [mul_left_comm, ← mul_assoc, mt (hm m)]; symm; congr!
   exact (simClassOf_submatrix (subtypeSubtypeEquivSubtype (by grind)) _).symm
   rw [← simClassOf_submatrix e, ← h, simClassOf_eq_iff]

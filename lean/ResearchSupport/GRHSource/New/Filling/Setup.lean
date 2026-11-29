@@ -374,14 +374,24 @@ lemma abs_kappa_eq : |S.kappa v| = S.g * ‖Φ v S.ϖ‖ / (2 * π) :=
 
 @[simp] lemma realFrameGram_ratToInf : ∀ a b, realFrameGram (S.ratToInf γ v) a b =
   ↑(S.kappa v ^ (𝔰.ϱ - a) * S.kappa v ^ (𝔰.ϱ - b) /
-  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, mul_apply, basisScale, ← ofReal_pow]
+  S.N) * Φ v (S.frameProducts γ a b) := by simp [frameGram, Matrix.mul_apply, basisScale, ← ofReal_pow]
 
 lemma det_submatrix_realFrameGram_ratToInf {n} [Fintype n] (e : n → _) :
   ((realFrameGram (S.ratToInf γ v)).submatrix e e).det = (∏ a, delta% S.frameScaleSq v (e a)) * Φ v
   ((S.frameProducts γ).submatrix e e).det := by simp [det_apply, sq,
   mul_sum, mul_smul_comm, prod_pow_eq_pow_sum, Equiv.sum_comp _ (𝔰.ϱ - e ·)]
 
-lemma unipCovolume_pos : 0 < S.unipCovolume := div_pos (by bound) S.frameScaleProd_pos
+lemma unipCovolume_pos : 0 < S.unipCovolume := by
+  have hg : 0 < (S.g : ℝ) :=
+    Nat.cast_pos.mpr (Nat.mul_pos (S.levelPrime_prime 0).1.pos (S.levelPrime_prime 1).1.pos)
+  have hN : 0 < (S.N : ℝ) := Nat.cast_pos.mpr S.N_prime.pos
+  have hvol : 0 < volÔ E := lt_of_le_of_ne (by positivity) (volÔ_ne_zero (E := E)).symm
+  have hdisc : 0 < |(discr E : ℝ)| :=
+    abs_pos.mpr (Int.cast_ne_zero.mpr (discr_ne_zero E))
+  unfold unipCovolume
+  exact div_pos (mul_pos (div_pos (pow_pos (div_pos (pow_pos hg _) (pow_pos hN _)) _)
+    (pow_pos hvol _)) (pow_pos (Real.sqrt_pos_of_pos (Real.sqrt_pos_of_pos hdisc)) _))
+    S.frameScaleProd_pos
 
 /-- The integer g = q₀q₁ as a unit of the finite adeles of E. -/
 def gIdele : (𝔸f E)ˣ := .map (algebraMap E _).1 (.mk0 S.g (by simp))

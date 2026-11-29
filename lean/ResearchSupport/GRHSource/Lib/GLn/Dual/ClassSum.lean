@@ -80,9 +80,32 @@ lemma weylNormSq_cartanProduct (y : WeylIndex N kp → ℂ) (η : WeylIndex m km
   weylNormSq y * weylNormSq η := have h := mixedCartan_mulVec_cartanProduct hN hm ε y η
   by convert congr((star $h ⬝ᵥ weylGramOver ⊗ₖ weylGramOver *ᵥ $h).re)
      simp [weylNormSq, star_mulVec, dotProduct_mulVec, ← (mixedCartan ..).3, -mulVec_mulVec]
-     congr 3 with; simp [mul_apply]
-     simp_all [↓map_vecMulVec_star, star_mulVec, ← dotProduct_mulVec, ← coe_weylNormSq,
-       schur_conjTranspose_weylGram_schur, mul_comm, inclMatrix, ← ext_iff, mul_apply]
+     congr 3 with
+     · let C := (mixedCartan n kp km).matrix
+       let A := weylGram (fun _ : Φ => n) kp
+       let B := weylGram (fun _ : Φ => n) km
+       let cast := @Int.cast ℂ _
+       have hC : (C.map cast)ᴴ = Cᵀ.map cast := by
+         ext i j
+         exact star_intCast (C j i)
+       have hAB : (A ⊗ₖ B).map cast = A.map cast ⊗ₖ B.map cast := by
+         ext ⟨i, j⟩ ⟨i', j'⟩
+         exact Int.cast_mul (A i i') (B j j')
+       change ((Cᵀ * (A ⊗ₖ B) * C).map cast) _ _ = _
+       rw [Matrix.map_mul_intCast, Matrix.map_mul_intCast, hAB, hC]
+     · let eN : N ↪ n := ⟨ε ∘ inl, ε.injective.comp Sum.inl_injective⟩
+       let em : m ↪ n := ⟨ε ∘ inr, ε.injective.comp Sum.inr_injective⟩
+       have hblock {r : Type} [Fintype r] (f : r ↪ n) :
+           (1 : Matrix n n ℂ).submatrix f id * (1 : Matrix n n ℂ).submatrix id f = 1 := by
+         simpa [inclMatrix, Matrix.transpose_apply, eq_comm] using inclMatrix_transpose_mul_self (R := ℂ) f
+       have hN' := hblock eN
+       have hm' := hblock em
+       change (1 : Matrix n n ℂ).submatrix (ε ∘ inl) id * (1 : Matrix n n ℂ).submatrix id (ε ∘ inl) = 1 at hN'
+       change (1 : Matrix n n ℂ).submatrix (ε ∘ inr) id * (1 : Matrix n n ℂ).submatrix id (ε ∘ inr) = 1 at hm'
+       simp_all [↓map_vecMulVec_star, star_mulVec, ← dotProduct_mulVec, ← coe_weylNormSq,
+         schur_conjTranspose_weylGram_schur, mul_comm, inclMatrix, ← ext_iff, mul_apply,
+         kronecker_mulVec_vec, vec_dotProduct_vec, star_vec, mul_vecMulVec, vecMulVec_mul,
+         vecMul_transpose, vecMulVec_mulVec]
 
 attribute [local simp] Finset.smul_sum classSum smul_smul
 

@@ -67,7 +67,8 @@ lemma coe_formLift y : formLift K e e' φ y = lift K φ y :=
 the right translate by k' of L_φ y equals L_{ω(k,k')φ} applied to the translate of y by k. -/
 lemma formRep_formLift k k' y : T.formRep _ k' (formLift K e _ φ y) =
   formLift K e e' (K.ω ((1, k), 1, k') φ) (S.formRep e k y) :=
-  h.eq_formLift_of_coe_eq _ (h.coe_formLift y ▸ funext (K.lift_equivariant y.2.1 _ _ _) :)
+  h.eq_formLift_of_coe_eq _ (funext fun a ↦ (congrArg (fun F : G E t → ℂ ↦ F (a * (1, k')))
+    (h.coe_formLift y)).trans (K.lift_equivariant y.2.1 φ (1, k) (1, k') a))
 
 lemma formRep_formLift_of_eq_smul {k k'} {c : ℂ} (H : K.ω ((1, k), 1, k') φ = c • φ') y :
   T.formRep _ k' (formLift K e _ φ y) =

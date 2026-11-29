@@ -59,19 +59,36 @@ terms y_ι^n, has height at most n·c. -/
 lemma HeightLe.pow (h : HeightLe c y) (n : ℕ) : HeightLe (n * c) (y ^ n) := by
   simpa using prod (s := Iio n) fun _ _ ↦ h
 
+private lemma log_norm_adjoin_le (H : ℂ) (hH : H ≠ 0) [NumberField ℚ⟮H⟯]
+    {F : Type} [NormedField F] [CharZero F] [IsAlgClosed F] {c : ℝ}
+    (e : Cardinal.mk ℂ = Cardinal.mk F) (h : ∀ σ : ℂ ≃+* F, ‖σ H‖ ≤ exp c) :
+    ‖algebraMap ℚ F (Algebra.norm ℚ (gen ℚ H))‖.log / finrank ℚ ℚ⟮H⟯ ≤ c := by
+  grw [
+    Algebra.norm_eq_prod_embeddings, norm_prod, prod_le_prod₀ _ fun σ _ ↦
+    (exists_ringEquiv_extend e ℚ⟮H⟯.val
+    σ.1).choose_spec ⟨H, _⟩ ▸ h _] <;> simp_all [finrank_pos.ne', prod_pos, Subtype.ext_iff]
+
 /-- Product formula: if the constant family 1 has height at most c, then c ≥ 0.
 
 Heights of families indexed by ℓ-adic embeddings; product formula. -/
 lemma HeightLe.nonneg (h : HeightLe c 1) : 0 ≤ c := by
-  choose H _ _ d _ f _ g using by simpa [HeightLe] using h
-  have := @NumberField.mk _ _ _ (adjoin.finiteDimensional (isAlgebraic_of_padic
+  obtain ⟨H, α, e, hH, d, f, g⟩ := h
+  simp only [Pi.one_apply, mul_one] at f
+  obtain ⟨M, g⟩ := eventually_atTop.1 g
+  have g (n : ℕ) (hn : M ≤ n) := g n hn
+  letI := @NumberField.mk _ _ _ (adjoin.finiteDimensional (isAlgebraic_of_padic
     (by simpa using f ⟨default, ·⟩)).isIntegral)
-  have k {F c} [NormedField F] [CharZero F] [IsAlgClosed F] (e : _ = _) (h : ∀ ι : _ ≃+* F, ‖ι H‖ ≤
-      exp c) := show ‖algebraMap ℚ F (Algebra.norm ℚ (gen ℚ H))‖.log / finrank ℚ ℚ⟮H⟯ ≤ c by grw [
-    Algebra.norm_eq_prod_embeddings, norm_prod, prod_le_prod₀ _ fun σ _ ↦
-    (exists_ringEquiv_extend e ℚ⟮H⟯.val
-    σ.1).choose_spec ⟨H, _⟩ ▸ h _] <;> simp_all [finrank_pos.ne', prod_pos, Subtype.ext_iff]
-  grw [← g _ le_self_add, ← k rfl d, ← sum_le_sum fun l h ↦ @Padic.eq_padicNorm l .. ▸
-    @PadicAlgCl.norm_extends .. ▸ k (@mk_complex_eq_mk_padicAlgCl ..)
-    (f ⟨⟨l, (mem_filter.1 h).2⟩, ·⟩)]
-  simp [← sum_div, field]; rw [log_product_formula (Nat.le_add_left ..), zero_div]
+  let q := Algebra.norm ℚ (gen ℚ H)
+  let degree := (finrank ℚ ℚ⟮H⟯ : ℝ)
+  have hReal := log_norm_adjoin_le H hH (F := ℂ) rfl d
+  have hPadic (l : ℕ) (hl : l.Prime) :
+      log (padicNorm l q) / degree ≤ e l := by
+    letI : Fact l.Prime := ⟨hl⟩
+    have hf (σ : ℂ ≃+* PadicAlgCl l) := f ⟨⟨l, hl⟩, σ⟩
+    have hNorm : ‖algebraMap ℚ (PadicAlgCl l) q‖ = (padicNorm l q : ℝ) :=
+      (@PadicAlgCl.norm_extends ..).trans (@Padic.eq_padicNorm l ..)
+    rw [← hNorm]
+    exact log_norm_adjoin_le H hH (F := PadicAlgCl l) mk_complex_eq_mk_padicAlgCl hf
+  grw [← g _ le_self_add, ← hReal, ← sum_le_sum fun l hl ↦ hPadic l (mem_filter.1 hl).2]
+  simp [q, degree, ← sum_div, field]
+  rw [log_product_formula (Nat.le_add_left ..), zero_div]

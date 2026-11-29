@@ -126,14 +126,14 @@ lemma Gauge.lintegral_selfNorm_le [F.groupMeasure.IsHaarMeasure] {k d c} (hK :
   let Φ l g y := ∞ * W l g y ⊓ ‖F.upperPairing (l + 1) k g y‖ₑ ^ 2
   have V {l g y σ t} h : W l g y = W l (σ * g) (t * y) :=
     (lintegral_eq_of_dirac_mconv_eq (s := σ) (t := t) h).trans (by simp [W])
-  apply le_add_self.trans (Nat.decreasingInduction' (P := fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
+  apply le_add_self.trans (Nat.decreasingInduction' (motive := fun l ↦ ∃ ρ, SFinite ρ ∧ l * c + ∫⁻ x in
     Γ.positionsOfSize, F.selfNorm l k x ∂F.groupMeasure ≤ 𝔰.n * c ∧ F.groupMeasure = ascConv
     heisenbergMeasure l ∗ₘ ρ ∧ (∏ a ∈ range l, if a < 𝔰.ϱ then Γ.floorConst a else 1) * ∫⁻ g, ∫⁻ y,
     Φ l g y ∂ρ ∂descConv F.floorMeasure 0 (l + 1) ≤ c) (fun l h _ ⟨ρ, _, z, e, i⟩ ↦ (fun a ↦ ⟨_,
     inferInstance, .trans ?_ z, a⟩) ⟨e ▸ mconv_assoc .., .trans ?_ i⟩) hj.step ⟨F.upperMeasure 0,
     inferInstance, by simp [selfNorm, weightedSquareSum], by simp [stackMeasure_zero_eq, ascConv],
     e ▸ by gcongr ?_ * ∫⁻ g, ∫⁻ y, ?_ ∂_ ∂_ <;> simp [Φ, upperPairing, descConv]⟩).choose_spec.2.1
-  · simp [hK.selfNorm_eq_add_succ h.le_pred, weightedSquare, add_one_mul, add_assoc]
+  · simp [hK.selfNorm_eq_add_succ (Nat.lt_succ_iff.mp h), weightedSquare, add_one_mul, add_assoc]
     grw [lintegral_add_left, ← add_le_add_left a.2, lintegral_lintegral_swap, ← lintegral_const_mul]
     gcongr with g
     grw [← lintegral_indicator hB, ← lintegral_mul_left_eq_self _ g⁻¹, a.1, lintegral_mconv_symm,
@@ -158,21 +158,30 @@ lemma Gauge.lintegral_selfNorm_le [F.groupMeasure.IsHaarMeasure] {k d c} (hK :
     with_unfolding_all fun_prop) [W, ascConv] using z)).trans zero_le else ?_]
   any_goals fun_prop
   simp +contextual only [Φ, ← V (ascConv_heisenbergMeasure_dirac_comm _ _), top_mul z]; split
-  grw [Γ.parseval_heisenbergMeasure_of_box ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
-    (fun s c ↦ by simp [hK.3 _ (floorGroup_anti ‹_› c.1), simpleRootSum_eq_zero_of_mem_besselH])
-    (fun n a H ↦ ⟨And.intro a (by simp at H; simpa using And.imp (exists_ne_zero_of_ae
-    ae_ascConv_mem_unipotentBelow) hK.isNear_of_upperPairing_ne_zero H), by simp⟩) (by
-    rintro _ ⟨u, ⟨_, h₁, e₀⟩, _, o, k⟩
-    obtain ⟨t, ht, ν, hν, rfl⟩ :=
-      exists_floorGroup_mul_unipotentBelow (unitriGroup_anti l.le_succ o)
-    exact ⟨t, ⟨(mul_mem_cancel_right (unipotentBelow_le_unitriGroup hν)).1 o, ht⟩, _, by grind,
-      Γ.hasMatSize_box k, fun n ⟨hn, ⟨μ, hμ, e⟩, _⟩ ↦ ⟨_, conj_mem_unipotentBelow ht
-      (mul_mem (mul_mem hν h₁) (conj_mem_unipotentBelow (mul_mem u (inv_mem
-      hn)).1 (inv_mem (mul_mem hν hμ)))), (conj_mul_inv_close_to_one k e₀ e (by group) · _)⟩⟩)]
-  simp; ring_nf; rfl
-  grw [heisenbergMeasure_eq_dirac_one (by lia), ← hK.pivotModulus_sq_le (u := 1)
-    (by simp [FloorMassLe, IsNear, measureH_spec, (by lia : l = 𝔰.ϱ)]),
-    ← hK.enorm_upperPairing_le]; simp
+  · let S : Set T.G := {n | n ∈ floorUnipotent l ∧
+      (∃ μ ∈ unipotentBelow l, g⁻¹ * (μ * (n * y)) ∈ Γ.positionsOfSize) ∧
+      F.IsNear (l + 1) g}
+    grw [Γ.parseval_heisenbergMeasure_of_box (S := S) ⟨l, ‹_›⟩ F.g⁻¹ F.g 0 1 (hK.mono (by lia)) g y
+      (fun s c ↦ by simp [hK.3 _ (floorGroup_anti ‹_› c.1), simpleRootSum_eq_zero_of_mem_besselH])
+      (fun n a H ↦ ⟨And.intro a (by simp at H; simpa using And.imp (exists_ne_zero_of_ae
+      ae_ascConv_mem_unipotentBelow) hK.isNear_of_upperPairing_ne_zero H), by simp⟩) (by
+      rintro m ⟨u, ⟨w, hw, e₀⟩, v, hv, k⟩
+      obtain ⟨t, ht, ν, hν, rfl⟩ :=
+        exists_floorGroup_mul_unipotentBelow (unitriGroup_anti l.le_succ hv)
+      have hν' : ν ∈ unipotentBelow (l + 1) := by grind
+      refine ⟨t, ⟨(mul_mem_cancel_right (unipotentBelow_le_unitriGroup hν)).1 hv, ht⟩, ν,
+        hν', Γ.hasMatSize_box k, ?_⟩
+      rintro n ⟨hn, ⟨μ, hμ, en⟩, _⟩
+      let δ := m * n⁻¹
+      have hδ : δ ∈ GT l := (mul_mem u (inv_mem hn)).1
+      let η := t * (ν * w * (δ * (ν * μ)⁻¹ * δ⁻¹)) * t⁻¹
+      have hη : η ∈ unipotentBelow l := conj_mem_unipotentBelow ht
+        (mul_mem (mul_mem hν hw) (conj_mem_unipotentBelow hδ (inv_mem (mul_mem hν hμ))))
+      exact ⟨η, hη, (conj_mul_inv_close_to_one k e₀ en (by dsimp [η, δ]; group) · _)⟩)]
+    simp; ring_nf; rfl
+  · grw [heisenbergMeasure_eq_dirac_one (by lia), ← hK.pivotModulus_sq_le (u := 1)
+      (by simpa [FloorMassLe, IsNear, Set.univ_inter, (by lia : l = 𝔰.ϱ)] using F.measureH_spec.2.2),
+      ← hK.enorm_upperPairing_le]; simp
 
 /-- The form is bounded by its modulus version: |𝓘_j(p, q; ω)| ≤ κ_j ∫ 𝖥_j(x; ω) d𝖬(x). -/
 lemma Level.enorm_floorForm_le ω : ‖F.floorForm j p q W ω‖ₑ ≤ F.headDensity j p q * ∫⁻ x,
@@ -402,8 +411,11 @@ lemma Gauge.formModulus_sq_le_of_char {η} (hφ : ∀ z ∈ Γ.ofSize (200 * �
     Γ.amplitude_support_and_plancherel ht k' K ((weylElem j p)⁻¹ * (g * x))
   grw [integral_congr_ae (e.mono fun σ s ↦ (integral_congr_ae (v.mono fun τ s' ↦ ?_)).trans
     ((integral_const_mul ..).trans (congrArg _ integral_conj))),
-    ← setIntegral_eq_integral_of_ae_compl_eq_zero (e.mono fun _ h ↦ not_imp_comm.1
-    (h ∘ left_ne_zero_of_mul)), enorm_integral_le_lintegral_enorm, sq_lintegral_le _
+    ← setIntegral_eq_integral_of_ae_compl_eq_zero
+      (s := (fun σ ↦ t.1.1 *ᵥ orbitPoint j σ) ⁻¹' Γ.vecsOfSize (60 * 𝔰.n ^ 2 + 6))
+      (e.mono fun _ hs hout ↦ by
+        by_contra hn
+        exact hout (hs (left_ne_zero_of_mul hn))), enorm_integral_le_lintegral_enorm, sq_lintegral_le _
     (Measurable.aemeasurable _) fun _ ↦ by rw [enorm_mul, mul_pow, enorm_conj]]
   refine (mul_le_mul' (setLIntegral_le_lintegral ..)
     (((measurePreserving_mulVec_orbitPoint j ht).setLIntegral_comp_preimage measurableSet_vecsOfSize
@@ -433,8 +445,13 @@ lemma Gauge.formModulus_sq_le_of_heads {i} (hi : j = i + 1) (h : ξ =
     weylElem_mul_left_comm, k'.upperPairing_invariant, a,
     (by grind : s ∈ GT i)], stackMeasure_zero_eq, Γ.lintegral_mul_invWeight_le hj hp.star_head hx
     .refl k.weightedSquare_invariant_support, ascConv_heisenbergMeasure_succ, mconv_assoc,
-    lintegral_mconv_symm, lintegral_mono fun g ↦ by grw [Γ.parseval_heisenbergMeasure_of_box ⟨i,
-    hj⟩ (-ξ * p i) (p i)⁻¹ 1 (r g) k' g (g * x) (fun s c ↦ by
+    lintegral_mconv_symm, lintegral_mono fun g ↦ by grw [Γ.parseval_heisenbergMeasure_of_box
+    (i := 99 * 𝔰.n ^ 2) (j := 10 * 𝔰.n + (99 * 𝔰.n ^ 2 + (99 * 𝔰.n ^ 2 + 4) + 1 + 1))
+    (S := {n | (∃ σ ∈ GT (i + 1),
+      Γ.HasMatSize (60 * 𝔰.n ^ 2) (σ * (weylElem (i + 1) p * (n * g))).1.1 ∧
+      Γ.HasMatSize (99 * 𝔰.n ^ 2)
+        (σ * ((weylElem (i + 1) p)⁻¹ * (weylElem (i + 1) p * (n * g)))).1.1) ∧
+      n ∈ floorUnipotent i ∧ (p i).1 ∈ Γ.ofSize (10 * 𝔰.n)}) ⟨i, hj⟩ (-ξ * p i) (p i)⁻¹ 1 (r g) k' g (g * x) (fun s c ↦ by
     simp_rw [simpleRootSum, ← sum_sub_distrib, mul_sum]; congr with b
     simp [-besselFrame_castSucc]; grind [floorUnipotent_superdiag_eq_zero b c, Units.mul_inv])
     (fun n a e ↦ ⟨by
@@ -443,10 +460,33 @@ lemma Gauge.formModulus_sq_le_of_heads {i} (hi : j = i + 1) (h : ξ =
     exact And.intro (Γ.exists_hasMatSize_of_isNear hj hp e.1 N) (And.intro a
       (Size.head_entries_mem_ofSize (a := ⟨i, hj⟩) Γ.hasMatSize_box hj N e.1.choose_spec hp
       .refl).1), by simp [u, r, weylElem_mul_left_comm a.1, unipotentBelow_le_unitriGroup a.2]⟩) (by
-    exact fun _ ⟨⟨τ, t, _, h⟩, a, L⟩ ↦ ⟨τ, by simp; grind, _, a.2, by simpa using h,
-      fun _ ⟨⟨_, s, _, e⟩, _⟩ ↦ ⟨1, one_mem _, fun c ↦ Γ.mul_mem_ofSize L (by
-      rw [← inv_mem_iff, mem_floorGroup] at s t; simp at s t
-      simpa [mul_apply, s, t] using (h.mul e.inv).sub .one c (eStar ⟨i, hj⟩))⟩⟩),
+    rintro m₀ ⟨⟨τ, t, _, h⟩, a, L⟩
+    refine ⟨τ, by simp; grind, m₀, a.2, ?_, ?_⟩
+    · simpa only [mul_assoc, inv_mul_cancel_left] using h
+    rintro n₀ ⟨⟨υ, s, _, e⟩, _⟩
+    refine ⟨1, one_mem _, ?_⟩
+    intro c
+    simp only [inv_inv, one_mul, Pi.smul_apply, smul_eq_mul]
+    apply Γ.mul_mem_ofSize L
+    let b : 𝔰.BesselIndex := eStar ⟨i, hj⟩
+    have hcol j : (τ⁻¹).1.1 j b = (υ⁻¹).1.1 j b :=
+      (mem_floorGroup.1 (inv_mem t) j _ (by simp [b])).trans
+        (mem_floorGroup.1 (inv_mem s) j _ (by simp [b])).symm
+    have hentry :
+        (τ * m₀ * (τ * n₀)⁻¹).1.1 c b =
+          ((τ * (m₀ * g)) * (υ * (n₀ * g))⁻¹).1.1 c b := by
+      rw [show τ * m₀ * (τ * n₀)⁻¹ = (τ * m₀ * n₀⁻¹) * τ⁻¹ by group,
+        show τ * (m₀ * g) * (υ * (n₀ * g))⁻¹ = (τ * m₀ * n₀⁻¹) * υ⁻¹ by group]
+      change ((τ * m₀ * n₀⁻¹).1.1 * (τ⁻¹).1.1) c b =
+        ((τ * m₀ * n₀⁻¹).1.1 * (υ⁻¹).1.1) c b
+      simp only [Matrix.mul_apply, hcol]
+    have hτ : Γ.HasMatSize (99 * 𝔰.n ^ 2) (τ * (m₀ * g)).1.1 := by
+      simpa only [inv_mul_cancel_left] using h
+    have hυ : Γ.HasMatSize (99 * 𝔰.n ^ 2) (υ * (n₀ * g)).1.1 := by
+      simpa only [inv_mul_cancel_left] using e
+    change ((τ * m₀ * (τ * n₀)⁻¹).1.1 - 1) c b ∈ _
+    rw [Matrix.sub_apply, hentry]
+    exact (hτ.mul hυ.inv).sub .one c b),
     lintegral_upperPairing_sq_le hj, mul_left_comm, mul_right_comm (F.floorWeight ..),
     ENNReal.mul_div_cancel] <;> simp, lintegral_const_mul, Γ.lintegral_mul_invWeight_le (by lia)
     (hp · ·.step) hx i.le_succ (k'.weightedSquareSum_invariant_support x)] <;> try fun_prop

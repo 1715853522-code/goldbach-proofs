@@ -43,11 +43,14 @@ omit [StarRing A] in
 /-- The isometry e ↦ ce*, e* ↦ e/c̄, c = p(a), on the hyperbolic pair of each floor a < ϱ
 satisfying P with p(a) a unit; it fixes the other basis vectors. -/
 def weylOn (P : ℕ → Prop) (p : ℕ → A) :
-  T.G := let M (p : ℕ → A) := of fun i j ↦ let s := P (floorOf j) ∧ floorOf j < 𝔰.ϱ ∧ IsUnit (p
-      (floorOf j)); ite (i = ite s (oppositeIndex j) j) (ite s (ite (level j <
-      𝔰.ϱ) (p (floorOf j)) (star (p (floorOf j)))⁻¹ʳ) 1) 0; by use ⟨M p,
-    M (star p), ?_, ?_⟩ <;> ext <;> simp [M, mul_apply, apply_ite star,
-    inverse_star] <;> grind [splitGram_eq_ite_oppositeIndex, oppositeIndex_spec, inverse_mul_cancel]
+  T.G := by
+    let M (p : ℕ → A) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex A := of fun i j ↦
+      let s := P (floorOf j) ∧ floorOf j < 𝔰.ϱ ∧ IsUnit (p (floorOf j))
+      ite (i = ite s (oppositeIndex j) j)
+        (ite s (ite (level j < 𝔰.ϱ) (p (floorOf j)) (star (p (floorOf j)))⁻¹ʳ) 1) 0
+    use ⟨M p, M (star p), ?_, ?_⟩ <;> ext <;>
+      simp [M, Matrix.mul_apply, Matrix.conjTranspose_apply, apply_ite star, inverse_star] <;>
+      grind [splitGram_eq_ite_oppositeIndex, oppositeIndex_spec, inverse_mul_cancel]
 
 /-- The Weyl element w_p of length l: e_a ↦ p_a e*_a and e*_a ↦ e_a/p̄_a on the first l
 hyperbolic pairs, fixing the other basis vectors. -/

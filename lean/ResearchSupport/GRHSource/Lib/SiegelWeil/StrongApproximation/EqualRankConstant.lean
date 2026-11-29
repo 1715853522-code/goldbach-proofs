@@ -13,6 +13,23 @@ open Matrix WeilData Space Splitting G Gf MulAction MatMul Set
 attribute [local simp] smul_smul Prod.map
 attribute [-simp] Algebra.smul_mul_assoc
 
+private lemma closurePart_apply {E n : Type} [Field E] [CMType E] [WeilData E] [Fintype n]
+    {s : n → ℤˣ} {S : Set (FinPlace E)} (g : G E s) :
+    closurePart S g = (1, componentOn n S g.2) := by simp [closurePart]
+
+private lemma closurePart_levi {E n m : Type} [Field E] [CMType E] [WeilData E] [Fintype n]
+    [Fintype m] {s s₀} {W : Space E n s} {W₀ : Space E m s₀} (H : W.Splitting W₀ Unit)
+    {S : Set (FinPlace E)} (t : GL Unit (𝔸 E)) (g : G E s₀) :
+    closurePart S (H.levi (t, g)) =
+      H.levi (cutGL (idemAdele_cj_mul_self (S := S)) t, closurePart S g) :=
+  ext_mat (by
+    have h1 : (1 : Matrix n n (𝔸 E)) =
+        H.kAdelic * H.kCoord + H.iAdelic * H.iCoord + H.lAdelic * H.lCoord :=
+      H.sum_frame_mul_coord_eq_one.symm
+    simp [Splitting.levi, cutGL, -coe_units_inv]
+    rw [h1]
+    module)
+
 /-- Let D be continuous on [U(W)], W split along a line, right invariant under points supported
 on S ∪ S̄ (S nonempty) and integral points off S. If invariance under the radical makes D on
 the Levi independent of the torus, then D is constant.
@@ -57,7 +74,5 @@ lemma IsAutFunction.apply_eq_apply_one {E n m : Type} [Field E] [CMType E] [Weil
   simp [c, quasiReflection, Matrix.map_sub, map_smul', vecMulVec_eq Unit, W₀.map_J,
     replicateRow_vecMul, mat_ratEmbed]; match_scalars <;> grind
   simpa +contextual [h, eq_of_supportedOn componentOn_mem_supportedOn (one_mem _), mem_trivialOn.1
-    f, closurePart, ← i, ↓fun t g ↦ (ext_mat (by simp [Splitting.levi, cutGL,
-    ← H.sum_frame_mul_coord_eq_one, -coe_units_inv]; module) : closurePart Tᶜ (H.levi (t, g)) =
-    H.levi (cutGL idemAdele_cj_mul_self t, closurePart Tᶜ g)), (by ext; simp [← l] : γ = g)]
-    using (congr($e 1) : D (closurePart _ _ * 1) = _)) hD.1
+    f, closurePart_apply, ← i, ↓fun t g ↦ closurePart_levi H (S := Tᶜ) t g, (by ext; simp [← l] :
+    γ = g)] using (congr($e 1) : D (closurePart _ _ * 1) = _)) hD.1

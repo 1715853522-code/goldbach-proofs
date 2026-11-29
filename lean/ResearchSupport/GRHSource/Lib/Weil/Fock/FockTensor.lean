@@ -74,15 +74,26 @@ lemma exists_hasDerivAt_realHeisOp {P} v hu : ∃ h,
 
 /-- The linear map P ↦ v_P from complex polynomials to the Fock space, v_P(x) =
 P(ζ(x))exp(−|x|²/2), where ζ(x)_i is x̄_i at positive and x_i at negative coordinates. -/
-def polyVector ε : MvPolynomial ι ℂ →ₗ[ℂ] @fockSpace ι _ ε := .codRestrict _ (.pi fun x ↦
-    (aeval (holCoord ε x)).toLinearMap.smulRight (realVac x)) (by
-  induction · using induction_on
-  convert (‹_› • vacVector).2; ext; simp; aesop
-  convert have D c := (IsVacuum.modelSubmodule _).smul_mem (c / 2) (exists_hasDerivAt_realHeisOp
-      (holCoord ε (Pi.single ‹_› c)) ‹_›).1
-    add_mem (D 1) (D I)
-  ext; simp_all [heisDeriv, holCoord_eq, Finset.sum_eq_single ‹ι›]
-  split <;> simp_all [units_ne_iff_eq_neg, raiseOp, lowerOp] <;> grind [I_sq])
+def polyVector ε : MvPolynomial ι ℂ →ₗ[ℂ] @fockSpace ι _ ε := by
+  let evaluate : MvPolynomial ι ℂ →ₗ[ℂ] _ :=
+    .pi fun x ↦ (aeval (holCoord ε x)).toLinearMap.smulRight (realVac x)
+  refine LinearMap.codRestrict (IsVacuum.modelSubmodule (realHeis ε)) evaluate ?_
+  intro P
+  dsimp [evaluate]
+  induction P using induction_on
+  case C c =>
+    convert (c • vacVector).2 using 1
+    funext x
+    simp
+  case add P Q hP hQ =>
+    rw [map_add]
+    exact (IsVacuum.modelSubmodule _).add_mem hP hQ
+  case mul_X P i ih =>
+    convert have D c := (IsVacuum.modelSubmodule _).smul_mem (c / 2) (exists_hasDerivAt_realHeisOp
+        (holCoord ε (Pi.single ‹_› c)) ‹_›).1
+      add_mem (D 1) (D I)
+    ext; simp_all [heisDeriv, holCoord_eq, Finset.sum_eq_single ‹ι›]
+    split <;> simp_all [units_ne_iff_eq_neg, raiseOp, lowerOp] <;> grind [I_sq]
 
 /-- A polynomial as the vector it gives with the vacuum. -/
 instance : Coe (MvPolynomial ι ℂ) (fockSpace ε) := ⟨polyVector ε⟩

@@ -43,7 +43,7 @@ over Ω at most b⁻³⁰d₁, d₁ = `Filling.besselEnergy`. -/
 lemma energy_sub_cut_le : energy (S.amplitudeSum U - S.amplitudeSum (σ := .cut) U) Ω ≤
   (S.b ^ 30)⁻¹ * S.besselEnergy := by
   simp [energy, amplitudeSum, summable_amplitude, ← Summable.tsum_sub, ← Finset.sum_div,
-    @sum_comm S.GRes, ← toReal_enorm]
+    @sum_comm S.GRes, -toReal_eNorm, ← toReal_eNorm]
   obtain ⟨⟨r, k⟩⟩ := S.ϱ_le_k.dest, S.one_le_b, S.k_le_f, S.unipCovolume_pos
   grw [besselEnergy, columnDim, ← le_mul_of_one_le_right' NeZero.one_le, filter_subset,
     sum_sq_le_sq_sum_of_nonneg, ← Nat.card_pos.succ_le, (toReal_sum _).ge,
@@ -84,7 +84,36 @@ lemma IsNear.le_classSize_and_cellMass_le {S : Filling E 𝔰} {γ} [ok : S.IsAd
     (by simp [↓← Complex.real_le_real, ↓← map_termDisc_eq_norm, frameDisc,
     RCLike.mul_conj]; bound) : ‖Φ v (S.termDisc γ)‖ ≤
     _), one_mul, ← @NeZero.one_le (Fintype.card S.BesselCoord), ← le_sqrt_of_sq_le]
-  simp [field, ← pow_mul, ← pow_add]; gcongr; exact h.dest.choose_spec ▸ by lia
+  simp [field, ← pow_mul, ← pow_add]
+  apply pow_le_pow_right₀ b
+  have hn : 𝔰.n = 𝔰.ϱ + 1 := rfl
+  have hbase : 1 ≤ 𝔰.n := by simp [hn]
+  have hpow : 𝔰.n ^ 3 ≤ (2 * 𝔰.ϱ + 2) ^ 9 :=
+    (Nat.pow_le_pow_left (by omega) 3).trans (Nat.pow_le_pow_right (by omega) (by decide))
+  have hsmall : 46 * 𝔰.ϱ ≤ 𝔰.k := by
+    have hle : 𝔰.ϱ ≤ 𝔰.n ^ 3 :=
+      (show 𝔰.ϱ ≤ 𝔰.n by omega).trans (by simpa using Nat.pow_le_pow_right hbase (show 1 ≤ 3 by decide))
+    exact (Nat.mul_le_mul (by decide : 46 ≤ 1000) (hle.trans hpow)).trans h
+  have hlarge : 22 * 𝔰.n ^ 3 ≤ 𝔰.k := (Nat.mul_le_mul (by decide : 22 ≤ 1000) hpow).trans h
+  have hpos : 1 ≤ 𝔰.k := by omega
+  have hf : Fintype.card (NumberField.InfinitePlace E) = numInfPlaces E := rfl
+  rw [hf]
+  have ha : 23 * (2 * 𝔰.ϱ * 𝔰.k) + 11 * 𝔰.n ^ 3 * (𝔰.k + 1) ≤ 𝔰.k ^ 3 * 2 := by
+    calc
+      _ = (46 * 𝔰.ϱ) * 𝔰.k + (11 * 𝔰.n ^ 3) * (𝔰.k + 1) := by ring
+      _ ≤ 𝔰.k * 𝔰.k + (11 * 𝔰.n ^ 3) * (𝔰.k + 𝔰.k) :=
+        Nat.add_le_add (Nat.mul_le_mul_right _ hsmall)
+          (Nat.mul_le_mul_left _ (by omega))
+      _ = 𝔰.k * 𝔰.k + (22 * 𝔰.n ^ 3) * 𝔰.k := by ring
+      _ ≤ 𝔰.k * 𝔰.k + 𝔰.k * 𝔰.k :=
+        Nat.add_le_add_left (Nat.mul_le_mul_right _ hlarge) _
+      _ = 𝔰.k ^ 2 * 2 := by ring
+      _ ≤ 𝔰.k ^ 3 * 2 :=
+        Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hpos (by decide))
+  calc
+    _ = (23 * (2 * 𝔰.ϱ * 𝔰.k) + 11 * 𝔰.n ^ 3 * (𝔰.k + 1)) * numInfPlaces E := by ring
+    _ ≤ (𝔰.k ^ 3 * 2) * numInfPlaces E := Nat.mul_le_mul_right _ ha
+    _ = _ := by ring
   simp_rw [cellMass, mainEnergy, besselDegree, gramDiscReal_realFrameGram_ratToInf, frameScaleSq,
     ← pow_abs_two_mul (kappa ..), add_comm 𝔰.k, pow_add] at *
   grw [packetConst, unipOrder, siegelConst, ← two_le_pi, tsub_le_self, Nat.factorial_le_pow, ← b,
@@ -120,7 +149,12 @@ variable [StablyUnram E] {S : Filling E 𝔰} {c c' : S.Classes} {γ : ↥(S.G E
 omit [StablyUnram E] in
 lemma inCut_of_besselKernel_ne_zero {y} (h : S.besselKernel γ y ≠ 0) v : InCut (y v) S.b ∧
   InCut (((S.ratToInf γ)⁻¹ * y) v)
-  S.b := by simp_all [← enorm_pos, enorm_besselKernel, (S.besselSys v).tail.inCut_of_ne_zero]
+  S.b := by
+  have hn := eNorm_ne_zero.2 h
+  rw [enorm_besselKernel] at hn
+  obtain ⟨hl, hr⟩ := mul_ne_zero_iff.1 hn
+  exact ⟨(S.besselSys v).tail.inCut_of_ne_zero _ (eNorm_ne_zero.1 (prod_ne_zero_iff.1 hl v (mem_univ v))),
+    (S.besselSys v).tail.inCut_of_ne_zero _ (eNorm_ne_zero.1 (prod_ne_zero_iff.1 hr v (mem_univ v)))⟩
 
 @[fun_prop] lemma measurable_boxCutoff [S.IsAdmissible] :
   Measurable (S.boxCutoff c) := by delta boxCutoff boxedPoints frameBox; measurability

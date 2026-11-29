@@ -67,7 +67,10 @@ lemma heckeSplit_star : heckeSplit π hw.star j v =
 
 lemma heckeSplit_dual {ϖ} : Valued.v ϖ.1 = .exp (-1) → Fintype.card n = i + j →
   π (atSplit hw (.scalar n ϖ)) (heckeSplit π hw.star i v) = heckeSplit π hw j v :=
-  heckeSplit_star hw _ hv ▸ heckeGL_dual ((mem_sphericalAt_iff _).1 hv)
+  by
+    intro hϖ hij
+    rw [heckeSplit_star hw _ hv]
+    exact heckeGL_dual ((mem_sphericalAt_iff hw).1 hv) hϖ hij
 
 lemma heckeSplit_comm_of_atPlace_mem {g} (hg : g.atPlace w ∈ Kw ..) : heckeSplit π hw j (π g v) =
   π g (heckeSplit π hw j v) := by
@@ -100,6 +103,7 @@ lemma heckeSplit_comm (hv' : v ∈ sphericalAt π u) : heckeSplit π hw i (hecke
 
 omit hv
 
+set_option maxHeartbeats 4000000 in
 /-- Spectral theorem for Hecke operators: in a unitary representation of G_f, a
 finite-dimensional subspace U that is spherical at a conjugation-stable set of split places
 w and stable under all T_{w,j} there is spanned by joint eigenvectors of these operators. -/
@@ -246,9 +250,15 @@ lemma sum_coeff_invOfUnit_smul_eq {R V} [CommRing R] [Algebra R ℂ] [AddCommGro
   ∑ i ∈ t, f _ • .X ^ i = Q.map (algebraMap R ℂ) * ∑ i ∈ s, f _ • .X ^ i))).coeff r))
 
 lemma heckeSplit_mem_of_heckePolyOp (N : Submodule ℂ _) (h : ∀ T, heckePolyOp π hw T ∈ N) i :
-  heckeSplit π hw i ∈ N := byCases (by simpa using (@sum_coeff_invOfUnit_smul_eq ℂ _ _ _ _ _ _ 0 _ ∅
-  i 1 (by simp) · (fun U ↦ by simpa using (N.ker_mkQ.ge (h (-U))).symm) |>.symm :))
-  (by simp_all [heckeSplit, heckeFun, le_card_of_mem_basicDoubleCoset.mt])
+  heckeSplit π hw i ∈ N := by
+  by_cases hi : i ∈ range (Fintype.card n + 1)
+  · have hq : (w.q : ℂ) ^ i.choose 2 ≠ 0 := pow_ne_zero _ (by simpa using w.ne_bot)
+    have hz : (w.q : ℂ) ^ i.choose 2 • N.mkQ (heckeSplit π hw i) = 0 := by
+      simpa [-smul_eq_zero] using (@sum_coeff_invOfUnit_smul_eq ℂ _ _ _ _ _ _ 0 _ ∅
+      i 1 (by simp) hi (fun U ↦ by simpa using (N.ker_mkQ.ge (h (-U))).symm)).symm
+    exact N.ker_mkQ.le ((smul_eq_zero.mp hz).resolve_left hq)
+  · have hcard : ¬ i ≤ Fintype.card n := by simpa using hi
+    simp [heckeSplit, heckeFun, le_card_of_mem_basicDoubleCoset.mt hcard]
 
 /-- At a split place w, for every p there are scalars t_i such that each vector y with Hecke
 eigensystem p at w satisfies T_{w,i} y = t_i y for all i. -/

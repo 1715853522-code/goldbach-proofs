@@ -13,9 +13,14 @@ attribute [-simp] IsUnit.dvd pow_left_inj₀ map_smul
 open MulSemiringAction Polynomial PreTilt IsOfFinOrder nonZeroDivisors WittVector Perfection
   NeZero Ideal.Quotient Fact ZMod ValuationRing Cardinal Complex IsPrimitiveRoot
 
-lemma mk_complex_eq_mk_padicAlgCl {p} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) := mk_complex ▸
-  (continuum_le_cardinal_of_module ℚ_[p] _).antisymm ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ_[p]
-  _).trans (by simpa using! mk_quotient_le.trans (@mk_set_le (ℕ → ℚ) _)))
+lemma mk_complex_eq_mk_padicAlgCl {p} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) := by
+  have hQ : #ℚ_[p] ≤ 𝔠 := by
+    change #(@Quotient (PadicSeq p) CauSeq.equiv) ≤ 𝔠
+    refine mk_quotient_le.trans ?_
+    change #↥{f : ℕ → ℚ | IsCauSeq (padicNorm p) f} ≤ 𝔠
+    exact (mk_set_le _).trans (by simp)
+  exact mk_complex ▸ (continuum_le_cardinal_of_module ℚ_[p] _).antisymm
+    ((Algebra.IsAlgebraic.cardinalMk_le_max ℚ_[p] _).trans (by simpa using hQ))
 
 variable {p} [ThePrime p]
 

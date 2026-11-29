@@ -66,7 +66,8 @@ lemma twisted_trace_identity [Fintype n] {σ : Gal(E'/E)} (hσ : σ ≠ 1) [IsSt
   let q (δ : U 1) := (δ.1 : GL n E').1.charpoly
   have cq δ : (e δ).1.1.charpoly = (q δ).map _ := charpoly_map ..
   let' C (P : E'[X]) := P.map (algebraMap _ (𝔸f E')) ∈ (_ : Set _) ∧ σ • P = P
-  choose! z hz m using fun {P} (c : C P) ↦ h.2 _ (by exact c.1) (ext (by simpa using ext_iff.1 c.2))
+  choose! z hz m using fun {P} (c : C P) ↦ h.2 _ (by exact c.1)
+    (Polynomial.ext (by simpa using Polynomial.ext_iff.1 c.2))
   have fx {ν} δ (h : SemiconjBy δ (ω ν) ν) x a : C (q ν) := ⟨⟨x⁻¹ * e ν * x, a,
     by simpa [← cq] using! charpoly_units_conj x.1⁻¹ _⟩, by
     simpa [q, smul_eq_map, ← charpoly_map, ← mul_assoc] using! congr(q (δ⁻¹ * $h))⟩
@@ -93,7 +94,7 @@ lemma twisted_trace_identity [Fintype n] {σ : Gal(E'/E)} (hσ : σ ≠ 1) [IsSt
     (@ie _ (j γ) <| ·.trans (by simp [twistedNorm]))
   refine (H a).mul_eq_of_double_count (B := U 1) (fun _ : _ × U 1 ↦
     φ (_ * galoisGf σ _) * (ρ _ * s).trace ℂ _) (H' i) (fun y ↦ ((@B (j y.2))⁻¹ * baseChangeGf y.1,
-    (@A (j y.2))⁻¹)) (C <| q <| j ·.2) (fun x h ↦ fx 1 (by simp [fj]) (baseChangeGf x.1) (.inl ⟨_,
+    (@A (j y.2))⁻¹)) {x | C (q (j x.2))} (fun x h ↦ fx 1 (by simp [fj]) (baseChangeGf x.1) (.inl ⟨_,
     left_ne_zero_of_mul h, by simp [hj]⟩)) (fun x c y g ⟨hk, b⟩ ↦
     congrArg₂ _ (.trans (by simp [← b, ι, hτ, τ]) ((h.1 _ hk _).trans ((hz' c ((@B (j
     x.2))⁻¹ * baseChangeGf x.1)).1 _ (by simp [← hj, (cm c).2]) (.trans (by simp
@@ -205,7 +206,7 @@ lemma exists_isWeakBaseChange_of_matching [Fintype n] {μ} [hμ : IsStep (E := E
     fun u _ ↦ by_cases (by simp +contextual [placesAbove, or_imp, atPlace_baseChangeGf,
     Gf.mem_trivialOn.1 g.2.1, Gf.atPlace_star_eq_one_iff.1]) (g.2.2.2 u)), (Submodule.mem_iInf
     _).2 (End.eigenspace_le_maxGenEigenspace ·.2.2)⟩ (Submodule.finiteDimensional_of_le
-    (e₁.trans_ge fun _ ↦ .imp (·.1) (·.1))))) z₀ {t | ∃ᵉ (k ∈ P) (x ∈ D), R k t.1 x.1 ∧
+    (e₁.trans_ge fun _ ↦ .imp (·.1) (·.1))))) z₀ {t | ∃ k ∈ P, ∃ x ∈ D, R k t.1 x.1 ∧
     R' k t.2 x.2} ⟨_, h₀, _, s₁, r₀ _, u₀ _⟩ (by rintro _ ⟨k, p, x, i, e, d⟩; exact ⟨tr _ _
     (by convert (Q p).mul ((s₂ x i).mul (l Y _ rfl).2.2.2 ..) .. <;> simp [*, star_idem,
     idem_mul_self, Set.preimage, mul_sub, sub_mul]; rfl) _ _ (r₁ _ e) (u₁ _ d),
@@ -240,6 +241,211 @@ lemma exists_isWeakBaseChange_of_matching [Fintype n] {μ} [hμ : IsStep (E := E
 
 open Finset Valued
 
+private lemma iterate_adeleMap_apply {τ : Gal(E'/E)} (hs : u.comap τ = u) (i : ℕ) (x : 𝔸f E') :
+    (adeleMap τ)^[i] x u = (locMap (τ : E' →+* E') hs)^[i] (x u) :=
+  (Function.Semiconj.iterate_right (f := fun x : 𝔸f E' ↦ x u) (adeleMap_apply _ hs) i).eq x
+
+private lemma exists_local_norm_eq
+    (h_unique : ∀ u' : FinPlace E', FinPlace.below E u' = u.below E ↔ u' = u)
+    {μ : (𝔸f E)ˣ →* ℂˣ} [IsStep E' μ] {τ : Gal(E'/E)} (hτ : τ ≠ 1)
+    (hs : u.comap τ = u) (x : LocField (u.below E))
+    (hx : v (locMap (algebraMap E E') rfl x - 1 : LocField u) < 1) :
+    ∃ y : (LocField u)ˣ,
+      v (y.val - 1) < 1 ∧
+      ∏ i ∈ range (Module.finrank E E'), (locMap (τ : E' →+* E') hs ^ i) y =
+        locMap (algebraMap E E') rfl x := by
+  -- The integral adele `a` that is `x - 1` at `u` and `0` elsewhere is fixed by `τ` and reduces to
+  -- `0` at every place, so `τ` is tame at level `a`; then `1 + a` is a norm of some `z ≡ 1`.
+  obtain ⟨C, -, h_tame⟩ := exists_isTameAtLevel_intAdeleMap hτ
+  set ι : LocField (u.below E) →+* LocField u := locMap (algebraMap E E') rfl
+  let a : Ô E' :=
+    ⟨singleAdele u (ι x - 1), by simpa +contextual [mem_Ô, ← and_forall_ne u] using hx.le⟩
+  have ha_red : ∀ o : FinPlace E', reduceAt o a = 0 := by
+    simp +contextual [hx, a, ← and_forall_ne u]
+  -- `a` comes from the adele of `E` that is `x - 1` at `w`, as `u` is the only place above `w`
+  have ha_range : a.val ∈ (finAdeleIncl E E').range := by
+    refine ⟨singleAdele _ (x - 1), ?_⟩
+    simp +contextual [DFunLike.ext_iff, ← and_forall_ne u, a, ι, h_unique, adeleMap_apply]
+  have ha_fixed : intAdeleMap (τ : E' →+* E') a = a :=
+    Subtype.ext (mem_range_finAdeleIncl_iff.mp ha_range τ)
+  have h_unit : IsUnit (1 + a) := by
+    simp [v.map_one_add_of_lt, ← reduceAt_eq_zero, ha_red]
+  obtain ⟨z, hz_one, -, hz⟩ := (h_tame a ha_fixed fun o _ _ ↦
+    ha_red o).exists_norm
+    (.inr isProfiniteRing_intAdeles) h_unit (by simp [ha_fixed]) (by simp)
+  refine ⟨z.map ((evalAt u).domRestrict (Ô E')).toMonoidHom, ?_, ?_⟩
+  · -- `z ≡ 1` modulo `a`, and `a` reduces to `0` at `u`
+    have h_red : reduceAt u a ∣ reduceAt u ((z : Ô E') - 1) := map_dvd (reduceAt u) hz_one
+    rw [ha_red u, zero_dvd_iff, reduceAt_eq_zero] at h_red
+    simpa using h_red
+  · -- read the norm equation `∏ (τ ^ i) z = 1 + a` at `u`
+    simpa [iterate_adeleMap_apply hs, a] using congrArg (fun b : Ô E' ↦ evalAt u (b : 𝔸f E')) hz
+
+include hμ in
+private lemma locMap_pow_finrank_eq_one {τ : Gal(E'/E)} (hs : u.comap τ = u) :
+    locMap (τ : E' →+* E') hs ^ Module.finrank E E' = 1 := by
+  -- Read `adeleMap τ ^ [E' : E] = 1` at `u` on the adele that is `x` at `u` and `0` elsewhere.
+  refine RingHom.ext fun x ↦ ?_
+  simpa [iterate_adeleMap_apply hs] using congrArg
+    (fun φ : 𝔸f E' →+* 𝔸f E' ↦ φ (singleAdele u x) u) (adeleMap_pow_finrank_eq_one (σ := τ))
+
+include hμ in
+private lemma mem_range_locMap_of_locMap_eq_self
+    (h_unique : ∀ u' : FinPlace E', FinPlace.below E u' = u.below E ↔ u' = u) {τ : Gal(E'/E)}
+    (hτ : τ ≠ 1) (hs : u.comap τ = u) {x : LocField u} (hx : locMap (τ : E' →+* E') hs x = x) :
+    x ∈ (locMap (algebraMap E E') rfl : LocField (u.below E) →+* LocField u).range := by
+  -- The adele that is `x` at `u` and `0` elsewhere is fixed by `τ`, as `τ` fixes `u` and moves
+  -- no other place onto `u`. So it comes from a finite adele `y` of `E`, and `x` is the image of
+  -- the component of `y` at `w`.
+  have h_single : adeleMap (τ : E' →+* E') (singleAdele u x) = singleAdele u x := by
+    ext1 o
+    obtain rfl | ho := eq_or_ne o u
+    · simp [hx, hs, adeleMap_apply]
+    · have h_comap_ne : FinPlace.comap (τ : E' →+* E') o ≠ u := by
+        rwa [Ne, ← h_unique, below_comap, h_unique]
+      simp [h_comap_ne, ho, adeleMap_apply]
+  obtain ⟨y, hy⟩ : singleAdele u x ∈ (finAdeleIncl E E').range :=
+    adeleMap_galois_descent hτ h_single
+  exact ⟨y (u.below E), by simp_all [← adeleMap_apply]⟩
+
+include hμ in
+private lemma locMap_localNorm_eq_prod {τ : Gal(E'/E)} (hτ : τ ≠ 1) (hs : u.comap τ = u)
+    (y : (LocField u)ˣ) :
+    locMap (algebraMap E E') rfl (localNorm E u y : LocField (u.below E)) =
+      ∏ i ∈ range (Module.finrank E E'), (locMap (τ : E' →+* E') hs ^ i) (y : LocField u) := by
+  -- The local norm is the component at `w` of the adelic norm of the idele `y` at `u`, and the
+  -- adelic norm is the product of the Galois conjugates, which are the powers of `τ`.
+  have h_unfold : (localNorm E u y : LocField (u.below E)) =
+      adeleNorm E E' (locIdele u y : 𝔸f E') (u.below E) := rfl
+  rw [h_unfold, ← adeleMap_apply, finAdeleIncl_adeleNorm, ← evalAt_apply, map_prod (evalAt u),
+    prod_range, ← (bijective_pow_gal hτ).prod_comp]
+  simp [← adeleMap_gal_pow, iterate_adeleMap_apply hs]
+
+include hμ in
+private lemma cocyclesSplit_comap_proIwahori {τ : Gal(E'/E)} (hτ : τ ≠ 1) (hs : u.comap τ = u)
+    {ρ : Gf E' n' →* GL (Fin (Fintype.card n')) (LocField u)}
+    (hρ_retr : IsLocalRetraction (embedAtSplit hu) ρ (placesAbove E' {u.below E}))
+    (hρ_gal : ∀ δ : Gf E' n', ρ (galoisGf τ δ) = (ρ δ).map (locMap (τ : E' →+* E') hs)) :
+    CocyclesSplit (Module.finrank E E') (idem (placesAbove E' {u.below E})) (proIwahori.comap ρ)
+      (galoisGf τ) := by
+  -- Tameness at level `0` gives an integral adele `c` of trace `1`, so the component of `c` at `u`
+  -- has `σ`-trace `1`, and a cocycle at `u` is a coboundary `t` there
+  -- (`exists_coboundary_proIwahori`). Then `embedAtSplit hu t` splits the cocycle.
+  intro δ hδ h_cocycle
+  set σ : LocField u →+* LocField u := locMap (τ : E' →+* E') hs
+  obtain ⟨C, -, h_tame⟩ := exists_isTameAtLevel_intAdeleMap hτ
+  obtain ⟨-, ⟨c, hc_dvd⟩, -⟩ := h_tame 0 (by simp) (by simp)
+  have hc_sum : ∑ i ∈ range (Module.finrank E E'), (intAdeleMap (τ : E' →+* E') ^ i) c = 1 := by
+    rwa [zero_dvd_iff, sub_eq_zero] at hc_dvd
+  have h_trace : ∑ i ∈ range (Module.finrank E E'), (σ ^ i) (c.val u) = 1 := by
+    simpa [iterate_adeleMap_apply hs] using congrArg (fun b : Ô E' ↦ evalAt u (b : 𝔸f E')) hc_sum
+  have hδ_norm : twistedNorm (.map σ) (Module.finrank E E') (ρ δ) = 1 := by
+    rw [← map_twistedNorm ρ hρ_gal, h_cocycle, map_one]
+  obtain ⟨t, ht, ht_eq⟩ : ∃ t ∈ proIwahori, ρ δ * t.map σ = t :=
+    exists_coboundary_proIwahori (σ := σ) (p := finrank E E') (s := ρ δ) (v_locMap_eq_of_surjective (τ : E' →+* E') hs τ.surjective)
+      (locMap_pow_finrank_eq_one hs) (mem_Ô.mp c.prop u) h_trace hδ hδ_norm
+  obtain ⟨h_supp, h_retract, h_ker⟩ := hρ_retr
+  refine ⟨embedAtSplit hu t, ?_, ?_, ?_⟩
+  · -- `ρ` retracts `embedAtSplit hu`, so the component at `u` is `t ∈ proIwahori`
+    rwa [Subgroup.mem_comap, h_retract]
+  · -- `embedAtSplit hu t` is `1` off the places above `w`
+    rw [← idem_compl, idem_smul_eq_iff_mem_trivialOn]
+    simpa [Gf.trivialOn, Gf.supportedOn, Subgroup.mem_iInf] using h_supp t
+  · -- above `w`, being trivial means lying in the kernel of `ρ`, and `t⁻¹ * ρ δ * σ t = 1`
+    rw [idem_smul_eq_iff_mem_trivialOn, ← h_ker, MonoidHom.mem_ker, map_mul, map_mul, map_inv,
+      hρ_gal, h_retract, mul_assoc, ht_eq, inv_mul_cancel]
+
+private lemma map_evalAt_twistedNorm_one_add_idem_smul {τ : Gal(E'/E)} (hs : u.comap τ = u)
+    (p : ℕ) (y : (𝔸f E')[X]) :
+    (twistedNorm (.map (adeleMap (τ : E' →+* E'))) p (1 + idem {u} • (y - 1))).map (evalAt u) =
+      twistedNorm (.map (locMap (τ : E' →+* E') hs)) p (y.map (evalAt u)) := by
+  -- Both sides are products of conjugates; compare them factor by factor and coefficient by
+  -- coefficient.
+  simp only [twistedNorm_map_eq_prod, Polynomial.map_prod]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  ext k
+  simp [iterate_adeleMap_apply hs]
+
+private lemma isMatchingPairAbove_proIwahori
+    (h_unique : ∀ u' : FinPlace E', FinPlace.below E u' = u.below E ↔ u' = u)
+    (hμ_loc : ∀ x : (LocField (FinPlace.below E u))ˣ, μ (locIdele (u.below E) x) = 1)
+    (hw : (u.below E).IsSplit) {τ : Gal(E'/E)} (hτ : τ ≠ 1) (hs : u.comap τ = u)
+    {ρ : Gf E' n' →* GL (Fin (Fintype.card n')) (LocField u)}
+    {r : Gf E n' →* GL (Fin (Fintype.card n')) (LocField (u.below E))}
+    (hρ_gal : ∀ δ : Gf E' n', ρ (galoisGf τ δ) = (ρ δ).map (locMap (τ : E' →+* E') hs))
+    (hρ_val : ∀ g : Gf E' n', (ρ g).val =
+      reindexAlgEquiv (LocField u) (LocField u) (Fintype.equivFin n') (g.atPlace u).val)
+    (hρ_charpoly :
+      ∀ g : Gf E' n', (ρ g).val.charpoly = (↑↑g : Matrix n' n' (𝔸f E')).charpoly.map (evalAt u))
+    (hρ_baseChange : ∀ x : Gf E n', ρ (baseChangeGf x) = (r x).map (locMap (algebraMap E E') rfl))
+    {t : Fin (Fintype.card n') → (LocField u)ˣ}
+    (ht : StrictMono fun i : Fin (Fintype.card n') ↦ v (t i : LocField u)) :
+    IsMatchingPairAbove (n := n') τ μ {u.below E} (proIwahori.comap ρ)
+      ((iwahoriDoubleCoset (localNorm E u ∘ t)).indicator 1 ∘ r)
+      ((iwahoriDoubleCoset t).indicator 1 ∘ ρ) := by
+  -- At `u`, `τ` acts by an isometry `σ` of order dividing `[E' : E]` whose fixed points come from
+  -- the completion at `w`, and the norm of `t` is `N(t)`. So `proIwahori_doubleCoset_match` gives a
+  -- local polynomial `z`; its lift `1 + idem {u} • (y - 1)` is a root (`isNormRoot_of_one_side`).
+  classical
+  set σ : LocField u →+* LocField u := locMap (τ : E' →+* E') hs
+  set ι : LocField (u.below E) →+* LocField u := locMap (algebraMap E E') rfl
+  have hσ_v (x : LocField u) : v (σ x) = v x := v_locMap_eq_of_surjective (τ : E' →+* E') hs τ.surjective x
+  refine ⟨?_, ?_⟩
+  · -- The indicator of `iwahoriDoubleCoset t` is invariant under twisted conjugation by
+    -- `proIwahori`.
+    simp +contextual [hρ_gal, hσ_v, map_mem_proIwahori_iff_of_isometry,
+      (isBiInvariant_doubleCoset isOpen_proIwahori _)]
+  · rintro _ ⟨g, hg, rfl⟩ -
+    have hNt_mono : StrictMono fun i ↦ v ((localNorm E u ∘ t) i : LocField (u.below E)) := by
+      simpa [StrictMono, ← toNormedField.norm_lt_iff] using ht
+    have h_Nm : (diagGL (localNorm E u ∘ t)).map ι =
+        twistedNorm (.map σ) (Module.finrank E E') (diagGL t) :=
+      Units.ext (by simp [ι, σ, locMap_localNorm_eq_prod hτ hs])
+    -- At `u`, the element `g` comes from the double coset of `N(t)` or is a norm from that of `t`.
+    have hg_mem : ρ g ∈ .map ι '' iwahoriDoubleCoset (localNorm E u ∘ t) ∪
+        twistedNorm (.map σ) (Module.finrank E E') '' iwahoriDoubleCoset t := by
+      rcases hg with ⟨x, hx, rfl⟩ | ⟨δ, hδ, rfl⟩
+      · exact Or.inl ⟨r x, Set.mem_of_indicator_ne_zero hx, (hρ_baseChange x).symm⟩
+      · exact Or.inr ⟨ρ δ, Set.mem_of_indicator_ne_zero hδ, (map_twistedNorm ρ hρ_gal (finrank E E') δ).symm⟩
+    -- So there is a polynomial `z` over `LocField u` of norm `X` modulo the characteristic
+    -- polynomial of `ρ g`, such that `γ ↦ z(γ)` matches the two double cosets.
+    obtain ⟨z, hz_dvd, hz_match⟩ :=
+      proIwahori_doubleCoset_match (σ := σ) (ι := ι) (p := finrank E E') (t := t)
+        (s := localNorm E u ∘ t) hσ_v (locMap_pow_finrank_eq_one hs) hμ.out.pos (by fun_prop)
+        (fun x hx ↦ mem_range_locMap_of_locMap_eq_self h_unique hτ hs hx)
+        (isEquiv_comap_locMap (algebraMap E E') rfl) (exists_local_norm_eq h_unique hτ hs) ht
+        hNt_mono h_Nm ((↑↑g : Matrix n' n' (𝔸f E')).charpoly.map (evalAt u))
+        ⟨ρ g, hg_mem, hρ_charpoly g⟩
+    -- Lift `z` to an adelic `y`; `1 + idem {u} • (y - 1)` is `y` at `u` and `1` elsewhere.
+    obtain ⟨y, rfl⟩ := map_surjective (evalAt u) (fun x ↦ ⟨singleAdele u x, by simp⟩) z
+    have h_dvd : (↑↑g : Matrix n' n' (𝔸f E')).charpoly.map (evalAt u) ∣
+        (twistedNorm (.map (adeleMap τ)) (Module.finrank E E') (1 + idem {u} • (y - 1))).map
+          (evalAt u) - X := by
+      rwa [map_evalAt_twistedNorm_one_add_idem_smul hs]
+    have hz_off : ∀ u' : FinPlace E', u'.below E ∉ ({u.below E} : Set (FinPlace E)) →
+        (1 + idem {u} • (y - 1)).map (evalAt u') = 1 := by simp_all
+    -- A root at `u` alone is a root above `w` and its conjugate (`h_root`), and the unitary `a`
+    -- that it attaches to `γ` has component `y(γ)` at `u` (`h_comp`).
+    obtain ⟨h_root, h_comp⟩ :=
+      hμ.isNormRoot_of_one_side (n := n') (T := {u.below E}) rfl (by simpa using hμ_loc)
+        (by simpa using hw) hz_off (by simpa [h_unique] using h_dvd)
+    refine ⟨1 + idem {u} • (y - 1), h_root, fun γ a hγ ha ↦ ?_⟩
+    have ha_u : (ρ a).val = aeval (ρ γ).val (y.map (evalAt u)) := by
+      rw [hρ_val a, hρ_val γ, aeval_algHom_apply, h_comp γ a ha u rfl]
+      simp
+    have hγ_u : (ρ γ).val.charpoly = (↑↑g : Matrix n' n' (𝔸f E')).charpoly.map (evalAt u) := by
+      rw [hρ_charpoly, hγ]
+    have h_norm_u (b : Gf E' n') (hb : twistedNorm (galoisGf τ) (Module.finrank E E') b = γ) :
+        twistedNorm (.map σ) (Module.finrank E E') (ρ b) = ρ γ := by
+      rw [← map_twistedNorm ρ hρ_gal, hb]
+    refine ⟨fun x hx hNm ↦ ?_, fun δ hδ_norm hδ_ne ↦ ?_⟩
+    · -- (a): `x` is in the double coset of `N(t)` at `w` iff `a` is in that of `t` at `u`
+      exact if_congr
+        ((hz_match (ρ γ) (ρ a) hγ_u ha_u).1 (r x) (by rw [← hx, hρ_baseChange]) (h_norm_u a hNm)) rfl rfl
+    · -- (b): a point `δ` of the double coset of `t` of norm `γ` lies in `a * proIwahori`
+      simpa using (hz_match (ρ γ) (ρ a) hγ_u ha_u).2 (ρ δ) (Set.mem_of_indicator_ne_zero hδ_ne)
+        (h_norm_u δ hδ_norm)
+
 /-- For a step (E'/E, μ), u split, the only place above a split w, and μ_w trivial: the
 indicators of the pro-p Iwahori double cosets of N(t) at w and t at u are matching local
 data (`IsLocalMatching`), paired for t strictly dominant. -/
@@ -248,51 +454,59 @@ lemma isLocalMatching_proIwahori (h : ∀ u', .below E u' = u.below E ↔ u' = u
   (embedAtSplit hu) proIwahori proIwahori {t : dominantTorus | StrictMono (v <| t.1
   · |>.1)} (fun t ↦ (iwahoriDoubleCoset (localNorm E u ∘ t)).indicator 1) fun t ↦
   (iwahoriDoubleCoset t.1).indicator 1 := by
-  let ε := Fintype.equivFin n'
-  obtain ⟨Q, τ, hτ⟩ := isLocalRetraction_atSplit n' h hu hw, hμ.exists_gal_ne_one
-  obtain ⟨hs, C, -, T⟩ := (h _).1 (below_comap τ u), exists_isTameAtLevel_intAdeleMap hτ
-  obtain ⟨⟨c, _, hc⟩, hv, l⟩ := (T 0 (by simp) (by simp)).2.1,
-    v_locMap_eq_of_surjective _ hs τ.surjective,
-    (@Function.Semiconj.iterate_right (𝔸f E') _ (· u) _ _ (adeleMap_apply _ hs) · |>.eq)
-  have hσ x := by simpa using
-    (l ..).symm.trans congr($adeleMap_pow_finrank_eq_one (singleAdele u x) u)
-  set ρ := (reindexGL ε).toMonoidHom.comp (Gf.atPlace u); have tw δ : ρ _ = (ρ δ).map (locMap _
-    hs) := congr(reindexGL ε $(atPlace_galoisGf ..)); have tn := (map_twistedNorm _
-    tw · · |>.symm); have cp g : (ρ g).1.charpoly = _ := (charpoly_reindex ..).trans
-    (charpoly_map ..); refine have R := (by simp_all [IsLocalRetraction, ρ, ε, IsBiInvariant,
-      isBiInvariant_doubleCoset, isOpen_proIwahori, map_mem_proIwahori_iff_of_isometry]); ⟨τ, hτ,
-      (reindexGL ε).toMonoidHom.comp (Gf.atPlace _), ρ, R, SetLike.ext fun _ ↦
-      .symm (map_mem_proIwahori_iff_of_isEquiv (isEquiv_comap_locMap _ _)).symm,
-      isOpen_proIwahori.preimage (.comp (.units_map _ (by simp; fun_prop)) (by fun_prop)), _,
-      ⟨le_rfl, fun _ h ↦ by simpa [Q, mem_intGL, reindex_equiv ε.symm, ρ] using h.1⟩, fun δ s e ↦
-      (exists_coboundary_proIwahori hv (RingHom.ext hσ) (mem_Ô.1 c.2 _)
-      (by simpa [l] using congr(evalAt u ($hc + 1))) s (by simp_all)).imp' (embedAtSplit hu)
-      (by clear * - R tw; simp_all [← idem_compl, ↓idem_smul_eq_iff_mem_trivialOn,
-      IsLocalRetraction, ← R.2.2.1.2.2, mul_assoc]),
-      fun t ht ↦ ⟨by simp_all, fun | _, ⟨g, c, rfl⟩, _ => ((map_surjective (evalAt u) (⟨singleAdele
-      u ·, by simp⟩)).exists.1 (proIwahori_doubleCoset_match hv (RingHom.ext hσ) hμ.out.pos
-      (by fun_prop) (fun x e ↦ (adeleMap_galois_descent hτ (x := singleAdele u x)
-      (by ext1 o; obtain rfl | _ := em (o = u) <;> simp [*, ← (h _).ne, adeleMap_apply])).imp' (· _)
-      (by simp_all [← adeleMap_apply])) (isEquiv_comap_locMap _ rfl) (fun x b ↦ let n' : Ô E' :=
-        ⟨singleAdele u _, by simpa +contextual [mem_Ô, ← and_forall_ne u] using b.le⟩
-      have hm : ∀ o, reduceAt o n' = 0 := by simp +contextual [b, n', ← and_forall_ne u]
-      have t := T n' (Subtype.ext (mem_range_finAdeleIncl_iff.1 ⟨singleAdele _ (x - 1), by
-        simp +contextual [DFunLike.ext_iff, ← and_forall_ne u, n', h, adeleMap_apply]⟩ τ))
-        (by tauto)
-      (t.exists_norm (.inr isProfiniteRing_intAdeles) (x := 1 + n') (by simp [v.map_one_add_of_lt,
-        ← reduceAt_eq_zero, hm]) (by simp [t.1]) (by simp)).elim fun z ⟨d, _, hb⟩ ↦ ⟨z.map
-        ((evalAt u).domRestrict _).1, by simpa [hm, -map_sub] using map_dvd (reduceAt u) d, by
-        simpa [l, n'] using congr(evalAt u $hb)⟩) ht
-      (by simp_all [StrictMono, ← toNormedField.norm_lt_iff]) ?_ _ ⟨ρ g, c.imp (fun ⟨_, a, b⟩ ↦ ⟨_,
-      Set.mem_of_indicator_ne_zero a, b ▸ rfl⟩) (.imp' ρ (by simp_all)), cp g⟩)).elim fun y ⟨Z, B⟩ ↦
-      ⟨1 + idem {u} • (y - 1), (hμ.isNormRoot_of_one_side rfl (by simpa) (by simpa) (by simp_all)
-      (by simp [h, twistedNorm_map_eq_prod,
-      Polynomial.map_prod] at Z ⊢; convert Z; ext; simp [l])).imp_right fun H γ a b c ↦ (B _ (ρ a)
-      (b ▸ cp _) (.trans (congrArg (reindexAlgEquiv (LocField u) _ ε) (by simp [H _ a c]))
-      (aeval_algHom_apply (reindexAlgEquiv (LocField u) _ ε) ..).symm)).imp
-      (fun B g i k ↦ by exact if_congr (B _ (i ▸ rfl) (by simp [*])) rfl rfl) (by simp_all)⟩⟩⟩
-  ext1; simp; intro; erw [← adeleMap_apply, finAdeleIncl_adeleNorm, map_prod (evalAt _), prod_range,
-    ← (bijective_pow_gal hτ).prod_comp]; simp [← adeleMap_gal_pow, l]
+  classical
+  -- Everything is read at `u`, where some `τ ≠ 1` acts by an isometry of order dividing `[E' : E]`
+  -- whose fixed points come from the completion at `w`. The local results
+  -- `cocyclesSplit_comap_proIwahori` and `isMatchingPairAbove_proIwahori` then give the splitting
+  -- of cocycles and the matching of the two double cosets.
+  let ε : n' ≃ Fin (Fintype.card n') := Fintype.equivFin n'
+  -- `ρ` and `r` are the components at `u` and at `w`, renumbered; they retract the embeddings.
+  set ρ : Gf E' n' →* GL (Fin (Fintype.card n')) (LocField u) :=
+    (reindexGL ε).toMonoidHom.comp (Gf.atPlace u)
+  set r : Gf E n' →* GL (Fin (Fintype.card n')) (LocField (u.below E)) :=
+    (reindexGL ε).toMonoidHom.comp (Gf.atPlace (u.below E))
+  obtain ⟨h_retr_w, h_retr_u, h_level⟩ := isLocalRetraction_atSplit n' h hu hw
+  have hρ_retr : IsLocalRetraction (embedAtSplit hu) ρ (placesAbove E' {u.below E}) := by
+    simp_all [IsLocalRetraction, ρ, ε]
+  have hr_retr : IsLocalRetraction (embedAtSplit hw) r {u.below E} := by
+    simp_all [IsLocalRetraction, r, ε]
+  obtain ⟨τ, hτ⟩ := hμ.exists_gal_ne_one (E := E) (E' := E')
+  have hs : u.comap τ = u := (h _).mp (below_comap τ u)
+  -- `ρ` carries `galoisGf τ` to the entrywise action of `τ` at `u`, and a base change to `r`
+  -- followed by the inclusion of the completion at `w`.
+  have hρ_gal (δ : Gf E' n') : ρ (galoisGf τ δ) = (ρ δ).map (locMap (τ : E' →+* E') hs) :=
+    congrArg (reindexGL ε) (atPlace_galoisGf τ δ hs)
+  have hρ_charpoly (g : Gf E' n') :
+      (ρ g).val.charpoly = (↑↑g : Matrix n' n' (𝔸f E')).charpoly.map (evalAt u) :=
+    (charpoly_reindex ε (g.atPlace u).val).trans (charpoly_map _ (evalAt u))
+  have hρ_baseChange (x : Gf E n') :
+      ρ (baseChangeGf x) = (r x).map (locMap (algebraMap E E') rfl) := rfl
+  have h_stable (k : Gf E' n') : ρ (galoisGf τ k) ∈ proIwahori ↔ ρ k ∈ proIwahori := by
+    rw [hρ_gal]
+    exact map_mem_proIwahori_iff_of_isometry (v_locMap_eq_of_surjective _ hs τ.surjective)
+  -- The component at `u` of the base change of `g` is the component at `w`, mapped into the
+  -- completion at `u`.
+  have h_baseChange :
+      (Subgroup.comap ρ proIwahori).comap baseChangeGf = Subgroup.comap r proIwahori := by
+    ext g
+    simp only [Subgroup.mem_comap, hρ_baseChange]
+    exact map_mem_proIwahori_iff_of_isEquiv (isEquiv_comap_locMap (algebraMap E E') rfl)
+  -- `ρ` is continuous, as renumbering the entries of a matrix is, and `proIwahori` is open
+  have h_open : (Subgroup.comap ρ proIwahori).IsOpen := by
+    have h_reindex : Continuous fun M : Matrix n' n' (LocField u) ↦ M.submatrix ε.symm ε.symm := by
+      fun_prop
+    exact isOpen_proIwahori.preimage (.comp (.units_map _ h_reindex) (by fun_prop))
+  have h_le_level : Subgroup.comap ρ proIwahori ≤ localLevel n' (placesAbove E' {u.below E}) := by
+    rintro g ⟨hg_int, -⟩
+    simpa [h_level, mem_intGL, reindex_equiv ε.symm, ρ] using hg_int
+  -- Both indicators are bi-invariant, as double cosets of the open group `proIwahori`.
+  exact ⟨τ, hτ, r, ρ, ⟨fun t ↦ ⟨isBiInvariant_doubleCoset isOpen_proIwahori _,
+      isBiInvariant_doubleCoset isOpen_proIwahori _⟩, hr_retr, hρ_retr, Set.finite_singleton _,
+      h_stable⟩,
+    h_baseChange, h_open, Subgroup.comap ρ proIwahori, ⟨le_rfl, h_le_level⟩,
+    cocyclesSplit_comap_proIwahori hu hτ hs hρ_retr hρ_gal, fun t ht ↦
+      isMatchingPairAbove_proIwahori h hD hw hτ hs hρ_gal (fun _ ↦ rfl) hρ_charpoly
+        hρ_baseChange ht⟩
 
 attribute [-simp] MonoidHom.coe_comp exists_const mem_levelSpace
 

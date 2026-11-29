@@ -63,7 +63,11 @@ lemma isLocalMatching_shintani {S : GalSemidirect (ResField w) _ n → ℂ} (c :
     (h u).2 rfl, IsArithFrobAt.exists_of_isInvariant (𝓞 E) Gal(E'/E) u.1
   have hφ := (o ▸ hμ.out).ne_one ∘ orderOf_eq_one_iff.2
   replace hσ (x : 𝓞 E') : φ x = ↑(σ • x) := .symm (by
-    simpa [φ, card_ResField, ← Nat.card_eq_fintype_card] using! hσ x)
+    have hq' : Nat.card (𝓞 E ⧸ Ideal.under (𝓞 E) u.asIdeal) = (u.below E).q :=
+      (Ideal.absNorm_eq_natCard (u.below E).1).symm
+    have hx := hσ x
+    rw [hq'] at hx
+    simpa [φ, card_ResField, ← Nat.card_eq_fintype_card] using hx)
   have := by simpa [hσ, AlgEquiv.ext_iff, (algebraMap_ResField_surjective u).forall] using hφ
   obtain ⟨⟨m, -, l, -, m₁⟩, hs, R⟩ := exists_baseChange_level (n := n) (σ := σ) (by bound)
     isOpen_Kf, (h _).1 (below_comap σ u), isLocalRetraction_atSplit n h hu hw

@@ -25,6 +25,7 @@ include hη
 
 /-- Let A be flat and proper over S with reduced closed fibres, with maps e_i: V → A(ℂ) dense in
 reduced fibres over dense points. If addition, zero and an O-action on V extend to morphisms
+set_option maxHeartbeats 16000000 in
 of A, then A is an abelian scheme with O-action. -/
 lemma exists_isAbelianScheme {O A} [CommRing O] {e : ∀ i, V → (Over.mk (η i) ⟶ A)} (he : ∀ i,
   IsSeparatingFamily fun v ↦
@@ -95,35 +96,67 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
   obtain ⟨s₂, ⟨a, hA, h₁⟩, b, -, h₂⟩ := s₁.prod hη s₁.1 (he ·.1), D.exists_padding
   choose σ hσ hσ' using (s₀.exists_map_of_coords (hW := hc ·) hN (hx · _) (hl · _))
   -- Riemann's relation has regular coefficients where suitable theta constants are units
-  have H (a : Fin (D.r - 3) → 𝓞 E) (c : 𝓞 E) (h : star c * c + 3 + ∑ l, star (a l) * a l = D.r)
-    (ψ := fun c : _ × _ ↦ ite (c.1 = 1) (fst ..) (ite (c.2 = 1) (snd ..) (toUnit _ ≫ σ 0))) (b := by
-    simp +zetaDelta [← comp_left, -lift_left, hσ, hl, hA]) :=
-    let P b := paddingTuple (cond b a 1) (cond b c 0)
-    have q b :
-      IsRiemannTuple (P b) D := by cases b <;> simp [IsRiemannTuple, P, D.three_le_r, ← h] <;> ring
-    (exists_isLinearSystem (fun b a ↦
-      ((x a.1.1).thetaProduct (doubledCoeffs (P b) (P !b)) · a.1.2 a.2)) s₂ (.pi fun l ↦ hn.pull
-    (ψ (doubledCoeffs (P false) (P true) l)).1) (forall_imp (fun _ ↦ .pi) b) fun b μ s ↦
-    let y := ∑ l, star (P b l).1 • μ (.inr l) - ∑ l, star (P (!b) (.inr l)).1 • μ (.inl (.inr l))
-    (cv _ y).elim fun o a ↦ let ν := Sum.elim (cond · (y - o) o) (μ ∘ .inl ∘ .inr)
-      ⟨_, by exact ⟨⟨a 0 _ (by simp), a 0 _ (by simp)⟩, ⟨⟩⟩, fun q ↦ Sum.elim (μ ∘ .inr - (·.1 • q)
-        ∘ P b) (ν + (·.1 • q) ∘ P !b), _, ((((hc 0).mul (hc 0)).1 (o, y - o) (μ (.inl (.inl true)),
-    μ (.inl (.inl false)))).1.mul (isRegularOn_ofSection ((hT.map (toSpecΓ R ≫
-        π.appTop).hom).unit⁻¹.1 * ↑(D.rTorsion.relIndex D.T).sqrt))).pull (A ⊗ A).hom, fun ⟨⟨i, u⟩,
-        v⟩ U ↦ by simp [ofSection_eq, hx .., by simpa [hx ..] using U, P, ν, ↓Over.w, mul_assoc,
-        ← by simpa [P, ν, mul_assoc] using (x i).riemann_relation (w := u) (q b) rfl (q !b) (μ :=
-        μ ∘ .inr) (μ' := ν) (by simp [ν, y, P]) v, mul_left_comm ((x i).thetaCoord o 0)⁻¹]⟩).elim
-      fun _ H ↦ (s₂.exists_map_of_coords H.1 (isProjEmbedding_pi _ (fun _ ↦ hN) (Pi.hom_ext _ _))
-      H.2.1 fun z ↦ .pi (t := (Pi.lift fun k ↦ e _ _).1) fun k ↦ by
-      simpa [← comp_left] using hl _ _).imp fun _ k ↦ And.intro (k.1 ⟨⟨·, ·⟩, ·⟩) (k.2 ▸ H.2.2)
+  let K := Bool ⊕ Bool ⊕ Fin (D.r - 3)
+  let I := K ⊕ K
+  let P (a : Fin (D.r - 3) → 𝓞 E) (d : 𝓞 E) (b : Bool) : K → 𝓞 E × 𝓞 E :=
+    paddingTuple (cond b a 1) (cond b d 0)
+  let coeffs (a : Fin (D.r - 3) → 𝓞 E) (d : 𝓞 E) (b : Bool) : I → 𝓞 E × 𝓞 E :=
+    doubledCoeffs (P a d b) (P a d !b)
+  let comb (i : κ) (k : 𝓞 E × 𝓞 E) (u v : V) := (x i).intAction k.1 v + (x i).intAction k.2 u
+  have H (a : Fin (D.r - 3) → 𝓞 E) (d : 𝓞 E)
+      (h : star d * d + 3 + ∑ l, star (a l) * a l = D.r)
+      (ψ : 𝓞 E × 𝓞 E → (A ⊗ A ⟶ A) := fun k ↦
+        if k.1 = 1 then fst A A else if k.2 = 1 then snd A A else toUnit _ ≫ σ 0)
+      (hψ : ∀ (z : (κ × V) × V) (l : I),
+        (N.pull (ψ (coeffs a d false l)).left).IsHomogCoords (lift (e z.1.1 z.2) (e z.1.1 z.1.2)).left
+          (fun k ↦ (x z.1.1).thetaCoord k (comb z.1.1 (coeffs a d false l) z.1.2 z.2)) := by
+        simp +zetaDelta [← comp_left, -lift_left, hσ, hl, hA]) :
+      ∃ G : A ⊗ A ⟶ ∏ᶜ fun _ : I ↦ A,
+        (∀ (i : κ) (u v : V), lift (e i v) (e i u) ≫ G =
+          Pi.lift fun l ↦ e i (comb i (coeffs a d true l) u v)) ∧
+        ((pi fun l : I ↦ N.pull (Pi.π (fun _ : I ↦ A) l).left).pull G.left).picClass =
+          (pi fun l : I ↦ N.pull (ψ (coeffs a d false l)).left).picClass := by
+    let w (b : Bool) (z : (κ × V) × V) (μ : I → D.T) : ℂ :=
+      (x z.1.1).thetaProduct (coeffs a d b) μ z.1.2 z.2
+    let pt (z : (κ × V) × V) := lift (e z.1.1 z.2) (e z.1.1 z.1.2)
+    have q (b : Bool) : IsRiemannTuple (P a d b) D := by
+      cases b <;> simp [IsRiemannTuple, K, P, D.three_le_r, ← h] <;> ring
+    have localCoeff (b : Bool) (μ : I → D.T) (s : (A ⊗ A).left) :
+        ∃ U, s ∈ U ∧ ∃ ν : D.T → I → D.T, ∃ r, IsRegularOn r U ∧
+          ∀ z, LandsIn (pt z).left U → r _ (pt z).left * ∑ q, w (!b) z (ν q) = w b z μ := by
+      let y := ∑ l, star (P a d b l).1 • μ (.inr l) - ∑ l, star (P a d (!b) (.inr l)).1 • μ (.inl (.inr l))
+      obtain ⟨o, ho⟩ := cv ((A ⊗ A).hom s) y
+      let ν := Sum.elim (fun k ↦ cond k (y - o) o) (μ ∘ .inl ∘ .inr)
+      let τ : Γ(S, ⊤) := (hT.map (toSpecΓ R ≫ π.appTop).hom).unit⁻¹.1 *
+        ↑(D.rTorsion.relIndex D.T).sqrt
+      let M := (c 0).mul (c 0)
+      let U := M.opens (o, y - o) ⊓ ⊤
+      have hs : (A ⊗ A).hom s ∈ U := ⟨⟨ho 0 _ (by simp), ho 0 _ (by simp)⟩, ⟨⟩⟩
+      refine ⟨(A ⊗ A).hom ⁻¹ᵁ U, hs, fun q ↦ Sum.elim (μ ∘ .inr - (·.1 • q) ∘ P a d b)
+        (ν + (·.1 • q) ∘ P a d !b), _, ((((hc 0).mul (hc 0)).1 (o, y - o) (μ (.inl (.inl true)),
+        μ (.inl (.inl false)))).1.mul (isRegularOn_ofSection τ)).pull (A ⊗ A).hom, ?_⟩
+      rintro ⟨⟨i, u⟩, v⟩ hU
+      simp [w, τ, M, U, K, I, pt, coeffs, ofSection_eq, hx .., by simpa [pt, M, U, hx ..] using hU, P, ν, ↓Over.w, mul_assoc,
+        ← by simpa [K, P, ν, mul_assoc] using (x i).riemann_relation (w := u) (q b) rfl (q !b) (μ :=
+          μ ∘ .inr) (μ' := ν) (by simp [ν, y, K, P]) v, mul_left_comm ((x i).thetaCoord o 0)⁻¹]
+    let M := pi fun l : I ↦ N.pull (ψ (coeffs a d false l)).left
+    obtain ⟨L, hL, hLθ, hLM⟩ : ∃ L : LineBundle (A ⊗ A).left (I → D.T),
+        L.IsLinearSystem ∧ (∀ z, L.IsHomogCoords (pt z).left (w true z)) ∧ L.picClass = M.picClass :=
+      exists_isLinearSystem (Q := D.T) (M := M) w s₂ (.pi fun l ↦ hn.pull _) (fun z ↦ .pi (hψ z)) localCoeff
+    let p (z : (κ × V) × V) : Over.mk (η z.1.1) ⟶ ∏ᶜ fun _ : I ↦ A :=
+      Pi.lift fun l ↦ e z.1.1 (comb z.1.1 (coeffs a d true l) z.1.2 z.2)
+    obtain ⟨G, hG, hGL⟩ := s₂.exists_map_of_coords (p := p) hL
+      (isProjEmbedding_pi (Pi.π (fun _ : I ↦ A)) (fun _ ↦ hN) (Pi.hom_ext _ _)) hLθ
+      (fun z ↦ .pi (t := (p z).left) fun l ↦ by simpa [p, ← comp_left] using hl z.1.1 _)
+    exact ⟨G, fun i u v ↦ hG ((i, u), v), (congrArg LineBundle.picClass hGL).trans hLM⟩
   obtain ⟨g, hg, -⟩ := H a (-1) (by simp [← h₁])
   let μ k := g ≫ Pi.π _ (.inr (.inr k))
   choose f q using (Submodule.mem_span (x := ·) |>.1 (hA.ge ⟨⟩) (AddSubgroup.ofSub {d | ∃ f, ∀ i a,
     e i a ≫ f = e i ((x i).intAction d a)} ⟨1, 𝟙 _, by simp⟩ fun _ ⟨f, h⟩ _ ⟨k, l⟩ ↦ ⟨lift k f ≫ μ
-    (.inl true), by simp [*, μ, ← assoc, neg_add_eq_sub, sub_eq_add_neg]⟩).toIntSubmodule
-    fun | _, ⟨l, rfl⟩ => ⟨lift (𝟙 A) (𝟙 A) ≫ μ (.inr l), by simp [μ, hg, ← assoc]⟩)
-  obtain ⟨_, _, e, rfl, hA⟩ := exists_isAbelianScheme j hη he s₁ red
-    q (μ (.inl false)) (σ 0) (by simp [μ, hg, ← assoc]) (by simp [hσ])
+    (.inl true), by simp [*, μ, comb, coeffs, P, ← assoc, neg_add_eq_sub, sub_eq_add_neg]⟩).toIntSubmodule
+    fun | _, ⟨l, rfl⟩ => ⟨lift (𝟙 A) (𝟙 A) ≫ μ (.inr l), by simp [μ, hg, comb, coeffs, P, ← assoc]⟩)
+  obtain ⟨hAb, modA, e, rfl, hA⟩ := exists_isAbelianScheme j hη he s₁ red
+    q (μ (.inl false)) (σ 0) (by simp [μ, hg, comb, coeffs, P, ← assoc]) (by simp [hσ])
   let ψ (c : 𝓞 E × 𝓞 E) := c.1 • fst A A + c.2 • snd A A
   have G i l h := by simpa using (OverMorphism.ext (hN.eq_of_isHomogCoords (by simp)
     (funext ((x i).thetaCoord_mem_thetaSpace · |>.2 l h 0) ▸ hl i _)
@@ -131,14 +164,21 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
   have w : D.HasClassLaws N.picClass := by
     simp_rw [PEL.HasClassLaws, Pic.ParallelogramLaw, ← forall_and]
     intro T y z
-    have w {c a} h (y z : T ⟶ A) := (H a c h ψ).elim fun g k ↦ by
-      simpa -implicitDefEqProofs [ψ, fun l ↦ (s₂.hom_ext (by simp [*, ← assoc]) : g ≫ Pi.π _ l =
-        ψ (doubledCoeffs (paddingTuple a c) (paddingTuple 1 0)
-        l)), -lift_left, ← pull_comp, ← comp_left] using (congr($(k.2).pull (lift y z).1))
+    have w {c : 𝓞 E} {a : Fin (D.r - 3) → 𝓞 E} (h : star c * c + 3 + ∑ l, star (a l) * a l = D.r)
+        (y z : T ⟶ A) :
+        (∑ l : I, (N.pull (lift y z ≫ ψ (coeffs a c true l)).left).picClass) =
+          ∑ l : I, (N.pull (lift y z ≫ ψ (coeffs a c false l)).left).picClass := by
+      obtain ⟨g, kg, hclass⟩ := H a c h ψ
+      have hg (l : I) : g ≫ Pi.π _ l = ψ (coeffs a c true l) := by
+        apply s₂.hom_ext
+        rintro ⟨⟨i, u⟩, v⟩
+        rw [← assoc, kg i u v, Pi.lift_comp_π]
+        simp [ψ, comb, hA]
+      simpa [-lift_left, ← pull_comp, ← comp_left, hg] using congrArg (Pic.pull (lift y z).left) hclass
     have := congr(($(w h₁ z 0) - $(@w (-1) a (by simp [← h₁]) z y), $(w h₂ y 0) - $(w h₂ y z),
       $(w h₂ z 0) - $(@w (-star D.β) b (by simp [← h₂, mul_comm]) z z),
       $(w h₁ y 0) - $(w h₁ y (star D.β • z))))
-    simp [Pic.pairing, Pic.atPoint, sub_smul,
+    simp [I, K, coeffs, P, ψ, -lift_left, Pic.pairing, Pic.atPoint, sub_smul,
       D.star_beta] at this ⊢; clear * - this; grind [sub_eq_add_neg]
   have hp i := isGroupBaseChange_counit (A := A) (η i)
   let L i : (.mk (η i) ⟶ A) →ₗ[𝓞 E] _ := ((hp i).pointEquiv (T := 𝟙_ _)).symm.1
@@ -154,7 +194,7 @@ theorem exists_thetaFamily_of_points {E} [Field E] [CMBase E] {D : PEL E} {R} {�
               simp [hσ, hA, PeriodMap.torsionLift, intAction, ← toRealVectors_smul, ← map_add,
                 ← map_sub]; exact G i _ ⟨_, by simp, rfl⟩)
   refine ⟨{
-    A := A, N := N, class_laws := w, relative_dim := dim, embeds := hN, η := ς
+    A := A, isAbelianScheme := hAb, moduleObj := modA, N := N, class_laws := w, relative_dim := dim, embeds := hN, η := ς
     theta_law t T _ _ q h := by
       as_aux_lemma =>
         have L i l k := by simpa [thetaShift_apply, ← eq_inv_mul_iff_mul_eq₀,

@@ -63,8 +63,10 @@ under right translation. -/
 @[simp] lemma Kernel.integrand_mem_smoothInvariants Φ (φ : AlgForm n κ e) h : (fun g ↦
   k.jetMatrix (k.ω (g, h) Φ) (φ.1 g)) ∈ smoothInvariants stdRatPoints :=
   ⟨fun _ ⟨γ, e⟩ g ↦ by simpa [← e, φ.2.2 _] using k.3 γ 1 (k.ω (g, h) Φ) _,
-  (_ ⊓ comap (.inl ..) (rightStab (k.ω · Φ))).isOpen_mono (fun _ ↦ by
-  simp_all [-map_mul]) (.and φ.2.1 ((k.4 Φ).preimage (.prodMk_left 1)))⟩
+  by
+    have hφ : IsOpen (↑(rightStab φ.1) : Set (Gf E n)) := φ.2.1
+    exact (rightStab φ.1 ⊓ comap (.inl ..) (rightStab (k.ω · Φ))).isOpen_mono (fun _ ↦ by
+      simp_all [-map_mul]) (hφ.inter ((k.4 Φ).preimage (.prodMk_left 1)))⟩
 
 variable [IsLevel K]
 
@@ -115,7 +117,7 @@ lemma realPairWeil_schurCoeffPoly {ea} x y (A : WeylIndex n' κ → ℂ) (ξ : W
     conjWeylRep, weylRep, -map_inv, mul_smul, coe_map_conj_inv_eq_transpose,
     Units.smul_def, -val_map_apply, _root_.zpow_add, -det_transpose,
     -map_smul, h, dotProduct_mulVec, ← by simpa [schurDetExp, l] using schur_mul_right h (R := ℂ)]
-  simp [vecMul_smul, field, ← submatrix_id_id (_ * _), submatrix, mul_apply, mul_sum, mul_comm]
+  simp [vecMul_smul, field, ← submatrix_id_id (_ * _), submatrix, Matrix.mul_apply, mul_sum, mul_comm]
 
 seal Finset.univ Finset.sum Finset.prod in
 /-- Let κ satisfy `IsLiftWeight`. For f in 𝒮(Hom(I_n, I_n′)), the matrix of jets of the scaled
@@ -158,7 +160,7 @@ lemma integral_algFormCoeff_blockEmb {κ e κ₀ e₀ s} (V : Space E ι'' s) [i
   have ⟨B, hB, hI⟩ := exists_intertwining_mean volume (conjWeylMatrix κ₀ e₀)
     ((conjWeylMatrix κ e).comp (.comp (.fst ..)
     (j.comp (.prod (.inl ..) 1)))) (t.smulRight c).toMatrix' (by simp [weylRep]; fun_prop)
-  peel hA B fun g hg ↦ ⟨_, by simp [← Matrix.ext_iff, ← G.mat_fst, j, G.blockEmb,
+  gconvert hA B fun g hg ↦ ⟨_, by simp [← Matrix.ext_iff, ← G.mat_fst, j, G.blockEmb,
     PolyRep.blockScalar, reindex_equiv σ]; simp, (hB fun w ↦ ⟨(g
     w).map (starRingEnd _), by simpa [U] using! congr($(hg w)ᵀᴴ)⟩).trans (by simp; congr; bound)⟩
   introv h0 hΦ H

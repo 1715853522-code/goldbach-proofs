@@ -1,4 +1,4 @@
-import ResearchSupport.GRHSource.Lib.General.NumberTheory.PlaceEmbedding
+import ResearchSupport.GRHSource.Lib.Adelic.Adeles.CoprimeValuation
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 

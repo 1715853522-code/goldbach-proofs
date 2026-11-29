@@ -171,10 +171,25 @@ lemma elliptic_of_integral_ne_zero [Nonempty n]
   have D := (integral_prod_symm _ ((((O.const_mul ‖numberedRoots (Φ w) γ.1.1.charpoly i‖.log).add
     h₁).sub h₂).sub h₂)).trans (.trans (congrArg _ (funext fun p ↦ .trans (by
     simp [c, geometricTerm, g, division_def, mul_assoc]; grind) (identDistrib_orbitMeasure_mul_right
+    (hF := by
+      have hM : Measurable (fun x : G E s ↦ (x, (p.2, p.2⁻¹ * ((c x).1 / p.1)))) := by fun_prop
+      have hD : Measurable (fun q : G E s × GInf E s × GInf E s ↦
+        ((↑(H (q.1.1 * (q.2.1 * q.2.2)) - H q.1.1) *
+            (e q.2.1 * (e q.2.2 * e (q.2.2⁻¹ * (q.2.1⁻¹ * (c q.1).1))) * V.geometricTerm 1 Ω γ q.1)) -
+          (↑(H (q.1.1 * q.2.1) - H q.1.1) *
+            (e q.2.1 * (e q.2.2 * e (q.2.2⁻¹ * (q.2.1⁻¹ * (c q.1).1))) * V.geometricTerm 1 Ω γ q.1))) -
+        (↑(H (q.1.1 * q.2.1) - H q.1.1) *
+          (e q.2.1 * (e q.2.2 * e (q.2.2⁻¹ * (q.2.1⁻¹ * (c q.1).1))) * V.geometricTerm 1 Ω γ q.1))) := by
+        fun_prop
+      exact hD.comp hM)
     (p.1, 1) fun ⟨_, _, h, rfl⟩ y ↦ have h := Commute.map (h _ rfl) V.ratEmbed; by simp [c,
       ↓Pi.sub_apply, geometricTerm, Subgroup.smul_def, mul_assoc, h.left_comm,
       hH (hQ congr(($h.symm.1 w).1.1))]).integral_eq)) (integral_skew_product (fun x ↦
-    (S.comp ((measurePreserving_div_left _ (c x).1).prod (.id _))).map_eq) ((h₂.sub h₁).sub h₁)).2)
+    (S.comp ((measurePreserving_div_left _ (c x).1).prod (.id _))).map_eq) ((h₂.sub h₁).sub h₁)
+    (t := by
+      change Measurable (fun q : G E s × GInf E s × GInf E s ↦
+        (q.2.2, q.2.2⁻¹ * ((c q.1).1 / q.2.1)))
+      fun_prop)).2)
   simp (disch := fun_prop) only [m, ← integral_prod, integral_sub', integral_add',
     integral_const_mul, P h₂ (.prod (.id _) S), P h₁ (.id _), P O (.id _)] at D
   simp [c, v, geometricTerm, he.convolution_self, ← mul_assoc _ (e (_ * _))] at D hγ

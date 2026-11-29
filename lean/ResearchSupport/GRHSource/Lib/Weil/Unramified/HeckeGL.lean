@@ -32,7 +32,7 @@ variable {n w π j g i g' m} {ϖ : (LocField w)ˣ} {z : Matrix m n (LocField w)}
   (U : Submodule (ResField w) (n → ResField w)) (hg : g ∈ basicDoubleCoset n w j)
 
 lemma isOpen_localCongruence {m} : (localCongruence n w m).IsOpen := isOpen_congruenceGL
-  (isOpen_integer _) ((ext fun _ ↦ lt_mul_exp_iff_le (by simp)).subst (isOpen_v_lt ..))
+  (isOpen_integer _) ((Set.ext fun _ ↦ lt_mul_exp_iff_le (by simp)).subst (isOpen_v_lt ..))
 
 lemma mem_localCongruence_zero : g ∈ localCongruence n w 0 ↔ ∃ h, reduceGL ⟨g, h⟩ = 1 :=
   exists_prop.symm.trans (by
@@ -52,10 +52,17 @@ lemma eventually_localCongruence_subset {s} : s ∈ nhds 1 → ∀ᶠ m in .atTo
 lemma pow_pow_mem_localCongruence {q : ℕ} (hq : ↑q ∈ w.1) (h : g ∈ localCongruence n w 0) k :
     g ^ q ^ k ∈ localCongruence n w k := k.rec (by simpa) fun k ih ↦ ⟨pow_mem h.1 _, by
   erw [pow_mul, ← mul_geom_sum]
-  use v_matrix_mul_le (d := exp (-1)) ih.2
-    (by simpa using! (v.leSubmodule _).matrix.add_mem (sum_mem (t := range q) fun _ _ ↦
-    (pow_mem (pow_mem h _) _).2) (y := q) (by erw [diagonal_mem_matrix_iff] <;> simp_all
-    [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]))⟩
+  apply v_matrix_mul_le (d := exp (-1)) ih.2
+  have hpower (a : ℕ) := (pow_mem (pow_mem h (q ^ k)) a).2
+  have hsum := sum_mem (S := (v.leSubmodule (exp (-1))).matrix) (t := range q) fun i _ ↦ hpower i
+  have hscalar : diagonal (fun _ : n ↦ (q : LocField w)) ∈ (v.leSubmodule (exp (-1))).matrix := by
+    erw [diagonal_mem_matrix_iff] <;> simp_all
+      [← lt_mul_exp_iff_le, ← w.intValuation_lt_one_iff_mem, ← v_algebraMap_eq_intValuation]
+  change (∑ i ∈ range q, (((g : Matrix n n (LocField w)) ^ q ^ k) ^ i - 1)) ∈ _ at hsum
+  have hcombined := (v.leSubmodule _).matrix.add_mem hsum hscalar
+  rw [Finset.sum_sub_distrib] at hcombined
+  intro i j
+  exact (by simpa [Matrix.diagonal_natCast] using hcombined : (∑ x ∈ range q, ((g : Matrix n n (LocField w)) ^ q ^ k) ^ x) ∈ (v.leSubmodule (exp (-1))).matrix) i j⟩
 
 /-- The map from E_w to the residue field at w that reduces integral elements and sends all
 others to 0. -/
@@ -72,9 +79,20 @@ lemma residueOrZero_coe y : residueOrZero y.1 = residue (LocInt w) y := dite_eq_
 
 set_option synthInstance.maxHeartbeats 200000 in
 lemma map_residueOrZero_mul {y : Matrix n n (LocField w)} (hz : ∀ i j, v (z i j) ≤ 1) (hy : ∀ i j,
-  v (y i j) ≤ 1) : (z * y).map residueOrZero = z.map residueOrZero * y.map residueOrZero :=
-  ext (by simpa [mul_apply, residueOrZero, *] using residueOrZero_coe (w := w) <| ∑ k,
-  ⟨_, hz · k⟩ * ⟨_, hy k ·⟩)
+  v (y i j) ≤ 1) : (z * y).map residueOrZero = z.map residueOrZero * y.map residueOrZero := by
+  ext i j
+  let liftZ (k : n) : LocInt w := ⟨z i k, hz i k⟩
+  let liftY (k : n) : LocInt w := ⟨y k j, hy k j⟩
+  have hsum : ((∑ k, liftZ k * liftY k : LocInt w) : LocField w) = (z * y) i j := by
+    rw [Matrix.mul_apply]
+    exact map_sum (LocInt w).subtype (fun k ↦ liftZ k * liftY k) _
+  change residueOrZero ((z * y) i j) = _
+  rw [← hsum, residueOrZero_coe, Matrix.mul_apply, map_sum]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [map_mul]
+  change residue _ (liftZ k) * residue _ (liftY k) = residueOrZero (z i k) * residueOrZero (y k j)
+  rw [← residueOrZero_coe (liftZ k), ← residueOrZero_coe (liftY k)]
 
 lemma card_sub_rank {k} [Field k] (x : Matrix m n k) : Fintype.card n - x.rank = finrank k
   x.mulVecLin.ker := by grind [finrank_pi, rank, x.mulVecLin.finrank_range_add_finrank_ker]
@@ -94,7 +112,7 @@ lemma diagGL_mem_basicDoubleCoset (h : v ϖ.1 =
   exp (-1)) s : let d := diagGL (if · ∈ s then ϖ else 1)
   d ∈ basicDoubleCoset n w #s ∧ finrank (ResField w)
     (residueKer d.1) = #s := by simp +decide [basicDoubleCoset, -coe_units_inv, ← map_inv,
-  diagonal_apply, apply_ite, ↓← card_sub_rank, *, ite_apply, rank_diagonal, ← card_compl]
+  diagonal_apply, apply_ite, ↓← card_sub_rank, *, ite_apply, rank_diagonal, Finset.univ_inter, ← card_compl]
 
 include hg
 
@@ -118,6 +136,7 @@ lemma mul_inv_mem_Kw_iff (hg' : g' ∈ basicDoubleCoset n w i) : g * g'⁻¹ ∈
   residueKer g'.1 := by erw [mem_intGL, (v_mul_inv_le_one_iff hg').and
   (v_mul_inv_le_one_iff hg)]; simp_all [basicDoubleCoset, ge_antisymm_iff]
 
+set_option maxHeartbeats 2000000 in
 lemma exists_residueKer_mul_eq (h : finrank (ResField w) (residueKer g.1) =
   finrank (ResField w) U) : ∃ k ∈ basicDoubleCoset n w j, residueKer k.1 = U ∧
   k⁻¹ * g ∈ Kw .. := have ⟨e, he⟩ := U.exists_linearEquiv_restrict_eq (.ofFinrankEq U _ h.symm)
@@ -126,7 +145,7 @@ lemma exists_residueKer_mul_eq (h : finrank (ResField w) (residueKer g.1) =
   ⟨_, mul_mul_mem_basicDoubleCoset hg (one_mem _) m, by erw [residueKer, one_mul,
     map_residueOrZero_mul hg.1 m.isIntMatrix, mulVecLin_mul, congr(mulVecLin $(ext
     (residueOrZero_coe ⟨l · ·, _⟩))).trans congr($hl), U.eq_of_le_of_finrank_eq
-    (by simp [← he ⟨·, ·⟩]) (h ▸ (e.ofSubmodule' _).finrank_eq.symm)]; rfl, by simpa⟩
+    (by intro x hx; change e x ∈ residueKer g.1; rw [← he ⟨x, hx⟩]; exact Subtype.property _) (h ▸ (e.ofSubmodule' _).finrank_eq.symm)]; rfl, by simpa⟩
 
 /-- For a subspace U of k_w^n, a chosen element of the double coset of diag(ϖ 1_j, 1), j = dim
 U, whose reduction modulo w has kernel U. -/

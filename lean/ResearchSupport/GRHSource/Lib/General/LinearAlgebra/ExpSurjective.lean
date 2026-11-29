@@ -167,7 +167,9 @@ noncomputable abbrev diagTorusK t :=
   (⟨diagTorus ε t, mem_maxCompactU.2 (diagonal_mem_blockDiagAlg _)⟩ : maxCompactU ε)
 
 @[fun_prop] lemma continuous_diagTorus : Continuous (diagTorus ε) :=
-  continuous_U_iff_matrix.2 (by fun_prop)
+  continuous_U_iff_matrix.2 (by
+    change Continuous (fun t : n → Circle ↦ diagonal (fun i ↦ (t i : ℂ)))
+    fun_prop)
 
 instance : IsProbabilityMeasure (haarK ε) := ⟨haarMeasure_self⟩
 
@@ -231,10 +233,32 @@ lemma exists_expU_eq_maxCompactU {n} [Fintype n] {ε : n → _} (k : maxCompactU
   ∃ X, expU X = k.1 ∧ ↑X ∈ blockDiagAlg ε := have u := U_one_mem_unitaryGroup ⟨_, k.2⟩; have m :=
       (mem_maxCompactU.1 k.2 _ rfl).symm
     have c := Commute.cfc m ((isStarNormal_of_mem_unitary u).commute_star_left m) (arg · * I)
-    ⟨⟨_, by simp [unitaryLie, ← star_eq_conjTranspose, ← cfc_star, cfc_neg, c.eq]⟩, by
-      ext; rw [val_expU_coe, ← CFC.complex_exp_eq_normedSpace_exp,
+    have hn := isStarNormal_of_mem_unitary u
+    have skew : star (cfc (arg · * I) (↑↑↑k : Matrix n n ℂ)) =
+        -cfc (arg · * I) (↑↑↑k : Matrix n n ℂ) := by
+      rw [← cfc_star, ← cfc_neg]
+      congr 1
+      funext z
+      simp
+    have normal : IsStarNormal (cfc (arg · * I) (↑↑↑k : Matrix n n ℂ)) := by
+      constructor
+      rw [skew]
+      exact (Commute.refl _).neg_left
+    ⟨⟨cfc (arg · * I) (↑↑↑k : Matrix n n ℂ), by
+      change (cfc (arg · * I) (↑↑↑k : Matrix n n ℂ))ᴴ * signMatrix ε +
+        signMatrix ε * cfc (arg · * I) (↑↑↑k : Matrix n n ℂ) = 0
+      rw [← star_eq_conjTranspose, skew, neg_mul, c.eq, neg_add_cancel]⟩, by
+      apply Subtype.ext
+      apply Units.ext
+      rw [val_expU_coe]
+      change NormedSpace.exp (cfc (arg · * I) (↑↑↑k : Matrix n n ℂ)) = ↑↑↑k
+      rw [← CFC.complex_exp_eq_normedSpace_exp normal,
         ← cfc_comp' (hf := (finite_spectrum _).continuousOn _) _, cfc_congr, cfc_id ..]
-      exact (congr($(Circle.exp_arg ⟨·, subset_circle_of_unitary u ·⟩))), forall_eq.2 c.symm⟩
+      exact (congr($(Circle.exp_arg ⟨·, subset_circle_of_unitary u ·⟩))), by
+      exact mem_blockDiagAlg_iff_commute.2 c.symm⟩
 
 lemma exists_eq_expU_mul_expU {n} [Fintype n] {ε : n → _} (g : USign ε) :
-    ∃ X Y, g = expU X * expU Y := (exists_polar g).elim (by grind [exists_expU_eq_maxCompactU ·])
+    ∃ X Y, g = expU X * expU Y := by
+  obtain ⟨k, z, _, hg, Y, rfl⟩ := exists_polar g
+  obtain ⟨X, hX, _⟩ := exists_expU_eq_maxCompactU k
+  exact ⟨X, Y, hg.trans (congrArg (· * expU Y) hX.symm)⟩

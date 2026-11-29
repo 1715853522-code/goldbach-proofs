@@ -90,6 +90,7 @@ structure SieveSystem (u : C → U) (ι : U → C) (n : ℕ) (J : ℕ → _ → 
   off_diagonal i p q : i < n → let ξ := ι (p i) - ι (q i)
               IsUnit ξ → ‖J (i + 1) p q‖ ≤ β ξ * (Λ (i + 1) p * Λ (i + 1) q)
 
+set_option maxHeartbeats 1000000 in
 /-- Finitely many systems on ℂ for `unitOrOne` and `wave`, sharing ι' and the head bounds Λ',
 and a system on C of the same length give a system on ℂ^τ × C: forms, characters and bounds
 are multiplied, u and ι taken factorwise. -/
@@ -103,7 +104,7 @@ lemma SieveSystem.pi (K : SieveSystem u ι n J ψ En Λ β) [SFinite (@volume C 
   choose A B C using (H · |>.step)
   choose a b c using K.step
   use .mul_prod (.fintype_prod (by tauto)) (a _ _ _ _ ‹_›), ?_, fun _ _ ↦ .trans ?_
-    (norm_mul_le_of_le (by grw [← C, ← norm_prod] <;> tauto) (by tauto)) <;> simp +contextual [*,
+    (norm_mul_le_of_le (by grw [← C, ← norm_prod] <;> tauto) (c _ _ _ _ ‹_› ‹_›)) <;> simp +contextual [*,
     -integral_const_mul, ← B, ← b, ← integral_fintype_prod_eq_prod, ← integral_prod_mul] <;> tauto
   next t e => exact univ.induction (by simp [K.3, e]) (fun v _ _ ↦ by
     simpa [mul_assoc, *] using! ((H v).3 _ (t.1 v) (by simp [e])).hadamard)
@@ -146,8 +147,12 @@ def finHeadWeight {A} [SemilocalField A] K i (p : ℕ → Aˣ) := ∏ l ∈ .ran
   let D := ∏ a ∈ .range (l + 1), (p a).1; if D ∈ SemilocalField.O then √(genIndex D) ^ K else 0
 
 lemma isUnimodular_latMiddleGram [StarRing A] 𝔰 {N : A} (h : N ∈ R ∧ star N = N) : IsUnimodular R
-  (latMiddleGram 𝔰 N) := by use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single
-  (inl 𝔰.k₀) N), ?_, ?_⟩ <;> aesop (add simp [latMiddleGram, mul_apply, diagonal, mem_intGL])
+  (latMiddleGram 𝔰 N) := by
+  use ?_, ⟨latMiddleGram 𝔰 N, latMiddleGram 𝔰 0 + diagonal (Pi.single
+  (inl 𝔰.k₀) N), ?_, ?_⟩ <;> aesop (add simp [latMiddleGram, mul_apply, diagonal, mem_intGL, Function.swap, Matrix.fromBlocks_multiply]) <;>
+    ext i j <;> cases i <;> cases j <;>
+    rw [Matrix.mul_apply] <;>
+    simp [Fintype.sum_sum_type, Function.swap, Matrix.one_apply, eq_comm] <;> (try split_ifs) <;> simp_all <;> grind
 
 lemma frameImage_one_mulVec : @frameImage A 𝔰 1 *ᵥ i' = init i' ⊕ᵥ ((0 ⊕ᵥ fun _ ↦ i' 𝔰.top) ⊕ᵥ 0) :=
   funext (by simp [init, mulVec_eq_sum, sum_univ_castSucc])

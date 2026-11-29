@@ -25,10 +25,23 @@ lemma integral_conj_weightMinors_mul_dsCoeff {n} [Fintype n] {ε l h} (hg : @Has
   obtain ⟨o, ho, N, hN, hz⟩ : ∃ o, _ ∧ ∃ N : ℕ, N = o ⬝ᵥ (ν - l.lowestKType) ∧
     (N = 0 ↔ ν = l.lowestKType) := hz.elim (⟨-l, by simp [·]⟩) (not_forall₂.1 · |>.imp fun o h ↦
     ⟨h.1, _, Int.toNat_of_nonneg (by lia), by aesop⟩)
-  have oj : o.Injective | i => by have := ho i; grind [HasGap]
-  obtain ⟨⟨T, D⟩, c, _, rfl, ca, _⟩ := (by grind [IsKDominant, mt (ho _ _), HasGap, Pi.neg_apply,
-    paramAddRho] : (Unit → IsKDominant ε o ν) ∧ IsKDominant 1 (-o) (-paramAddRho l)),
-    exists_analytic_path (.inl rfl) b (by simp)
+  have oj : o.Injective := by
+    intro i j he
+    apply hg.1
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact (ho j i hlt).ne he.symm
+    · exact (ho i j hgt).ne he
+  have order_at i j (hoij : o i < o j) : l j < l i := by
+    rcases lt_trichotomy (l j) (l i) with hlt | he | hgt
+    · exact hlt
+    · obtain rfl := hg.1 he
+      exact (lt_irrefl _ hoij).elim
+    · exact ((ho j i hgt).not_gt hoij).elim
+  let T : Unit → IsKDominant ε o ν := fun _ i j he hij ↦ hν i j he (neg_lt_neg (order_at i j hij))
+  have D : IsKDominant 1 (-o) (-paramAddRho l) := fun i j _ hij ↦
+    neg_le_neg (hg.paramAddRho_lt_iff.2 (order_at j i (neg_lt_neg_iff.mp hij))).le
+  obtain ⟨c, _, rfl, ca, _⟩ := exists_analytic_path (.inl rfl) b (by simp)
   let S y (k : maxCompactU ε) := k.1.1.1ᴴ * y * k
   obtain ⟨I, p, Z⟩ := neg_injective.comp oj, l.analyticAt_dsCoeff,
     isCompact_univ.eventually_forall_mem (x₀ := 1) (fun y k ↦ S ((blockDiagPart ε x)⁻¹ * x) k * y)
@@ -42,7 +55,7 @@ lemma integral_conj_weightMinors_mul_dsCoeff {n} [Fintype n] {ε l h} (hg : @Has
     PosDef.one.isAccretive.setOf_mem_nhds (eventually_exists_torus_entire_factor I D
     Z))).filter_mono (by simp [*, S, ← maxCompactU.coe_inv])))
     fun t h ↦ ?_)) <;> try fun_prop (disch := simp)
-  choose U W A C tC _ _ P _ e using by simpa [S, -Subtype.forall] using h
+  choose U W A C tC _ hA0 P hC e using by simpa [S, -Subtype.forall] using h
   let G (j k : maxCompactU ε) y := weightMinors l.lowestKType (blockDiagPart ε x * j) * conj
     (weightMinors l.lowestKType k) / weightMinors (-paramAddRho l) (S ((blockDiagPart ε x)⁻¹ *
     x) j * y); have : Continuous (fun j k ↦ weightMinors ν (k * j⁻¹).1 * G j k
@@ -64,6 +77,11 @@ lemma integral_conj_weightMinors_mul_dsCoeff {n} [Fintype n] {ε l h} (hg : @Has
     simp at this; rw [mul_assoc, ← (A k s).mul_assoc, ← e] at this
     simp [G, S, mul_assoc, conj_weightMinors, dotProduct, diagChar, hN, ← _root_.zpow_mul,
       ← zpow_sum_of_ne_zero,
-      mul_sub, zpow_sub₀, ← s.coe_inv_eq_conj, ← zpow_natCast s.1] at *; simp [*]; field_simp; simp
+      mul_sub, zpow_sub₀, ← s.coe_inv_eq_conj, ← zpow_natCast s.1] at this ⊢; simp [*]; field_simp; simp
   simp_intro s r; fun_prop (disch := simp [*, S, -det_mul, IsAccretive.det_ne_zero])
-  simp [zero_pow_eq]; grind
+  by_cases hνeq : ν = l.lowestKType
+  · have hN0 := hz.mpr hνeq
+    subst ν
+    simp [hN0, G, S, hA0, ← hC, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
+  · have hNne : N ≠ 0 := mt hz.mp hνeq
+    simp [hNne, hνeq]

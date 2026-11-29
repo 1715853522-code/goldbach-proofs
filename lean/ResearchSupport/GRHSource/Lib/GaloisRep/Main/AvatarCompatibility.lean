@@ -51,20 +51,41 @@ lemma sphericalCompat_of_split {ℓ E a D} [ThePrime ℓ] [PadicIso ℓ] [Field 
   let χ : K.1 →* _ := ϑ.comp (.mk' (⟨_, ·.2.1.1⟩) (by simp [Subtype.ext_iff]))
   obtain ⟨⟨s, t, N, H, y, m⟩, O, L, _, _⟩ := isApproximatingMonoid_of_mem_closure (S :=
     {F | ∃ r Q μ M g w q k J, _}) (fun h ↦ F (by simpa [padicModel, ← map_mul, ← Pi.zero_def] using
-    congr((weylRep _ κ.2 (padicComponents g) *ᵥ ($h ⟨g, ·⟩)) i))) (padicModel_mem_uniformClosure _
-    ⟨by aesop, K.2⟩ (.mono (isOpen_localCongruence.preimage_of_continuous.mem_nhds (by simp))
-    fun _ ↦ c _) {v | ¬_} ⟨_, hf⟩ (fun d h ↦ by simpa [V, χ, o.atPlace_eq_one, o'.atPlace_eq_one, *]
-    using d.2.1.2) fun μ _ g j q M N ↦ Submodule.mapsTo_span (f := (padicModel ..).domRestrict _)
-    (fun g i ↦ forall_eq'.1 fun F w ↦ i.2.rec fun P e ↦ (exists_rep_of_cuspidal_type ha g.2
-    e (S.mem_insert_self v) l ty (fun j ↦ congr($(i.1 ⟨_, by simpa [K] using! j.2.1⟩).1).trans (by
-    simp [χ])) ((h x (inf_le_of_right_le (by simp [V, LE.le, ← range_atSplit n₂.star_ne]))).rec (by
-    clear * - B C; grind)) hθ (fun d h _ a _ b e ↦ q _ n d h a b (by simp [Finsupp.weight_eq_sum,
-    Finsupp.degree_eq_sum, mul_sub, mul_add, ← sum_mul, ← cast_sum] at *; grind only))
-    (List.mem_map_of_mem <| mem_range.2 ·.2) u (by simp +contextual [*])).rec (⟨·, P, μ, M, g, w, e,
-    N, j, ·⟩)) (have := (stdSpace ..).finite_formTranslation_levelSpace μ K.2 χ
-    (fun _ o ⟨k, a, b⟩ ↦ by simp at b; simp [χ, *, o ⟨k, by simpa [b] using h₂ ⟨a, mem_trivialOn.2
-      b.2⟩, a⟩]) |> fun J ↦ le_span_isSphericalOff (levelSpace _ _ χ) J (fun _ _ a b _ _ h ↦
-      heckeSplit_mem_levelSpace _ _ (levelSpace_le_sphericalAt a b (J h)) inf_le_right h) g)),
+    congr((weylRep _ κ.2 (padicComponents g) *ᵥ ($h ⟨g, ·⟩)) i))) (padicModel_mem_uniformClosure _ (θ := χ)
+    ⟨by aesop, K.2⟩ (eventuallyEq_of_mem
+      (((isOpen_localCongruence (n := Fin a) (w := v) (m := 1)).preimage_of_continuous
+        ((continuous_atPlace v).comp continuous_subtype_val)).mem_nhds (by simp))
+      fun _ hx ↦ c _ hx) {σ | ¬InducesPlacePair u σ} ⟨_, hf⟩
+      (fun d h ↦ by simpa [V, χ, o.atPlace_eq_one, o'.atPlace_eq_one, *] using d.2.1.2)
+    fun μ _ g j q M N ↦ by
+      have hKkf : (K.1 : Subgroup (Gf E (Fin a))) ≤ Kf E (Fin a) := inf_le_right
+      have le_sph : levelSpace ((stdSpace E (Fin a)).formTranslation μ) K.1 χ ≤
+          levelSpace ((stdSpace E (Fin a)).formTranslation μ)
+            (Kf E (Fin a) ⊓ trivialOn (Fin a) ↑(insert v S)) := by
+        rintro f hf ⟨k, hk_f, hk_t⟩
+        obtain ⟨k_v, k_S⟩ : atPlace v k = 1 ∧ ∀ w ∈ S, atPlace w k = 1 := by
+          simpa using mem_trivialOn.1 hk_t
+        have hkS : k ∈ Kf E (Fin a) ⊓ trivialOn (Fin a) ↑S :=
+          And.intro hk_f (mem_trivialOn.2 k_S)
+        have k_mem : k ∈ (K.1 : Subgroup (Gf E (Fin a))) := by
+          refine Subgroup.mem_inf.mpr (And.intro (Subgroup.mem_inf.mpr (And.intro ?_ ?_)) hk_f)
+          · simp [k_v]
+          · simpa [k_v] using h₂ hkS
+        simpa [show χ ⟨k, k_mem⟩ = 1 by simp [χ, k_v, c]] using hf ⟨k, k_mem⟩
+      have : Module.Finite ℂ (levelSpace ((stdSpace E (Fin a)).formTranslation μ) K.1 χ) :=
+        (stdSpace E (Fin a)).finite_formTranslation_levelSpace μ K.2 χ
+      have hmem := le_span_isSphericalOff (S := insert v S) _ le_sph
+        (fun y hy y_off star_off j f hf ↦ heckeSplit_mem_levelSpace hy j
+          (levelSpace_le_sphericalAt y_off star_off (le_sph hf)) hKkf hf) g
+      refine Submodule.mapsTo_span (f := (padicModel κ μ M).domRestrict _) ?_ hmem
+      rintro g i
+      exact forall_eq'.1 fun F w ↦ i.2.rec fun P e ↦ (exists_rep_of_cuspidal_type ha g.2
+        e (S.mem_insert_self v) l ty (fun j ↦ congr($(i.1 ⟨_, by simpa [K] using! j.2.1⟩).1).trans (by
+        simp [χ])) ((h x (inf_le_of_right_le (by simp [V, LE.le, ← range_atSplit n₂.star_ne]))).rec (by
+        clear * - B C; grind)) hθ (fun d h _ a _ b e ↦ q _ n d h a b (by simp [Finsupp.weight_eq_sum,
+        Finsupp.degree_eq_sum, mul_sub, mul_add, ← sum_mul, ← cast_sum] at *; grind only))
+        (List.mem_map_of_mem <| mem_range.2 ·.2) u (by simp +contextual [*])).rec (⟨·, P, μ, M, g, w, e,
+        N, j, ·⟩)),
     eventually_mostFrobenii (.and (eventually_notMem_star_notMem ℓ
     (insert v S)) he.2) fun y ↦ And.imp_right (· y.prime_q), exists_padic_field_of_form_values hf
   choose r Q μ M g w q k J hr hU hw using (y · |>.2)
@@ -84,7 +105,7 @@ lemma sphericalCompat_of_split {ℓ E a D} [ThePrime ℓ] [PadicIso ℓ] [Field 
     ((-1) ^ (a - i) / (a - i)!) * newtonPoly (a - i) 1) (⟨_, hT <| FrobeniusDatum.frob · ^ ·⟩)).add
     (H.2.comp fun z ↦ d z.w (P z.w) i)) η k).exists.rec fun ε h ↦ .mono (.and (.all (hU ⟨ε,
     ·⟩)) O) fun z ⟨p, o, n, e⟩ ↦ forall_eq.2 fun i ↦ (le_or_gt i a).rec (fun l ↦ by
-    simpa [l, o, c, m, n, e, ← by simpa using (ext_iff.1 <| p ·), sub_eq_add_neg, eval_newtonPoly,
+    simpa [l, o, c, m, n, e, ← by simpa using fun i n ↦ congr_arg (fun P : (PadicAlgCl ℓ)[X] ↦ P.coeff n) (p i), sub_eq_add_neg, eval_newtonPoly,
       trace_pow_eq_sum_roots, charpoly_monic, coeff_eq_esymm_roots_of_splits, IsAlgClosed.splits,
       ← mul_assoc] using (h i (by simpa) z).le) (fun _ ↦ by
     simp [*, k.le, coeff_eq_zero_of_natDegree_lt,
@@ -176,10 +197,13 @@ lemma avatarCompatAt_of_stablyUnram {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E} [Fie
       by simpa [← adeleNorm_locIdele] using! T.2.2 _ ⟨⟩ p⟩)
     simp; refine (dense_of_mostFrobenii (eventually_mostFrobenii
       (eventually_notMem_star_notMem ℓ {u}) fun y l ↦ (y.isPlaceOver.exists_localArtin_eq
-      y.isFrob 1).elim fun z e ↦ ?_)).induction (fun _ ↦ id) (by apply isClosed_eq <;> fun_prop)
+      y.isFrob 1).elim fun z e ↦ ?_)).induction (fun _ ↦ id) ?_
     erw [AlgHeckeChar.avatar_localArtin _ y.isPlaceOver (.inl l.2.2) e.2, θ.1.1.comp_apply,
       adeleNorm_locIdele, θ.avatar_localArtin y.isPlaceOver.isPlaceOver_below _
       ((y.isPlaceOver.localArtin_adeleNorm j).1 e.2)]; simp [l]
+    apply isClosed_eq
+    · exact Units.continuous_val.comp (AlgHeckeChar.continuous_avatar θ.baseChange)
+    · exact Units.continuous_val.comp ((AlgHeckeChar.continuous_avatar θ).comp c.continuous)
   have : CMType E := {}
   let ⟨v, o⟩ := (((Northcott.finite_le (h := FinPlace.q) (2 ^ Module.finrank ℚ E)).insert w).insert
     (star w)).exists_notMem

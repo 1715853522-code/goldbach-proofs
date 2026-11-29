@@ -17,14 +17,32 @@ open Fint in /-- If `x ↦ x ^ i` is `F`-linear on an algebraically closed exten
 with `q` elements, then `i` is a power of `q`: the fixed points of
 `x ^ (q i)` form an `F`-space. -/
 
-lemma mem_powers_card_of_isLinearMap_pow F {i} [Field F] [Finite F] [Algebra F k]
-    (h : IsLinearMap F (· ^ i : k → k)) : i ∈ Submonoid.powers (.card F) :=
-  have s := galois_poly_separable _ (Fintype.card F * i) (ringChar.dvd (by simp))
-  have e := ((card_rootSet_eq_natDegree s (splits _)).trans (X_pow_card_sub_X_natDegree_eq F
-    ((Nat.two_le_iff _).2 (by simpa [one_lt_card.ne'] using h.map_zero)))).symm.trans
-    (@card_eq_pow_finrank F ((h.mk' ∘ₗ frobeniusAlgHom F k).fixedSubmodule.copy (rootSet _ k) (by
-    simp [Set.ext_iff, mem_rootSet, s.ne_zero, ← pow_mul])) _ _ _ _ (_))
-  ⟨_, by simpa using (mul_pow_sub_one (fun _ ↦ by simp_all [one_lt_card.ne']) _).trans e.symm⟩
+lemma mem_powers_card_of_isLinearMap_pow (F : Type*) {i : ℕ} [Field F] [Finite F] [Algebra F k]
+    (h_lin : IsLinearMap F fun a : k ↦ a ^ i) :
+    i ∈ Submonoid.powers (Nat.card F) := by
+  -- Let `q = card F`. The fixed points of the `F`-linear map `x ↦ x ^ (q * i)` are the `q * i`
+  -- roots of a separable polynomial, and a finite `F`-space has a power of `q` elements.
+  let P : F[X] := X ^ (Fintype.card F * i) - X
+  have h_sep : P.Separable := galois_poly_separable _ _ (ringChar.dvd (by simp))
+  -- `x ↦ x ^ i` sends `0` to `0`, so `i ≠ 0`, and `card F > 1`.
+  have h_ne : Fintype.card F * i ≠ 0 ∧ Fintype.card F * i ≠ 1 := by
+    simpa [one_lt_card.ne'] using h_lin.map_zero
+  have h_two : 2 ≤ Fintype.card F * i := (Nat.two_le_iff _).mpr h_ne
+  let Φ : k →ₗ[F] k := h_lin.mk' _ ∘ₗ frobeniusAlgHom F k
+  -- the fixed points of `Φ` are the roots of `P`
+  have h_roots : rootSet P k = (Φ.fixedSubmodule : Set k) := by
+    simp [Φ, P, Set.ext_iff, mem_rootSet, h_sep.ne_zero, sub_eq_zero, ← pow_mul]
+  let V : Submodule F k := Φ.fixedSubmodule.copy (rootSet P k) h_roots
+  let V_fintype : Fintype V := rootSetFintype _ k
+  have h_card : Fintype.card F * i = Fintype.card F ^ finrank F V := calc
+    _ = P.natDegree := (Polynomial.natDegree_X_pow_sub_X (R := F) h_two).symm
+    _ = Fintype.card V := (card_rootSet_eq_natDegree h_sep (splits _)).symm
+    _ = _ := card_eq_pow_finrank
+  -- The exponent is not `0`, so one factor `q` cancels.
+  have h_pos : finrank F V ≠ 0 := fun h_zero ↦ by simp [h_card, h_zero] at h_two
+  have h_pow : Fintype.card F * Fintype.card F ^ (finrank F V - 1) = Fintype.card F * i :=
+    (mul_pow_sub_one h_pos _).trans h_card.symm
+  exact ⟨finrank F V - 1, by simpa using h_pow⟩
 
 attribute [local simp ←] torsionBySet_eq_torsionBySet_span
 
@@ -84,8 +102,13 @@ lemma finrank_le_of_placeTorsion (hw : D.IsGoodAt (ker x.baseHom)) {V : Valuatio
   let := Quotient.field (ker x.baseHom)
   algebraize [x.baseHom.kerLift]
   have lt {i} (h : τ ^ Nat.card F ^ i ≠ 0) : i < card D.Index - finrank F (placeTorsion x k) := by
-    erw [lt_tsub_iff_right, ← pow_lt_pow_iff_right₀ (@Finite.one_lt_card F _ _), pow_add, ←
-      natCard_eq_pow_finrank, ← card_torsionBySet_adelicTorsion h0, ← ν.ker.card_mul_index]
+    have hF : (ker x.baseHom).absNorm = Nat.card F := by
+      rw [Ideal.absNorm_apply, Submodule.cardQuot_apply]
+    have hCount : Nat.card (torsionBySet (NumberField.RingOfIntegers E) (_root_.AdelicTorsion E D.Index)
+        (ker x.baseHom)) = Nat.card F ^ Fintype.card D.Index := by
+      simpa only [hF] using card_torsionBySet_adelicTorsion (n := D.Index) h0
+    erw [lt_tsub_iff_right, ← pow_lt_pow_iff_right₀ (@Finite.one_lt_card F _ _), pow_add,
+      ← natCard_eq_pow_finrank, ← hCount, ← ν.ker.card_mul_index]
     simpa [AddSubgroup.index_ker, ν.range_eq_top.2 (hτ k · (.id ..) |>.rec (by simp +contextual
       [placeTorsionMap, Nat.card_ne_zero]))] using h ∘ (pow_eq_zero_of_le · hN)
   have := @lt 0 (hδ ∘ by simp +contextual)

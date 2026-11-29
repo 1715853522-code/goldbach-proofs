@@ -25,7 +25,7 @@ open Set Complex ComplexConjugate EisensteinSeries FractionalIdeal IsAppellHumbe
   ModularForm ModularFormClass Module NeZero NumberField PeriodPair Submodule UpperHalfPlane
   nonZeroDivisors Module.Basis
 
-open scoped Real
+open scoped Real MatrixGroups
 
 variable (L) {z} (hz : z ∉ PeriodPair.lattice L) (d : ℕ)
 
@@ -57,7 +57,13 @@ lemma deriv_derivWeierstrassP : deriv ℘'[L] z = 6 * ℘[L] z ^ 2 - L.g₂ / 2 
   have ⟨o⟩ := L.isClosed_lattice
   have e := (EqOn.deriv · o) L.derivWeierstrassP_sq
   simp +contextual (disch := fun_prop) [EqOn] at e
-  rcases EqOn.deriv e o hz, EqOn.deriv (@sigma_two_mul L) o hz
+  have e' : Set.EqOn (fun x : ℂ ↦ 2 * ℘'[L] x * deriv ℘'[L] x)
+      (fun x : ℂ ↦ 4 * (3 * ℘[L] x ^ 2 * ℘'[L] x) - L.g₂ * ℘'[L] x) L.latticeᶜ :=
+    fun _ hx ↦ e hx
+  have hσ : Set.EqOn (fun x : ℂ ↦ L.σ (2 * x))
+      (fun x : ℂ ↦ -℘'[L] x * L.σ x ^ 4) L.latticeᶜ :=
+    fun _ hx ↦ sigma_two_mul L hx
+  rcases EqOn.deriv e' o hz, EqOn.deriv hσ o hz
   simp (disch := fun_prop) [deriv_comp_mul_left] at *
   grind [thetaSpace_two_eq_span sigma_mem_thetaSpace L.σ_ne_zero sigma_apply_zero, sigma_two_mul]
 
@@ -158,21 +164,48 @@ lemma weierstrass_disc_ne_zero :
 invariants g₂(L) = a and g₃(L) = b. -/
 lemma exists_lattice_of_g₂_g₃ {a b} (h : a ^ 3 - 27 * b ^ 2 ≠ 0) : ∃ L, g₂ L = a ∧ g₃ L = b := by
   let g := ↑(E₄.pow 3) - ((12 * a) ^ 3 /ₚ .mk0 _ h) • modularForm CuspForm.discriminant
-  by_contra!
-  refine inv_ne_zero (?n I) (congrFun (levelOne_neg_weight_eq_zero ⟨_⟩ (@ModularForm.mk _ (-12) ⟨_,
-    forall_mem_range.2 ?f⟩ (g.2.inv ?n) (OnePoint.isBoundedAt_iff_forall_SL2Z · |>.2 fun γ _ ↦
-    ?f γ ▸ ((((tendsto_sub_nhds_zero_iff.1 (IsZeroAtImInfty.of_exp_decay (exp_decay_sub_atImInfty'
-    E₄))).pow 3).sub (discriminant_isZeroAtImInfty.const_mul _)).inv₀
-    (by norm_num [ModularFormClass.analyticAt_cuspFunction_zero, ← @qExpansion_coeff_zero 1,
-    (E_qExpansion_coeff), ↓SlashInvariantFormClass.periodic_comp_ofComplex])).isBigO_one _))) I)
-  simp [slash_def, UpperHalfPlane.σ, SlashInvariantForm.slash_action_eqn'' g]
-  intro τ
-  obtain ⟨⟨c, _⟩, t⟩ := IsSepClosed.exists_pow_nat_eq (12 * a / E₄ τ) 4,
-    ((fun w ↦ (this ⟨τ * w, w, ·⟩)) <| 2 * π / ·)
-  simp [field, imp_iff_not_or, g, (ModularForm.coe_pow), linearIndependent_fin2,
-    latticeEquiv_symm_apply, fun L ↦ @g₂_g₃_eq_eisenstein L L.2 τ L.latticeEquivProd.symm] at *
-  grind (ringSteps := 999999) [t (c * .I), I_sq, ne_ofReal, cpow_ofNat_inv_pow (216 * b / E₆ τ) 6,
-    discriminant_ne_zero, discriminant_eq_E₄_cube_sub_E₆_sq]
+  by_contra! hNoLattice
+  have nz : ∀ τ : ℍ, g τ ≠ 0 := ?n
+  letI : DecidableEq (Fin 2) := instDecidableEqFin 2
+  have hslash (γ : SL(2, ℤ)) :
+      (fun τ : ℍ ↦ (g τ)⁻¹) ∣[(-12 : ℤ)] γ = (fun τ ↦ (g τ)⁻¹) := ?f
+  let invSlash := @SlashInvariantForm.mk 𝒮ℒ (-12) (fun τ ↦ (g τ)⁻¹) (by
+    intro δ hδ
+    obtain ⟨γ, rfl⟩ := hδ
+    exact (ModularForm.SL_slash _ γ).symm.trans (hslash γ))
+  have invHolo := g.2.inv nz
+  have invBounded c hc :=
+    (OnePoint.isBoundedAt_iff_forall_SL2Z (c := c) (k := -12) (f := fun τ ↦ (g τ)⁻¹) hc).2 ?bounded
+  let inverse := @ModularForm.mk _ (-12) invSlash invHolo (fun {c} hc ↦ invBounded c hc)
+  have hzero := levelOne_neg_weight_eq_zero (show (-12 : ℤ) < 0 by decide) inverse
+  have hval := congrFun hzero I
+  change (g I)⁻¹ = 0 at hval
+  exact inv_ne_zero (nz I) hval
+  case bounded =>
+    intro γ _
+    rw [hslash γ]
+    exact ((((tendsto_sub_nhds_zero_iff.1 (IsZeroAtImInfty.of_exp_decay (exp_decay_sub_atImInfty'
+      E₄))).pow 3).sub (discriminant_isZeroAtImInfty.const_mul _)).inv₀
+      (by norm_num [ModularFormClass.analyticAt_cuspFunction_zero, ← @qExpansion_coeff_zero 1,
+      (E_qExpansion_coeff), ↓SlashInvariantFormClass.periodic_comp_ofComplex])).isBigO_one _
+  case f =>
+    funext τ
+    let δ := Matrix.SpecialLinearGroup.mapGL ℝ γ
+    have hδ : δ ∈ 𝒮ℒ := ⟨γ, rfl⟩
+    have hTransform := SlashInvariantForm.slash_action_eqn'' g hδ τ
+    simp [ModularForm.SL_slash, slash_def, UpperHalfPlane.σ, ← show δ = _ from rfl,
+      zpow_natCast]
+    change (g (δ • τ))⁻¹ * denom δ τ ^ 12 = (g τ)⁻¹
+    rw [hTransform]
+    simp [mul_inv_rev, mul_assoc, denom_ne_zero]
+  case n =>
+    intro τ
+    obtain ⟨⟨c, _⟩, t⟩ := IsSepClosed.exists_pow_nat_eq (12 * a / E₄ τ) 4,
+      ((fun w ↦ (hNoLattice ⟨τ * w, w, ·⟩)) <| 2 * π / ·)
+    simp [field, imp_iff_not_or, g, (ModularForm.coe_pow), linearIndependent_fin2,
+      latticeEquiv_symm_apply, fun L ↦ @g₂_g₃_eq_eisenstein L L.2 τ L.latticeEquivProd.symm] at *
+    grind (ringSteps := 999999) [t (c * .I), I_sq, ne_ofReal, cpow_ofNat_inv_pow (216 * b / E₆ τ) 6,
+      discriminant_ne_zero, discriminant_eq_E₄_cube_sub_E₆_sq]
 
 /-- The lattice Λ of a CM datum regarded as an 𝒪_K-submodule of ℂ. -/
 def CMLattice.latticeModule [PrimeSevenModEight d] (C : CMLattice d) :
@@ -347,7 +380,9 @@ lemma phiThetaCube_spec : ∀ z, z + C.t ∉ C.Λ → C.σ z ^ 2 = C.translatedW
     (EqOn.deriv · C.isClosed_lattice.1.preimage_of_continuous) x
   simp [phiThetaCube]; grind [exp_ne_zero, by
     simpa (disch := fun_prop) using
-      EqOn.deriv e C.isClosed_lattice.1.preimage_of_continuous (by simp : 0 + C.t ∉ _)]
+      EqOn.deriv (s := {z : ℂ | z + C.t ∉ C.lattice})
+        (fun _ hz ↦ e hz) C.isClosed_lattice.1.preimage_of_continuous
+        (by simp : 0 + C.t ∉ _)]
 
 /-- For a CM datum, G² + a₁σ²θG = σ⁶ + σ²θ⁴ on ℂ, where G is `CMLattice.phiThetaCube`: the cubic φ²
 + a₁ξφ = ξ³ + ξ multiplied by θ⁶, with G in the role of φθ³. -/

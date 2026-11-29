@@ -20,10 +20,23 @@ variable (N e : ℕ) [NeZero N]
 
 lemma smul_bernoulli_mem_lifts n : ((n + 1)! * N ^ n) • Polynomial.bernoulli n ∈
   (liftsRing (algebraMap ℤ ℚ)).comap (C N.cast⁻¹ * X).compRingHom := by
-  rw [factorial, mul_assoc, mul_nsmul, bernoulli_eq_sub_sum, smul_sub, sum_range, smul_sum]
-  refine sub_mem ⟨monomial _ (n + 1)!, funext (by simp [factorial, field, mul_pow])⟩ (sum_mem ?_)
-  intros; rw [smul_comm, ← @Nat.div_mul_cancel _ (_ * _), mul_smul]
-  solve_by_elim [nsmul_mem, smul_bernoulli_mem_lifts]; gcongr <;> lia
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rw [factorial, mul_assoc, mul_nsmul, bernoulli_eq_sub_sum, smul_sub, sum_range, smul_sum]
+    refine sub_mem ⟨monomial _ (n + 1)!, funext (by simp [factorial, field, mul_pow])⟩ (sum_mem ?_)
+    intro k _
+    have hd : (k.val + 1)! * N ^ k.val ∣ n.factorial * N ^ n := by
+      apply Nat.mul_dvd_mul
+      · exact Nat.factorial_dvd_factorial (Nat.succ_le_of_lt k.isLt)
+      · exact pow_dvd_pow N k.isLt.le
+    rw [← Nat.div_mul_cancel hd, mul_smul]
+    let S : Subring ℚ[X] := (liftsRing (algebraMap ℤ ℚ)).comap (C N.cast⁻¹ * X).compRingHom
+    have hsub : ((k.val + 1)! * N ^ k.val) • Polynomial.bernoulli k.val ∈ S := ih k.val k.isLt
+    have hscaled : ((k.val + 1)! * N ^ k.val) • (n + 1).choose k.val •
+        Polynomial.bernoulli k.val ∈ S := by
+      rw [smul_comm ((k.val + 1)! * N ^ k.val) ((n + 1).choose k.val)]
+      exact S.nsmul_mem hsub ((n + 1).choose k.val)
+    exact S.nsmul_mem hscaled (n.factorial * N ^ n / ((k.val + 1)! * N ^ k.val))
 
 /-- Each prime l has some c ≡ 1 mod N, l ∤ c, with (c^e − 1)(c^{e+1} − 1) ∣ X; and for every c ≡
 1 mod N and character ψ mod N into a characteristic zero domain O with (−1)^eψ(−1) = −1, one
@@ -84,14 +97,23 @@ lemma exists_isStickelbergerBound (he : e ≠ 0) : ∃ X ≠ 0, X ≤ 2 ^ (N + e
     by
     ext s; apply (Equiv.sum_comp (.mulLeft s) _).symm.trans; simp [sum_mul]
     apply sum_of_injOn (↑) <;> simp_all [T, ψ.map_nonunit, IsUnit, Units.val_injective]; grind
-  have := (Int.cast_det T).trans_ne (separatingLeft_iff_det_ne_zero.1 (separatingLeft_def.2 fun w h
-    ↦ have k χ := (by simpa using (key ℂ χ ▸ h _ :) :).resolve_left (by
+  have coefficient_ne_zero (χ : DirichletCharacter ℂ N) : (∑ t, χ t * g t) ≠ 0 := by
     have := (LFunction_neg_nat_eq_zero_iff N e χ he).symm.trans mul_eq_zero
     simp_all [g, mul_add, -natCast_val, toAddCircle_apply, ← mul_sum, val_le,
       mul_left_comm, HurwitzZeta.hurwitzZeta_neg_nat, cast_add_one_ne_zero, ↓unitInterval.div_mem]
-    grind [even_or_odd χ, @ne ℂ _ M ⟨by norm_cast; positivity⟩])
-    by ext a; simpa [dotProduct, sum_mul, sum_comm, ← mul_sum, mul_assoc, ← map_mul, ne,
-      sum_characters_eq, -map_units_inv, Units.val_inj] using congr(∑ χ, $(k χ) * χ a⁻¹)))
+    grind [even_or_odd χ, @ne ℂ _ M ⟨by norm_cast; positivity⟩]
+  have det_ne_zero : (T.map (Int.cast : ℤ → ℂ)).det ≠ 0 := by
+    apply separatingLeft_iff_det_ne_zero.1
+    apply separatingLeft_def.2
+    intro w h
+    have k (χ : DirichletCharacter ℂ N) : w ⬝ᵥ (χ ·.1) = 0 := by
+      have hz := h (χ ·.1)
+      rw [key ℂ χ] at hz
+      exact (_root_.mul_eq_zero.mp (by simpa using hz)).resolve_left (coefficient_ne_zero χ)
+    ext a
+    simpa [dotProduct, sum_mul, sum_comm, ← mul_sum, mul_assoc, ← map_mul, ne,
+      sum_characters_eq, -map_units_inv, Units.val_inj] using congr(∑ χ, $(k χ) * χ a⁻¹)
+  have := (Int.cast_det T).trans_ne det_ne_zero
   refine ⟨_, by simp_all [tsub_eq_zero_iff_le, add_assoc], ?_, fun l h ↦ (coprime_or_dvd_of_prime
     h _).elim (⟨_, add_modEq_right, ·, _, rfl⟩) (⟨1 + N + N, by simp, .of_dvd_left · (by simp),
     .mul_left ⟨T.det.natAbs, rfl⟩ _⟩), fun c h₃ O _ _ _ χ _ ↦ Dvd.elim (.trans ⟨_, by simpa

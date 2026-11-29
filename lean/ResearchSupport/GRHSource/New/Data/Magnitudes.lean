@@ -20,6 +20,53 @@ class HasLogBound (D : Data P) (u : Bool) F (l :
 
 lemma c_ge : 64 ≤ P.c ∧ P.N₀ ≤ P.c ∧ P.d ≤ P.c ∧ φ P.N₀ ≤ P.c := by
   grw [totient_le]; grind [Parameters.c, sum_nonneg, ofNat_lt_cast, P.lt_d]
+private lemma log_logB_pos : 0 < Real.log D.logB :=
+  lt_of_lt_of_le (mul_pos (by norm_num) (by linarith [(c_ge (P := P)).1])) D.scale.1
+
+private lemma scale_1' : (1000000000000 : ℝ) * P.c ≤ Real.log D.logB := by
+  have h := D.scale.1
+  rwa [show (1e12 : ℝ) = 1000000000000 by norm_num] at h
+
+private lemma log_logB_ge : 6400000000000 ≤ Real.log D.logB := by
+  have hc : (64 : ℝ) ≤ P.c := (c_ge (P := P)).1
+  have h1 : (6400000000000 : ℝ) ≤ 1000000000000 * P.c := by
+    have := mul_le_mul_of_nonneg_left hc (show (0 : ℝ) ≤ 1000000000000 by norm_num)
+    linarith
+  exact h1.trans D.scale_1'
+
+private lemma c_le_log_logB : P.c ≤ Real.log D.logB := by
+  have hc : (0 : ℝ) ≤ P.c := by linarith [(c_ge (P := P)).1]
+  have h1 : P.c ≤ 1000000000000 * P.c := by
+    have := mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ 1000000000000 by norm_num) hc
+    simpa using this
+  exact h1.trans D.scale_1'
+
+private lemma logX_pos : 0 < D.logX := by
+  have h := D.scale.2.1
+  linarith [D.log_logB_pos]
+
+private lemma logX₁_pos : 0 < D.logX₁ := by
+  have h := D.scale.2.2.1
+  linarith [D.logX_pos]
+
+private lemma logB_pos : 0 < D.logB := by
+  have h := D.scale.2.2.2.1
+  linarith [D.logX₁_pos]
+
+private lemma log_logB_le : Real.log D.logB ≤ D.logB := by
+  have h := Real.add_one_le_exp (Real.log D.logB)
+  rw [Real.exp_log D.logB_pos] at h
+  linarith
+
+local macro "lb_lin" : tactic => `(tactic|
+  (try simp only [max_def]) <;> (try simp) <;> (try split_ifs) <;>
+  linarith [D.scale.2.1, D.scale.2.2.1, D.scale.2.2.2.1, D.scale.2.2.2.2,
+    D.c_le_log_logB, D.log_logB_le, D.log_logB_pos, D.log_logB_ge,
+    D.logX_pos, D.logX₁_pos, D.logB_pos,
+    (c_ge (P := P)).1, (c_ge (P := P)).2.1, (c_ge (P := P)).2.2.1])
+
+local macro "lb_lin_u" : tactic => `(tactic| cases u <;> lb_lin)
+
 
 attribute [local grind!] HasLogBound NeZero exp_pos exp_log exp_zero add_one_le_exp inv_anti₀
   one_le_cast ceil_lt_add_one le_ceil ceil_eq_zero s_le log_mul
@@ -69,7 +116,9 @@ instance [D.HasLogLower F l] : D.HasLogUpper F⁻¹ (-l) := by grind [exp_neg]
 
 instance [D.HasLogUpper F l] [D.HasLogLower F l'] : D.HasLogLower F⁻¹ (-l) := by grind [exp_neg]
 
-instance [HasLogBound D u G⁻¹ l'] : HasLogBound D u (F / G) (l + l') := hasLogBound_mul
+instance [HasLogBound D u (G⁻¹ : ℝ) l'] : HasLogBound D u (F / G) (l + l') := by
+  have h : HasLogBound D u (F * (G⁻¹ : ℝ)) (l + l') := hasLogBound_mul
+  exact h
 
 instance : HasLogBound D u (F ^ A) (A * l) := by grind [exp_nat_mul, pow_le_pow_left₀]
 
@@ -83,11 +132,25 @@ instance [HasLogBound D u (A ^ B) l] : HasLogBound D u ↑(A ^ B) l := by simpa
 
 instance [D.HasLogUpper (|F| + 1) c] : HasLogBound D u ⌈F⌉₊ (ite u c l) := by grind
 
-instance : HasLogBound D u D.logB D.logB.log := by grind [D.scale]
+instance : HasLogBound D u D.logB D.logB.log := by
+  refine ⟨?_⟩
+  split
+  · rw [abs_of_pos D.logB_pos, Real.exp_log D.logB_pos]
+  · exact (Real.exp_log D.logB_pos).le
 
-instance : HasLogBound D u D.logX₁ D.logX₁.log := by grind [D.scale]
+instance : HasLogBound D u D.logX₁ D.logX₁.log := by
+  refine ⟨?_⟩
+  split
+  · rw [abs_of_pos D.logX₁_pos, Real.exp_log D.logX₁_pos]
+  · exact (Real.exp_log D.logX₁_pos).le
 
-instance : D.HasLogUpper D.s D.logX₁.log := by grind [D.scale]
+instance : D.HasLogUpper D.s D.logX₁.log := by
+  refine ⟨?_⟩
+  show |(D.s : ℝ)| ≤ Real.exp (Real.log D.logX₁)
+  rw [abs_of_nonneg (Nat.cast_nonneg D.s), Real.exp_log D.logX₁_pos]
+  have h1 := D.s_le
+  have h2 := D.scale.2.2.1
+  linarith [D.logX_pos]
 
 variable [D.HasLogUpper F l]
 
@@ -132,16 +195,25 @@ instance : HasLogBound D u D.m (D.logX / 2 + ite u 2 0) := .of_mem_Icc _ _ D.m_m
 
 instance : HasLogBound D u D.r (5 * D.logX + ite u 3 0) := .of_mem_Icc _ _ D.r_mem
 
-instance : D.HasLogUpper P.c D.logB.log := by grind [scale]
+instance : D.HasLogUpper P.c D.logB.log := by
+  refine ⟨?_⟩
+  show |P.c| ≤ Real.exp (Real.log D.logB)
+  have hc : (0 : ℝ) ≤ P.c := by linarith [(c_ge (P := P)).1]
+  rw [abs_of_nonneg hc, Real.exp_log D.logB_pos]
+  have h1 := D.c_le_log_logB
+  have h2 := D.log_logB_le
+  linarith
 
-lemma le_m : 10000 ≤ D.m := D.nat_le_of_hasLogBound
+lemma le_m : 10000 ≤ D.m := D.nat_le_of_hasLogBound (e := by lb_lin)
 
-@[grind! .] lemma r_add : D.r + 1 = D.k + D.m := (Nat.sub_add_cancel D.nat_le_of_hasLogBound).symm
+@[grind! .] lemma r_add : D.r + 1 = D.k + D.m :=
+  (Nat.sub_add_cancel (D.nat_le_of_hasLogBound (e := by lb_lin))).symm
 
 lemma k_le_r : D.k ≤ D.r := by grind [le_m]
 
 instance : HasLogBound D u D.k (5 * D.logX + ite u 3 (-2)) := .of_mem_Icc (D.r / 2) D.r
-  (by grind [le_m, k, cast_sub, (D.le_of_hasLogBound : D.m ≤ (D.r / 2 : ℝ))])
+  (by grind [le_m, k, cast_sub,
+    (D.le_of_hasLogBound (e := by lb_lin) : D.m ≤ (D.r / 2 : ℝ))])
 
 instance : HasLogBound D u D.t (5 * D.logX + ite u 8 0) := t.eq_1 D ▸ .of_mem_Icc
 
@@ -149,7 +221,8 @@ instance [HasLogBound D u (D.m ^ 22) l] :
   HasLogBound D u (ofNat(2) ^ D.s) l := by cases D.m_pow; simp_all [pow_mul]
 
 instance : HasLogBound D u (towerDeg D.s) (11 * D.logX + ite u (D.logB.log / 5) 0) := by
-  have := D.hasLogUpper_of_le (pow_log_le_add_one 3 D.s); rw [towerDeg, pow_add]; exact .of_mem_Icc
+  have := D.hasLogUpper_of_le (pow_log_le_add_one 3 D.s); rw [towerDeg, pow_add];
+  exact .of_mem_Icc (a := by lb_lin_u)
 
 /-- `x¹¹ ≤ f ≤ e^c x¹¹ (log b)^{1/5}`. -/
 instance hasLogBound_f : HasLogBound D u D.f (11 * D.logX + ite u (D.logB.log / 5 + P.c) 0) :=
@@ -158,7 +231,8 @@ instance hasLogBound_f : HasLogBound D u D.f (11 * D.logX + ite u (D.logB.log / 
 instance {S : Finset D.Φ} [D.HasLogUpper D.f l] : D.HasLogUpper #S l :=
   D.hasLogUpper_of_le (card_le_univ _)
 
-instance : HasLogBound D u (D.n D.m) (5.5 * D.logX + ite u 12 0) := n.eq_1 .. ▸ .of_mem_Icc
+instance : HasLogBound D u (D.n D.m) (5.5 * D.logX + ite u 12 0) :=
+  n.eq_1 .. ▸ (.of_mem_Icc (a := by lb_lin_u))
 
 instance (i) : HasLogBound D u (D.g i) (ite u 11 10 * D.logB) := .of_mem_Icc _ _ (g_mem ..)
 
@@ -174,12 +248,14 @@ instance : HasLogBound D u D.h₂ (40 * D.logX + ite u 25 0) := h₂.eq_1 D ▸ 
 
 instance : HasLogBound D u D.h (40 * D.logX + ite u 27 0) := h.eq_1 D ▸ .of_mem_Icc
 
-instance : HasLogBound D u D.a (D.logB + D.logX + ite u 1 0) := .of_mem_Icc _ _ D.roundUp_mem_Icc
+instance : HasLogBound D u D.a (D.logB + D.logX + ite u 1 0) :=
+  .of_mem_Icc _ _ D.roundUp_mem_Icc (a := by lb_lin_u)
 
-instance : HasLogBound D u D.b₁ (D.logB + ite u 2 (-2)) := .of_mem_Icc _ _ D.roundUp_mem_Icc
+instance : HasLogBound D u D.b₁ (D.logB + ite u 2 (-2)) :=
+  .of_mem_Icc _ _ D.roundUp_mem_Icc (a := by lb_lin_u)
 
 instance : HasLogBound D u D.b₂ (D.logB - D.logX₁ + D.logX + ite u 2 0) :=
-  .of_mem_Icc _ _ D.roundUp_mem_Icc
+  .of_mem_Icc _ _ D.roundUp_mem_Icc (a := by lb_lin_u)
 
 instance {κ S} {v : κ → ℝ} [D.HasLogUpper #S l] [g : ∀ y, D.HasLogUpper (v y) l'] :
   D.HasLogUpper (∑ y ∈ S, v y) (l + l') :=
@@ -192,9 +268,10 @@ instance [D.HasLogUpper (A * log F) l] : D.HasLogUpper (F ^ A).log l := by simpa
 instance [D.HasLogUpper (A * .log A) l] : D.HasLogUpper (log A !) l :=
   hasLogUpper_of_le_of_nonneg (by grw [factorial_le_pow, cast_pow])
 
-lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k := D.nat_le_of_hasLogBound
+lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k :=
+  D.nat_le_of_hasLogBound (e := by lb_lin)
 
-@[simp] lemma k_pos : 0 < D.k := D.nat_le_of_hasLogBound
+@[simp] lemma k_pos : 0 < D.k := D.nat_le_of_hasLogBound (e := by lb_lin)
 
 lemma n_mono : Monotone D.n := mul_left_mono.const_add _
 
@@ -207,7 +284,8 @@ lemma t_odd : Odd D.t := by grind
 lemma r_add_six_le_t : D.r + 6 ≤ D.t := by grind [D.r_pow]
 
 /-- The number k + t + 1 is at most the half-gap h₂ = r⁸. -/
-lemma k_add_t_add_one_le_h₂ : D.k + D.t + 1 ≤ D.h₂ := D.nat_le_of_hasLogBound
+lemma k_add_t_add_one_le_h₂ : D.k + D.t + 1 ≤ D.h₂ :=
+  D.nat_le_of_hasLogBound (e := by lb_lin)
 
 attribute [grind! .] k_add_t_add_one_le_h₂ k_pos hundred_mul_m_le_k k_even t_odd k_le_r
   r_add_six_le_t

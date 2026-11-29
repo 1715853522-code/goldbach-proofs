@@ -26,10 +26,12 @@ lemma lintegral_freeGaussian_ascConv {l} (hl : l ≤ 𝔰.ϱ) : ∫⁻ ν : 𝔰
     lintegral_congr_of_ae_imp ae_ascConv_mem_unipotentBelow fun ν h ↦ ?_, lintegral_lintegral_mul,
     lintegral_gaussian_eq_one, ih (by lia), one_mul]; any_goals fun_prop
   push_cast [freeGaussian, ← mulVec_mulVec, heisenbergElem_mulVec]
-  rw [← add_sum_erase (a := ⟨a, hl⟩), mul_add, exp_add, enorm_mul, ← sum_subtype_eq_sum_filter]
+  rw [← add_sum_erase (a := ⟨a, hl⟩), mul_add, exp_add, eNorm_mul, ← sum_subtype_eq_sum_filter]
   congr! <;> try rw [unipotentBelow_mulVec_apply h]
-  all_goals simp_all [Complex.conj_eq_iff_im.1 (star_form IsHermUnit.conjTranspose_eq ..), ne_of_gt,
-    inclMatrix_val_mulVec, -mulVec_mulVec, Fin.ext_iff, Nat.lt_of_succ_le] <;> grind [floorOf]
+  all_goals
+    simp_all [Complex.conj_eq_iff_im.1 (star_form IsHermUnit.conjTranspose_eq ..), ne_of_gt,
+      inclMatrix_val_mulVec, -mulVec_mulVec, Fin.ext_iff, Nat.lt_of_succ_le]
+  all_goals grind [floorOf]
 
 /-- The measure `Shape.besselHaar` on 𝖴, viewed on G₁, equals the convolution η₀∗⋯∗η_{ϱ−1} of the
 measures of the floors.
@@ -49,7 +51,9 @@ lemma ascConv_heisenbergMeasure_eq_besselHaar : ascConv Place.heisenbergMeasure 
     ascConv_heisenbergMeasure_invariant, lintegral_freeGaussian_ascConv]
   erw [freeGaussian, U.coe_inv IsHermInvolution.mul_self,
     ← sum_toFinset_eq_subtype _ (‖y.1.1.1.toRows₁ · ·‖ ^ 2).uncurry]
-  simp [sum_filter, sum_prod_type, splitGram, middleGram, mul_apply]; ring
+  simp [sum_filter, sum_prod_type, sum_sum_type, splitGram, middleGram, hyperbolicGram,
+    Matrix.mul_apply, Matrix.one_apply]
+  ring_nf
 
 lemma exists_chart_ascConv_cellLaw j : ∃ g : (Fin j → ℂ) → 𝔰.G₁, Measurable g ∧ (∀ p : ℕ → ℂˣ, j ≤
   𝔰.n → g (p ·) = if j ≤ 𝔰.ϱ then weylElem j p else weylElem 𝔰.ϱ p * cellChart 𝔰 𝔰.ϱ (p 𝔰.ϱ)) ∧ ∀ X,

@@ -73,11 +73,22 @@ an invertible b, block upper triangular for wt, such that X b has entries in R a
 inverse with entries in R. -/
 lemma IsValuationPair.exists_isPrimitiveMatrix_mul {X : Matrix n k A} (h : HasLeftInv X) (wt :
   k → ℕ := 0) : ∃ b : GL k A, b.1.BlockTriangular wt ∧ IsPrimitiveMatrix R (X * b.1) := by
-  obtain ⟨⟨L, _⟩, U, _, D, _, e, f⟩ := h, val.hermite .inr (X.fromRows 0) wt
+  obtain ⟨⟨L, _⟩, U, hU, D, _, e, f⟩ := h, val.hermite .inr (X.fromRows 0) wt
+  have hU₁ (i : k) (j : n) : (↑U⁻¹ : Matrix (n ⊕ k) (n ⊕ k) A)
+      (Sum.inr i) (Sum.inl j) ∈ R := (mem_intGL.1 hU).2 _ _
   cases (congr(toRows₁ $e) : X = U.1.toBlocks₁₂ * D)
   obtain ⟨b, ⟨⟩⟩ := IsUnit.of_mul_eq_one_right _ (by rwa [L.mul_assoc])
-  refine ⟨b⁻¹, ?_, ?_, _, ?_, by simpa [← ext_iff, mul_apply] using congr($f * b⁻¹)⟩
-    <;> simp_all [IsIntMatrix, mem_intGL, toBlocks₁₂, blockTriangular_inv_of_blockTriangular]
+  refine ⟨b⁻¹, ?_, ?_, ((↑U : Matrix (n ⊕ k) (n ⊕ k) A)⁻¹).toBlocks₂₁, ?_, ?_⟩
+  · simp_all [blockTriangular_inv_of_blockTriangular]
+  · simp_all [IsIntMatrix, mem_intGL, toBlocks₁₂]
+  · intro i j
+    simpa only [Matrix.coe_units_inv, Matrix.toBlocks₂₁, Matrix.of_apply] using hU₁ i j
+  · have hf : ((↑U : Matrix (n ⊕ k) (n ⊕ k) A)⁻¹).submatrix Function.Embedding.inr id *
+        (↑U : Matrix (n ⊕ k) (n ⊕ k) A).toBlocks₁₂.fromRows (0 : Matrix k k A) = 1 := by
+      simpa [Matrix.mul_assoc] using congr($f * b⁻¹)
+    ext i j
+    simpa [Matrix.mul_apply, Fintype.sum_sum_type, toBlocks₂₁, toBlocks₁₂] using
+      congrFun₂ hf i j
 
 /-- Hermite form: if the subring R of A satisfies `IsValuationPair`, then for a k×n matrix M over A
 and an injection ι: k → n, some V in GL_n(R) makes the columns of MV outside the image of ι
@@ -85,7 +96,16 @@ vanish. -/
 lemma IsValuationPair.exists_mul_clear_cols : ∃ V ∈ intGL n R, ∀ᵉ (a) (j ∉ Set.range ι),
   (M * V.1) a j = 0 := have ⟨k, _, D, _, h, _⟩ := val.hermite ι Mᵀ
   have := h ▸ (k.2.mul_assoc ..).symm.trans congr(submatrix $k.inv_mul _ ι * D)
-  ⟨transposeGL k⁻¹, by simp_all [← ext_iff, mul_apply, ne_comm, mul_comm, mem_intGL, transposeGL]⟩
+  ⟨transposeGL k⁻¹, by
+    refine ⟨by simp_all [mem_intGL, transposeGL], ?_⟩
+    intro a j hj
+    change (M * k.invᵀ) a j = 0
+    have hz : (k.inv * Mᵀ) j a = 0 := by
+      rw [this]
+      have hji (i : _) : j ≠ ι i := fun h ↦ hj ⟨i, h.symm⟩
+      simp [Matrix.mul_apply, hji]
+    simpa only [← Matrix.transpose_apply (M := k.inv * Mᵀ) a j,
+      Matrix.transpose_mul, Matrix.transpose_transpose] using hz⟩
 
 end
 
@@ -118,14 +138,21 @@ invertible X, Y with XᴴJX = YᴴJY satisfy gX = Y for some g in H. -/
 lemma witt_of_quasiReflection_mem (H : Subgroup _) (hH : ∀ v σ h,
   quasiReflection hJ hJ' v σ h ∈ H) : ∃ g ∈ H,
   g.1.1 * X = Y := have t : ∀ i j, star _ ᵥ* J ⬝ᵥ Xᵀ j = star _ ᵥ* J ⬝ᵥ Yᵀ j := congrFun₂ h
-  (univ.induction ⟨1, by simp⟩ fun j s _ ⟨g, hg, e⟩ ↦ by
+  (univ.induction ⟨1, by simp⟩ fun j s hj ⟨g, hg, e⟩ ↦ by
   wlog σ : star (Yᵀ j) ⬝ᵥ J *ᵥ (Yᵀ j - g *ᵥ Xᵀ j) ≠ 0 generalizing g
   any_goals refine ⟨_, mul_mem (hH (g *ᵥ Xᵀ j - Yᵀ j) (.mk0 _ σ) ?_) hg, ?_⟩
   have d {X} : HasLeftInv X → ∃ a : n → R, ∀ i, a ⬝ᵥ Xᵀ i = ite (j = i) 1 0 :=
     (⟨_, congrFun₂ ·.choose_spec j⟩)
   obtain ⟨⟨z, ζ⟩, ⟨a, p⟩, b, q⟩ := hz, (vecMul_surjective_of_invertible g).exists.1 (d hX), d hY
   refine ((vecMul_surjective_iff_isUnit.2 hJ').exists.1 (by simp [add_vecMul]; grind : ∃ u ∈
-    [a, b, a + b], u ⬝ᵥ Yᵀ j * u ᵥ* g ⬝ᵥ Xᵀ j ≠ 0)).rec fun u _ ↦ this _ (mul_mem
+    [a, b, a + b], u ⬝ᵥ Yᵀ j * u ᵥ* g ⬝ᵥ Xᵀ j ≠ 0)).rec fun u hu ↦
+    have hu0 (i : k) (hi : i ∈ s) : u ᵥ* J ⬝ᵥ Yᵀ i = 0 := by
+      have hji : j ≠ i := fun hij ↦ hj (hij.symm ▸ hi)
+      have ha : a ⬝ᵥ Yᵀ i = 0 := by simpa [← dotProduct_mulVec, e i hi, hji] using p i
+      have hb : b ⬝ᵥ Yᵀ i = 0 := by simpa [hji] using q i
+      rcases (by simpa using hu.1 : u ᵥ* J = a ∨ u ᵥ* J = b ∨ u ᵥ* J = a + b) with h | h | h
+      all_goals simp [h, ha, hb, add_dotProduct]
+    this _ (mul_mem
     (hH (star u) (.mk0 (z * (u ⬝ᵥ J *ᵥ star u - star z) / ζ.unit) ?_) ?_) hg) ?_ ?_
   all_goals revert σ t; simp +contextual [← mulVec_mulVec, *, quasiReflection,
     U.form_mulVec_mulVec, vecMulVec_mulVec, ← dotProduct_mulVec, ↓op_smul_eq_smul, mulVec_sub] <;>

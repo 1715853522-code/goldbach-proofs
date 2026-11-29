@@ -100,7 +100,7 @@ lemma exists_isAdmissibleEval_std : ∃ k : Gf E (_ × X'), ∃ γ, ∃ b : _ �
   let ρ i := θ i e + star l * θ i e'
   let n (y : X' → P → ZMod N) (i : _ × _) := c * ρ i.1 * star (residueOverN (y i.2))
   have O {x} (y : Ô E) (e : x = y.1 := by
-    push_cast +zetaDelta [q, of_apply, kv, ↓hv, ← star_idem]
+    push_cast +zetaDelta [q, Matrix.of_apply, kv, ↓hv, ← star_idem]
     clear * - a; grind [star_zero, star_one]) : x ∈ Ô E := e ▸ y.2
   obtain ⟨γ, q⟩ : ∃ γ : Gf E T, γ.1.1 = of fun i m ↦ θ i m + A * (θ e m + l * θ e' m) * ρ i :=
     ⟨U.of isUnit_one _ (by
@@ -182,7 +182,7 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
   let M := (of fun j ↦ (0 : q → _) ⊕ᵥ (c · j) ⊕ᵥ ((fun _ ↦ s.1) ⊕ᵥ 1) * κ * (γ · j))ᵀ
   have hK : M = S.i.map f * ((flipSum (stdSpace ..) (stdSpace ..)).xFin.1 * (diagonal κ * γ)) +
     S.k.map f * c := by
-    simp [entrywise, M, S, removePlanes, s, xFin, sum, flipSpace, ← mul_assoc, diagonal_apply]
+    simp [Function.swap, entrywise, M, S, removePlanes, s, xFin, sum, flipSpace, ← mul_assoc, diagonal_apply]
   let B := ((flipSum V V'').xFin⁻¹.1 * (D.zeroPart.incl.map f * M)) ⊗ₖ (Jᵀ * V'.xFin.1)ᵀ
   have hB i j : B i j ∈ Ô E := hL'.elim fun k ⟨h, e⟩ ↦ by
     refine mul_mem (?_ : (_ *ᵥ _) _ ∈ _) (by cases j.2 <;> simp [e, gradedLatticeBasis, J,
@@ -209,7 +209,7 @@ lemma isAdmissibleEval_finEval (D : ArrowPair _ q Y Y' Y'') (hA : ∀ i b, D.zer
     (hζ _)) (.inr (isOfFinOrder_ψf (E := E) _))
   refine mul_eq_zero_of_left ((map_sum (evalAt _) ..).trans (sum_eq_zero fun l _ ↦ (hA l j.1).elim
     (fun e ↦ mul_eq_zero_of_right _ ((map_sum (evalAt _) ..).trans (sum_eq_zero ?_))) fun e ↦ ?_)) _
-  · simp [M, c, e, -evalAt_apply, -mul_eq_zero, hγ (star u) fun a ↦ h (by
+  · simp [M, c, e, Function.swap, -evalAt_apply, -mul_eq_zero, hγ (star u) fun a ↦ h (by
       simp [or_comm, ← hP.natCast_mem_iff] at a
       cases hκ j.1 <;> simp [selfOrConj, apply_ite, ite_apply, *])]
   obtain ⟨_ | _, _⟩ := i <;> cases l <;> first | cases h (e u) | simp [xV]

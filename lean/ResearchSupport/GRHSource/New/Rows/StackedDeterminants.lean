@@ -326,6 +326,16 @@ def inFirstCols := aeval (R := ℂ) fun (τ, a, b) ↦ (Sum.elim (X ⟨⟨τ, a�
 (`stackedDet`), columns ordered by e. -/
 def stackedDetProd := ∏ τ, ∏ k, stackedDet τ (M τ k) e
 
+private lemma fromBlocks_one_zero_zero_mul_inl {α : Type*} [CommRing α] {m n : Type*} [Fintype m]
+    [Fintype n] [DecidableEq m] (D : Matrix n n α) (B : Matrix (m ⊕ n) (m ⊕ n) α) (i : m)
+    (j : m ⊕ n) : (fromBlocks (1 : Matrix m m α) 0 0 D * B) (inl i) j = B (inl i) j := by
+  simp [Matrix.mul_apply, Fintype.sum_sum_type]
+
+private lemma fromBlocks_one_zero_zero_mul_inr {α : Type*} [CommRing α] {m n : Type*} [Fintype m]
+    [Fintype n] [DecidableEq m] (D : Matrix n n α) (B : Matrix (m ⊕ n) (m ⊕ n) α) (i : n)
+    (j : m ⊕ n) : (fromBlocks (1 : Matrix m m α) 0 0 D * B) (inr i) j = ∑ k, D i k * B (inr k) j := by
+  simp [Matrix.mul_apply, Fintype.sum_sum_type]
+
 /-- The substitution x_τ ↦ c_τᵀ x_τ g_τᵀ sends the product over τ, k of the determinants of
 M_{τk} g_τᵀ stacked over x_τ to ∏_τ (det c_τ · det g_τ)^{#ι(τ)} times the same product for
 the matrices M_{τk}. -/
@@ -334,7 +344,21 @@ lemma twoSidedSubst_stackedDetProd : twoSidedSubst c g (stackedDetProd e fun τ 
   simp [-prod_mul_distrib, stackedDetProd, stackedDet, ← prod_smul, ← card_univ, smul_prod,
     hom_bind₁, ↓RingHom.map_det]; congr!
   rw [show ∀ M, _ * det M = det (fromBlocks 1 0 0 _ᵀ * (M * _ᵀ.submatrix e e)) by simp [field]]
-  congr 1 with ⟨⟩ <;> simp [mul_apply, mul_sum, ← submatrix_map]; ac_nf)
+  congr 1 with ⟨⟩
+  · rw [fromBlocks_one_zero_zero_mul_inl]
+    rw [Matrix.map_apply, Matrix.submatrix_apply, id_eq, Matrix.fromRows_apply_inl]
+    simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.submatrix_apply, id_eq,
+      Matrix.fromRows_apply_inl, Matrix.transpose_apply, MvPolynomial.eval₂_sum,
+      MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C, RingHom.comp_apply, MvPolynomial.eval_C]
+    exact (e.sum_comp _).symm
+  · rw [fromBlocks_one_zero_zero_mul_inr]
+    rw [Matrix.map_apply, Matrix.submatrix_apply, id_eq, Matrix.fromRows_apply_inr]
+    simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.submatrix_apply, id_eq,
+      Matrix.fromRows_apply_inr, Matrix.transpose_apply, MvPolynomial.eval₂_X, Matrix.of_apply,
+      MvPolynomial.eval_X, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [← e.sum_comp]
+    refine Finset.sum_congr rfl fun i _ ↦ by ring)
 
 /-- The l-th coordinate of F in the first p columns: the Fock pairing of inFirstCols F with the
 basis polynomial l of weight κ, divided by the hook number; a polynomial in the remaining

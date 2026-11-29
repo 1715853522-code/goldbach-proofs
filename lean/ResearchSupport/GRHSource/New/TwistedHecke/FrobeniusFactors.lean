@@ -128,7 +128,9 @@ lemma pow_dvd_coeff_conj_frobOperator (ha : a + 1 = a'.1) i (hn : N * n * k * (�
     clear_value ω; simp [field] at *; grind)) (T.w_sq ▸ (C_dvd_iff_dvd_coeff ..).1
     (T.map C).p_dvd_cj_frobenius_sub μ))) ..)
   grw [show (N : ℝ) * _ ≤ 2⁻¹ by field; norm_cast]
-  simp_all [↓sum_prod_type, ω, A, ← mul_assoc, ← Finset.sum_mul]; bound
+  simp_all [↓sum_prod_type, ω, A, ← mul_assoc, ← Finset.sum_mul]
+  change _ < ε * (_ - _) at g
+  nlinarith only [g]
 
 lemma degree_le_of_coeff_frobOperator (e : (T.frobOperator (k := k) r ℓ n
   T.frobGenericMatrix β γ).coeff ν ≠ 0) j : degree (ν.curry j) ≤ N *

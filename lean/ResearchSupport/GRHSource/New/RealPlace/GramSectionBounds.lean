@@ -64,19 +64,118 @@ lemma mem_openCell_iff :
   Continuous (@gramDiscReal 𝔰) := by fun_prop [gramDiscReal, frameDisc, leadingMinor]
 
 /-- The open cell, the domain of the double coset section, is an open set. -/
-lemma isOpen_openCell : IsOpen 𝔰.openCell :=
-  Set.ext (@mem_openCell_iff 𝔰) ▸ isOpen_Ioi.preimage continuous_gramDiscReal
+lemma isOpen_openCell : IsOpen 𝔰.openCell := by
+  have hCell : 𝔰.openCell = gramDiscReal ⁻¹' Set.Ioi 0 := Set.ext fun _ ↦ mem_openCell_iff
+  rw [hCell]
+  exact isOpen_Ioi.preimage continuous_gramDiscReal
+
+private lemma differentiable_diagLast : Differentiable ℂ (@diagLast 𝔰) := by
+  repeat erw [differentiable_pi] <;> intro
+  rename_i i j
+  by_cases hij : i = j
+  · subst j
+    refine Fin.lastCases ?_ (fun k ↦ ?_) i
+    · simp only [diagLast, diagonal_apply_eq, snoc_last]
+      exact differentiable_id
+    · simpa only [diagLast, diagonal_apply_eq, snoc_castSucc, Pi.one_apply] using
+        (differentiable_const (𝕜 := ℂ) (E := ℂ) (1 : ℂ))
+  · simpa only [diagLast, diagonal_apply_ne _ hij] using
+      (differentiable_const (𝕜 := ℂ) (E := ℂ) (0 : ℂ))
+
+private lemma differentiableAt_matrixProduct
+    {D : Type} [NormedAddCommGroup D] [NormedSpace ℂ D]
+    {ι κ l : Type} [Fintype κ] [Fintype l]
+    {f : D → Matrix ι κ ℂ}
+    {g : D → Matrix κ l ℂ}
+    {point : D}
+    (hf : DifferentiableAt ℂ f point) (hg : DifferentiableAt ℂ g point) :
+    DifferentiableAt ℂ (fun x ↦ f x * g x) point := by
+  change DifferentiableAt ℂ (fun x (i : ι) (j : l) ↦ (f x * g x) i j) point
+  erw [differentiableAt_pi]
+  intro i
+  erw [differentiableAt_pi]
+  intro j
+  change DifferentiableAt ℂ (fun x ↦ ∑ k, f x i k * g x k j) point
+  change DifferentiableAt ℂ (fun x (i : ι) (k : κ) ↦ f x i k) point at hf
+  change DifferentiableAt ℂ (fun x (k : κ) (j : l) ↦ g x k j) point at hg
+  erw [differentiableAt_pi] at hf hg
+  refine DifferentiableAt.fun_sum fun k _ ↦ ?_
+  have hfi := hf i
+  have hgk := hg k
+  erw [differentiableAt_pi] at hfi hgk
+  exact (hfi k).mul (hgk j)
 
 include h
 
+private lemma differentiableAt_frameInv : DifferentiableAt ℂ (fun A : 𝔰.FrameMat ↦ A⁻¹) Z := by
+  have hZ : IsUnit Z := (Z.isUnit_iff_isUnit_det).mpr (isUnit_iff_ne_zero.mpr h.1)
+  simp only [nonsing_inv_eq_ringInverse]
+  exact differentiableAt_inverse hZ
+
+private lemma differentiableAt_cornerRoot (o : W ∈ openCell) :
+    DifferentiableAt ℂ (fun x : 𝔰.FrameMat × 𝔰.FrameMat ↦
+      (1 - invCorner x.1 * invCorner x.2).sqrt) (Z, W) := by
+  let point : 𝔰.FrameMat × 𝔰.FrameMat := (Z, W)
+  have invZ := (differentiableAt_frameInv h).comp point (differentiableAt_fst (𝕜 := ℂ))
+  have invW := (differentiableAt_frameInv o).comp point (differentiableAt_snd (𝕜 := ℂ))
+  have argument : DifferentiableAt ℂ
+      (fun x ↦ 1 - invCorner x.1 * invCorner x.2) point := by
+    unfold invCorner
+    fun_prop
+  have slit : 1 - invCorner Z * invCorner W ∈ slitPlane := by
+    rw [sub_eq_add_neg]
+    apply mem_slitPlane_of_norm_lt_one
+    rw [norm_neg, norm_mul]
+    simpa only [mul_one] using mul_lt_mul'' h.2 o.2 (norm_nonneg _) (norm_nonneg _)
+  unfold Complex.sqrt
+  fun_prop (disch := exact slit)
+
 lemma differentiableAt_sectionMatrix_uncurry (o : W ∈ openCell) :
-  DifferentiableAt ℂ (sectionMatrix · ·).uncurry (Z, W) := by
-  repeat erw [differentiableAt_pi] <;> intro
-  have : ∀ i j, Differentiable ℂ (@diagLast 𝔰 · i j) := by simp [diagonal, eq_comm]
-  have := mul_lt_mul'' h.2 o.2
-  simp_all only [uncurry, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
-    nonsing_inv_eq_ringInverse, mul_apply,
-    Matrix.add_apply, sub_eq_add_neg, Matrix.neg_apply]; fun_prop (disch := simp_all)
+    DifferentiableAt ℂ (sectionMatrix · ·).uncurry (Z, W) := by
+  let point : 𝔰.FrameMat × 𝔰.FrameMat := (Z, W)
+  have invZ := (differentiableAt_frameInv h).comp point (differentiableAt_fst (𝕜 := ℂ))
+  have invW := (differentiableAt_frameInv o).comp point (differentiableAt_snd (𝕜 := ℂ))
+  have root := differentiableAt_cornerRoot W h o
+  have slit : 1 - invCorner Z * invCorner W ∈ slitPlane := by
+    rw [sub_eq_add_neg]
+    apply mem_slitPlane_of_norm_lt_one
+    rw [norm_neg, norm_mul]
+    simpa only [mul_one] using mul_lt_mul'' h.2 o.2 (norm_nonneg _) (norm_nonneg _)
+  have rootInv : DifferentiableAt ℂ
+      (fun x ↦ (1 - invCorner x.1 * invCorner x.2).sqrt⁻¹) point :=
+    root.inv (by
+      change (1 - invCorner Z * invCorner W).sqrt ≠ 0
+      exact cpow_ne_zero_iff.mpr (Or.inl (slitPlane_ne_zero slit)))
+  have coeff : DifferentiableAt ℂ (fun x ↦ sectionCoeff x.1 x.2) point := by
+    unfold sectionCoeff
+    fun_prop
+  have coeffSwap : DifferentiableAt ℂ (fun x ↦ sectionCoeff x.2 x.1) point := by
+    unfold sectionCoeff
+    fun_prop
+  have frame : DifferentiableAt ℂ (fun x ↦ sectionFrame x.1 x.2) point := by
+    unfold sectionFrame
+    have hd := (differentiable_diagLast (𝔰 := 𝔰)).differentiableAt.comp point root
+    exact differentiableAt_matrixProduct
+      ((differentiableAt_matrixProduct (differentiableAt_const _) coeff).add
+        (differentiableAt_matrixProduct (differentiableAt_const _) hd)) differentiableAt_fst
+
+  have hd := (differentiable_diagLast (𝔰 := 𝔰)).differentiableAt.comp point rootInv
+  have leftTerm : DifferentiableAt ℂ
+      (fun x ↦ (sectionFrame x.1 x.2 - 𝔰.frameCols) * 𝔰.frameColsᴴ) point :=
+    differentiableAt_matrixProduct (frame.sub (differentiableAt_const _)) (differentiableAt_const _)
+  have numerator : DifferentiableAt ℂ
+      (fun x ↦ 𝔰.frameCols * x.2⁻¹ - sectionFrame x.1 x.2 * sectionCoeff x.2 x.1) point :=
+    (differentiableAt_matrixProduct (differentiableAt_const _) invW).sub
+      (differentiableAt_matrixProduct frame coeffSwap)
+  have rightTerm :
+      DifferentiableAt ℂ (fun x ↦
+        ((𝔰.frameCols * x.2⁻¹ - sectionFrame x.1 x.2 * sectionCoeff x.2 x.1) *
+          diagLast (1 - invCorner x.1 * invCorner x.2).sqrt⁻¹ -
+          𝔰.dualFrameCols) * 𝔰.dualFrameColsᴴ) point :=
+    differentiableAt_matrixProduct
+      ((differentiableAt_matrixProduct numerator hd).sub (differentiableAt_const _))
+      (differentiableAt_const _)
+  exact (DifferentiableAt.add (differentiableAt_const _) leftTerm).add rightTerm
 
 lemma cornerDefect_pos : 0 < cornerDefect Z := by aesop
 

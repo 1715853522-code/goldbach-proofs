@@ -107,10 +107,33 @@ include hs h
 signs and g is block diagonal with blocks g₁, g₂ in the adelic unitary groups of the parts,
 then Δ(g) = Δ(g₁)Δ(g₂). -/
 lemma weilMultiplier_fromBlocks : weilMultiplier g = weilMultiplier g₁ * weilMultiplier g₂ := by
-  erw [mul_mul_mul_comm, ← Finset.prod_mul_distrib, ← glMultiplier_fromBlocks _ _ e.symm]
-  simp [weilMultiplier, realMultiplier, ← principalMinor_submatrix e,
-    ← map_mul]; congr!; convert principalMinor_fromBlocks <;> try infer_instance
-  repeat simp_all [← ext_iff, Prod.ext_iff, _root_.funext_iff, reindex_equiv e]
+  have hreal (w : InfinitePlace E) :
+      realMultiplier (g.1 w) = realMultiplier (g₁.1 w) * realMultiplier (g₂.1 w) := by
+    have hblock : (g.1 w).1.1.submatrix e e = fromBlocks (g₁.1 w).1.1 0 0 (g₂.1 w).1.1 := by
+      ext i j
+      have hij := congrArg (fun M : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) (𝔸 E) => (M i j).1 w) h
+      cases i <;> cases j <;> simpa only [Matrix.submatrix_apply, G.mat_fst,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Prod.fst_zero, Pi.zero_apply] using hij
+    have hs₁ (i : n₁) : s (e (.inl i)) = s₁ i := congrFun hs (.inl i)
+    have hs₂ (i : n₂) : s (e (.inr i)) = s₂ i := congrFun hs (.inr i)
+    rw [realMultiplier, realMultiplier, realMultiplier, ← principalMinor_submatrix e, hblock,
+      principalMinor_fromBlocks, map_mul]
+    congr 2 <;> simp only [hs₁, hs₂]
+  have hblock : g.2.1.1 =
+      (fromBlocks g₁.2.1.1 0 0 g₂.2.1.1).submatrix e.symm e.symm := by
+    have h' : g.2.1.1.submatrix e e = fromBlocks g₁.2.1.1 0 0 g₂.2.1.1 := by
+      apply Matrix.ext
+      intro i j
+      have hij := congrArg (fun M : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) (𝔸 E) => (M i j).2) h
+      cases i <;> cases j <;> simpa only [Matrix.submatrix_apply, G.mat_snd,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Prod.snd_zero] using hij
+    simpa only [Matrix.submatrix_submatrix, Equiv.self_comp_symm, Matrix.submatrix_id_id] using
+      congrArg (fun M : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) (𝔸f E) => M.submatrix e.symm e.symm) h'
+  have hfin : finMultiplier g.2 = finMultiplier g₁.2 * finMultiplier g₂.2 :=
+    glMultiplier_fromBlocks g₁.2.1 g₂.2.1 e.symm hblock
+  simp only [weilMultiplier, hreal, hfin, Finset.prod_mul_distrib, mul_mul_mul_comm]
 
 /-- If the matrix of g is block diagonal with blocks g₁, g₂ for a sign-compatible splitting of
 the coordinates, then ω(g)(f₁ ⊠ f₂) = ω(g₁)f₁ ⊠ ω(g₂)f₂. -/

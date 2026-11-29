@@ -9,6 +9,7 @@ products. -/
 noncomputable section
 
 namespace Space
+open scoped Pointwise
 
 open NumberField MeasureTheory stdLattice Finset Complex AddChar Matrix IsSchwartzBruhat
 variable {E} [Field E] [CMType E] [WeilData E] {n} [Fintype n] {s}
@@ -54,7 +55,7 @@ S̄ and 0 otherwise. -/
 lemma fourier_boxIndicator {F : _ → ℂ} m z c (h : ∀ x,
   boxIndicator n S (x + m) * psi₀ E (star z ⬝ᵥ idem S • (x + m)) * c * boxIndicator n S z =
   F x) : ∫ x in integralBox n Sᶜ, F x ∂latticeMeasure E n = boxIndicator n S.conjClosure z * c := by
-  have := integral_psi₀_stdLattice (star (idem S) • z)
+  have h_lat := integral_psi₀_stdLattice (star (idem S) • z)
   rw [← setIntegral_add_mem (m := idem S • -m), ← funext h] <;> simp_all [↓integral_mul_const,
     ← integralBox_compl_inter (S := S), ← setIntegral_indicator isOpen_integralBox.measurableSet]
   grind

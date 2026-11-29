@@ -99,7 +99,13 @@ lemma exists_GL_last_col_and_row {R} [CommRing R] : ∃ k : _ → GL (n ⊕ _) R
   IsUnit (y (.inr ())) → (k y).1.col (.inr
   ()) = y ∧ (k y).1.row (.inr ()) = y := ⟨fun y ↦ let C := updateCol 1 (.inr ()) y
   if h : IsUnit (y (.inr ())) then mk'' (h.unit⁻¹ • C * Cᵀ) (by simpa [C, ← cramer_apply]) else 1,
-    by simp_all [funext_iff, mul_apply, ↓inv_smul_eq_iff, mul_comm]⟩
+    by
+      intro y hy
+      have key (a : n ⊕ Unit) : hy.unit⁻¹ • (y a * y (.inr ())) = y a := by
+        simpa only [Units.smul_def, smul_eq_mul, mul_comm, hy.unit_spec] using
+          Units.inv_mul_cancel_left hy.unit (y a)
+      constructor <;> ext a <;>
+        simp [hy, Matrix.mul_apply, ← mul_assoc, mul_comm] <;> exact key a⟩
 
 /-- The operator π(u₀) ∑_y `IsSplitLevel.psiN`(y_last) π(κ_y), over y mod N with unit last entry,
 κ_y a chosen integral invertible matrix with last row and last column ≡ y. -/
@@ -251,8 +257,11 @@ lemma compUpTo_pairs_eq_smul {X : ℕ → _} [∀ j, Fintype (X j)] (π : ∀ j,
   · intros; by_contra; simp_all [(R _).eq_zero_of_smul_invariant (a _) ‹_›, funext_iff]
   choose g r using (exists_GL_smul_single <| (mem_filter.1 h).2 ·)
   have ⟨k, c⟩ := (Pi.isUnit_iff.2 (g · (.inr ()) |>.isUnit)).map piRingEquiv.symm
-  erw [show y = k • lastBasisVector by simp_all [funext_iff],
-    ← (R _).integral_equivariant (liftGL k) 1, (R _).inclGL_lastColDatum]; simp [surjInv_eq]; rfl
+  have hyk : y = k • lastBasisVector := by
+    funext a x
+    symm
+    simpa [Units.smul_def, c] using congrFun (r x (Sum.inr ())) a
+  erw [hyk, ← (R _).integral_equivariant (liftGL k) 1, (R _).inclGL_lastColDatum]; simp [surjInv_eq]; rfl
 
 end IsSplitLevel
 

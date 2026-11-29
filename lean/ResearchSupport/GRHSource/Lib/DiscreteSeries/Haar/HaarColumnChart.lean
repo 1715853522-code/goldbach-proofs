@@ -37,8 +37,10 @@ lemma cayleyChart_col_injective :
     (mul_nonsing_inv _ (det_cayleyDenom_one_ne_zero (skewColumnEquiv k₀ (θ, 0))).isUnit) · k₀)
   simp_all [sum_eq_add_sum_subtype_ne _ k₀, mul_apply, funext_iff, -Prod.forall,
     val_cayleyChart_coe, Subtype.forall', -Subtype.forall, cayleyDenom, Subtype.val_inj]
+  simp only [Matrix.mul_apply, sum_eq_add_sum_subtype_ne _ k₀, skewOfReal_skewColumnEquiv, Prod.fst_zero, Prod.snd_zero, map_zero, Matrix.zero_apply, mul_zero, zero_mul, Finset.sum_const_zero, add_zero] at a
   grind +extAll [ofReal_inj, I_ne_zero, sum_eq_zero]
 
+set_option maxHeartbeats 1000000 in
 /-- For the family θ ↦ Cayley chart of U(n) at `skewColumnEquiv` k₀ (θ,0), the form g⁻¹dg read in
 the column coordinates has absolute determinant the Cayley weight `cayleyDensity` (J = 1) at that
 point. -/
@@ -50,6 +52,6 @@ lemma abs_det_logDerivU_col_eq_cayleyDensity θ : |(fst .. ∘ₗ (skewColumnEqu
   rw [← LinearMap.det_conj _ (.prodComm ..), det_eq_mul_of_block_triangular id _ (id.ext _),
     det_eq_mul_of_block_triangular (fst .. ∘ₗ (skewColumnEquiv _).symm.1.1 ∘ₗ ?L) _ (id.ext _)] at h
   simpa [cayleyDensity, pow_mul] using eq_inv_of_mul_eq_one_right (h.symm.trans (by simp))
-  repeat simp [conjTranspose_nonsing_inv, Prod.mk_zero_zero,
+  all_goals simp [conjTranspose_nonsing_inv, Prod.mk_zero_zero,
     logDerivU_cayleyChart, -skewColumnEquiv_spec] <;> simp [entrywise, skewCoords, cayleyDenom,
     sum_eq_add_sum_subtype_ne _ k₀] <;> simp [skewOfReal] <;> grind

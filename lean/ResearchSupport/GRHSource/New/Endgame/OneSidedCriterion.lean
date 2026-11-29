@@ -49,7 +49,7 @@ lemma IsPolar.eventually_moment_le {E r} (h : IsPolar E r) : ∀ᶠ R in 𝓝[>]
   have J k : ∀ s, 2 < re s → let F v := (-v) ^ k * E v * ((1 - s) * v).exp
     IntegrableOn F (Ioi 0) ∧ iteratedDeriv k Φ s = ∫ v in Ioi 0, F v := by
     induction' k with k ih <;> intro s hs; simp [integrableOn_laplace_of_abs_le m hC, *]
-    obtain ⟨⟨ε, o, q⟩, n⟩ := exists_pos_mul_lt (sub_pos.2 hs) 2, (isOpen_re_gt _).mem_nhds hs
+    obtain ⟨⟨ε, o, q⟩, n⟩ := exists_pos_mul_lt (sub_pos.2 hs) 2, (isOpen_re_gt 2).mem_nhds (show s ∈ {z : ℂ | 2 < z.re} from hs)
     have := hasDerivAt_integral_of_dominated_loc_of_deriv_le ((isOpen_re_gt _).mem_nhds
       (lt_tsub_iff_right.1 q)) (.mono n (ih · · |>.1.1)) (ih s hs).1 (by fun_prop) (.mono
       (self_mem_ae_restrict (by simp)) fun v u z j ↦ ?_) ((ih (ε + 2) (by simpa)).1.norm.div_const
@@ -57,7 +57,12 @@ lemma IsPolar.eventually_moment_le {E r} (h : IsPolar E r) : ∀ᶠ R in 𝓝[>]
     · simpa [iteratedDeriv_succ, pow_succ, ← mul_assoc, mul_right_comm] using! this.imp id
         (·.congr_of_eventuallyEq (.mono n (ih · · |>.2)) |>.deriv)
     simp [abs_of_pos, le_div_iff₀, mul_assoc, *]
-    grw [← j.out, lt_add_one (v * ε), add_one_le_exp, ← Real.exp_add]; bound
+    grw [← j.out, lt_add_one (v * ε), add_one_le_exp, ← Real.exp_add]
+    apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+    apply Real.exp_le_exp.mpr
+    change (1 - (2 * ε + 2)) * v + v * ε ≤ (1 - (ε + 2)) * v
+    ring_nf
+    exact le_rfl
   filter_upwards [mem_atTop C, mem_atTop (tsum _)] with t c d
   use (by grw [hC · ·, c]), fun k ↦ (J k 4 (by norm_num)).rec fun i j ↦ (?_ : _ ∧ _)
   grw [← d,

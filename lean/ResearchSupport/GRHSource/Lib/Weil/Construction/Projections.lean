@@ -89,19 +89,69 @@ lemma map_projOn {f} {F : _ → _} (h : ∀ y ∈ stdLattice E n, L (V.finHeisOp
 /-- For g = (g_∞, g_f) in the adelic unitary group, ω(g)(v⊗f) = (ω(g_∞)v) ⊗ ω(g_f)f, where g_∞
 acts on the real datum v in the Fock model. -/
 lemma omega_integrated : V.ω g (V.integrated v f) = V.integrated (realWeil (blockU g.1) v)
-  (V.ω g.2 f) := have k g := weilRep_tmul _ adelicAction (realAction _)
-                   finAction congr($(realMultiplier_blockU _) * _).symm (mat_mulVec_adelicSum g)
-  by congrm $((V.ext_of_vacElem 1 fun _ ↦ ?_ : _ * _ =
-    V.integrated _ * _)) f; simp [-ω_ϱ]; erw [vacElem, ← (adelicSum ..).tmul_vacElem, heisOp_tmul,
-    integrated_integrated, k, map_smul, k, eq_comm, integrated_integrated]; simp; rfl
+  (V.ω g.2 f) := by
+  let tm (a : Model (realHeis (realSigns E s))) (b : Model (stdLattice.finHeis E n)) : 𝒮 V :=
+    (adelicSum E s).tmul a b
+  have htensor (k : G E s) a b :
+      V.ω k (tm a b) = tm (realWeil (blockU k.1) a) (weilRep finAction k.2 b) :=
+    (adelicSum E s).weilRep_tmul adelicAction (realAction _) finAction
+      (show weilMultiplier k = realMultiplier (blockU k.1) * finMultiplier k.2 by
+        rw [realMultiplier_blockU, weilMultiplier])
+      (mat_mulVec_adelicSum k) a b
+  have hintegrated (u a : Model (realHeis (realSigns E s))) (b : Model (stdLattice.finHeis E n)) :
+      V.integrated u (tm a b) = a 0 • tm u b := by
+    exact V.integrated_integrated u a
+      ((V.heisRep.right (adelicSum E s)).integrated b V.vacElem)
+  have hpure (a : Model (realHeis (realSigns E s))) (b : Model (stdLattice.finHeis E n)) :
+      V.ω g (V.integrated v (tm a b)) = V.integrated (realWeil (blockU g.1) v) (V.ω g.2 (tm a b)) := by
+    simp [hintegrated, htensor]
+  suffices heq : V.ω g ∘L V.integrated v =
+      V.integrated (realWeil (blockU g.1) v) ∘L V.ω g.2 from DFunLike.congr_fun heq f
+  apply V.ext_of_vacElem 1
+  intro y
+  have htranslate : V.ω 1 (V.ϱ y V.vacElem) =
+      tm (heisOp ((adelicSum E s).equiv.symm y).1 IsVacuum.vacElem)
+        (heisOp ((adelicSum E s).equiv.symm y).2 IsVacuum.vacElem) := by
+    rw [map_one, one_apply_eq_self, vacElem, ← (adelicSum E s).tmul_vacElem]
+    erw [heisOp_tmul]
+  rw [htranslate]
+  exact hpure _ _
 
 /-- For f in 𝒮(V), ⟨vac, f⟩vac = P^∞P^all f, where P^∞ = `Space.projReal` is the projection on
 real vacua and P^all is `Space.projOn` for the set of all finite places. -/
 lemma dataInner_vacElem_smul_vacElem : V.dataInner V.vacElem f • V.vacElem =
   V.projReal (V.projOn univ f) := by
-  erw [modelInner_vacElem, ← integrated_eq_smul, vacElem, ← (adelicSum ..).tmul_vacElem,
-    integrated_tmul, map_projOn, map_integrated_eq_integral]
-  simp [← integral_indicator, indicator_smul_left, ← heisRep_right_rho]; rfl
+  let A := adelicSum E s
+  let R := V.heisRep.right A
+  have hfin : R.integrated IsVacuum.vacElem f = V.projOn univ f := by
+    have huniv : (univ : Set (FinPlace E)).conjClosure = univ := by simp [Set.conjClosure]
+    have hproj : V.projOn univ f =
+        ∫ y in stdLattice E n, V.finHeisOp y f ∂latticeMeasure E n := by
+      simpa only [ContinuousLinearMap.id_apply, huniv, idem_univ, one_smul] using
+        V.map_projOn (S := univ) (ContinuousLinearMap.id ℂ (𝒮 V))
+          (f := f) (F := fun y => V.finHeisOp y f)
+          (fun y _ => by simp only [ContinuousLinearMap.id_apply, huniv, idem_univ, one_smul])
+    have hr : R.integrated IsVacuum.vacElem f =
+        ∫ y, (finVac y : ℂ) • V.ϱ (finVec y) f ∂latticeMeasure E n := by
+      simpa only [ContinuousLinearMap.id_apply, vacElem_apply, R, A, heisRep_right_rho] using
+        R.map_integrated_eq_integral (ContinuousLinearMap.id ℂ (𝒮 V)) IsVacuum.vacElem f
+    rw [hr, hproj]
+    rw [← integral_indicator isOpen_stdLattice.measurableSet]
+    apply integral_congr_ae
+    filter_upwards [] with y
+    by_cases hy : y ∈ (stdLattice E n : Set (n → 𝔸f E))
+    · have hy' : y ∈ stdLattice E n := hy
+      rw [indicator_of_mem hy, finVac, ite_eq_left hy']
+      rfl
+    · have hy' : y ∉ stdLattice E n := hy
+      rw [indicator_of_notMem hy, finVac, ite_eq_right hy', zero_smul]
+  have hvac : V.vacElem = A.tmul vacVector IsVacuum.vacElem := A.tmul_vacElem.symm
+  calc V.dataInner V.vacElem f • V.vacElem = V.heisRep.integrated V.vacElem f := by
+        erw [modelInner_vacElem]
+        exact (integrated_eq_smul _ f).symm
+    _ = V.integrated vacVector (R.integrated IsVacuum.vacElem f) :=
+        (congrArg (V.heisRep.integrated · f) hvac).trans (V.heisRep.integrated_tmul A vacVector _ f)
+    _ = V.projReal (V.projOn univ f) := congrArg V.projReal hfin
 
 lemma integrated_finHeisOp : V.integrated v (V.finHeisOp y f) =
   V.finHeisOp y (V.integrated v f) := by simp [rho_integrated, finVec.eq_unfold]
@@ -117,21 +167,41 @@ lemma finHeisOp_comm : V.finHeisOp x (V.finHeisOp y f) =
   psi₀_eq_one_of_mem ∘ mul_mem (star_mem_Ô traceOneAdele_mem), dot_mem]
 
 lemma map_projOn_eq_const {f c} : (∀ y ∈ stdLattice E n, L (V.finHeisOp (idem S.conjClosure • y)
-  f) = c) → L (V.projOn S f) = c := (by simp [V.map_projOn L ·])
+  f) = c) → L (V.projOn S f) = c := by
+  intro h
+  rw [V.map_projOn L h, integral_const, measureReal_restrict_apply_univ, Measure.real,
+    latticeMeasure_stdLattice, ENNReal.toReal_one, one_smul]
 
 lemma finHeisOp_projOn {y} (hy : y ∈ stdLattice E n) f :
   V.finHeisOp (idem S.conjClosure • y) (V.projOn S f) = V.projOn S f :=
   by rw [@map_projOn, setIntegral_add_mem, ← V.map_projOn 1] <;> aesop
 
 lemma dataInner_projOn : V.dataInner (V.projOn S f) f' = V.dataInner f (V.projOn S f') := by
-  have k f f' := V.map_projOn_eq_const (S := S) _ fun _ ↦
-    (V.finHeisOp_projOn · f ▸ V.dataInner_finHeisOp _ _ f')
-  erw [← k, ← conj_modelInner, k, conj_modelInner]; rfl
+  have hinner (u u' : 𝒮 V) :
+      V.dataInner (V.projOn S u) (V.projOn S u') = V.dataInner (V.projOn S u) u' := by
+    refine V.map_projOn_eq_const (V.dataInner (V.projOn S u)) fun y hy ↦ ?_
+    rw [← V.dataInner_finHeisOp (idem S.conjClosure • y) _ u', V.finHeisOp_projOn hy]
+  have hconj (u u' : 𝒮 V) : starRingEnd ℂ (V.dataInner u u') = V.dataInner u' u :=
+    conj_modelInner u u'
+  calc V.dataInner (V.projOn S f) f'
+      = V.dataInner (V.projOn S f) (V.projOn S f') := (hinner f f').symm
+    _ = starRingEnd ℂ (V.dataInner (V.projOn S f') f) := by rw [← hinner f' f, hconj]
+    _ = V.dataInner f (V.projOn S f') := hconj _ _
 
 @[simp] lemma finHeisOp_vacElem {V : Space E n s} {y} (h : y ∈ stdLattice ..) :
   V.finHeisOp y V.vacElem = V.vacElem := by
-  simpa [integrated_finHeisOp, ← dataInner_vacElem_smul_vacElem]
-    using congr(V.projReal $(V.finHeisOp_projOn (S := ⊤) h V.vacElem))
+  have hproj : V.finHeisOp y (V.projOn univ V.vacElem) = V.projOn univ V.vacElem := by
+    have huniv : (univ : Set (FinPlace E)).conjClosure = univ := by simp [Set.conjClosure]
+    simpa only [huniv, idem_univ, one_smul] using V.finHeisOp_projOn (S := univ) h V.vacElem
+  have hreal : V.projReal (V.projOn univ V.vacElem) = V.vacElem := by
+    simpa only [dataInner_vacElem_vacElem, one_smul] using
+      (V.dataInner_vacElem_smul_vacElem V.vacElem).symm
+  calc V.finHeisOp y V.vacElem
+      = V.finHeisOp y (V.projReal (V.projOn univ V.vacElem)) :=
+          congrArg (V.finHeisOp y) hreal.symm
+    _ = V.projReal (V.finHeisOp y (V.projOn univ V.vacElem)) :=
+          (V.integrated_finHeisOp y vacVector _).symm
+    _ = V.vacElem := (congrArg V.projReal hproj).trans hreal
 
 @[simp] lemma projOn_vacElem : V.projOn S V.vacElem = V.vacElem :=
   V.map_projOn_eq_const 1 (by aesop)
@@ -217,4 +287,4 @@ lemma omega_vacElem_sum : V.ω g V.vacElem = (finMultiplier g / ‖finMultiplier
   q.out.1) V.vacElem := by erw [omega_vacElem, map_projOn, setIntegral_eq_finsum (L := (stdLattice E
   n).comap g.1.1.mulVecLin) isCompact_stdLattice (isOpen_stdLattice.preimage (by continuity))
   (add_left_surjective · |>.forall.2 _), latticeMeasure_inter_eq_glMultiplier] <;> simp_all
-  [finMultiplier, division_def, ← Complex.coe_smul]
+  [Set.conjClosure, finMultiplier, division_def, ← Complex.coe_smul]

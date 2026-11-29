@@ -51,6 +51,7 @@ attribute [local simp] AlgEquiv.eq_symm_apply exists_fin_succ forall_fin_succ
   coe_frobeniusAlgEquivOfAlgebraic coe_frobeniusAlgHom pow_card_pow rankInner mulMu skew funext_iff
   pow_add pow_mul in
 variable (k') in
+set_option maxHeartbeats 2_000_000 in
 /-- Let P over k be an irreducible label of degree r = [L:k] with root x in K. Some character of
 GL_r(k') ⋊ Gal(k'/k) descends (`DescendsTo`) over k to C_θ·μ, θ = θ_x taken for |k|^r, and over
 k' to (−1)^r Ξ_P·μ; here μ is the inverse of 𝟙, products pointwise. -/
@@ -71,8 +72,14 @@ lemma exists_isChar_descendsTo_labelChar [Finite L] (hP : Irreducible P) (hL : I
     ((∀ z, aeval z c = 0 → ∃ j, ∃ v < finrank k' N, a j < P.natDegree ∧ z ^ .card k' ^ v = x ^ .card
     k ^ a j) ∧ b * finrank k' N = n) ∧ ∀ B, (-1) ^ n * rankInner n (labelChar T c) (mulMu B) =
     finMean fun u : _ → Nˣ ↦ (∏ j, conj (thetaChar T (.card N) (x ^ .card k ^ a j) (u j))) * B
-    (simClassOf (LinearMap.mulLeft k' (u · |>.1)))) (by simp [simClassOf_eq_of_dim_zero, finMean,
-    univ_eq_empty]) (fun S _ _ z m i o s ih h ↦ ?_) dvd_rfl
+    (simClassOf (LinearMap.mulLeft k' (u · |>.1)))) (by
+      intro _
+      refine ⟨0, Fin.elim0, ⟨?_, by simp⟩, ?_⟩
+      · intro z hz
+        simp at hz
+      · intro B
+        simp [simClassOf_eq_of_dim_zero, finMean, univ_eq_empty])
+    (fun S _ _ z m i o s ih h ↦ ?_) dvd_rfl
   obtain ⟨ψ⟩ := nonempty_algHom_of_finrank_dvd ⟨r, hn ▸ finrank_mul_finrank k k' N ▸ hr⟩
   let F := frobeniusAlgEquivOfAlgebraic k k'; let n (i : _ × Fin r) := a i.1 + P.natDegree * i.2
   let Φ := frobeniusAlgEquivOfAlgebraic k N
@@ -186,7 +193,14 @@ lemma shintani_lift_labelChar (hp : (finrank k k').Prime) T [IsFaithfulMulChar K
     simpa [aeval_def]), rankInner_labelChar_mul_constOne T hL h1
   refine rankPart_labelChar T M ▸ rankPart_labelChar T hL ▸ .rankPart_of_descendsTo ⟨_,
     ((IsLabel.isIrrChar_labelChar T (by simpa)).extend_semidirect (fun σ g
-    ↦ by erw [labelChar_gal_map T σ M]; congr with; simp) l
+    ↦ by
+      have hcomp : (σ : k' →+* k').comp (algebraMap k k') = algebraMap k k' := by
+        ext x
+        exact σ.commutes x
+      have hmap : (P.map (algebraMap k k')).map (σ : k' →+* k') =
+          P.map (algebraMap k k') := by
+        rw [Polynomial.map_map, hcomp]
+      erw [labelChar_gal_map T σ M, hmap]) l
     (by grind [isClassFunction_of_mem_virtualChars l, Nat.card_fin,
     o.card_mul_classInner hp]) (N - 1) ?_).1.mem_virtualChars, by simpa +contextual [DescendsTo,
     DescendsOnCoset, fixed_eq_range_iff_ne_one, *] using o, by simp⟩

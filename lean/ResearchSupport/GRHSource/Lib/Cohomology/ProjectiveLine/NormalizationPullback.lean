@@ -308,11 +308,23 @@ P_j(x) for all i, j. -/
 lemma IsProperOver.isCohomDense_of_coincidences {Λ Y Z D s} (h : @IsProperOver Z D s) {U J}
   [Finite.{1} J] (P : J → (Y ⟶ Z)) (H : ∀ {k} [Field k] [IsAlgClosed k] z B x,
   (P · B.1 x).FactorsThrough (P · ⟨k⟩ z) → x ∈ U B) : IsCohomDense (Y := testIncl.comp Y)
-  (locConstCoeff Λ) U := .of_affine_cover (V := fun ε : J → Set J ↦ ⟨({y | ∀ᵉ (i) (j ∈ ε i),
-  P i · y = P j _ y}), by simp; grind⟩) (fun ε ↦ isRelAffine_of_zero_unit_locus fun y ↦ by
-  choose I h using h.1; use ⋃ (i) (j ∈ ε i), I _ (P i _ y) (P j _ y), ∅
-  simp_all; tauto) fun O y ↦ ⟨_, H (Y.map (CommRingCat.ofHom
-  O.subtype) y), fun _ _ _ ↦ h.injective_map_valuationSubring O (by aesop)⟩
+  (locConstCoeff Λ) U := by
+  let V (ε : J → Set J) : Subfunctor Y :=
+    ⟨fun _ ↦ {y | ∀ i, ∀ j ∈ ε i, P i _ y = P j _ y},
+      fun f _ hy i j hij ↦ by simpa using congrArg (Z.map f) (hy i j hij)⟩
+  refine .of_affine_cover (V := V) (fun ε ↦ isRelAffine_of_zero_unit_locus fun y ↦ ?_)
+    (fun {K} _ _ O y ↦ ?_)
+  · choose I hI using h.1
+    use ⋃ (i) (j ∈ ε i), I _ (P i _ y) (P j _ y), ∅
+    simp_all [V]
+    tauto
+  · let z : Y.obj (CommRingCat.of K) := Y.map (CommRingCat.ofHom O.subtype) y
+    refine ⟨fun i ↦ {j | P i _ z = P j _ z}, ?_, ?_⟩
+    · intro B x hx
+      exact H z B x (fun i j hij ↦ hx i j hij)
+    · intro i j hij
+      apply h.injective_map_valuationSubring O
+      simpa only [Set.mem_setOf_eq, z, CategoryTheory.NatTrans.naturality_apply] using hij
 
 end
 
@@ -394,8 +406,8 @@ namespace ComparedTheory
 Y, and points with equal image agree or lie in u⁻¹U. Then `ComparedTheory.IsGood` holds for
 ℤ[E]/ℤ[u⁻¹U] exactly when it holds for ℤ[Y]/ℤ[U]. -/
 lemma isGood_iff_of_locally_bijective (u : E ⟶ Y) (s : IsLocallyEverything (ringOf (𝟭 _)) (.range
-  u ⊔ U)) (i : IsLocallyEverything (ringOf (𝟭 _)) (Y := fibreProd u u) ⟨fun _ x ↦ relFreeAb.mk _
-  x.1.1 = relFreeAb.mk _ x.1.2, fun f _ ↦ congrArg ((relFreeAb (U.preimage u)).map f)⟩ := by
+  u ⊔ U)) (i : IsLocallyEverything (ringOf (𝟭 _)) (Y := fibreProd u u) ⟨fun c ↦ {x : (fibreProd u u).obj c | relFreeAb.mk (U.preimage u)
+  x.1.1 = relFreeAb.mk (U.preimage u) x.1.2}, fun f _ ↦ congrArg ((relFreeAb (U.preimage u)).map f)⟩ := by
   exact fun _ ⟨(a, b), e⟩ m _ ↦ ⟨1, m.one_notMem, by cases (by apply_rules [Subtype.ext] : a = b)
     <;> tauto⟩) : D.IsGood (relFreeAb (U.preimage u)) ↔ D.IsGood (relFreeAb U) :=
   D.isGood_iff_of_isCohomEquiv (map u le_rfl) fun g z ↦
@@ -437,9 +449,13 @@ open AdjoinRoot Ideal.Quotient testSpec Finsupp
 /-- For a standard étale pair (f, g) over R: the pairs (y, x) over one point of R with f(y) = 0,
 g(y) and g(x) units, and f(x) an associate of x − y. -/
 def rootPairs : Subfunctor ((testUnitLocus (A := A) (AdjoinRoot.mk P.f P.g)).toFunctor ⊗
-  (testUnitLocus P.g).toFunctor) := ⟨fun _ (w, ψ) ↦ Associated (asAlgHom ψ P.f)
-  (asAlgHom ψ.1 X - asAlgHom w.1 (root _)) ∧ ∀ r, asAlgHom w.1 (.of _ r) = asAlgHom ψ
-  (C r), fun f _ ↦ .imp (by simpa using! ·.map f.1.1) (congr(f.1 $(· ·)))⟩
+  (testUnitLocus P.g).toFunctor) where
+  obj c := {x |
+    let w : ((testUnitLocus (A := A) (AdjoinRoot.mk P.f P.g)).toFunctor.obj c) := x.1
+    let ψ : ((testUnitLocus (A := A) P.g).toFunctor.obj c) := x.2
+    Associated (asAlgHom ψ.1 P.f) (asAlgHom ψ.1 X - asAlgHom w.1 (root P.f)) ∧
+      ∀ r : R, asAlgHom w.1 (AdjoinRoot.of P.f r) = asAlgHom ψ.1 (C r)}
+  map f _ := And.imp (by simpa using! ·.map f.1.1) (fun h r ↦ congrArg f.1.1 (h r))
 
 lemma exists_notMem_of_rootPairs {P} {c : TestOver A} {t m ε} (w : _ →ₐ[A] _) (ψ :
   _ →ₐ[A] c.1) [IsPrime m] (n : IsUnit (w (.mk _ P.g)) ∨ IsUnit (ψ P.g)) {S : ∀ d, (c ⟶ d) → _} (o :

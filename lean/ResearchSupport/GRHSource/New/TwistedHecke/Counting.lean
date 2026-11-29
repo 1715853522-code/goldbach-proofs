@@ -1,4 +1,5 @@
 import ResearchSupport.GRHSource.New.TwistedHecke.InterlacingCone
+
 import ResearchSupport.GRHSource.New.TwistedHecke.FrobeniusFactors
 import ResearchSupport.GRHSource.Lib.LocalGL.Green.CuspidalAtScalars
 
@@ -15,6 +16,7 @@ This file: Flag count; amplification bounds dimension of conditioned forms by fl
 points. Parahoric index times dim `TwistingData.excessCond` is at most (1+κ)m^N; size conditions.
 Forms deep in all frames are rare: their mean depth is small. -/
 
+open scoped Pointwise
 open Module Nat Subgroup Filter Finset Finsupp Fintype Matrix MeasureTheory MvPolynomial Real
   MeasureTheory.Measure
 
@@ -59,7 +61,10 @@ lemma TwistingData.finrank_excessCond_le_volume [CharP K T.p] (ha : a.1 + 1 = a'
   apply isBounded_inter_slab
   obtain ⟨_, _, p0, R, hR, h1⟩ := T.finite_residueField, Fact.mk T.prime, CharP.cast_eq_zero K _,
     ((parahoric W (↑)).subgroupOf (levi W (twoBlock k a'))).exists_isComplement_right 1
-  set Λ := @Inter.inter ..
+  set Λ : Set (Fin k × ZMod N → ℝ) :=
+    (T.excessCone a' (h + N * (k + 1)) ∩ slab k (fun _ ↦ n + k + 1)) ∩
+      (m : ℝ)⁻¹ • (↑(Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin k × ZMod N)))) :
+        Set (Fin k × ZMod N → ℝ))
   obtain ⟨m1, _, _⟩ := NeZero.pos m, hR.finite_right.fintype, ((ZSpan.setFinite_inter _ ?B).subset
     (inf_le_inf_left _ (ZSpan.smul _ (NeZero.ne _)).le) : Λ.Finite).fintype
   field_simp
@@ -196,7 +201,8 @@ lemma TwistingData.index_mul_finrank_excessCond_le [CharP K T.p] (ha : a.1 + 1 =
   grw [← choose_symm_add, ← pow_le_choose, ← le_add_right, exp_bound' (n := 1)] <;> (try gcongr) <;>
     simp [field] at * <;> nlinarith
   -- the Levi subgroup and the Iwahori subgroup lie in `𝒫`
-  iterate 2 intro; simp [parahoric, parabolic, levi, BlockTriangular]; grind [twoBlock,
+  all_goals try solve | finiteness
+  iterate 2 intro; try simp [parahoric, parabolic, levi, BlockTriangular]; grind [twoBlock,
     not_isUnit_zero]
   -- the shift by `τ`
   exact ⟨fun β g _ _ _ _ ↦ by simp [τ]; grw [g.1 .., σ1 ..] <;> bound, fun β ⟨_, _, g⟩ ↦

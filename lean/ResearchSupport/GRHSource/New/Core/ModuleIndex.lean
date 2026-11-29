@@ -66,8 +66,17 @@ lemma HasType.prod {s T t} (L : List ι) : (∀ l ∈ L, HasType z M s (T l) (t 
 /-- Let O be a valuation domain and A a square matrix over O indexed by ι whose determinant
 divides z. If N contains the image of A in O^ι, then `IndexDvd` holds for (O^ι, N, z). -/
 lemma IndexDvd.of_det_dvd [IsDomain O] [ValuationRing O] [Fintype ι] {A : Matrix ι ι O} {N}
-    (h : A.det ∣ z) (e : .map A.mulVecLin ⊤ ≤ N) : IndexDvd ⊤ N z := fun _ Φ _ ↦
-  (isValuationPair_top.hermite (.refl _) (fromBlocks 1 (-of Φ) 0 Aᵀ) (1 ⊕ᵥ 0)).elim fun _ ⟨_, D, t,
+    (h : A.det ∣ z) (e : .map A.mulVecLin ⊤ ≤ N) : IndexDvd ⊤ N z := fun m Φ _ ↦
+  (isValuationPair_top.hermite (.refl _) (fromBlocks 1 (-of Φ) 0 Aᵀ) (1 ⊕ᵥ 0)).elim fun U ⟨_, D, t,
   a, b⟩ ↦ ⟨_, .trans ⟨_, by simpa [mul_left_comm, (ext (by tauto) : D.toBlocks₁₂ = 0)] using
-  (D.fromBlocks_toBlocks ▸ congr(($a).det) :)⟩ h, fun i ↦ e ⟨_ ∘ _, ⟨⟩, funext (by simpa [← b,
-  toBlocks₁₁, mul_apply, mulVec_eq_sum, neg_add_eq_sub] using (@t (.inl i) <| .inr ·))⟩⟩
+  (D.fromBlocks_toBlocks ▸ congr(($a).det) :)⟩ h, fun i ↦ e ⟨fun j ↦
+    (↑U⁻¹ : Matrix (Fin m ⊕ ι) (Fin m ⊕ ι) O) (.inl i) (.inr j),
+    ⟨⟩, funext fun j ↦ by
+      have hb : (↑U⁻¹ : Matrix (Fin m ⊕ ι) (Fin m ⊕ ι) O) * fromBlocks 1 (-of Φ) 0 Aᵀ = D := by
+        have hrefl : (⇑(Function.Embedding.refl (Fin m ⊕ ι))) = id := rfl
+        simpa only [hrefl, Matrix.submatrix_id_id] using b
+      have hz := @t (.inl i) (.inr j) (by simp)
+      rw [← hb] at hz ⊢
+      simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₂,
+        Matrix.fromBlocks_apply₂₂, Finset.sum_neg_distrib, neg_add_eq_sub] at hz
+      simpa [toBlocks₁₁, Matrix.mul_apply, mulVec_eq_sum, Fintype.sum_sum_type] using hz⟩⟩

@@ -125,11 +125,13 @@ lemma exists_rep_of_cuspidal_type {ℓ E a d} [ThePrime ℓ] [PadicIso ℓ] [Fie
   refine (exists_twist_algHeckeChar (.baseChange ⟨_, hω⟩) μ hρ).imp fun _ ⟨c, H₂⟩ ↦ ⟨c,
     .mono ⟨eventually_mostFrobenii (ev w₁) fun y ⟨a, k⟩ ↦ ?_, gv⟩ fun w g A hA ↦ ?_⟩
   -- modulo a prime of degree one prime to `d`, `QuadField.c₀ d` is an integer multiple of `d`
+  have hq_card : Nat.card (NumberField.RingOfIntegers E ⧸ y.w.asIdeal) = y.w.q := by
+    rw [FinPlace.q, Ideal.absNorm_apply, Submodule.cardQuot_apply]
   have g : IsSplitPrimeToDisc (y.w.below (QuadField d)) := (mem_zmultiples_of_prime_card (hp :=
-    ⟨y.prime_q⟩) rfl (Ideal.Quotient.eq_zero_iff_mem.1.mt a.2.2)).elim fun a e ↦ ⟨a * d, by
+    ⟨y.prime_q⟩) hq_card (Ideal.Quotient.eq_zero_iff_mem.1.mt a.2.2)).elim fun a e ↦ ⟨a * d, by
     simpa using Ideal.Quotient.eq.1 e.symm, 1 - 2 * a * QuadField.sqrtNegDInt d, 2 * a *
     QuadField.sqrtNegDInt d + 1, by clear * -; simp; grind [QuadField.sqrtNegDInt_sq d]⟩
-  simp [IsSafe, hB]; clear * - g k this; grind -ring -linarith
+  simp [IsSafe, hB]; clear * - g k this; grind -ring -linarith (splits := 30)
   have K s (e : inducedPrime s = w) : s.comp (algebraMap ..) = s₀ :=
     (NumberField.InfinitePlace.mk_eq_iff.1 (by subsingleton)).resolve_right fun h ↦
     g.2.2 _ (by ext; simpa [← hv.2.2, ← e, ← hσ, s₀,

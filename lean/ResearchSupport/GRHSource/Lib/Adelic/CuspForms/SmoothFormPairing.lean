@@ -45,8 +45,14 @@ variable {V κ} {σ : ℂ →+* ℂ} {B : _ →ₛₗ[σ] _ →ₗ[ℂ] ℂ}
   (hB : ∀ γ v v', B (V.weightRep _ κ.2 γ v) (V.weightRep _ κ.2 γ v') = B v v')
 
 include hB in @[local simp] lemma pairing_mem_smoothInvariants (φ ψ : V.forms κ) : (fun g ↦
-  B (φ.1 g) (ψ.1 g)) ∈ smoothInvariants V.Γf := ⟨fun | _, ⟨_, rfl⟩ => by simp [φ.2.2 _, ψ.2.2 _, *],
-  (rightStab _ ⊓ _).isOpen_mono (by aesop_cat) (.and φ.2.1 ψ.2.1)⟩
+  B (φ.1 g) (ψ.1 g)) ∈ smoothInvariants V.Γf := by
+  have hφ : IsOpen (rightStab φ.1 : Set (Gf E n)) := φ.2.1
+  have hψ : IsOpen (rightStab ψ.1 : Set (Gf E n)) := ψ.2.1
+  refine ⟨fun | _, ⟨_, rfl⟩ => by simp [φ.2.2 _, ψ.2.2 _, *],
+    (rightStab φ.1 ⊓ rightStab ψ.1).isOpen_mono ?_ (hφ.inter hψ)⟩
+  intro a ha g
+  change B (φ.1 (g * a)) (ψ.1 (g * a)) = B (φ.1 g) (ψ.1 g)
+  rw [ha.1 g, ha.2 g]
 
 variable (B) in
 /-- For a σ-sesquilinear B invariant under the weight κ action of U(J)(E), V definite, the

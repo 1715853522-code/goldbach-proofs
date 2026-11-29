@@ -246,10 +246,13 @@ lemma Model.isNullHecke_of_isNullFamily (hN : IsNeat n 𝔑) {b : heckeAlgebra _
     (numberedRoots ..).injective]
   obtain ⟨fS, sum⟩ := hF _ (hs · · |>.elim fun h k ↦ ⟨hq _ ▸ X.tangent i _ _ _ _ _ (ok _).1 (hr h.1)
     h.2.1 ((ra ..).2 ⟨k, by simp [h.2]⟩), by simp [hP h, hd h.1]⟩)
-  have sup {w} : (countTerm _ b w).support ⊆ _ := fun c hc ↦ ((ite_ne_right_iff.1 hc).imp_right
-    left_ne_zero_of_mul).elim fun h₂ h₃ ↦
-    ((bij ⟨_, _, 0, h₂, (isReflection_eigenReflection (hr h₃)).1 _⟩ ⟨h₃, by
-    simp⟩).surjOn ⟨(0, 1), rfl⟩).imp fun _ ↦ (·.1.imp_right (·.trans (by simp; exact c.out_eq)))
+  have sup {w} : (countTerm True b w).support ⊆ (fun s ↦ cl ((q s.2.1).x, r s)) '' S := by
+    intro c hc
+    obtain ⟨h₂, h₃⟩ := (ite_ne_right_iff.1 hc).imp_right left_ne_zero_of_mul
+    obtain ⟨s, ⟨hs, hclass⟩, -⟩ :=
+      ((bij ⟨_, _, 0, h₂, (isReflection_eigenReflection (hr h₃)).1 _⟩ ⟨h₃, by
+        simp⟩).surjOn ⟨(0, 1), rfl⟩)
+    exact ⟨s, hs, hclass.trans (by simp; exact c.out_eq)⟩
   use (fS.image _).subset sup, Set.indicator_eq_self.2 sup ▸ (finsum_mem_def ..).symm.trans
     (finsum_image_eq_zero_of_fibers fS _ sum (hs · · |>.elim fun a k ↦ by
     rw [countTerm_mk, ite_eq_left (a.2.1 ▸ isSignedFrame _), k, card_congr (bij _ a).equiv,

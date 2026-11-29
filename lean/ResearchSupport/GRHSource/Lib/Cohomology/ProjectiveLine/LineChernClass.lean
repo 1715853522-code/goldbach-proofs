@@ -58,25 +58,35 @@ def tateGen : freeAb (pointFunctor C) ⟶ tateModule g := freeAb.desc (fun c _ �
   congrArg _ (congr(Units.map _ $(cyclotomicRootSystem.2.1)).trans
   (map_one _))⟩) (by intros; congr; ext; exact Gm.ext.2 ((g.map _).1.hom.2 _).symm)
 
+private lemma tateModule_comp_inv_eq {c} (t : tateModule g c) :
+    ℓ • t.1.comp (.mulRight ℓ⁻¹) = t.1 := by
+  ext x
+  simp only [AddMonoidHom.comp_apply, AddMonoidHom.nsmul_apply, ← map_nsmul]
+  congr 1
+  change (ℓ • x : ℚ) * (ℓ : ℚ)⁻¹ = x
+  rw [nsmul_eq_mul]
+  have hn : (ℓ : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : ℓ.Prime).ne_zero
+  calc
+    _ = x * ((ℓ : ℚ) * (ℓ : ℚ)⁻¹) := by ring
+    _ = x := by rw [mul_inv_cancel₀ hn, mul_one]
+
 /-- Let ℓ be invertible in A. If ℓ kills S' and F satisfies Zariski descent along g, then the map
 S' → S'⊗T, x ↦ x⊗ε (T the Tate module, ε = `tateGen`), induces bijections on all Ext^n(−, F). -/
 lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZariskiDescent (ringOf g) F) :
   IsCohomEquiv F (tensorPoint (tateGen g) S') := by
-  have D {c} (t : tateModule g c) : ℓ • t.1.comp (.mulRight ℓ⁻¹) = t.1 := by
-    ext; simp [← map_nsmul, mul_left_comm]
   refine LocalIso.isCohomEquiv ⟨fun c (s : S' c) e ↦ hF fun d f m M ↦ ?_,
     fun c t ↦ t.inductionOn (fun s t ↦ hF fun d f m M ↦ ?_) fun _ _ ↦ add_mem⟩
   all_goals
     let ε := tateGen g c (.of ⟨⟩)
     let ψ := (algebraMap _ (Localization.AtPrime m)).comp ((ringOf g).map f.1).1
     let x := (restrictRootsOfUnity ψ ℓ).toAdditive.comp (.mk' (fun t ↦ ⟨(t.1 (1 / ℓ)).1,
-      congr($(congr($(D t) 1).trans t.2).1)⟩) (by tauto))
+      congr($(congr($(tateModule_comp_inv_eq (g := g) t) 1).trans t.2).1)⟩) (by tauto))
     let φ := ψ.comp (algebraMap A (g c).1)
     rcases NeZero.mk (map_natCast φ ℓ ▸ (u.3.map φ).ne_zero),
       (IsTest.exists_valuationSubring_atPrime (by exact (g d).2) m).1
     have h : IsPrimitiveRoot (x ε).1 ℓ := .coe_units_iff.1 (isRoot_cyclotomic_iff.1 (by
       simpa only [ε, tateGen, freeAb.desc_of] using
-        map_cyclotomic ℓ φ ▸ cyclotomicRootSystem.2.2.map))
+        map_cyclotomic ℓ φ ▸ cyclotomicRootSystem.2.2.map φ))
   · obtain ⟨_, l⟩ := AddCommGroup.zmodModule (hS c), (h.zpowers_eq ▸ h.zmodEquivZPowers).symm
     use 1, m.one_notMem, fun _ _ _ ↦ (smul_eq_zero_iff_right (l.map_ne_zero_iff.2 (h.ne_one
       Fact.out congr($(·).1)))).1 (congrArg (TensorProduct.lift ((l.toAddMonoidHom.comp
@@ -85,7 +95,7 @@ lemma isCohomEquiv_tateGen (hS : ∀ c (x : S' c), ℓ • x = 0) (hF : HasZaris
     congr($(x.sub_mem_ker_iff.2 ((x.map_zsmul ..).trans (Subtype.ext e)).symm).1.1) (map_one
     _).symm)).elim fun a k ↦ ⟨a, a.2, fun _ _ w ↦ (congrArg ((abCoker _).map _)
     (QuotientAddGroup.eq_iff_sub_mem.2 ⟨i • s, (by simp [tmul_sub]; rfl : _ = _ - s ⊗ₜ (t - i •
-    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (D _).symm : _ = ℓ • ⟨_, Gm.ext.2 (by
+    ε))⟩)).trans (congrArg _ ((congrArg (_ ⊗ₜ ·) (Subtype.ext (tateModule_comp_inv_eq (g := g) _).symm : _ = ℓ • ⟨_, Gm.ext.2 (by
     erw [((ringOf g).map_comp_apply ..).congr_left, ← w.mul_eq_left, ← map_mul, k,
       mul_one])⟩)).trans (by rw [← smul_tmul, hS, zero_tmul])))⟩
 

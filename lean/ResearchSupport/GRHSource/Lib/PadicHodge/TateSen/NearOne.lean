@@ -84,11 +84,43 @@ W ⊂ W'. -/
 lemma le_of_echelon {A V ι} [CommRing A] [AddCommGroup V] [Module A V] (b :
     V ≃ₗ[A] ι →₀ A) {W W' : Submodule A _} (hP : ∀ v ∈ W, v ≠ 0 → (∀ y ∈ W, (∀ i, b v i = 0 →
     b y i = 0) → ∀ k, b v k • y = b y k • v) → ∃ u ∈ W ⊓ W', (∃ k, b u k = 1) ∧ ∀ i, b v i = 0 →
-    b u i = 0) : W ≤ W' := ((InvImage.wf (b · |>.1) wellFounded_lt).fix (C := (· ∈ _ → _ ∧ _))
-  (fun w ih hw ↦ by refine have h := (by_cases id fun _ ↦ hP w hw · fun y _ _ k ↦ ?_); ⟨by_cases
-  (by bound) (h · |>.rec fun y ⟨_, ⟨k, _⟩, _⟩ ↦ ?_), h⟩ <;> (
-  have := by simpa [mul_comm, LT.lt, LE.le, InvImage] using ih (b y k • w - b w k • y)
-  grind [sub_mem_iff_left, smul_mem, one_smul, mem_inf, smul_eq_zero_of_left])) · · |>.1)
+    b u i = 0) : W ≤ W' := by
+  classical
+  let witness (w : V) := ∃ u ∈ W ⊓ W', (∃ k, b u k = 1) ∧ ∀ i, b w i = 0 → b u i = 0
+  have reduce : ∀ w, w ∈ W → w ∈ W' ∧ (w ≠ 0 → witness w) :=
+    (InvImage.wf (fun w : V ↦ (b w).support) wellFounded_lt).fix
+      (C := fun w ↦ w ∈ W → w ∈ W' ∧ (w ≠ 0 → witness w)) fun w ih hw ↦ by
+    have shrink (y : V) (hy : ∀ i, b w i = 0 → b y i = 0) (k : ι) (hk : b w k ≠ 0) :
+        (b (b y k • w - b w k • y)).support < (b w).support := by
+      have hsub : (b (b y k • w - b w k • y)).support ⊆ (b w).support := by
+        intro i hi
+        rw [Finsupp.mem_support_iff] at hi ⊢
+        intro hz
+        exact hi (by simp [hz, hy i hz])
+      exact Finset.lt_iff_ssubset.2 ((Finset.ssubset_iff_of_subset hsub).2
+        ⟨k, Finsupp.mem_support_iff.2 hk, by simp [Finsupp.mem_support_iff, mul_comm]⟩)
+    have hW (y : V) (hy : y ∈ W) (k : ι) : b y k • w - b w k • y ∈ W :=
+      sub_mem (smul_mem W _ hw) (smul_mem W _ hy)
+    have hwitness (hw0 : w ≠ 0) : witness w := by
+      by_cases hprop : ∀ y ∈ W, (∀ i, b w i = 0 → b y i = 0) →
+          ∀ k, b w k • y = b y k • w
+      · exact hP w hw hw0 hprop
+      push_neg at hprop
+      obtain ⟨y, hy, hyzero, k, hne⟩ := hprop
+      have hk : b w k ≠ 0 := fun hz ↦ hne (by simp [hz, hyzero k hz])
+      obtain ⟨u, hu, huone, huzero⟩ :=
+        (ih _ (shrink y hyzero k hk) (hW y hy k)).2 (sub_ne_zero.mpr hne.symm)
+      exact ⟨u, hu, huone, fun i hz ↦ huzero i (by simp [hz, hyzero i hz])⟩
+    refine ⟨?_, hwitness⟩
+    by_cases hw0 : w = 0
+    · simp [hw0]
+    obtain ⟨y, hy, ⟨k, hyone⟩, hyzero⟩ := hwitness hw0
+    have hk : b w k ≠ 0 := fun hz ↦ hw0 (by
+      have h10 : (1 : A) = 0 := hyone.symm.trans (hyzero k hz)
+      exact (one_smul A w).symm.trans (by rw [h10, zero_smul]))
+    have hz := (ih _ (shrink y hyzero k hk) (hW y hy.1 k)).1
+    exact (sub_mem_iff_left W' (smul_mem W' (b w k) hy.2)).1 (by simpa [hyone] using hz)
+  exact fun w hw ↦ (reduce w hw).1
 
 /-- F a filter of neighbourhoods of 1 in G_p, ι finite; each a ∈ W ⊂ C_p^ι has (χ(g)^u_i·g a_i)
 ∈ W for F-almost all g. Then W ⊂ W' once W' contains each integral a ∈ W over Q̄_p, F-almost

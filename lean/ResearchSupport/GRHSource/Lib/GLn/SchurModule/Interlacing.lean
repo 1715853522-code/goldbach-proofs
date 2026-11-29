@@ -11,10 +11,16 @@ open MvPolynomial Finset Finsupp Algebra MonomialOrder
 
 namespace PolyRep
 
+private lemma coeff_ite {A : Type*} [Semiring A] (P : Prop) [Decidable P]
+    (p q : Polynomial A) (n : ℕ) :
+    (if P then p else q).coeff n = (if P then p.coeff n else q.coeff n) := by
+  split <;> rfl
+
 variable {Φ m R} [CommRing R] {c : m → Φ} {x l f}
 attribute [local simp] borelMul coeff_map mul_assoc algHom prod single_apply mul_pow ite_apply
 attribute [local simp ←] map_pow map_prod C_pow Finsupp.sum.eq_1 pow_mul
 
+set_option maxHeartbeats 1000000 in
 /-- Interlacing: for f in ∇ of weight l, the leading exponent γ of f in the variables of row x
 (order `PolyRep.columnOrder`; γ = 0 if f = 0) satisfies γ(i) ≤ l(c x, i) − l(c x, i+1), truncated at
 0, for all i. -/
@@ -32,13 +38,13 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
     (γ (i + 1)) + γ)).coeff (l (c x, i + 1) + γ i)).coeff (l (c x, i)))
   rw [← aeval_unique, (algHom_ext fun ⟨y, _⟩ ↦ by
     simp +zetaDelta [rowExpansion, ite_and, mul_sub]
-    split_ifs <;> subst_vars <;> simp_all <;> ring : aeval _ = (mapAlgHom (.restrictScalars _
+    split_ifs <;> subst_vars <;> simp_all <;> first | rfl | ring : aeval _ = (mapAlgHom (.restrictScalars _
     (Polynomial.aeval (.C .X * .X)))).comp (aeval (mapAlgHom (Polynomial.aeval 0) ∘ (borelMul c b
     (Ψ ∘ X) - Ψ ∘ X) + Ψ ∘ X)))]
   simp [Ψ, aevalTower, eval₂_eq, b, -pow_ite, -Prod.mk.injEq, prod_pow_eq_pow_sum, -map_aeval,
     ↓if_mem_support, coeff_sum, Polynomial.coeff_X_pow_mul', ← Polynomial.comp_eq_aeval]
   rw [sum_eq_ite γ] <;> simp_all [X_pow_eq_monomial, Polynomial.coeff_mul_X_pow',
-    Finsupp.ext_iff, apply_ite Polynomial.coeff, DFunLike.ite_apply] <;> grind [coeff_eq_zero_of_lt,
+    Finsupp.ext_iff, coeff_ite, DFunLike.ite_apply] <;> grind [coeff_eq_zero_of_lt,
     degree_zero, coeff_degree_eq_zero_iff, columnOrder_lt_of_eq_above]
 
 lemma HasLeadingTerm.leadingCoeff_mem_nabla (hf :

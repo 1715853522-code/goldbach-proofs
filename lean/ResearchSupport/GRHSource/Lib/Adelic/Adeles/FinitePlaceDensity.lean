@@ -324,6 +324,7 @@ lemma enorm_integral_codifferent {M : ℕ} {E} [Field E] [CMType E] [WeilData E]
   erw [integral_indicator_const _ isOpen_Ô.preimage_of_continuous.measurableSet]
   simp [← ofReal_norm, n.1.ne, preimage, real_def, mul_comm]
 
+set_option maxHeartbeats 1000000 in
 /-- Let sm = 1, β = β̄, ζ_Ô(μ) ≤ 2, 2μ+2 ≤ |κ|. Integrals of f(x_T) over x integral off T with
 m(x*x−β−a) ∈ Ô are v times the same integrals at T, for a finite v with vol(`codifferent` E s)·ν{Γ :
 mΓ/δ ∈ R}·v ≤ ζ_Ô(μ)vol(Ô)^|κ|. -/
@@ -348,10 +349,23 @@ lemma IntegralPlace.mass_near_quadric_off_places_le {E} [Field E] [CMType E] [We
     intVectors_open_compact_vol.1.measurableSet rfl).1
   refine ⟨volume _, measure_ne_top_of_subset O isCompact_stdLattice.measure_ne_top, ?_,
     fun a f h ↦ by
-    erw [setLIntegral_indicator (isOpen_intVectors).measurableSet, (?_ : _ ∩ _ = _),
-      ← restrict_restrict' mG, ← setLIntegral_map ?_ h (by fun_prop), v, setLIntegral_smul_measure]
-    exacts [rfl, isCompact_O.measurableSet.preimage (by fun_prop),
-      Set.ext (by simp +contextual [mem_Ô_iff T, G, iff_def])]⟩
+    rw [setLIntegral_indicator (isOpen_intVectors).measurableSet]
+    have domain :
+        (intVectors (integralOff T) κ).carrier ∩
+            {x | m * (star x ⬝ᵥ x - (β + adeleOfLocal T a)) ∈ Ô E} =
+          (fun x : κ → 𝔸f E ↦ evalPlaces T ∘ x) ⁻¹'
+            {y | evalPlaces T m * (star y ⬝ᵥ y - (evalPlaces T β + a)) ∈ R} ∩ G := by
+      ext x
+      simp +contextual [mem_Ô_iff T, G, intVectors]
+      tauto
+    have measurableLocal : MeasurableSet
+        {y : κ → LocProd T | evalPlaces T m * (star y ⬝ᵥ y - (evalPlaces T β + a)) ∈ R} :=
+      isCompact_O.measurableSet.preimage (by fun_prop)
+    erw [domain, ← restrict_restrict' mG,
+      ← setLIntegral_map (g := fun x : κ → 𝔸f E ↦ evalPlaces T ∘ x)
+        measurableLocal h (continuous_postcomp (continuous_evalPlaces T)).measurable,
+      v, setLIntegral_smul_measure]
+    rfl⟩
   grw [← setLIntegral_const, setLIntegral_mono (measurable_measure_prodMk_left mZ) fun x h ↦
     (measure_preimage_add _ (P.skewUnitMul _ (star_dotProduct (evalPlaces T ∘ x) _).symm)
     _).ge.trans ((measure_mono fun Γ k ↦ (fun l ↦ ⟨l, ?_⟩) ?_).trans (le_restrict_apply ..)),

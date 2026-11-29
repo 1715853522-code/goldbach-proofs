@@ -136,8 +136,10 @@ lemma principalLevel_le_levelOf (h : ∀ i, a ∈ (w i).1) : principalLevel n a 
 variable [Finite ι]
 
 lemma isOpen_levelOf : (levelOf w H).IsOpen :=
-  isOpen_mono (principalLevel_le_levelOf (mem_iInf.1 (absNorm_mem _))) (isOpen_principalLevel
-  (mod_cast (Finite.of_injective _ (quotientInfToPiQuotient_inj _)).card_pos.ne'))
+  isOpen_mono (principalLevel_le_levelOf (mem_iInf.1 (absNorm_mem _))) (isOpen_principalLevel (by
+    have : Finite (𝓞 E ⧸ ⨅ i, (w i).1) :=
+      Finite.of_injective _ (quotientInfToPiQuotient_inj fun i ↦ (w i).1)
+    exact_mod_cast (absNorm_ne_zero_iff _).2 this))
 
 instance : IsLevel (levelOf w H) := ⟨levelOf_le_Kf, isOpen_levelOf⟩
 
@@ -301,13 +303,99 @@ lemma exists_iwasawa_bruhat (g : GL n F) : ∃ u ∈ unitriangular id F,
   have ⟨m, u, k, p, h⟩ : ∃ m, g / m ∈ unitriangular id F ∧ (g ∈ proIwahori → m ∈ proIwahori) ∧ ∃ p :
     Perm n, ∀ i ∈ univ, let x := m i (p i)
     x ≠ 0 ∧ (∀ l, v (m i l) < v x ∨ v (m i l) = v x ∧ p i ≤ l) ∧ ∀ r < i, m r (p i) = 0 :=
-      univ.induction_on_min ⟨g, by simp⟩ fun a s h ⟨m, u, k, p, _⟩ ↦ by
-    have ⟨j, _⟩ := exists_minimal_of_wellFoundedLT _ (univ.exists_max_image (v ∘ m a) ⟨a, by simp⟩)
+      univ.induction_on_min ⟨g, by simp⟩ fun a s h ⟨m, u, k, p, hs⟩ ↦ by
+    have ⟨j, hj⟩ := exists_minimal_of_wellFoundedLT _ (univ.exists_max_image (v ∘ m a) ⟨a, by simp⟩)
+    have hjmax (l : n) : v (m a l) ≤ v (m a j) := hj.prop.2 l (by simp)
+    have hpivot : m a j ≠ 0 := by
+      intro hj0
+      apply m.det_ne_zero
+      exact det_eq_zero_of_row_eq_zero a (fun l ↦ by
+        simpa [hj0, le_zero_iff] using hjmax l)
+    have hv01 : (0 : WithZero (Multiplicative ℤ)) < 1 := zero_lt_one
+    have hrow (l : n) :
+        (updateCol (1 : Matrix n n F) a (fun r ↦
+          ite (r < a) (-m r j / m a j) (if r = a then 1 else 0)) * (m : Matrix n n F)) a l =
+          m a l := by
+      have hterm (x : n) :
+          (if a = x then m x l else if a = x then m x l else 0) =
+          (if a = x then m x l else 0) := by
+        by_cases h : a = x <;> simp [h]
+      simp [Matrix.mul_apply, updateCol_apply, Matrix.one_apply, eq_comm, hterm]
+    have hjrow := hrow j
+    have hunchanged (r l : n) (har : a ≤ r) :
+        (updateCol (1 : Matrix n n F) a (fun i ↦
+          ite (i < a) (-m i j / m a j) (if i = a then 1 else 0)) * (m : Matrix n n F)) r l =
+          m r l := by
+      by_cases hra : r = a
+      · subst r
+        exact hrow l
+      have hentry (x : n) :
+          updateCol (1 : Matrix n n F) a (fun i ↦
+            ite (i < a) (-m i j / m a j) (if i = a then 1 else 0)) r x =
+            (1 : Matrix n n F) r x := by
+        by_cases hxa : x = a <;>
+          simp [updateCol_apply, Matrix.one_apply, hxa, hra, not_lt_of_ge har]
+      simpa only [Matrix.mul_apply, hentry] using
+        congrFun₂ (Matrix.one_mul (m : Matrix n n F)) r l
+    have hupdated (r l : n) (hr : r < a) :
+        (updateCol (1 : Matrix n n F) a (fun i ↦
+          ite (i < a) (-m i j / m a j) (if i = a then 1 else 0)) * (m : Matrix n n F)) r l =
+          (-m r j / m a j) * m a l + m r l := by
+      rw [Matrix.mul_apply]
+      calc
+        _ = ∑ x : n, ((if x = a then (-m r j / m a j) * m a l else 0) +
+            (if x = r then m r l else 0)) := by
+          apply Finset.sum_congr rfl
+          intro x _
+          by_cases hxa : x = a
+          · subst x
+            simp [updateCol_apply, hr, hr.ne, Ne.symm hr.ne]
+          · by_cases hxr : x = r
+            · subst x
+              simp [updateCol_apply, Matrix.one_apply, hxa]
+            · simp [updateCol_apply, Matrix.one_apply, hxa, hxr, Ne.symm hxr]
+        _ = _ := by simp [Finset.sum_add_distrib]
+    have hcol (r : n) (hr : r < a) (hpivot : m a j ≠ 0) :
+        (updateCol (1 : Matrix n n F) a (fun i ↦
+          ite (i < a) (-m i j / m a j) (if i = a then 1 else 0)) * (m : Matrix n n F)) r j =
+          0 := by rw [hupdated r j hr]; simp [hpivot]
     use .mk'' (updateCol 1 a fun r ↦ ite (r < a) (-m r j / m a j) (diagonal 1 r a)) ?_ * m,
       div_mul_eq_div_div_swap g .. ▸ div_mem u ?_, (mul_mem ?_ <| k ·), swap (p a) j * p <;>
       simp [← cramer_apply, updateCol_apply, mul_apply, apply_ite v, sum_ite,
-      filter_eq', swap_apply_def] <;> grind [v_diag_eq_one_of_mem_proIwahori, div_one, Minimal,
-      mem_proIwahori.1 ∘ k, m.det_ne_zero, det_eq_zero_of_row_eq_zero a, le_zero_iff]
+       filter_eq', swap_apply_def]
+    · refine ⟨⟨by simpa only [hrow] using hpivot, ?_, fun r hr ↦ hcol r hr hpivot⟩, ?_⟩
+      · intro l
+        simp only [hrow]
+        rcases lt_or_eq_of_le (hjmax l) with hl | hl
+        · exact Or.inl hl
+        · exact Or.inr ⟨hl, hj.le ⟨mem_univ l, fun x _ ↦ (hjmax x).trans_eq hl.symm⟩⟩
+      · intro i hi
+        have hai := h i hi
+        obtain ⟨hne, hmax, hz⟩ := hs i hi
+        have hpj : p i ≠ j := fun e ↦ hpivot (e ▸ hz a hai)
+        simp only [if_neg hai.ne', if_neg hpj]
+        refine ⟨by simpa only [hunchanged i _ hai.le] using hne, ?_, ?_⟩
+        · intro l
+          simpa only [hunchanged i _ hai.le] using hmax l
+        · intro r hr
+          by_cases hra : r < a
+          · rw [hupdated r _ hra, hz a hai, hz r hr]
+            simp
+          · rw [hunchanged r _ (le_of_not_gt hra)]
+            exact hz r hr
+    · intro r b hr hb
+      subst b
+      simp [not_lt_of_ge hr]
+    · have hm := mem_proIwahori.1 (k ‹g ∈ proIwahori›)
+      have hvj : v (m a j) = 1 :=
+        (hm.1 a j).antisymm (v_diag_eq_one_of_mem_proIwahori (k ‹g ∈ proIwahori›) a ▸ hjmax a)
+      refine ⟨?_, ?_, ?_⟩
+      · intro r b
+        split_ifs <;> simp [hvj, hm.1]
+      · intro r b hr
+        split_ifs <;> simp_all <;> grind only [lt_asymm]
+      · intro r
+        by_cases hr : r = a <;> simp [hr, hv01]
   refine ⟨_, u, ⟨(.mk0 _ <| h · (by simp) |>.1), p⁻¹, ?_⟩, (⟨div_mem · (k ‹_›), ?_⟩)⟩ <;> simp
     [← map_inv, mul_assoc] <;> grind [inv_mul_le_one₀, inv_mul_lt_one₀,
     v_diag_eq_one_of_mem_proIwahori, mem_proIwahori]
@@ -388,8 +476,11 @@ lemma map_under_Ô {I} (hI : algebraMap _ (Ô E) a ∈ I) : (under (𝓞 E) I).m
   map_comap_le.antisymm fun x ↦ by grind [exists_dvd_sub_algebraMap h x, dvd_def, sub_sub_self,
     Submodule.sub_mem_iff_left, mul_mem_right, Ideal.mem_map_of_mem, mem_under]
 
-lemma card_Ohat_quot_span : .card (_ ⧸ span {(a : Ô E)}) = (span {a}).absNorm :=
-  (card_eq_of_bijective _ (bijective_quot_Ô h (ext (by simp_all [↓dvd_iff_Ô])) (by simp))).symm
+lemma card_Ohat_quot_span : .card (_ ⧸ span {(a : Ô E)}) = (span {a}).absNorm := by
+  rw [Ideal.absNorm_eq_natCard]
+  exact (card_eq_of_bijective _ (bijective_quot_Ô h
+    (I := span {(a : Ô E)}) (J := span {a})
+    (Ideal.ext (by simp_all [↓dvd_iff_Ô])) (by simp))).symm
 
 /-- For a nonzero integer a of the CM field E, the index of the principal level K(a) in K₀
 (`Subgroup.relIndex`, 0 if infinite) is at most N(a)^(n²), with N(a) the absolute norm of

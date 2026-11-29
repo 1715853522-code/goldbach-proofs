@@ -28,6 +28,7 @@ variable {S : PairingSide O} {i : Letter} {c : ℕ → ℤ → ℤ} (c' : ℕ �
   IsInJumpWindow η (ε i) (b i) W (S.U i)) (hn : ∀ i, ∑ u ∈ Icc (-↑η) ↑η,
   k.f * S.jumpMultiplicity i u ≤ n i) (hr : ∀ i, ∑ u ∈ S.U i, k.f * S.jumpMultiplicity i u ≤ r i)
 
+set_option synthInstance.maxHeartbeats 400000 in
 include hk hn hr in
 /-- Unramified chart: raising the depth from c ≥ −u to c' at φ^a E only (c'_a antitone, no
 multiple of p in any (c_0(v), c_0(v)+p^a), cost ≤ A per line, plus B if |u| ≤ η) shrinks
@@ -104,7 +105,8 @@ lemma exists_relLength_deepConstants_le i : relLength (S.constantAt i).range
   -u)) ≤ ↑((2 * a + 1) * n i + (3 * (W + 1) * r (i.stepBack 1) + 6 * a * n (i.stepBack 1))) := by
   have U (n : ℕ) : ∑ m ∈ Ico (0 : ℤ) (n + 1), cost 0 m = padicValNat p n.factorial := by
     induction n <;> simp_all [↓← insert_Ico_right_eq_Ico_add_one, add_nonneg, cost, IsUnramified,
-      Nat.factorial, padicValNat.mul]; rfl
+      Nat.factorial, Nat.padicValNat_def, Nat.multiplicity_mul] <;>
+      rw [← Nat.cast_one, ← Nat.cast_add, padicValInt.of_nat]
   have h₁ : ∀ t, -↑η ≤ t → t ≤ 0 → relLength (S.constantAt i).range (S.deepConstants i t
     (raisedAtE (2 * a + η))) ≤ ↑(a * ∑ u ∈ Ico (-↑η) t, k.f * S.jumpMultiplicity i u) := by
     have X s d m H : p ^ s • S.constantAt i d ∈ S.deepConstants i m (raisedAtE (2 * a + η)) :=
@@ -138,7 +140,8 @@ lemma exists_relLength_deepConstants_le i : relLength (S.constantAt i).range
   any_goals grind [card_Ico, AntitoneOn]
   split
   exact (sum_le_sum_of_subset (by grind)).trans ((U (q * p).toNat).trans_le
-    (le_of_mul_le_mul_left (by rw [sub_one_mul_padicValNat_factorial]; grind [tsub_mul]) (by lia)))
+    (le_of_mul_le_mul_left (by rw [Nat.padicValNat_def,
+      (inferInstance : Fact p.Prime).out.sub_one_mul_multiplicity_factorial]; grind [tsub_mul]) (by lia)))
   exact sum_nonpos fun y e ↦ cost_le_of_isUnramified hk fun d ↦ hs i y (by
     grind [le_of_dvd (by grind) ((dvd_mul_left _ q).sub d)]) d
 

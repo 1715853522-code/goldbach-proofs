@@ -52,8 +52,12 @@ lemma HCParam.IsKHighest.casimirK_bound_of_highest {J : I → End ℂ H} (hx : l
   obtain ⟨μ, z, ⟨u, f⟩, o, _, T⟩ := l.exists_highest_vector (U ⊓ Uᗮ.comap (A - ofReal _ • 1))
     ((S.hasEigenvalue_eigenvalues rfl t).imp bot_unique fun u ↦ by
     simpa [B, ← orthogonalProjectionOnto_eq_zero_iff] using ·.le (x := u))
-    fun a b f y ↦ .imp (by tauto) fun t u v ↦ by simpa [A, h.1, ← End.mul_apply, (k ..).eq,
-    f, ((k ..).mul_right (commute_E_casimirK ..)).eq] using t _ (hU b a f.symm v)
+    fun a b f y ↦ .imp (by tauto) fun t u v ↦ by
+      have comm := (k a b f).mul_right (commute_E_casimirK (ρ := ρ) f)
+      have e₁ : (ρ.E a b) (D y) = D ((ρ.E a b) y) := congrArg (fun D : End ℂ _ ↦ D y) (k a b f).eq
+      have e₂ : (ρ.E a b) (D (ρ.casimirK ε y)) = D (ρ.casimirK ε ((ρ.E a b) y)) := congrArg (fun D : End ℂ _ ↦ D y) comm.eq
+      have t' := t _ (hU b a f.symm v)
+      simpa [A, h.1, f, mul_apply_eq_comp, e₁, e₂] using t'
   have ⟨w, hw, e⟩ := not_forall₂.1 (inner_self_ne_zero.2 o <| hx.filtration_le_of_word_mem
     (innerSLFlip ℂ z).ker (by simp_all [h.1]) · (hs u))
   have p : l.IsKHighest ρ (wordWeight ν w) z := ⟨fun a ↦ by
@@ -88,6 +92,7 @@ attribute [local simp ←] ofReal_pow mul_sum
 
 attribute [local simp] sum_prod_type E_mem_filtration Ring.lie_def add_mul mul_add mul_sub
 
+set_option maxHeartbeats 1000000 in
 /-- Let λ have gap 500n³+A, `IsUnitaryCasimirGe` hold, x be K-highest of weight Λ, M_s =
 `GlModule.filtration`. If Ω_K a = θa with real θ ≤ |Λ+ρ_c|²−|ρ_c|²+s and a is orthogonal to M_s,
 then a is orthogonal to every M_t. -/

@@ -33,6 +33,7 @@ lemma PolyRep.ext_schur_weylEval {M} [AddCommGroup M] [Module K M] {L L' : _ →
   (fun τ ↦ ((isUnit_submatrix_equiv (rowPos n τ).symm (e τ).symm).1 (by simp_all [detPow, minor,
   det_apply, isUnit_iff_isUnit_det, prod_eq_zero_iff])).unit) _ (schur_squarePart_mulVec ..).symm
 
+set_option maxHeartbeats 2000000 in
 /-- Schur's lemma: a complex matrix commuting with the Schur matrix S_κ(g) for every tuple g of
 unitary matrices g_τ is scalar.
 
@@ -88,7 +89,7 @@ lemma PolyRep.exists_int_duality_matrix : ∃ J, ∀ R [CommRing R] g, (∀ τ, 
     any_goals rw [det_mul, det_submatrix_equiv_self, ← (submatrix _ I _).fromCols_toCols]
     any_goals simp [D, -squarePart, det_permute', ← zsmul_eq_mul, AlgHom.map_det, -fromCols_toCols]
     any_goals ext ⟨⟩ ⟨⟩ <;> simp [*, -squarePart, -q, ← DFunLike.congr_fun (q I)] <;> rfl
-    all_goals congr 2 with; simp [ρ, mul_apply, ← w, *] <;> grind
+    all_goals congr 2 with; simp [ρ, Matrix.mul_apply, ← w, *] <;> grind
   convert congr(aeval y $(sum_coords_nablaBasis M)); simp [← w, aeval_def, ← eval_map]; rfl
   simp [↓← hz, nablaBasis, tableauPoly, H, weylEval, ↓prod_pow_eq_pow_sum, diagramWeight,
     Finsupp.single_apply, sum_range]
@@ -165,6 +166,7 @@ lemma PolyRep.exists_cyclic_lower_triangular κ : ∃ v, ∀ r, (∀ g, (∀ τ,
       schur κ (1 + U M ·) *ᵥ v = (_ : ℂ) • v)]) _
 
 attribute [-simp] finRotate_symm_apply in
+set_option maxHeartbeats 2000000 in
 /-- If c·K_{γ(·+1)}·K_{κ'} = `toPoly` η, η integral of type κ₀ (kernels `weylKernel` at the
 cyclic shift and at 1), some integer matrix B has BᵀG·ev₁ = coordinates of c·`PolyRep.branchVector`
 over ℂ, and B·S_{γ+κ'}(diag(g,s)) = ∏_τ s_τ^{∑_{0<h≤|n_τ|} γ_τ(h)}
@@ -197,7 +199,7 @@ lemma PolyRep.exists_int_branching_of_weylKernel {c : ℤ} {η : _ → ℤ} (hη
       submatrix, Y]
     rw [mul_left_comm]; clear * -; conv_rhs => simp +singlePass [← det_transpose]
     congr! <;> simp +instances (disch := grind) [ite_eq_right, ← Fin.eq_mk_iff_val_eq,
-      Nat.mod_eq_of_lt, Fin.add_def] <;> rfl⟩
+      Nat.mod_eq_of_lt, Fin.add_def, Function.swap] <;> rfl⟩
   obtain ⟨⟨θ, H⟩, _, s⟩ := R (borelMul (·.1) (fun (τ, i, j) ↦ ite (i = j) 1 (ite (i = 0) (-1) 0) *
     X (⟨τ, ι τ (.inr ())⟩, j - i)) X) (by simp [borelMul, sum_range_succ', mul_comm]),
     nabla_le_span_nablaBasis_mul_detPow
@@ -215,9 +217,53 @@ lemma PolyRep.exists_int_branching_of_weylKernel {c : ℤ} {η : _ → ℤ} (hη
     toPoly_injective (isRegular_detPow.2 (funext (by
     simp [schur_mulVec_weylEval_of_detExp_zero, *, mul_smul, eval_rowSubst (n' := n), K,
       ← eval_rowSubst, -blockScalar.eq_unfold, mul_left_comm]
-    simp [← smul_eval, ← map_smul, rowSubst_rowSubst, mul_comm (g ..)]
-    tauto) : L _ _ = L _ _)))
-  simpa [Fintype.linearCombination_apply, K, L, detPow, ← dotProduct.eq_1, dotProduct_mulVec,
+    simp only [← smul_eval, ← map_smul, rowSubst_rowSubst, mul_comm (g ..)]
+    intro x
+    let y' := fun z : ((τ : Φ) × N τ) × ℕ ↦ ∑ a, blockScalar ι g s z.1.1 z.1.2 a * y (⟨z.1.1, a⟩, z.2)
+    let x' := fun z : ((τ : Φ) × n τ) × ℕ ↦ ∑ b, x (⟨z.1.1, b⟩, z.2) * g z.1.1 b z.1.2
+    let scalar := ∏ τ, s τ ^ (diagramWeight (rankAt N) γ) (τ, 0)
+    change eval x (L S ((of B)ᵀ.map Int.cast *ᵥ weylEval N _ y')) =
+      eval x' (L S (scalar • (((of B)ᵀ.map Int.cast) *ᵥ weylEval N _ y)))
+    rw [map_smul, smul_eval, k y' x, k y x']
+    simp only [K]
+    rw [← eval_rowSubst, rowSubst_rowSubst]
+    rw [← mul_left_comm]
+    apply congrArg (fun w : S ↦ (c : S) * w)
+    have hScalar := rowSubst_branchVector (R := S) (ι := ι) (γ := γ) (κ' := κ') s
+    rw [← smul_eval]
+    change _ = eval y (scalar • rowSubst
+      (blockScalar ι (fun τ ↦ (squarePart (rowPos n) x' τ)ᵀ) 1) (branchVector S ι γ κ'))
+    rw [← map_smul, ← hScalar, rowSubst_rowSubst]
+    have hMatrix (τ : Φ) : (squarePart (rowPos n) x τ)ᵀ * g τ =
+        (squarePart (rowPos n) x' τ)ᵀ := by
+      ext i j
+      simp [x', squarePart, Matrix.mul_apply, Function.swap, mul_comm]
+    have hBlocks (τ : Φ) :
+        blockScalar ι (fun τ ↦ (squarePart (rowPos n) x τ)ᵀ) 1 τ * blockScalar ι g s τ =
+          blockScalar ι 1 s τ * blockScalar ι (fun τ ↦ (squarePart (rowPos n) x' τ)ᵀ) 1 τ := by
+      simp only [blockScalar, reindex_apply, submatrix_mul_equiv,
+        Matrix.fromBlocks_multiply, Matrix.one_mul, Matrix.mul_one, Matrix.zero_mul, Matrix.mul_zero,
+        add_zero, zero_add, Pi.one_apply, ← diagonal_mul_diagonal, mul_one, one_mul]
+      rw [hMatrix]
+      simp only [diagonal_mul_diagonal, one_mul, mul_one]
+    rw [show (fun τ ↦ _ * _) = (fun τ ↦ _ * _) from funext hBlocks]
+    ) : L _ _ = L _ _)))
+  have hOne (τ : Φ) :
+      blockScalar ι (fun τ ↦ (squarePart (rowPos n) (permArray (rowPos n)) τ)ᵀ)
+        (fun _ ↦ (1 : ℂ)) τ = 1 := by
+    have hSquare : (squarePart (rowPos n) (permArray (rowPos n)) τ : Matrix (n τ) (n τ) ℂ) = 1 := by
+      ext i j
+      simp [squarePart, permArray, Matrix.one_apply, Fin.val_inj]
+    rw [blockScalar, hSquare]
+    change reindex (ι τ) (ι τ)
+      (fromBlocks ((1 : Matrix (n τ) (n τ) ℂ)ᵀ) 0 0 (1 : Matrix Unit Unit ℂ)) = 1
+    rw [transpose_one, Matrix.fromBlocks_one]
+    simp [Matrix.reindex_apply]
+  have hKernel : K (permArray (rowPos n)) y = eval y (branchVector ℂ ι γ κ') := by
+    rw [show K (permArray (rowPos n)) y = eval y (rowSubst _ (branchVector ℂ ι γ κ')) from rfl,
+      show blockScalar ι (fun τ ↦ (squarePart (rowPos n) (permArray (rowPos n)) τ)ᵀ)
+        1 = (fun _ ↦ 1) from funext hOne, rowSubst_one]
+  simpa [Fintype.linearCombination_apply, hKernel, weylGramOver, L, detPow, ← dotProduct.eq_1, dotProduct_mulVec,
     Fin.val_inj, Matrix.map.eq_1 (of _), vecMul_mulVec, ← transpose_map, weylGram_isSymm.eq] using
     k y (permArray (rowPos n))
 

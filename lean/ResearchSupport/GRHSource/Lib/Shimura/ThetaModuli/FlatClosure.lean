@@ -44,12 +44,23 @@ lemma IsSeparatingFamily.prod [IsLocallyNoetherian S] [Flat A.hom] [Flat B.hom] 
   IsDenseFamily ξ) (r : IsReduced A.left) (h : ∀ w, IsSeparatingFamily fun
   v ↦ lift _ (𝟙 _) (e w v).w) : IsSeparatingFamily fun z : W × V ↦ (lift (e _ z.2) (y z.1)).1 := by
   let j := A.hom.smoothLocus.ι
+  have hGeneric : genericPoints A.left ⊆ A.hom.smoothLocus := by
+    intro x hx
+    have kx := isField_stalk_of_closure_mem_irreducibleComponents A.left x hx
+    let : Field (A.left.presheaf.stalk x) := kx.toField
+    let : Field (S.presheaf.stalk (A.hom x)) :=
+      (IsLocalHom.isField (stalkMap_injective_of_flat ..) kx).toField
+    let : PerfectField (S.presheaf.stalk (A.hom x)) :=
+      @PerfectField.ofCharZero _ _
+        (not_forall.1 (one_ne_zero ∘ stalk_eq_zero_of_dense hξ 1)).choose.2.1.1.charZero
+    let f := (A.hom.stalkMap x).hom
+    have hf : f.EssFiniteType := stalkMap A.hom x
+    change f.FormallySmooth
+    algebraize [(A.hom.stalkMap x).hom]
+    exact Algebra.FormallySmooth.of_perfectField
   obtain _ := k.1, isLocallyNoetherian A.hom, isLocallyNoetherian B.hom,
     (j ≫ A.hom).smoothLocus_eq_top_iff.1 (by simp [j, ← j.preimage_smoothLocus_eq]), @of_isDominant
-    _ _ j ⟨((dense_iff_closure_eq.2 genericPoints.closure).mono ((fun k ↦ @.of_perfectField _ _
-    k.toField (IsLocalHom.isField (stalkMap_injective_of_flat ..) k).toField (_) (@.ofCharZero _ (_)
-    (not_forall.1 (one_ne_zero ∘ stalk_eq_zero_of_dense hξ 1)).choose.2.1.1.charZero)
-    (stalkMap ..)) ∘ isField_stalk_of_closure_mem_irreducibleComponents _ ·)).denseRange_val⟩ _
+    _ _ j ⟨((dense_iff_closure_eq.2 genericPoints.closure).mono hGeneric).denseRange_val⟩ _
   use isReduced ((pullbackRightPullbackFstIso _ _ j).inv ≫ snd ..), (k.2.preimage (Hom.isOpenMap
     _)).induction (fun t ⟨w, a⟩ ↦ (by simpa [range_map, whiskerLeft_left] using ⟨_, a⟩ : t ∈ range
     (A ◁ y w).1).choose_spec ▸ map_mem_closure (by fun_prop) ((h w).2 _) fun _ ⟨q, o⟩ ↦ o ▸

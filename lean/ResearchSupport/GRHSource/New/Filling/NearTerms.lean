@@ -124,11 +124,33 @@ variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰}
 some rational u ∈ 𝖴 has y⁻¹ x⁻¹ u y ∈ K(g). -/
 lemma Filling.exists_besselU_approx {x} (hx : x ∈ besselU) y : ∃ u ∈ besselU,
   y⁻¹ * (x⁻¹ * S.ratToFin u) * y ∈
-  S.principalLevel := by simpa using! Set.exists_mem_image.1 ((closure_inter_open_nonempty_iff
-  ((S.principalLevel_eq_unitaryLevel ▸ (isOpen_intGL isOpen_Ô).preimage_val.and
-  isOpen_Ô.matrix.preimage_of_continuous : S.principalLevel.IsOpen).preimage_of_continuous (f :=
-  (y⁻¹ * x⁻¹ * S.toLatBasis · * y)) (.subtype_mk (by fun_prop) _))).1 ⟨_, besselU_dense
-  (map_splitGram_ratMiddle ..) (toLatBasis_mem_besselU.1 (S.toLatBasis.1.4 x ▸ hx)), by simp⟩)
+  S.principalLevel := by
+  let f : S.G (𝔸f E) → S.GFin := fun t ↦ y⁻¹ * x⁻¹ * S.toLatBasis t * y
+  have hopen : IsOpen (S.principalLevel : Set S.GFin) := S.principalLevel_eq_unitaryLevel ▸
+    (isOpen_intGL isOpen_Ô).preimage_val.and isOpen_Ô.matrix.preimage_of_continuous
+  have hlat : Continuous (S.toLatBasis : S.G (𝔸f E) → S.GFin) :=
+    (((continuous_const : Continuous fun _ : S.G (𝔸f E) ↦ S.latBasis⁻¹).mul
+      continuous_subtype_val).mul continuous_const).subtype_mk _
+  have hf : Continuous f := (continuous_const.mul hlat).mul continuous_const
+  let ρ : S.G E →* S.G (𝔸f E) := U.map (algebraMap E (𝔸f E))
+    (h := S.map_splitGram_ratMiddle E (algebraMap E (𝔸f E)))
+  have h₁ : S.toLatBasis (S.toLatBasis.symm x) ∈ besselU :=
+    by rwa [S.toLatBasis.apply_symm_apply]
+  have h₂ : S.toLatBasis.symm x ∈ (besselU.map ρ).topologicalClosure :=
+    besselU_dense (T := S.ratMiddle E) (T' := S.ratMiddle (𝔸f E))
+      (S.map_splitGram_ratMiddle E (algebraMap E (𝔸f E))) (toLatBasis_mem_besselU.1 h₁)
+  have h₃ : f (S.toLatBasis.symm x) ∈ S.principalLevel := by
+    dsimp only [f]
+    rw [S.toLatBasis.apply_symm_apply, mul_assoc y⁻¹, inv_mul_cancel, mul_one, inv_mul_cancel]
+    exact S.principalLevel.one_mem
+  have inter_nonempty : ((besselU.map ρ : Set (S.G (𝔸f E))) ∩
+      (f ⁻¹' (S.principalLevel : Set S.GFin))).Nonempty :=
+    (closure_inter_open_nonempty_iff (hopen.preimage_of_continuous hf)).1
+      ⟨S.toLatBasis.symm x, h₂, h₃⟩
+  obtain ⟨_, ⟨u, hu, rfl⟩, hmem⟩ := inter_nonempty
+  refine ⟨u, hu, ?_⟩
+  change y⁻¹ * x⁻¹ * S.ratToFin u * y ∈ S.principalLevel at hmem
+  simpa only [mul_assoc] using hmem
 
 /-- If u, v ∈ 𝖴 and h ∈ H are finite adelic points with u⁻¹ h⁻¹ v h ∈ K(g), then the character
 `Filling.unipotentChar` takes the same value at u and v. -/
@@ -276,12 +298,44 @@ variable (k : γ ∈ S.termsOver c r c') (l : Fin (𝔰.ϱ + 1 + 1))
 frame (e₁, …, e_ϱ, z), the difference s f_a − f_a lies in the span of the earlier frame
 vectors. -/
 lemma mem_besselS_iff_frameImage : s ∈ besselS ↔ ∀ i a, a.1 ≤ FI.level i → frameImage s.1.1 i a =
-  frameImage 1 i a := by simp [mem_unitriGroup, FI.level]; grind
+  frameImage 1 i a := by
+  rw [mem_unitriGroup]
+  constructor
+  · intro hs i a ha
+    apply hs i (𝔰.besselFrame a)
+    · simpa only [level_besselFrame] using ha
+    · exact Or.inl (by simpa only [floorOf_besselFrame, level_besselFrame, sup_idem] using a.isLt)
+  · intro hs i j hji hj
+    have hframe : ∃ a, 𝔰.besselFrame a = j := by
+      rcases hj with hj | hj
+      · rcases j with j | ((j | ⟨⟩) | j)
+        · exact ⟨j.castSucc, besselFrame_castSucc _⟩
+        · have hfloor := le_sup_left (a := floorOf (𝔰.indexX₀ j))
+            (b := FI.level (𝔰.indexX₀ j))
+          simp only [Shape.indexX₀, floorOf.eq_3] at hfloor
+          exact (not_lt_of_ge hfloor hj).elim
+        · exact ⟨𝔰.top, besselFrame_last⟩
+        · have hlevel : FI.level (eStar j : 𝔰.BesselIndex) < 𝔰.n :=
+            lt_of_le_of_lt le_sup_right hj
+          change 2 * 𝔰.ϱ - j.val < 𝔰.ϱ + 1 at hlevel
+          omega
+      · exact (Nat.lt_irrefl _ hj).elim
+    obtain ⟨a, rfl⟩ := hframe
+    exact hs i a (by simpa only [level_besselFrame] using hji)
 
 lemma pow_le_tailScale {e} (h : e ≤ 10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E) : S.b ^ e ≤ S.tailScale := by
-  rify at h; grw [tailScale, ← rpow_natCast, ← S.pow_le_k,
-    rpow_le_rpow_left_iff] <;> grind [thousand_le_b]
-
+  rw [tailScale, ← Real.rpow_natCast]
+  apply Real.rpow_le_rpow_of_exponent_le S.one_le_b
+  apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4)).2
+  have hrank : 400000 * 𝔰.n ^ 9 ≤ 1000 * (2 * 𝔰.ϱ + 2) ^ 9 := by
+    rw [show 2 * 𝔰.ϱ + 2 = 2 * 𝔰.n from Nat.mul_succ 2 𝔰.ϱ |>.symm, mul_pow, ← mul_assoc]
+    exact Nat.mul_le_mul_right _ (by decide)
+  have hprod : 4 * e ≤ 𝔰.k * numInfPlaces E := calc
+    4 * e ≤ 4 * (10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E) := Nat.mul_le_mul_left _ h
+    _ = 400000 * 𝔰.n ^ 9 * numInfPlaces E := by simp only [← mul_assoc]; rfl
+    _ ≤ 𝔰.k * numInfPlaces E := Nat.mul_le_mul_right _ (hrank.trans S.pow_le_k)
+  rw [Nat.mul_comm 4 e] at hprod
+  exact_mod_cast hprod
 lemma tailScale_pow_four : S.tailScale ^ 4 = S.b ^ (𝔰.k * numInfPlaces E) := by
   erw [← rpow_mul_natCast, ← rpow_natCast] <;> grind [thousand_le_b]
 

@@ -25,6 +25,7 @@ lemma Hall.classInner_evalGL {ι} [Fintype ι] : @classInner (GL ι k) F.evalGL 
   rankInner (Fintype.card ι) F H := by simp_rw [← finrank_pi k, rankInner_eq_classInner_simClassOf,
   classInner, finMean_equiv Matrix.GeneralLinearGroup.toLin.1]; rfl
 
+set_option maxHeartbeats 1000000 in
 /-- Frobenius reciprocity for the induction product over a finite field k: the rank n pairing
 ⟨A∗B, X⟩ equals the sum over i + j = n of the rank i pairings of A with `Hall.skew` j B
 X. -/
@@ -46,7 +47,7 @@ lemma Hall.rankInner_mul_eq_sum_skew (X A B : Hall k) :
     t.2.1.toLinearEquiv t.1.toLinearEquiv t.2.2)), S (congrLinearEquiv e _) (Subtype.forall'.2
     (by simp [e])) rfl⟩ : stabilizer _ U), fun ⟨g, H⟩ ↦ (ofLinearEquiv (g.toLinearEquiv.ofSubmodules
     _ _ (id H)), congrLinearEquiv (U.quotientEquivOfIsCompl Z h) (ofLinearEquiv (Quotient.equiv U U
-    g.toLinearEquiv (id H))), U.projectionOnto Z h ∘ₗ domRestrict g Z), by aesop_cat, fun _ ↦ by
+    g.toLinearEquiv (show U.map g.toLinearEquiv.toLinearMap = U from H))), U.projectionOnto Z h ∘ₗ domRestrict g Z), by aesop_cat, fun _ ↦ by
     ext : 2; simp [e]; grind [projection_add_projection_eq_self]⟩ fun _ ↦ rfl]
   simp [↓Equiv.coe_fn_mk, d, finMean_prod, rankInner_eq_classInner_simClassOf,
     blockAverage_simClassOf, skew, classInner, mul_assoc, ← finMean_const_mul,

@@ -18,6 +18,7 @@ noncomputable local instance : Algebra ℤ_[p] b := .compHom _ (constantCoeff.co
 
 local instance : IsScalarTower ℤ_[p] (ZMod p) b := .of_compHom ..
 
+set_option maxHeartbeats 1000000 in
 /-- Primitive comparison: let (S, K) satisfy `IsPeriodRingPair`, K flat over S, Ψ ≅ K ⊗ (S ⊗
 W(c^♭))^ on p-adic tests c. The natural map K ⊗ W(LC(Spec c[1/p], 𝔽_p)) → Ψ is bijective on
 cohomology along α: N' → N if N, N' have flat base change, all Hⁿ(N, ℤ_p) are finitely
@@ -50,7 +51,7 @@ lemma exists_primitive_period_comparison (hS : IsPeriodRingPair p S K) : ∃ γ 
     hS.isCompleteTorsionFree (locConstAlg.1 ·.1 |> v |>.2.1) irreducible_p (Θ := Θ) o (by simp
     [Module.rank_lt_aleph0]) (isCompleteTorsionFree_completion <| isSMulRegular_tensor_witt
     hS.regular <| h₀ ·) fun A _ _ q h ↦ ?_).baseChangeMap_bijective_iff hN).1 (by tauto) |>.trans
-    (P.periodAlg_of_almostCoeff hN hS (by tauto) h₀ isPerfectTorsionFree_tilt) rfl)
+    (P.periodAlg_of_almostCoeff hN hS (by tauto) h₀ isPerfectTorsionFree_tilt) (by rfl))
   let B := locConstAlg.1 A.1
   let g := (⟨constantCoeff, fun _ ↦ congr(algebraMap _ _ $(cast_id p _))⟩ :
     Θ A →ₐ[ℤ_[p]] B).toLinearMap

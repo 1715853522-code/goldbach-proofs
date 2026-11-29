@@ -51,6 +51,7 @@ attribute [-simp] IsUnit.dvd Polynomial.map_add _root_.map_eq_zero
 attribute [local simp] Function.comp_def charpolyRev Matrix.map_add map_smul' reverse_charpoly
   aeval_comp map_comp indicator star cutAt cutGL mul_add mul_sub smul_smul sub_mul
 
+set_option maxHeartbeats 1000000 in
 /-- Unit pairs: O profinite, integrally closed in R; τ commutes with bar, is tame at 0 and at m
 = m̄ = uM, fixes c with c − c̄ a unit; σ extends τ; in R, mv = u, uv = v. If L = {g unitary
 : v(g − 1) has entries in O} is σ-stable and D contains every d with d, d⁻¹ ∈ 1 + MO, then
@@ -83,7 +84,7 @@ lemma isMatchingPair_congruence_level {O R n : Type} [CommRing O] [CommRing R] [
   have F {B} [Ring B] [Algebra R B] (A : B) r := by simpa [q, ← hY g hg,
     ← map_aeval_matrix, charpoly_map] using aeval_dvd A (charpoly_dvd_charpoly_aeval_comp (Y :=
     g.1.1) (q r))
-  choose y z z' H using exists_twisted_root hO he hc uc hτ sM t.1 rfl (ext fun i ↦ inj (by
+  choose y z z' H using exists_twisted_root hO he hc uc hτ sM t.1 rfl (Polynomial.ext_iff.mpr fun i ↦ inj (by
     simp [*]; simp [← coeff_map, ← charpoly_map, *, charpoly_smul_coeff, Polynomial.map_add,
       by simpa using g.1.1.charpoly_sub_scalar 1])) .refl (map_injective inj (by simp [*,
     conjTranspose_map _ hι, Matrix.map_neg, ← inv_val_eq_conjTranspose, ← mul_assoc, smul_sub])) ⟨_,
@@ -99,8 +100,10 @@ lemma isMatchingPair_congruence_level {O R n : Type} [CommRing O] [CommRing R] [
     exact ⟨_, hD _ _ (mul_eq_one_symm (by simpa [-mul_add, d] using congr($(((H (by simpa
       [ι, h] using (F A X) :)).2.1 t).1).det))), by simp [q, ι, *]⟩
   · erw [← map_twistedNorm q.1 (τ := map τ) (by simp [q, *]; congr!; aesop)]
-    convert b (by simp [← inv_val_eq_conjTranspose]; match_scalars <;> clear * - hv hv' sv <;>
-      grind) <;> simp [← hv, q, mul_smul, -smul_smul, ι, c t]
+    have hunitary := b (by
+      simp [← inv_val_eq_conjTranspose]
+      match_scalars <;> clear * - hv hv' sv <;> grind)
+    convert hunitary <;> simp [← hv, q, mul_smul, -smul_smul, ι, c t]
   have k h := (hL a).2 ⟨(fun b ↦ u • (b z + b (1 + m • z) * (b z')ᴴ)) (aeval (Y γ h)), by
     simp [sM, conjTranspose_map _ hι, map_aeval_matrix, ι, smul_sub, ← hv, hY, add_assoc, mul_smul,
     -smul_smul, smul_comm

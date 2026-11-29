@@ -105,11 +105,11 @@ lemma Grading.exists_agreesWithT : ∀ w ∈ ratMatrices .., Y.Survives Y' 0 w �
     simp [mulVec_apply_eq_sum, reindex_equiv Y.indexEquiv, -mul_dite, ← map_mul,
       ← map_sum]; grind [Y.3]))
   refine (V'.witt (L H) (L fun _ _ _ ↦ rfl) (ext fun k i ↦ toAdele.injective ?_)).elim fun g e ↦
-    ⟨_, ⟨g, rfl⟩, fun b a _ _ ↦ by simpa [mul_apply, ratCoordMatrix, ratEmbed,
+    ⟨_, ⟨g, rfl⟩, fun b a _ _ ↦ by simpa [Matrix.mul_apply, ratCoordMatrix, ratEmbed,
     stringMap] using! congr(toAdele ($e b ⟨a, by simpa⟩))⟩
   have G {M} := Y.2 ▸ Y.map_gradedGram_mul_apply toAdele (replicateCol _ M) k ()
   simpa [↓← replicateCol_mulVec, formAdjoint, ← Matrix.mul_assoc,
-    mul_eq_one_symm V.map_J_inv_mul_map_J, mul_apply, stringMap, ↓mulVec_mulVec] using
+    mul_eq_one_symm V.map_J_inv_mul_map_J, Matrix.mul_apply, stringMap, ↓mulVec_mulVec] using
     G.trans (G.trans congr(_ * $(Y.eq_of_survives _ H (Pi.single i 1) _))).symm
 
 end
@@ -167,7 +167,7 @@ lemma exists_splitting_constTerm : ∃ m s₀ U D, (D :
   peel (V.hom V').exists_splitting ⟨_, inclMatrix_transpose_mul_self
     (.subtype (0 < Y.mapDegree d ·))⟩ (by simp [entrywise, inclMatrix]; grind) with _ _ _ D H
   use H, by erw [inv_mul_eq_iff_eq_mul_of_invertible, H, Matrix.ext (M := _ᴴ * _),
-    ← (eq_inclMatrix_mul_iff _).2] <;> simp [diagonal_apply, inclMatrix, mul_apply] <;> grind
+    ← (eq_inclMatrix_mul_iff _).2] <;> simp [diagonal_apply, inclMatrix, Matrix.mul_apply] <;> grind
   intros; erw [D.zeroTerm_apply, ← quotMean_comp (_root_.ratVectors ..) (.mk' _ (by tauto)) _ _
     val_injective.surjective_comp_right _] <;> simp_all [constTerm, ↓isContPeriodic_along_k,
     comp_def, ← x_inv_mulVec_matToVec,
@@ -178,7 +178,7 @@ lemma constTerm_congr_rat (w w' : ratMatrices E ι' ι) (e : (w : _ ⧸ Y.nonneg
   obtain ⟨⟨_, w, rfl⟩, _, z, rfl⟩ := w, w'; delta constTerm; congr! 2
   iterate 2 erw [← θ_ϱ, ϱ_swap, map_smul, theta_eq_rawTheta,
     (isThetaFunctional_rawTheta _).1 _ ⟨matToVec _, vecAtPoint_hom ..⟩, eq_comm]
-  simp_all [eq_iff_sub_mem, nonnegMaps, HasDegreeGe, ← map_sub, homBicharacter_eq, trace, mul_apply,
+  simp_all [eq_iff_sub_mem, nonnegMaps, HasDegreeGe, ← map_sub, homBicharacter_eq, trace, Matrix.mul_apply,
     Y.formAdjoint_apply Y', vecToMat, indicator]
 
 omit [Fintype X'] in
@@ -220,7 +220,7 @@ lemma tsum_constTerm_agreesWithT (hS : d ≤ Y'.gradeOf ⊔ 0) : ∑' x : {x : _
   rw [Y.constTerm_eq_homBicharacter_mul hd 0, sq, ← Circle.coe_mul, ← AddChar.map_add_eq_mul,
     ← add_mul, ← map_add, add_halves, formAdjoint_formAdjoint, mul_div_right_comm, ← Circle.coe_div,
     ← AddChar.map_sub_eq_div, ← mul_sub, ← trace_sub, ← Matrix.mul_sub,
-    trace_mul_comm] <;> simp [constTerm, trace, mul_apply, apply_ite, Finset.mul_sum, HasDegreeGe,
+    trace_mul_comm] <;> simp [constTerm, trace, Matrix.mul_apply, apply_ite, Finset.mul_sum, HasDegreeGe,
     Y'.formAdjoint_apply Y, homBicharacter_eq, -Matrix.sub_mul] <;> grind [gradeOf_stringReversal]
 
 omit [Fintype X'] in
@@ -246,7 +246,7 @@ lemma constTerm_mul (o : γ ∈ Y.ratBessel ∧ δ ∈ V'.ratParabolic d ∨ γ 
     δ)) - 1) := by have := Y.mem_unipotent.1 (inv_mem p); simp_all [HasDegreeGe]; grind
   simp [pairWeil_apply, det_eq_one_of_hasDegreeGe_one q, det_eq_one_of_hasDegreeGe_one
     (Y.mem_unipotent.1 p), det_eq_one_of_hasDegreeGe_one U, zeroTerm_omega_of_inclMatrix _ H
-    (g₀ := 1) (fun _ _ _ ↦ sub_self _) (U · · ∘ by simp) (det_ratCoordMatrix _)
+    (g₀ := 1) (fun _ _ _ ↦ sub_self _) (U · · ∘ fun h ↦ lt_of_lt_of_le h (add_le_add (min_le_right _ _) le_rfl)) (det_ratCoordMatrix _)
     (by simpa using U.mul (d' := 0) (by simpa [HasDegreeGe, ← ext_iff] using congr($P.symm * D.i)))]
   simp [L, ← t (homHeisOp (_ * _) _), pairWeil_homHeisOp, rep_apply_apply, ← Matrix.mul_assoc,
     ← map_mul, w.mul_assoc]

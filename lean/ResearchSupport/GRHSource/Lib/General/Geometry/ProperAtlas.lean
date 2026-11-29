@@ -17,8 +17,14 @@ variable {k} [CommRing k] {R : CommRingCat} [Algebra R k] {W}
 
 lemma isOpenSub_of_landsIn {Z} (t : ∀ {A}, @PointsIn k _ R _ W A → (Spec ⟨A⟩ ⟶ Z)) (ht : ∀ A B φ x,
   @t B (.map φ x) = specMap φ.hom ≫ @t A x) {V} U (h : ∀ A x, x ∈ U A ↔ LandsIn (t x) V) : IsOpenSub
-  U := fun A x ↦ (t x ⁻¹ᵁ V).2.imp' _ fun I e B φ ↦ by erw [h, ht, ← zeroLocus_empty_iff_eq_top,
-  zeroLocus_span, ← preimage_comap_zeroLocus, zeroLocus_span, e, compl_eq_bot, eq_top_iff]; rfl
+  U := fun A x ↦ (t x ⁻¹ᵁ V).2.imp' _ fun I e B φ ↦ by
+    erw [h, ht, ← zeroLocus_empty_iff_eq_top, zeroLocus_span, ← preimage_comap_zeroLocus,
+      zeroLocus_span, e]
+    simp [LandsIn, Set.eq_empty_iff_forall_notMem, Set.mem_preimage]
+    rw [← top_le_iff]
+    change (∀ y : PrimeSpectrum B, y ∈ (Set.univ : Set (PrimeSpectrum B)) →
+      t x (comap φ.hom y) ∈ V) ↔ ∀ y : PrimeSpectrum B, ¬ ¬ t x (comap φ.hom y) ∈ V
+    simp
 
 attribute [local simp] map_inj ConcreteCategory.hom_ext_iff landsIn_opensRange
 attribute [local simp ←] Spec.map_comp

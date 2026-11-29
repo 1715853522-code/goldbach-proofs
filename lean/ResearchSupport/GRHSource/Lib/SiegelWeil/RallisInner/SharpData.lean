@@ -272,7 +272,7 @@ lemma exists_dual_datum (h : 2 * card n < card m) {f A} (hf : projOn (S.hom T) A
     nth_rw 2 [← dataInner_finHeisOp _
       (idem A.conjClosure • (κ * G.onHom (g⁻¹, 1)).2 *ᵥ Pi.single (u l, i) (d * σ))]
     rw [V, finHeisOp_comm, V] <;> simp (maxDischargeDepth := 4) [κ, ← map_inv, ← map_mul,
-      G.onHom_snd, psi₀_eq_one_of_mem, sum_dotProduct, apply_ite star, mul_apply,
+      G.onHom_snd, psi₀_eq_one_of_mem, sum_dotProduct, apply_ite star, Matrix.mul_apply,
       (psi₀ E).map_add_eq_mul, mul_left_comm _ d, mul_mem,
       mul_left_comm z, mul_comm σ, (mem_Ô.1 hd w).trans Z.le, *])))
   exact fun w h ↦ mem_intGL.2 ⟨by rw [atPlace_star (star_star w)]; simp [atPlace, *], by tauto⟩

@@ -106,7 +106,8 @@ lemma UniversalFamily.GraphClosure.exists_arc z : ∃ᵉ (V : ValuationSubring �
   U.family.IsPointOf 𝔪 a (α ≫ u.1) := C.exists_level_point_eq.elim fun m M ↦ by
   obtain ⟨_, _, f, _, H⟩ := U.isDedekindDomain, exists_finite_reps D ν (by simp : m.1 ≠ 0)
   choose b _ G using fun i ↦ exists_generic_member (hom _) ((f i).U.2.prod (by simp))
-    ((f i).2.prod isConnected_univ) (C.holomorphicAt_point 0 · ·.1)
+    ((f i).2.prod isConnected_univ) (fun p (hp : p ∈ (f i).U.1 ×ˢ (Set.univ : Set _)) ↦
+      C.holomorphicAt_point (f := f i) 0 p hp.1)
   obtain ⟨i, V, α, l, rfl⟩ := @_root_.exists_arc _ _ (isLocallyNoetherian (hom _)) _ _
     (C.isSeparatingFamily.2.induction_on · (by simp) (H · |>.elim fun c ⟨q, h, _, r⟩ ↦ M r
     ▸ (G c q h).mem_closed (by simp) (subset_closure (mem_range_self c)))) z

@@ -43,8 +43,20 @@ lemma exists_form_eq_one (K : Matrix n n E) (j : Kᴴ = K) (z : Matrix n Unit (�
   choose v b c using A (finite_idele_val_ne_one (principalIdele (.mk0 _ o)))
   let B := (N (u + v) - N u - N v) / (1 + 1)
   obtain ⟨⟨i, _⟩, ⟨⟨p, r⟩, q, s⟩, h⟩ := ‹StablyUnram E›.exists_i_c₀,
-    exists_sq_add_sq_quadraticAlgebra _ (N v) B (ofRealHom.comp · |>
-    bijective_cmType_restrict.2 |>.elim fun w e ↦ (a.1 w).trans_eq congr(($e (N u)).re)) (by simp) c
+    exists_sq_add_sq_quadraticAlgebra (N u) (N v) B
+    (S := {w | w.valuation E (N u).1 ≠ 1}) (ofRealHom.comp · |>
+    bijective_cmType_restrict.2 |>.elim fun w e ↦ (a.1 w).trans_eq congr(($e (N u)).re)) (fun _ h ↦ not_not.mp h) (by
+      intro w hw
+      obtain ⟨x, hx⟩ := c
+      have hw' := hw
+      simp only [conjClosure] at hw'
+      have hnot : ¬(w.valuation E (N u).1 = 1 ∧
+          (star w).valuation E (N u).1 = 1) := by
+        rw [not_and_or]
+        simpa [conjClosure, N] using hw
+      have hnot' : ¬((star w).valuation E (N u).1 = 1 ∧
+          w.valuation E (N u).1 = 1) := fun h ↦ hnot h.symm
+      simpa [idem_apply, N, hnot, hnot'] using hx w (by simpa [N] using hw'))
   use ((p + q * i - (r * i - s) * B : E) / N u) • u + (r * i - s : E) • v
   simp [mem_maximalRealSubfield_iff_star_eq.1, ← ext_iff]
   simp_all +zetaDelta [RingOfIntegers.ext_iff, QuadraticAlgebra.ext_iff]; grind

@@ -50,9 +50,36 @@ lemma measure_ball_le_integral_dsCoeff {S} [Group.{0} S] [MeasurableSpace S] [Me
   Measure S) [ν.IsMulRightInvariant] (j : S →* USign ε) (i : Integrable (‖l.dsCoeff <| j ·‖ ^ 2) ν)
   r (hr : r ≥ 1) : ν {s | ‖(j s).1.1‖ ≤ r} ≤ .ofReal ((2000 * (card n + L + 1) ^ 6 * r ^ 2) ^
   (2 * card n ^ 2)) * .ofReal (∫ s, 4 * ‖l.dsCoeff (j s)‖ ^ 2 ∂ν) := by
-  grw [← (i.const_mul _).measure_le_integral (.of_forall (by simp)) fun _ ↦
-    (by grw [← half_le_norm_dsCoeff hL le_rfl ·]; grind)]
-  apply (measure_ball_le_covering ν j 1 (by bound) hr _).trans' <;> simp [field]; grind
+  let β : ℝ := card n + L + 1
+  let D : ℝ := 200 * β ^ 5
+  have hβ : 1 ≤ β := by
+    dsimp [β]
+    linarith [Nat.cast_nonneg (α := ℝ) (card n), Nat.cast_nonneg (α := ℝ) L]
+  have hβ5 : 1 ≤ β ^ 5 := one_le_pow₀ hβ
+  have hD : 1 ≤ D := by
+    dsimp [D]
+    linarith
+  have hK : 3 * D * r ^ 2 ≤ 2000 * β ^ 6 * r ^ 2 := by
+    apply mul_le_mul_of_nonneg_right _ (sq_nonneg r)
+    have hβ5' : 0 ≤ β ^ 5 := zero_le_one.trans hβ5
+    calc
+      3 * D = 600 * β ^ 5 := by dsimp [D]; ring
+      _ ≤ 2000 * (β ^ 5 * β) :=
+        mul_le_mul (by norm_num) (le_mul_of_one_le_right hβ5' hβ) hβ5' (by norm_num)
+      _ = 2000 * β ^ 6 := by ring
+  have hmeasure : ν {u | ‖(j u).1.1 - 1‖ ≤ D⁻¹} ≤
+      .ofReal (∫ s, 4 * ‖l.dsCoeff (j s)‖ ^ 2 ∂ν) := by
+    refine (i.const_mul (4 : ℝ)).measure_le_integral (.of_forall (fun _ ↦ by positivity)) ?_
+    intro u hu
+    have hhalf := half_le_norm_dsCoeff hL (β := β) (g := j u) le_rfl hu
+    have hsquare := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2⁻¹) hhalf 2
+    norm_num at hsquare
+    linarith
+  calc
+    _ ≤ .ofReal ((2000 * β ^ 6 * r ^ 2) ^ (2 * card n ^ 2)) *
+        ν {u | ‖(j u).1.1 - 1‖ ≤ D⁻¹} := by
+      simpa only [mul_one] using measure_ball_le_covering ν j 1 hD hr hK
+    _ ≤ _ := by gcongr
 
 /-- For l=2λ of gap 500n³+B with all |l_a| ≤ L and a natural number c > 8n², the function
 deg_λ·(2/‖g‖)^c is integrable on U(diag ε), with integral at most 8(2000(n+L+1)⁶)^{2n²}·2^c. -/

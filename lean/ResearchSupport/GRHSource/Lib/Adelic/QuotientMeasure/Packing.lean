@@ -33,6 +33,7 @@ variable [Group H] [MulAction H X] [MeasurableInv H] [MeasurableSMul₂ H X] {ν
 
 @[to_additive] instance : MeasurableSMul₂ S X := ⟨.smul (by fun_prop) measurable_snd⟩
 
+set_option maxHeartbeats 2000000 in
 /-- Let a group H act measurably on X, ν an s-finite measure on H, μ an s-finite H-invariant
 measure on X, β : X → [0,∞] measurable. Then (x,h) ↦ hx pushes (βμ) × ν forward to μ with
 density x ↦ ∫ β(h⁻¹x) dν(h). -/
@@ -40,8 +41,11 @@ density x ↦ ∫ β(h⁻¹x) dν(h). -/
     {μ : Measure X} [SFinite μ] [SMulInvariantMeasure H X μ] {β : X → ENNReal} (m : Measurable β) :
     MeasurePreserving (fun p ↦ p.2 • p.1) ((μ.withDensity β).prod ν)
     (μ.withDensity fun x ↦ ∫⁻ h, β (h • x) ∂ν.inv) := ⟨by fun_prop,
-  by ext; erw [map_apply, prod_apply_symm, withDensity_apply, lintegral_lintegral_swap,
-       lintegral_map]; congr!
+  by
+     ext s hs
+     erw [map_apply, prod_apply_symm, withDensity_apply, lintegral_lintegral_swap,
+       lintegral_map]
+     congr!
      rw [← (measurePreserving_smul ‹_› _).setLIntegral_comp_preimage, withDensity_apply]
      repeat measurability⟩
 
@@ -130,10 +134,12 @@ is ≤ (1 + 2R/m)^d c. -/
 lemma tsum_le_of_separated {c : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hf : Pairwise (m ≤ ‖f · - f ·‖)) {u :
     I → _} (h1 : ∀ i, 1 ≤ u i) (hu : ∀ i, ‖f i‖ ≤ R * u i) (hA : finrank ℝ V < A) (hc : A ≤ c * (A -
     finrank ℝ V)) : Summable (u · ^ (-A)) ∧ ∑' i, u i ^ (-A) ≤ (1 + 2 * R / m) ^ finrank ℝ V * c :=
-    .elim (by simp [count, integral_sum_measure ‹_›, integrable_count_iff.1 · |>.of_norm]; tauto)
-    (integral_rpow_neg_le_of_layers A (e := 1) (ν := @count I ⊤) (V := 1) h1 (by
-    simp_intro .. [count_apply]; grw [encard_le_of_separated hm _ (by tauto) (by grw [hu]; bound)]
-    gcongr; grind; bound) c nofun)
+    .elim (by simp [count, integral_sum_measure ‹_›, integrable_count_iff.1 · |>.of_norm])
+    (integral_rpow_neg_le_of_layers A (e := 1) (d := finrank ℝ V) (K := 1 + 2 * R / m)
+    (ν := @count I ⊤) (V := 1) h1 (by
+    simp_intro .. [count_apply]; grw [encard_le_of_separated (f := f) hm _ (by intro i _ j _ hij; exact hf hij) (by grw [hu]; bound)]
+    gcongr; grind; bound) c nofun
+    (hK := by positivity) (hA := by simpa using hA) (hc := by simpa using hc))
 
 include hm in
 /-- Let points f_i of a real normed space of finite dimension d have norms and mutual distances

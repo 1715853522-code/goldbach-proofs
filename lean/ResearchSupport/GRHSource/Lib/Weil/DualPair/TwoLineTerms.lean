@@ -168,6 +168,21 @@ def lineTerm (β : Bool) (a : 𝔸 E) :=
 
 attribute [local simp] pow_add lineTerm sourceTerm removePlanes
 
+private lemma lineTerm_lFrame (ξ : 𝔸 E) (u c : (𝔸 E)ˣ) (g : G E s) (h : G E t) :
+    ξ • (stdForm E t' * ((lineLevi X (c, h)).matᴴ * (stdForm E t' *
+      (X.lAdelic * (A.lCoord * (A.levi (.scalar _ u, g)).mat))))) =
+    (ξ * (star ↑u⁻¹ * star ↑c⁻¹)) • (X.lAdelic * A.lCoord) := by
+  simp [lineLevi, Splitting.levi, A.card_eq, X.card_eq, Pi.star_def, smul_smul, pow_mul',
+    conjTranspose_coord, G.mat_inv, ← smul_eq_diagonal_mul, mul_pow, -matToVec_smul]
+
+private lemma lineTerm_kFrame (ξ : 𝔸 E) (u c : (𝔸 E)ˣ) (g : G E s) (h : G E t) :
+    ξ • (stdForm E t' * ((lineLevi X (c, h)).matᴴ * (stdForm E t' *
+      (X.kAdelic * (A.kCoord * (A.levi (.scalar _ u, g)).mat))))) =
+    (ξ * (↑c * ↑u)) • (X.kAdelic * A.kCoord) := by
+  simp [lineLevi, Splitting.levi, A.card_eq, X.card_eq, Pi.star_def, smul_smul, pow_mul',
+    conjTranspose_coord, G.mat_inv, ← smul_eq_diagonal_mul, mul_pow, -matToVec_smul]
+  rw [mul_comm (↑u : 𝔸 E) (↑c : 𝔸 E)]
+
 /-- If u = 1 or rk V = rk W, the Levi elements (u, g), (c, h) pass through `lineTerm`:
 with x = cu, ξ becomes ξx for β true and ξx̄⁻¹ otherwise, up to `AutChar.spaceChar` a (rk W) at
 x⁻¹ and powers of |u|, |x|. -/
@@ -176,12 +191,33 @@ lemma lineTerm_pairWeil_levi {u} (hu : u = 1 ∨ card r = card n) a β ξ g c h 
     lineLevi X (c, h)) f) = (√(ideleAbs u) ^ (2 * card r + 2) /
     ((a.spaceChar (card n)).1 x * √(ideleAbs x) ^ (card n + ite β 0 2)) :
     ℂ) • pairWeil W V a a (g, h) (lineTerm A X β (ξ * ite β ↑x (star ↑x⁻¹)) f) := by
-  rcases @homTarget_zeroTerm_pairWeil (hk := X.levi_mul_kAdelic (.scalar _ c⁻¹) h),
-    @homSource_zeroTerm_pairWeil (hk := A.levi_mul_kAdelic (.scalar _ u) g)
-  revert β; simp_all [lineLevi, A.card_eq, X.card_eq, Pi.star_def, smul_smul, varrho_pairWeil,
+  have hiT : X.iCoord * ((lineLevi X (c, h)).mat * X.iAdelic) = h.mat := by
+    simp [lineLevi, X.levi_mul_iAdelic]
+  have hiS : A.iCoord * ((A.levi (.scalar _ u, g)).mat * A.iAdelic) = g.mat := by
+    simp [A.levi_mul_iAdelic]
+  have hT1 := homTarget_zeroTerm_pairWeil (D := X) (T := W') (a := a * upsilonU1) (b := a)
+    (g := lineLevi X (c, h)) (g₀ := h) (m := .scalar _ c⁻¹)
+    (hk := X.levi_mul_kAdelic (.scalar _ c⁻¹) h) (hi := hiT) (h := A.levi (.scalar _ u, g))
+  have hT2 := homTarget_zeroTerm_pairWeil (D := X) (T := W) (a := a) (b := a)
+    (g := lineLevi X (c, h)) (g₀ := h) (m := .scalar _ c⁻¹)
+    (hk := X.levi_mul_kAdelic (.scalar _ c⁻¹) h) (hi := hiT) (h := g)
+  have hS1 := homSource_zeroTerm_pairWeil (D := A) (T := V') (a := a) (b := a * upsilonU1)
+    (g := A.levi (.scalar _ u, g)) (g₀ := g) (m := .scalar _ u)
+    (hk := A.levi_mul_kAdelic (.scalar _ u) g) (hi := hiS) (h := lineLevi X (c, h))
+  have hS2 := homSource_zeroTerm_pairWeil (D := A) (T := V) (a := a) (b := a)
+    (g := A.levi (.scalar _ u, g)) (g₀ := g) (m := .scalar _ u)
+    (hk := A.levi_mul_kAdelic (.scalar _ u) g) (hi := hiS) (h := h)
+  revert β
+  simp_all [A.card_eq, X.card_eq, Pi.star_def, smul_smul, varrho_pairWeil,
     pow_mul', conjTranspose_coord, G.mat_inv, ← smul_eq_diagonal_mul, mul_pow,
-    AutChar.spaceChar, -matToVec_smul, Splitting.levi, -Subtype.forall]
-  cases hu <;> simp [*] <;> constructor <;> field_simp <;> ring
+    AutChar.spaceChar, -matToVec_smul, -Subtype.forall]
+  constructor
+  · rw [lineTerm_lFrame]
+    congr 1
+    cases hu <;> simp [*] <;> field_simp <;> ring
+  · rw [lineTerm_kFrame]
+    congr 1
+    cases hu <;> simp [*] <;> field_simp <;> ring
 
 attribute [local simp] kAdelic lAdelic iAdelic kCoord lCoord iCoord Space.map_J Splitting.symm
   hom_point_inv_mul_kronecker Splitting.comp mixedTerm conjTranspose_nonsing_inv

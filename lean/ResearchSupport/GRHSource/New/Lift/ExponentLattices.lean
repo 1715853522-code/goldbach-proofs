@@ -59,9 +59,21 @@ lemma Lift.KummerChart.exists_depth_step (hn : n ≠ 0) : ∃ g : galMonoid, ∃
   apply_fun theta at hr
   simp [k.theta_E, k.smul_theta_of_fixesThetaZ (fixes g), ← sub_eq_iff_eq_add', ← sub_one_mul] at hr
   grw [map_sub, map_one, Dvd.intro _ hr, T, u.coe_dvd (a := 1), cost, padicValInt]
-  cases a; simp [zTau]; ring_nf; rfl
-  grw [k.theta_z_dvd_p, tau_dvd_xi_sub_p]
-  simp +arith [← pow_succ, ← pow_succ', ← pow_add, pow_dvd_pow, dvd_mul_of_dvd_right]
+  have htau : theta (tau : Ainf) ∣ (p : OC) := by
+    simpa using (map_dvd (theta (p := p)) tau_dvd_xi_sub_p)
+  have hprod : theta (tau : Ainf) * theta k.z ∣ (p : OC) ^ 2 := by
+    simpa [sq] using mul_dvd_mul htau k.theta_z_dvd_p
+  cases a with
+  | zero =>
+    simpa [zTau, padicValNat, thetaPhiInv, pow_add, mul_assoc, mul_left_comm, mul_comm] using
+      (mul_dvd_mul_left ((p : OC) ^ (differentExp + multiplicity p n.natAbs)) hprod)
+  | succ a =>
+    have hd : (p : OC) ^ (a + 1) * (theta tau * theta k.z) ∣ p ^ (3 * (a + 1)) :=
+      (mul_dvd_mul_left _ hprod).trans (by rw [← pow_add]; exact pow_dvd_pow _ (by omega))
+    have hd' := dvd_mul_of_dvd_right
+      (mul_dvd_mul_left ((p : OC) ^ (differentExp + multiplicity p n.natAbs)) hd)
+      (thetaPhiInv (a + 1) zTau)
+    simpa [zTau, padicValNat, pow_add, mul_assoc, mul_left_comm, mul_comm] using hd'
 
 /-- There are p^{d+3a} elements t_l of Γ', d = `Lift.KummerChart.differentExp`, such that φ^a(E)
 divides g(∑ t_l s) − ∑ t_l s in A_inf for all g in Γ' and s in S. -/
@@ -103,7 +115,7 @@ lemma frobE_smul_mem_kisinLocAinf_iff : (k.frobE a).1 • x ∈ kisinLocAinf ↔
 
 lemma frobEUnit_zpow_smul_mem_kisinLoc : k.frobEUnit a ^ n • x ∈ L.kisinLoc ↔ x ∈ L.kisinLoc :=
   mem_stabilizer_set.1 (zpow_mem (mem_stabilizer_set.2 fun _ ↦
-  .symm ⟨smul_mem _ _, .imp frobE_smul_mem_kisinLocAinf_iff.1 (by
+  .symm ⟨smul_mem _ _, And.imp frobE_smul_mem_kisinLocAinf_iff.1 (by
   simpa [phiInvToBdR, smul_def'] using
     flip div_mem (phiInvToBdR_mem_valueField (k.frobE a)) <| · · ·)⟩) n) x
 

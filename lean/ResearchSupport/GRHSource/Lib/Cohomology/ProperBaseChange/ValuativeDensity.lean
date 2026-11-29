@@ -181,10 +181,15 @@ lemma projRing_mem_killingPlaces j φ : ⟨⟦projRing j ≫ φ⟧⟩ ∈ killin
   ← ZeroMemClass.zero_def])
 
 lemma isRelAffine_placesFiniteOn : IsRelAffine (placesFiniteOn z J B).ι :=
-  isRelAffine_of_zero_unit_locus (by rintro _ ⟨⟨⟨⟩⟩⟩; exact ⟨_, _, fun _ _ ↦ .trans (.and (by
-  simp [zeroPoints]; erw [baseRingMap_map]; rfl) (q.algebraMap_residueField_surjective.forall.trans
-  (forall₂_congr fun _ _ ↦ by apply mem_finiteSubring_iff)))
-  (forall_mem_image.and forall_mem_image).symm⟩)
+  isRelAffine_of_zero_unit_locus (by
+    rintro _ ⟨⟨⟨f⟩⟩⟩
+    refine ⟨(fun d : D ↦ f (baseRingMap s z.1 d)) '' (J : Set D),
+      (fun t : P ↦ f (denominator t)) '' (algebraMap P q.ResidueField ⁻¹' (B : Set q.ResidueField)),
+      fun _ _ ↦ ?_⟩
+    refine Iff.trans (Iff.and (by simp [zeroPoints]; erw [baseRingMap_map])
+      (q.algebraMap_residueField_surjective.forall.trans
+        (forall₂_congr fun _ _ ↦ by apply mem_finiteSubring_iff))) ?_
+    simp only [Set.forall_mem_image, Set.mem_preimage] <;> rfl)
 
 lemma baseRingMap_mem_placeGraph d : (baseRingMap s ξ d, baseRingMap (placeSpaceMap z ≫ s) x d) ∈
   placeGraph x := x.rec (Quot.ind fun _ ↦ ⟨1, one_mem _, baseRingMap s z.1 d,
@@ -282,19 +287,27 @@ lemma TimesBNat.isBijective_induced {X} : IsLine F (SemiCartesianMonoidalCategor
   natWithShift) := HasUnivPoints.isBijective (⟨⟨·, ⟨⟩⟩, ⟨·, ⟨.zero⟩⟩, 𝟙 _, by aesop,
   fun _ _ f e ↦ ⟨(f, _), ⟨congr(($e.symm, _)), by simp⟩, by bound⟩, by simpa using! bijective_id⟩)
 
+set_option maxHeartbeats 1000000 in
+private lemma TimesBNat.shortExact_induced_app (A : C) : ∃ w, ShortExact ⟨ofHom (map (Prod.map ((shiftEnd Y 1).asHom.app A) id) - map
+    (Prod.map id
+    (ULift.map (Nat.succ) : ULift.{1} ℕ → ULift.{1} ℕ))), ofHom (map fun (x, ⟨k⟩) ↦ (shiftEnd Y k).asHom.app A x), w⟩ := by
+  refine ⟨?_, ?_⟩
+  · ext ⟨x, ⟨k⟩⟩
+    simp [map_add_eq_mul]
+  · refine Splitting.shortExact ⟨ofHom (lift fun x ↦ x.2.1.rec 0 (fun k h x ↦
+      h ((shiftEnd Y 1).asHom.app A x) - of (x, ⟨k⟩)) x.1), ofHom (map (·, ⟨0⟩)), ?_, by
+        ext; simp,?_⟩
+    all_goals ext ⟨x, ⟨k⟩⟩ <;> revert x <;> induction k <;>
+      simp_all [map_add_eq_mul, sub_add, sub_eq_iff_comm]
+
 /-- Known result: Faltings' toric towers and their Koszul complexes. -/
 lemma TimesBNat.shortExact_induced : ∃ w, ShortExact ⟨Sub.sub (freeAb.map
   ((fst C).whiskerLeft (shiftEnd Y 1).asHom ▷ natWithShift))
     (freeAb.map (_ ◁ {app _ := ↾.map .succ})),
   freeAb.map ⟨fun _ ↦ ↾fun x ↦ (shiftEnd Y x.2.1).asHom.app _ x.1, fun _ _ f ↦ by
     ext; exact congr($((Y.map_commSq ⟨by simp; rfl⟩).w) _)⟩, w⟩ := by
-  refine have h A : ShortExact ⟨ofHom (map (Prod.map ((shiftEnd Y 1).asHom.app A) id) - map
-    (Prod.map id
-    (ULift.map .succ))), ofHom (map fun (x, ⟨k⟩) ↦ (shiftEnd Y k).asHom.app A x), ?_⟩ :=
-      Splitting.shortExact ⟨ofHom (lift fun x ↦ x.2.1.rec 0 (fun k h x ↦
-      h ((shiftEnd Y 1).asHom.app A x) - of (x, ⟨k⟩)) x.1), ofHom (map (·, ⟨0⟩)), ?_, by
-        ext; simp, ?_⟩
-    shortExact_of_app (h ·.1 |>.ab_injective_f) (exact_of_shortComplex_exact <|
+  have h A := (TimesBNat.shortExact_induced_app (Y := Y) A).choose_spec
+  refine shortExact_of_app (h ·.1 |>.ab_injective_f) (exact_of_shortComplex_exact <|
       h ·.1 |>.1) (h ·.1 |>.ab_surjective_g) <;> ext ⟨x, ⟨k⟩⟩ <;> revert x <;> induction k <;>
     simp_all [map_add_eq_mul, sub_add, sub_eq_iff_comm]
 

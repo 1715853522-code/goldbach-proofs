@@ -1,5 +1,7 @@
 import ResearchSupport.GRHSource.Lib.General.Groups.CyclicSubrep
 
+noncomputable section
+
 /-! Part of: Exponents, U-operators and spherical vectors at pro-p Iwahori level; conjugacy in I t I
 (known result; see Lib.LocalGL.Tadic.ChainLemma).
 

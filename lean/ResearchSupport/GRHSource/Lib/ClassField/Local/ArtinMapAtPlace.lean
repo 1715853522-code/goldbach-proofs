@@ -194,14 +194,19 @@ lemma localArtin_tame_symbol {π} (hπ : IsUniformiser A π) {s : decompGroup Γ
   v (u.1 - algebraMap K _ x) < 1 ↔ A.valuation (s.1 • y / y - algebraMap K Ω x) < 1 := by
   obtain ⟨a, p, _, b, j, ⟨F⟩⟩ := v_algebraMap_eq_valuation π ▸ h.isUniformiser_iff.1 hπ,
     h.exists_isCompletionEmb Γ
-  obtain ⟨_, hF, q, hv, rfl, d⟩ := F.2.1, (h.isLocalArtin_localArtin F).1, F.residueCard_eq,
-    map_one_sub_of_lt _ (F.residueCard_eq ▸ valuation_residueCard_lt_one), F.comap_eq,
+  obtain ⟨_, hF, q, rfl, d⟩ := F.2.1, (h.isLocalArtin_localArtin F).1, F.residueCard_eq,
+    F.comap_eq,
     (isEquiv_iff_valuationSubring ..).2 F.valRingBelow_eq
   refine ((((intQpBar p).valuation.ltAddSubgroup 1).add_mem_cancel_left (x := j (s.1 • y / y) - b.2
     u.1) ?_).trans d.lt_one_iff_lt_one).symm.trans (by simp [F.map_algebraMap, val_comap_lt_one])
   let ϖ := mk0 _ (ne_zero_of_map (a ▸ exp_ne_zero))
   apply_fun j at hy
-  cases' _ : w.q with n <;> simp_all [F.map_algebraMap]
+  obtain ⟨n, hq⟩ := Nat.exists_eq_succ_of_ne_zero w.q_bounds.2.1
+  simp only [map_pow, F.map_algebraMap, hq, Nat.succ_sub_one] at hy
+  have hv : (intQpBar p).valuation (n : PadicAlgCl p) = 1 := by
+    have hval := map_one_sub_of_lt _ (F.residueCard_eq ▸ valuation_residueCard_lt_one)
+    rw [show (1 : PadicAlgCl p) - w.q = -n by rw [hq, Nat.cast_succ]; ring] at hval
+    simpa only [Valuation.map_neg] using hval
   obtain ⟨⟨_, n0⟩, φ, ⟨hφ⟩⟩ := ne_zero_of_tame_root (π := ϖ) hv hy,
     hF.exists_frob_of_isUniformiser (π := ϖ) (F.isUniformiser_iff.2 a)
   have e : ∀ g, cycCharMod _ n g = 1 := (F.frobenius_spec.2.1 hφ).eq

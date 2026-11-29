@@ -158,9 +158,23 @@ lemma mem_of_cosets (P : Submodule ℂ _) (h : ∀ y, Ψ y ≠ 0 → ∃ U ∈ n
   have ⟨_, hN, L⟩ := exists_natCast_smul_mem_of_isCompact E isCompact_stdLattice (mem_comap'.1 w)
   have ⟨t, ht⟩ := isUnit_natCast_finAdele (E := E) hN
   have k q h x (b : t⁻¹.1 • (x - q) ∈ integralBox _ S) := @H _ (o q h)
-    (idem S • x) (L _ b (by simp [← ht, mul_left_comm t.1, sub_eq_add_neg]))
-  refine' (hΨ.eq_sum_cosetIndicator t _).elim fun _ e ↦ e.2 ▸ sum_smul_mem _ _ fun q _ ↦
-    h (y (idem S • q)) .. <;> grind [natCast_mem, mem_iInter, UniformSpace.mem_ball_self]
+    (idem S • x) (L _ (neg_mem b) (by simp [← ht, mul_left_comm t.1, sub_eq_add_neg, smul_add, smul_neg]))
+  have per : ∀ q, Ψ q ≠ 0 → ∀ x, ↑t⁻¹ • (x - q) ∈ integralBox n S → Ψ x = Ψ q := by
+    intro q hq x hx
+    have h₁ := (k q hq x hx).2
+    have h₂ := (k q hq q (by simp)).2
+    rw [← hΨ.idem_smul x, ← hΨ.idem_smul q]
+    exact h₁.trans h₂.symm
+  obtain ⟨s, hs, he⟩ := hΨ.eq_sum_cosetIndicator t per
+  rw [he]
+  apply sum_smul_mem
+  intro q hq
+  have hq' := hs q hq
+  have hy : Ψ (y (idem S • q)) ≠ 0 := by
+    have h₂ := (k q hq' q (by simp)).2
+    exact fun hz ↦ hq' ((hΨ.idem_smul q).symm.trans (h₂.trans hz))
+  refine h _ hy t q (ht.symm ▸ natCast_mem _ _) fun x hx ↦ ?_
+  exact mem_iInter.mp (k q hq' x hx).1 hy
 
 end IsSchwartzBruhat
 

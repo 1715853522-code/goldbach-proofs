@@ -170,12 +170,23 @@ lemma pullSections_coordSection i : pullSections φ hf e (_root_.coordSection h 
 L', and Θ: H⁰(L') → H⁰(L'') likewise along g, then Θ∘Φ is such a map along f∘g: X'' → X. -/
 lemma IsSectionLift.comp {X'' μ L'' g Θ} : @IsSectionLift _ R'' _ _ _ X'' _ μ L'' _ g Θ →
   IsSectionLift _ L f Φ → IsSectionLift _ L (g ≫ f) (Θ ∘ Φ) := by
-  rintro ⟨v⟩ ⟨u⟩; simp at *
+  rintro ⟨v, hv⟩ ⟨u, hu⟩
+  simp at hv hu ⊢
+  have huMap (b a) {A B : CommRingCat} (φ : A ⟶ B) (t : Spec A ⟶ X''.left)
+      (hb : LandsIn (t ≫ g) (L'.opens b)) (ha : LandsIn (t ≫ g ≫ f) (L.opens a)) :
+      u (b, a) B (Spec.map φ ≫ t ≫ g) = φ.hom (u (b, a) A (t ≫ g)) := by
+    simpa only [Category.assoc] using hu.1.1.1 b a φ (t ≫ g) hb
+      (by simpa only [Category.assoc] using ha)
   refine (exists_section_mul (𝟙 _) (u := fun ((i, a), b) ↦ v (i, b) * (u (b, a)).pull g) (.left ?a)
     (by simp : IsSection (mk _ 1 (L'.pull g).3) 1)).imp fun w H ↦ ⟨H.2.2 ?a (by simp), fun s i
     a ↦ by simpa using ((Θ _).2.1.1 i).mono (by simp; order) |>.ext_of_dominant (𝟙 _) ((H.1.1.1 (i,
     a)).mul ((s.2.1.1 a).pull (g ≫ f))) (L'.pull g) <| by replace H := H.2.1; simp at *; grind⟩
-  simp; grind [L'.6]
+  simp [Category.assoc, map_mul]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro i a b A B φ t hi ha hb
+    rw [hv.1.1.1 i b φ t hi hb, huMap b a φ t hb ha]
+  · grind [L'.6, Category.assoc, map_mul]
+  · grind
 
 lemma IsSectionLift.exists_eq_smul {Ψ} [AddObj X'] (hX : HasConstFunctions X'.hom) : IsSectionLift _
   L f Φ → IsSectionLift _ L f Ψ → ∃ c : R', ∀ s, Φ s = c • Ψ s := fun ⟨_, u, _⟩ ⟨_, v, _⟩ ↦

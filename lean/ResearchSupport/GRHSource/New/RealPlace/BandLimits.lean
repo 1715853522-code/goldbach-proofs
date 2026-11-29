@@ -16,6 +16,13 @@ variable (F) in
 |p_n|)), n = ϱ+1, and w_ϱ the boost `cellChart`. -/
 noncomputable def sieveVector p := normCorrelation (cellChart 𝔰 𝔰.ϱ (p 𝔰.ϱ)) F p
 
+private lemma eNorm_inner_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] (a b : E) :
+    ‖⟪a, b⟫_ℂ‖ₑ ≤ ‖a‖ₑ * ‖b‖ₑ := by
+  calc ‖⟪a, b⟫_ℂ‖ₑ = ENNReal.ofReal ‖⟪a, b⟫_ℂ‖ := by simp [eNorm]
+    _ ≤ ENNReal.ofReal (‖a‖ * ‖b‖) := ENNReal.ofReal_le_ofReal (norm_inner_le_norm _ _)
+    _ = ‖a‖ₑ * ‖b‖ₑ := by rw [ENNReal.ofReal_mul (norm_nonneg _)]; simp [eNorm]
+
+
 include hF
 attribute [local simp] weylRatio ContinuousLinearMap.inner_map_map_of_mem_unitary upperPairing
   Unitary.map_mem cellDensity sqrt_eq_zero' abs_of_pos normCorrelation embedH_mem_floorGroup
@@ -32,7 +39,21 @@ lemma IsCutBessel.continuous_sieveVector : Continuous (sieveVector F) := .of_at 
     ).isCompact_hasMatSize ?_ fun c y m ↦ not_imp_comm.1 fun n ↦
       hasMatSize_of_ne_zero _ hF.isCut_complexLevel m cellChart_mem (n <| · ▸ by simp) (n <|
     · ▸ by simp))).continuousAt ((Set.finite_Iic _).eventually_all.2 fun i l ↦ (ContinuousAt.norm
-    ?_).eventually_le_const ((a i l).trans_lt (by simp)))) <;> fun_prop (disch := simp [ne_of_gt])
+    ?_).eventually_le_const ((a i l).trans_lt (by simp))))
+  · fun_prop (disch := simp [ne_of_gt])
+  · have hs : ContinuousAt (fun q : ℕ → ℂˣ ↦ √𝔰.openCellConst * √(‖(q 𝔰.ϱ).1‖ ^ 2 - 1) ^ (𝔰.k - 1) /
+        (card I : ℝ) * ∏ a ∈ range 𝔰.ϱ, ‖(q a).1‖ ^ (𝔰.k + 1 + 2 * (𝔰.ϱ - (a + 1)))) p := by fun_prop
+    exact hs
+  · have hcoord : ∀ j : I, Continuous (fun v : EuclideanSpace ℂ I ↦ v.ofLp j) := fun j ↦ by fun_prop
+    have hweyl : Continuous (fun q : ℕ → ℂˣ ↦ (weylElem 𝔰.ϱ q : 𝔰.G₁)) := by fun_prop
+    have hG : Continuous (fun x : (ℕ → ℂˣ) × 𝔰.G₁ ↦ ((weylElem 𝔰.ϱ x.1 : 𝔰.G₁) * cellChart 𝔰 𝔰.ϱ ↑(x.1 𝔰.ϱ))⁻¹ * x.2) :=
+      (continuous_inv.comp ((hweyl.comp continuous_fst).mul this)).mul continuous_snd
+    have hA : Continuous (fun x : (ℕ → ℂˣ) × 𝔰.G₁ ↦ (F x.2).ofLp i.1) :=
+      (hcoord i.1).comp (F.continuous.comp continuous_snd)
+    have hB : Continuous (fun x : (ℕ → ℂˣ) × 𝔰.G₁ ↦ (starRingEnd ℂ) ((F (((weylElem 𝔰.ϱ x.1 : 𝔰.G₁) * cellChart 𝔰 𝔰.ϱ ↑(x.1 𝔰.ϱ))⁻¹ * x.2)).ofLp i.2)) :=
+      continuous_star.comp ((hcoord i.2).comp (F.continuous.comp hG))
+    exact (hA.mul hB).continuousOn
+  · fun_prop (disch := simp [ne_of_gt])
 
 /-- Let W, F be a cut pair of Bessel functions with the numerical conditions of `IsCutBessel`. If W
 has Schur's bound with constant deg⁻¹|I|, where 0 < deg and deg·Θ ≤ b^{4r²} (Θ =
@@ -87,15 +108,22 @@ lemma hasBandLimits_of_isCutBessel [Nonempty I]
   obtain ⟨k, k', V⟩ := K c.1, @K W ⟨hW.1, by simpa using hW.2⟩, (⟨⟨by fun_prop, _,
     (norm_sub_le_of_le (a _) <| d ·)⟩, by simp_all [hW.2, B.2, smul_sub]⟩ :
     Place.IsBessel (⇑F - ⇑W) 1)
-  grw [ite_eq_left, add_div, one_div, ← ofReal_le_ofReal_iff, ofReal_add, ← (?_ : 2 * _ ≤ _ / deg),
-    ofReal_mul, ← hF.formConst_mul_lintegral_le zero_le V hF.lintegral_sq_sub_le _ _ _ (fun {y} _ ↦
+  have hdeg : (0 : ℝ) ≤ deg⁻¹ := inv_nonneg.mpr (le_of_lt hd)
+  have hb10 : (0 : ℝ) ≤ b⁻¹ ^ 10 / deg :=
+    div_nonneg (pow_nonneg (inv_nonneg.mpr (le_trans (by norm_num) b2)) 10) (le_of_lt hd)
+  have hsum : (0 : ℝ) ≤ deg⁻¹ + b⁻¹ ^ 10 / deg := add_nonneg hdeg hb10
+  grw [ite_eq_left, add_div, one_div, ← ofReal_le_ofReal_iff, ofReal_add, ← (?_ : 2 * (𝔰.bandConst * ρ ^ (10 ^ 9 * 𝔰.n ^ 4) * ρ ^ (24 * 𝔰.k) *
+      1 ^ (9900000 * 𝔰.n ^ 3) / 1 ^ s * b⁻¹ ^ (5 * 𝔰.r ^ 2)) ≤ b⁻¹ ^ 10 / deg),
+    ofReal_mul, ← hF.formConst_mul_lintegral_le (L := ρ) (hL := le_rfl) zero_le V hF.lintegral_sq_sub_le
+    (by positivity) (by simp [Size.IsHead, Size.zero_one_mem_ofSize])
+    (by simp [Size.IsHead, Size.zero_one_mem_ofSize]) (fun {y} _ ↦
     ⟨y⁻¹, by simp [hF.ten_le.trans']⟩) le_rfl le_rfl, ofReal_norm, enorm_mul, enorm_floorForm_le,
     lintegral_mono fun x ↦ (?_ : _ ≤ ‖δ x‖ₑ ^ 2 + 2 * hF.complexLevel.formMajorant 0 p q F (F - W)
     x), lintegral_add_left, lintegral_const_mul', headDensity, prod_range_zero, one_mul, mul_add,
     mul_left_comm _ 2, v, lintegral_smul_measure, lintegral_le_of_forall_fin_meas_le
     (hF.haarRatio ^ 2 * card I * (.ofReal deg⁻¹ * card I)) fun s hs h ↦ ?_, show _ * _ ≤
     .ofReal deg⁻¹ by simpa [← toReal_le_toReal, field, formConst, mul_eq_top, le_of_lt, *] using l]
-  any_goals first | finiteness | fun_prop | simp [Size.IsHead, Size.zero_one_mem_ofSize]
+  any_goals first | (fun_prop; done) | (simp [Size.IsHead, Size.zero_one_mem_ofSize]; done) | (simp [hdeg, hb10, hsum]; done) | skip
   obtain ⟨⟨D, d, f⟩, _⟩ := k'.exists_lintegral_le 0, Fact.mk h.lt_top; let β := s.indicator (star δ)
   have m q : MemLp β q := (memLp_indicator_iff_restrict hs.nullMeasurableSet).2
     (.star (.of_enorm_bound
@@ -111,9 +139,9 @@ lemma hasBandLimits_of_isCutBessel [Nonempty I]
     integral_congr_ae (.of_forall fun x ↦ .trans (b := β x * δ x) (by by_cases x ∈ s <;> simp [β, *,
     RCLike.conj_mul]) (integral_const_mul ..).symm), integral_integral_swap ⟨by fun_prop,
     (lintegral_prod_le _).trans_lt ?_⟩, enorm_integral_le_lintegral_enorm]
-  gcongr; simp [← inner_smul_right, integral_inner, hW.integrable_smul i, enorm, ← ENNReal.coe_mul,
-    nnnorm_inner_le_nnnorm]
-  simp_rw [uncurry, enorm_mul, lintegral_const_mul' _ _ enorm_ne_top]
+  gcongr; simp [← inner_smul_right, integral_inner, hW.integrable_smul i]
+  exact eNorm_inner_le _ _
+  simp_rw [uncurry, eNorm_mul, lintegral_const_mul' _ _ eNorm_ne_top]
   grw [f, lintegral_mul_const'] <;> finiteness [i.2]
   simp [formModulus, formMajorant, descConv, ← formIntegrandOne_eq Γ c]
   grw [← k.enorm_upperPairing_le, ← (K V).enorm_upperPairing_le, Eq.trans (a := δ x) (by simp [δ])
@@ -121,5 +149,16 @@ lemma hasBandLimits_of_isCutBessel [Nonempty I]
     ← toReal_le_toReal, toReal_add] <;> simp [formIntegrandOne, mul_ne_top]
   grw [← abs_norm_sub_norm_le, sq_abs, sub_sq]; nlinarith
   grw [(le_div_iff₀' hd).2 hD, b2]; simp [hF.rho_eq, field, ← pow_mul, ← pow_add, *]
-  gcongr; any_goals bound [hF.ten_le]
-  clear * - hF; obtain ⟨_, rfl⟩ := hF.mul_cube_lt_s.dest; lia
+  gcongr
+  · exact le_trans (by norm_num) b2
+  · clear * - hF; obtain ⟨_, rfl⟩ := hF.mul_cube_lt_s.dest; lia
+  · have h1 : (0:ℝ) ≤ b ^ (4 * 𝔰.r ^ 2) / deg := div_nonneg (pow_nonneg (le_trans (by norm_num) b2) _) (le_of_lt hd)
+    have h2 : (0:ℝ) ≤ ρ ^ (10 ^ 9 * 𝔰.n ^ 4) := pow_nonneg (le_trans (by norm_num) hF.ten_le) _
+    have h3 : (0:ℝ) ≤ ρ ^ (24 * 𝔰.k) := pow_nonneg (le_trans (by norm_num) hF.ten_le) _
+    have h4 : (0:ℝ) ≤ b⁻¹ ^ (5 * 𝔰.r ^ 2) := pow_nonneg (inv_nonneg.mpr (le_trans (by norm_num) b2)) _
+    simp only [one_pow, mul_one, div_one]
+    exact mul_nonneg (mul_nonneg (mul_nonneg h1 h2) h3) h4
+  · exact pow_nonneg (le_trans (by norm_num) hF.ten_le) _
+  · exact pow_nonneg (le_trans (by norm_num) hF.ten_le) _
+  · exact hb10
+  · exact hsum

@@ -9,6 +9,15 @@ Pairs construction: Frobenius couplings force a large coefficient on six copies.
 open Nat Finset Parameters Real
 variable {P} (D : Data P) {p : ℕ}
 
+private lemma Data.scale_1' : (1000000000000 : ℝ) * P.c ≤ Real.log D.logB := by
+  have h := D.scale.1
+  rwa [show (1e12 : ℝ) = 1000000000000 by norm_num] at h
+
+local macro "lbl" : tactic => `(tactic|
+  (try simp only [max_def]) <;> (try simp) <;> (try split_ifs) <;>
+  linarith only [D.scale.2.1, D.scale.2.2.1, D.scale.2.2.2.1, D.scale.2.2.2.2, D.scale_1',
+    (Data.c_ge (P := P)).1, (Data.c_ge (P := P)).2.1, (Data.c_ge (P := P)).2.2.1])
+
 /-- Admissible pairing data, with σ* = −p^{i_σ}σ: y_σ ≠ 0 forces i_σ odd and (p/d) = −1; if y_σ,
 y_t ≠ 0, j ≤ i_σ odd, −p^j t = σ*, then (t,j) = (σ,i_σ); p^{i_t}y_t + ∑_{σ* = t} y_σ ≤ n_t. -/
 def IsFrobPacking {s} (p : ℕ) (n i y : P.Φ s → ℕ) := let pr j σ := P.placeOfInt s (-p ^ j) * σ
@@ -37,14 +46,15 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
   chiK P.d p = -1 ∧ i = 1 ∧ ∑ s, (padicValNat p (n s)! - y s : ℝ) ≤ L ∨
                ∑ s, ((1 / (p - 1) - nonsplitWeight P.d p) * n s + D.b₂ * 4 - y s) ≤ L := by
   rcases P.thirteen_le_of_chiK_ne_one hp h, Fact.mk hp,
-    (D.le_of_hasLogBound : D.x ^ 42 + 1 ≤ D.a / D.x₁)
+    (D.le_of_hasLogBound (e := by lbl) : D.x ^ 42 + 1 ≤ D.a / D.x₁)
   obtain ⟨hl, v⟩ := chiK_cases P.d p, @factorization_le_factorization_of_dvd_right p, D.k_pos
   simp [IsFrobPacking, forcedPart, localAsk, depthLossInt, ← sum_add_distrib,
-    factorization_def, *] at v hl ⊢
+    padicValNat_def, factorization_def, *] at v hl ⊢
   set c := ⌈(_ : ℝ)⌉₊
   have w m := @padicValNat_mul_div_factorial p m _ ▸ padicValNat_factorial_mul _
   by_cases! hk : D.k < p
-  · have ⟨_, g⟩ := hl.resolve_left (hk.not_ge <| ·.1 ▸ D.nat_le_of_hasLogBound)
+  · have hkd : P.d ≤ D.k := D.nat_le_of_hasLogBound (e := by lbl)
+    have ⟨_, g⟩ := hl.resolve_left fun hpd ↦ hk.not_ge (by rw [hpd.1]; exact hkd)
     have h0 s : (n s - c) / p ≤ c := by
       grw [← @cast_le ℝ, cast_div_le, sub_le, ← le_ceil, (hn _).2, nominalWeight_add_le, hk]; bound
     use 1, fun s ↦ n (D.placeOfInt (-p) * s) ⊓ (n s - c) / p, ?_,
@@ -56,12 +66,12 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
       ← (D.summable_localAsk h ..).le_tsum 1 (by bound)]
     any_goals positivity
     grind [posPart_def, cast_div_le.trans (by grw [show ↑(n s - c) ≤ D.nominalWeight s by
-      grind [cast_sub, cast_eq_zero, nominalWeight_nonneg, (D.le_of_hasLogBound : D.x ^ 42 ≤ c)]])]
+      grind [cast_sub, cast_eq_zero, nominalWeight_nonneg, (D.le_of_hasLogBound (e := by lbl) : D.x ^ 42 ≤ c)]])]
   have hu e h := Odd.neg_pow h (p : ℤ) ▸ (@placeOfInt_pow P D.s _ e).symm
   have N s := PLift.up fun i j a b c d e f ↦ mt
     (@two_pow_le_of_pow_eq_one (-p) (by lia) i D.s a ∘ by simp [Units.ext_iff, placeClass_placeOfInt
     (isCoprime_N₀_of_not_dvd (h ∘ @chiK_eq_one_of_dvd P p 0 hp)).neg_left]) (by
-    simp; grw [b, c, hk]; use D.nat_le_of_hasLogBound) (D.three_term i j a b c s d
+    simp; grw [b, c, hk]; use D.nat_le_of_hasLogBound (e := by lbl)) (D.three_term i j a b c s d
     (D.placeOfInt (-p) ^ i * s) e (D.placeOfInt (-p) ^ j * s) f (by simp [pow_right_comm]))
   let Q s e := e < D.s ∧ Odd e ∧ p ≠ P.d ∧ s ∈ D.thick ∧ D.placeOfInt (-p) ^ e * s ∈ D.thick
   choose i y hyn hq H using fun s ↦ @by_cases (Exists (Q s)) (∃ i y, p ^ i * y ≤ n s ∧
@@ -74,11 +84,11 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
       grind [by simpa [pow_add, mul_assoc] using (N s).1 (i s) (i t + i s)]]
     rify at *; repeat grind [nominalWeight, D.nominalWeight_mem_Icc t, mul_right_inj]
   have hθ e (h : e ≤ D.s) : (D.b₂ + D.a / D.x₁) * 2 ≤ c / p / 2 / 2 ^ e := by
-    grw [hk, h]; simpa using D.le_of_hasLogBound; simp
+    grw [hk, h]; simpa using (D.le_of_hasLogBound (e := by lbl)); simp
   have := hasSum_le (fun e ↦ ?_) (hasSum_live_inv_pow h (n s))
     (((D.summable_localAsk h (D.nominalWeight s)
     s).hasSum.add (hasSum_ite_eq (i s) ↑(y s))).add (hasSum_geometric_two' (c / p)))
-  · nth_grw 1 [← v (factorial_dvd_ascFactorial ..), w, ← le_add_left, ← @floor_div_eq_div ℝ,
+  · nth_grw 1 [← v (factorial_dvd_ascFactorial ..), w, ← Nat.le_add_left, ← @floor_div_eq_div ℝ,
       ← sub_one_lt_floor]
     any_goals positivity
     cases hl <;> simp [And.right ‹_›] at * <;> grind [hθ 0 bot_le]
@@ -87,7 +97,7 @@ lemma Data.exists_isFrobPacking {n : _ → ℕ} (hn : ∀ σ, D.nominalWeight σ
   by_cases! hL : D.s ≤ e
   · nth_grw 1 [← le_add_of_nonneg_left (by bound), (hn _).2, nominalWeight_add_le,
       ← (by lia : 2 * 2 ≤ p), hk, cast_mul]; simp [field, mul_pow]
-    grw [← hL]; simpa using D.le_of_hasLogBound; simp
+    grw [← hL]; simpa using (D.le_of_hasLogBound (e := by lbl)); simp
   grind -ring [=_ @floor_div_eq_div ℝ, posPart_def, sub_one_lt_floor, nominalWeight,
     ne_d_of_placeClass_eq, h1 _ (sub_nonneg.2 (hn s).1), → placeClass_of_thick]
 
@@ -122,7 +132,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
     single_apply, ← add_assoc, mul_comm, by simpa [sum_filter, mul_comm] using A.2.2]
   have e := (g (.monomial β 1)).le
   simp [prod_fintype, ← add_choose_mul_factorial_mul_factorial, field, F, mul_add,
-    norm_natCast_eq_inv_pow_padicValNat,
+    norm_natCast_eq_inv_pow_padicValNat, padicValNat_def,
     ← cast_sum, rpow_neg, rpow_add, prod_pow_eq_pow_sum, ← degree_eq_sum, rpow_mul, *] at e le ⊢
   grw [norm_natCast_le_one, prod_const_one, one_mul] at e; grw [le, ← e]; linear_combination
   rintro ⟨σ, _, e⟩ z m ⟨Q, _, u, q, g⟩

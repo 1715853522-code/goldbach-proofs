@@ -44,10 +44,29 @@ lemma dsCoeff_inv : l.dsCoeff ↑g⁻¹ = conj (l.dsCoeff g) := by
 /-- For a parameter λ of gap h and g in U(diag ε), ψ_{−λ}(g) is the complex conjugate of ψ_λ(g). -/
 @[simp] lemma dsCoeff_neg : (-l).dsCoeff g = conj (l.dsCoeff g) := by
   obtain ⟨k, z, ⟨b⟩⟩ := exists_polar g
-  obtain ⟨⟩ := dsCoeff_polar hg k 1 b, dsCoeff_polar hg.neg k 1 b
-  simp_all [kTypeNormSq, (by grind [two_mul_paramAddRho, hg.neg, twoRho_neg, Pi.neg_def] :
-    paramAddRho (-l) = -paramAddRho l)]
-  norm_cast; simp [↓weightMinors_neg, ↓weightMinors_unitary_inv]
+  have hp := dsCoeff_polar hg k 1 b
+  have hn := dsCoeff_polar hg.neg k 1 b
+  have hμ : paramAddRho (-l) = -paramAddRho l := by
+    funext i
+    have hpos := two_mul_paramAddRho hg i
+    have hneg := two_mul_paramAddRho hg.neg i
+    rw [twoRho_neg] at hneg
+    change 2 * paramAddRho (-l) i = -(l i) + -twoRho l ⊤ i at hneg
+    change paramAddRho (-l) i = -(paramAddRho l i)
+    omega
+  rw [hμ] at hn
+  simp_all [kTypeNormSq]
+  simp [↓weightMinors_neg, ↓weightMinors_unitary_inv]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun u ↦ by
+    have hku : weightMinors l.lowestKType (u.1.1.1⁻¹ * k.1.1.1⁻¹) =
+        conj (weightMinors l.lowestKType (k.1.1.1 * u.1.1.1)) := by
+      simpa using weightMinors_unitary_inv (k.1 * u.1) l.lowestKType
+    have hzu : weightMinors (paramAddRho l) (u.1.1.1⁻¹ * z.1.1 * u.1.1.1) =
+        conj (weightMinors (paramAddRho l) (u.1.1.1⁻¹ * (z.1.1⁻¹ * u.1.1.1))) := by
+      simpa [mul_assoc] using weightMinors_unitary_inv (u.1⁻¹ * z⁻¹ * u.1) (paramAddRho l)
+    dsimp only
+    rw [hku, hzu]
 
 /-- For a parameter λ of gap h and k in K = U(diag ε) ∩ U(n), ψ_λ(k) = m_Λ(k), the product of
 principal minors of weight Λ = λ + ρ − 2ρ_c. -/

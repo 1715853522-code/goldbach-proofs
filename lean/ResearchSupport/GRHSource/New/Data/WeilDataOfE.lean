@@ -61,10 +61,25 @@ lemma frob_iff_eq_frobElem_pow [IsDomain R] : (∀ x, φ (galOfPlaceInt v x) = �
   rw [hp.1.dvd_mul, not_or] at hc
   rcases of_not_dvd R hc.1, chiK_cases P.d p, (hc.1 <| · ▸ by grind [Parameters] : p ≠ 2),
     em (Even n)
-  simp [val_lt, (val_injective _).eq_iff, Units.val_inj, (isRoot_cyclotomic_iff.1 (map_cyclotomic _
-    φ ▸ (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map)).injOn_pow.eq_iff,
-    frob_ext hc.1 φ n he, (Subtype.ext (galOfPlace_zeta _) : galOfPlaceInt _ (zetaInt ..) =
-    zetaInt .. ^ _), mul_left_eq_self₀, placeClass, mul_pow]
+  rw [frob_ext hc.1 φ n he]
+  have zetaAction (w : P.Φ s) :
+      galOfPlaceInt w (P.zetaInt s) = P.zetaInt s ^ _ :=
+    Subtype.ext (galOfPlace_zeta w)
+  rw [zetaAction v, zetaAction (P.placeOfInt s (e * p ^ n))]
+  have primitive : IsPrimitiveRoot (φ (P.zetaInt s)) (P.N₁ s) := by
+    apply isRoot_cyclotomic_iff.mp
+    rw [← map_cyclotomic _ φ]
+    exact (isPrimitiveRoot_zetaInt.isRoot_cyclotomic one_le).map φ
+  have class_eq (u w : P.Φ s) :
+      φ (galOfPlaceInt u (P.zetaInt s)) = φ (galOfPlaceInt w (P.zetaInt s)) ↔ u = w := by
+    rw [zetaAction u, zetaAction w, map_pow, map_pow]
+    rw [primitive.injOn_pow.eq_iff
+      (Finset.mem_range.mpr (val_lt _)) (Finset.mem_range.mpr (val_lt _))]
+    rw [(val_injective _).eq_iff, Units.val_inj]
+    simp [placeClass]
+  rw [← zetaAction v, ← zetaAction (P.placeOfInt s (e * p ^ n)), class_eq]
+  change (_ ∧ _) ↔ (v, e) = (P.placeOfInt s (chiK P.d p * p) ^ n, chiK P.d p ^ n)
+  simp only [Prod.mk.injEq, placeOfInt_pow, mul_pow, mul_left_eq_self₀]
   erw [← sq_eq_zero_iff, map_sqrtNegDInt_sq (.comp ..)]
   casesm* _ ∨ _, _ ∧ _ <;> simp_all [_root_.neg_one_eq_one_iff, ringChar.eq, ringChar.spec]
 

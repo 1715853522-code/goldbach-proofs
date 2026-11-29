@@ -30,7 +30,7 @@ Then ∫|mh_k|² > 0
 lemma integral_mul_holMinorsPi_le : 0 < ∫ h, ‖holMinorsPi s k h‖ ^ 2 ∧ ∀ A, Continuous A → ∀ᵉ (C)
   (N ≤ 6 * m), (∀ h, ‖A h‖ ≤ C * maxOpNorm h ^ N) → Integrable (A * holMinorsPi s w) ∧
   ‖∫ h, A h * holMinorsPi s w h‖ ≤ C * B ^ (7 * m) * ∫ h, ‖holMinorsPi s k h‖ ^ 2 := by
-  obtain ⟨_, _, q, _⟩ := @card_pos n _ _, le_of_mul_le_of_one_le_right hn card_pos,
+  obtain ⟨hc0, hm2, q, hcn2⟩ := @card_pos n _ _, le_of_mul_le_of_one_le_right hn card_pos,
     (card n).pow_le_pow_right card_pos (2).le_succ, (card n).le_mul_self
   let c := 2 * card n ^ 3 * 5; choose b e using
     (dsCoeff_eq_holMinors ho (8 * m) (300 * m) · · · (by lia))
@@ -45,12 +45,51 @@ lemma integral_mul_holMinorsPi_le : 0 < ∫ h, ‖holMinorsPi s k h‖ ^ 2 ∧ �
       have j := (Integrable.fintype_prod i).const_mul (C * 2 ^ N * ∫ h, ‖holMinorsPi s k h‖ ^ 2)
       (imp_and.2 ⟨j.mono' (by fun_prop), (norm_integral_le_of_norm_le j · |>.trans ?_)⟩) (.of_forall
       fun h ↦ (IsGreatest.pi_norm (h · |>.1.1)).1.elim fun a z ↦ (norm_mul_le ..).trans ?_)⟩
+  have hX1 : (1 : ℝ) ≤ ↑(Fintype.card n) + ↑(2 * ⌊B⌋₊ + Fintype.card n) + 1 := by
+    have h1 : (0 : ℝ) ≤ ↑(Fintype.card n) := Nat.cast_nonneg _
+    have h2 : (0 : ℝ) ≤ ↑(2 * ⌊B⌋₊ + Fintype.card n) := Nat.cast_nonneg _
+    linarith only [h1, h2]
+  have hX6 : (1 : ℝ) ≤ (↑(Fintype.card n) + ↑(2 * ⌊B⌋₊ + Fintype.card n) + 1) ^ 6 := by
+    simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hX1 6
   grw [integral_const_mul, (integral_fintype_prod_eq_prod _).trans_le (prod_le_prod₀ (by
     intros; rw [formalDegree]; positivity) fun τ _ ↦ t τ), mul_right_comm, mul_assoc C, prod_const,
     q, pow_mul' 2, le_self_pow₀ (a := 8), ← mul_pow, ← mul_pow, ← pow_mul', card_univ,
-    hn, hN, pow_mul, ← mul_pow, pow_mul B, (?_ : _ + 1 ≤ 5 * B)] <;> try bound
-  gcongr; field; bound
-  rify at *; grind [Nat.floor_le]
+    hn, hN, pow_mul, ← mul_pow, pow_mul B, (?_ : _ + 1 ≤ 5 * B)]
+  · have hB' : (512000000000 : ℝ) ≤ B := le_trans (by norm_num) hB
+    have hX : 2 ^ 6 * (8 * (2000 * (5 * B) ^ 6) * 2 ^ 5) ≤ B ^ 7 := by
+      calc 2 ^ 6 * (8 * (2000 * (5 * B) ^ 6) * 2 ^ 5)
+          = 512000000000 * B ^ 6 := by ring
+        _ ≤ B * B ^ 6 := mul_le_mul_of_nonneg_right hB' (by positivity)
+        _ = B ^ 7 := by ring
+    have hXm : (2 ^ 6 * (8 * (2000 * (5 * B) ^ 6) * 2 ^ 5)) ^ m ≤ (B ^ 7) ^ m :=
+      pow_le_pow_left₀ (by positivity) hX m
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hXm this)
+      (integral_nonneg fun _ ↦ sq_nonneg _)
+  · have hB1 : (1 : ℝ) ≤ B := le_trans (by norm_num) hB
+    have hfl : (⌊B⌋₊ : ℝ) ≤ B := Nat.floor_le (le_trans (by norm_num) hB1)
+    have hq : Fintype.card n ^ 2 ≤ Fintype.card n ^ 3 := by simpa using q
+    have hcn3 : Fintype.card n * Fintype.card n ≤ Fintype.card n ^ 3 := by
+      rw [sq] at hq; exact hq
+    have hc : (Fintype.card n : ℝ) ≤ (Fintype.card n : ℝ) ^ 3 := by
+      exact_mod_cast le_trans hcn2 hcn3
+    have hcm : 2 * (Fintype.card n : ℝ) ^ 3 ≤ (m : ℝ) := by exact_mod_cast hm2
+    have hcB : (Fintype.card n : ℝ) ≤ B := by linarith only [hc, hcm, hm]
+    push_cast
+    linarith only [hB1, hfl, hcB]
+  · norm_num
+  · have hA : (2000 : ℝ) * 1 ≤
+        2000 * (↑(Fintype.card n) + ↑(2 * ⌊B⌋₊ + Fintype.card n) + 1) ^ 6 :=
+      mul_le_mul_of_nonneg_left hX6 (by norm_num)
+    have hB2 : (8 : ℝ) * (2000 * 1) ≤
+        8 * (2000 * (↑(Fintype.card n) + ↑(2 * ⌊B⌋₊ + Fintype.card n) + 1) ^ 6) :=
+      mul_le_mul_of_nonneg_left hA (by norm_num)
+    exact le_trans (by norm_num : (1 : ℝ) ≤ 8 * (2000 * 1) * 2 ^ 5)
+      (mul_le_mul_of_nonneg_right hB2 (by norm_num))
+  · norm_num
+  · have : 0 < Fintype.card n ^ Nat.succ 2 := pow_pos hc0 _
+    exact mul_ne_zero two_ne_zero this.ne'
+  · exact le_trans (by norm_num : (1 : ℝ) ≤ 2000 * 1)
+      (mul_le_mul_of_nonneg_left hX6 (by norm_num))
   grw [H, holMinorsPi, norm_prod, fun τ ↦ (e _ (hu τ) (hw τ) _ ▸ norm_dsCoeff_le_pow (by tauto)
     (c := c + ite (τ = a) N 0) (by rify at *; grind) _ :)]
   simp [pow_add, ← z, div_pow, field, -mul_ite, ← I]
@@ -70,8 +109,17 @@ lemma isolation [IsCMField E]
   refine let W θ h := _; have v h : ∫ θ, W θ h = _ :=
         (c z).circle_mean_holMinorsPi ho hd h ▸ integral_conj; ?_
   have hf := ((i (K 0) (by fun_prop) (C + ε) _ le_rfl fun h ↦ by
-    grw [norm_le_insert' _ (K₀ h), r, ← g]; ring; bound).1.comp_snd volume).mul_bdd (g :=
-    W.uncurry) (by fun_prop) (.of_forall (by simp [W]; tauto))
+    have hC : 0 ≤ C := le_trans (norm_nonneg _) (g h)
+    have h2' : (1 : ℝ) ≤ maxOpNorm h ^ (6 * m) := by
+      simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) (one_le_maxOpNorm h) (6 * m)
+    calc ‖K 0 h‖ ≤ ‖K₀ h‖ + ‖K 0 h - K₀ h‖ := norm_le_insert' (K 0 h) (K₀ h)
+      _ ≤ C + maxOpNorm h ^ (6 * m) * ε := add_le_add (g h) (r 0 h)
+      _ = C * 1 + ε * maxOpNorm h ^ (6 * m) := by ring
+      _ ≤ C * maxOpNorm h ^ (6 * m) + ε * maxOpNorm h ^ (6 * m) :=
+          add_le_add (mul_le_mul_of_nonneg_left h2' hC) le_rfl
+      _ = (C + ε) * maxOpNorm h ^ (6 * m) := by ring).1.comp_snd volume).mul_bdd (g :=
+    W.uncurry) (c := 2 * ‖F z‖) (by fun_prop)
+    (.of_forall (by simp [W]; intro a b; exact h2 _))
   obtain ⟨j, this⟩ := hf.integral_prod_right, integral_prod_symm _ hf ▸ integral_prod _ hf ▸
     norm_integral_le_of_norm_le_const (hf.prod_right_ae.mono fun θ X ↦ by
       have ⟨d, q⟩ := i (W θ * (K 0 - K θ)) (by fun_prop) (4 * ε * ‖F z‖) _ le_rfl fun h ↦ by

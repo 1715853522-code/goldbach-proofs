@@ -27,7 +27,7 @@ lemma tsum_inv_index_pow_le_of_congr [StablyUnram E]
   .ofReal (n a ^ l)⁻¹ ≤ .ofReal ((genIndex c.1 ^ Fintype.card σ) ^ (Fintype.card σ + s)) * x := by
   choose V o u _ q r using fun a ↦ isValuationPair_Ohat.hermite .inr ((Y a * m)ᵀ.fromRows 0)
   have p a j : u a j ∈ colLattice _ (Y a * m) := ⟨_, ((o a).isIntMatrix_inv (.inr j) <| .inl ·), by
-    simp [← r, funext_iff, mul_apply, mulVec_eq_sum]⟩
+    simp [← r, funext_iff, Matrix.mul_apply, mulVec_eq_sum, Fintype.sum_sum_type]⟩
   have i a h j := colLattice_le (L := intVectors ..) ((hY a h).mul hm.1).isInt_transpose (p a j)
   obtain ⟨U, hU, rfl⟩ := (isValuationPair_Ohat.exists_firstCols_iff e).2 hm
   grw [tsum_le_of_colouring (fun _ ↦ _ ⊕ᵥ _) (submoduleIndex_smul_ne_zero hc) (fun a h ↦
@@ -193,7 +193,7 @@ lemma exists_kernel_frameVolume_le {y θ} (hθ : besselSize y ≤ θ) {σ j} [Fi
   have f : 𝔰.frameColsᴴ * 𝔰.J₁ * t = p :=
     mul_mul_eq_of_mul_eq (by simp [← s, I, inclMatrix, ← ext_iff])
   let M := B * t * z - inclMatrix ℂ i
-  choose X _ w x using fun b ↦ show ∃ X Y, (B * γ.1.1 * 𝔰.frameCols) *ᵥ Y = (1 + M * pᴴ) *ᵥ X ∧
+  choose X Y₀ w x using fun b ↦ show ∃ X Y, (B * γ.1.1 * 𝔰.frameCols) *ᵥ Y = (1 + M * pᴴ) *ᵥ X ∧
       ‖X b‖ = 1 ∧ Y b = 1 ∧ ∀ a > b, X a = 0 ∧ Y a = 0 by
     by_cases! b < j; use Pi.single b 1, Pi.single b 1
     simp_all [M, t, I, i, funext_iff, (congr($o ⟨b, ‹_›⟩) : p b = _), inclMatrix]
@@ -207,32 +207,50 @@ lemma exists_kernel_frameVolume_le {y θ} (hθ : besselSize y ≤ θ) {σ j} [Fi
   let W := 𝔰.definiteColsᴴ * Y
   let G := A * S + c
   have P := PosDef.one.add_posSemidef G.posSemidef_self_mul_conjTranspose
-  have n := congr(‖det $((ext_col w : _ * (of _)ᵀ = _ * (of X)ᵀ))‖)
-  simp +contextual [*, M, mul_inclMatrix pᴴ, ↓det_mul, ← Matrix.mul_assoc, ↓M.det_one_add_mul_comm,
-    det_of_isLowerTriangular (of _), BlockTriangular] at n
+  have norm_det_of_triangular (U : Matrix (Fin (𝔰.ϱ + 1)) (Fin (𝔰.ϱ + 1)) ℂ)
+      (htri : U.IsUpperTriangular) (hdiag : ∀ a, ‖U a a‖ = 1) : ‖U.det‖ = 1 := by
+    rw [det_of_isUpperTriangular htri, norm_prod]
+    simp only [hdiag, Finset.prod_const_one]
+  have hX : ‖(of (Function.swap X)).det‖ = 1 :=
+    norm_det_of_triangular _ (by
+      intro a b hab
+      change X b a = 0
+      exact (x b).2.2 a hab |>.1) (fun a ↦ (x a).1)
+  have hY₀ : ‖(of (Function.swap Y₀)).det‖ = 1 :=
+    norm_det_of_triangular _ (by
+      intro a b hab
+      change Y₀ b a = 0
+      exact (x b).2.2 a hab |>.2)
+      (fun a ↦ by change ‖Y₀ a a‖ = 1; rw [(x a).2.1, norm_one])
+  have n := congr(‖det $((ext_col w : _ * (of Y₀)ᵀ = _ * (of X)ᵀ))‖)
+  simp [M, mul_inclMatrix pᴴ, ↓det_mul, ← Matrix.mul_assoc, ↓M.det_one_add_mul_comm, hX, hY₀, o] at n
   grw [show ∑ i, _ = Gᴴ * G by ext; apply Matrix.sum_apply, det_one_add_mul_comm, show _ / _ = _ by
     simp [B, field, -conjTranspose_sub].trans congr($n⁻¹), (det_one_add_mul_comm W _ ▸
     ostrowski_taussky (Θ := -C * t * Tᴴ) (.add .one W.posSemidef_conjTranspose_mul_self)
     ?_ :).trans' (norm_det_le_norm_det_of_posSemidef P.posSemidef ?_)]
-  iterate 2 simp [C, *, det_neg, pow_two, mul_pow, field, ↓det_mul, div_pow, P.det_pos.ne']
-  let D := C * y.1.1
-  let Q := θ⁻¹ • (ω * y)⁻¹.1.1 * I
-  convert (posSemidef_bessel (E := Q) (by grw [l2_opNorm_mul, norm_smul, U.norm_inv, g,
-    norm_inclMatrix_le_one] <;> simp [*, i, besselFrame_injective]) D).add
-    (𝔰.zColᴴ * I * z⁻¹ * Tᴴ).posSemidef_conjTranspose_mul_self
-  simp [(by simp +contextual [W, ← ext_iff, inclMatrix, J₁_eq] : 𝔰.frameColsᴴ * Y = 0 → Wᴴ * W =
-    Yᴴ * (𝔰.J₁ * Y)) (by simp [Y, *, C, ← Matrix.mul_assoc, ← B.conjTranspose_mul]), Y, t,
-    isHermitian.eq, mul_mul_eq_of_mul_eq mul_self, mul_mul_eq_of_mul_eq (U.form_mul_inv_eq γ).symm,
-    ← D.conjTranspose_mul, show D * Dᴴ = -(C * (𝔰.J₁ * Cᴴ)) by
-    simpa [D, C, B, mul_mul_eq_of_mul_eq mul_self] using congr(C * $(U.coe_inv mul_self y⁻¹) *
-      Dᴴ), show D * Q = 1 by simp [D, C, mul_mul_eq_of_mul_eq hB, mul_inclMatrix pᴴ, *,
-    mul_eq_one_comm (a := T), ← show y⁻¹.1.1 * I = Q * T by
-    ext a b; simp_rw +zetaDelta [mul_inclMatrix]; apply congr($(frameVector_eq_sum (i b) ι) a).trans
-    rw [mul_apply, sum_of_injective i] <;> simp [frameVector, field,
-      i]; grind [frameMatrix_unitriangular, one_apply_ne]]]
-  simp [k, J₁_eq]; abel
-  convert posSemidef_bessel (norm_inclMatrix_le_one e.2) W
-  simp [W, Y, G, S, c, t, k, ← sub_eq_of_eq_add v, hD, J₁_eq]; abel
+  · simp [C, *, det_neg, pow_two, mul_pow, field, ↓det_mul, div_pow]
+  · exact norm_pos_iff.2 P.det_pos.ne'
+  · let D := C * y.1.1
+    let Q := θ⁻¹ • (ω * y)⁻¹.1.1 * I
+    have hQT : y⁻¹.1.1 * I = Q * T := by
+      ext a b
+      simp_rw +zetaDelta [mul_inclMatrix]
+      apply congr($(frameVector_eq_sum (i b) ι) a).trans
+      rw [Matrix.mul_apply, sum_of_injective i] <;> simp [frameVector, field, i]
+      grind [frameMatrix_unitriangular, one_apply_ne]
+    convert (posSemidef_bessel (E := Q) (by grw [l2_opNorm_mul, norm_smul, U.norm_inv, g,
+      norm_inclMatrix_le_one] <;> simp [*, i, besselFrame_injective]) D).add
+      (𝔰.zColᴴ * I * z⁻¹ * Tᴴ).posSemidef_conjTranspose_mul_self
+    simp [(by simp +contextual [W, ← ext_iff, inclMatrix, J₁_eq] : 𝔰.frameColsᴴ * Y = 0 → Wᴴ * W =
+      Yᴴ * (𝔰.J₁ * Y)) (by simp [Y, *, C, ← Matrix.mul_assoc, ← B.conjTranspose_mul]), Y, t,
+      isHermitian.eq, mul_mul_eq_of_mul_eq mul_self, mul_mul_eq_of_mul_eq (U.form_mul_inv_eq γ).symm,
+      ← D.conjTranspose_mul, show D * Dᴴ = -(C * (𝔰.J₁ * Cᴴ)) by
+      simpa [D, C, B, mul_mul_eq_of_mul_eq mul_self] using congr(C * $(U.coe_inv mul_self y⁻¹) *
+        Dᴴ), show D * Q = 1 by simp [D, C, mul_mul_eq_of_mul_eq hB, mul_inclMatrix pᴴ, *,
+      mul_eq_one_comm (a := T), ← hQT]]
+    simp [k, J₁_eq]; abel
+  · convert posSemidef_bessel (norm_inclMatrix_le_one e.2) W
+    simp [W, Y, G, S, c, t, k, ← sub_eq_of_eq_add v, hD, J₁_eq]; abel
 
 lemma frameX₀Part_unipotentOf_inv_mul q : frameX₀Part ((unipotentOf q)⁻¹ * γ) =
   frameX₀Part γ + q.1ᴴ * Filling.xRows (realFrameGram γ) := by simp [← ext_iff, inclMatrix,

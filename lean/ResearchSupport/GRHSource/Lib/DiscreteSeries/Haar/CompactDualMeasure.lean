@@ -96,6 +96,7 @@ lemma measurableEmbedding_cayleyChart : MeasurableEmbedding ({y | (cayleyDenom J
   y).det ≠ 0}.domRestrict (cayleyChart J)) := by apply_rules [Measurable.measurableEmbedding,
   MeasurableSet.standardBorel, cayleyChart_injOn.injective] <;> measurability
 
+set_option maxHeartbeats 4000000 in
 /-- For a hermitian involution J of size n and any f: U(J) → [0,∞], the integral of f against
 `haarU` equals the integral of (`cayleyDensity` divided by vol U(n)) times f∘`cayleyChart`
 over the real matrices y with det(`cayleyDenom` J y) ≠ 0.
@@ -104,7 +105,9 @@ Known result: Haar measure of U(J) in Cayley coordinates, volume of U(n), polyno
 growth. -/
 lemma lintegral_eq_cayleyChart f : lintegral volume f = ∫⁻ y in {y | (cayleyDenom J y).det ≠ 0},
   .ofReal (cayleyDensity J
-  y / volU (card n)) * f (cayleyChart J y) := by erw [measurableEmbedding_cayleyChart.lintegral_map,
+  y / volU (card n)) * f (cayleyChart J y) := by
+  erw [measurableEmbedding_cayleyChart.lintegral_map]
+  erw [
   ← setLIntegral_withDensity_eq_setLIntegral_mul_non_measurable, ← lintegral_subtype_comap] <;>
   measurability
 
@@ -129,6 +132,51 @@ lemma abs_det_logDerivU_cayleyChart (h : (cayleyDenom J y).det ≠ 0) : Differen
   (cayleyChart J) y ∧ |(skewCoords ∘ₗ logDerivU (cayleyChart J) y).det| = cayleyDensity J
   y := by simpa using cayleyChart_jacobian 1 1 1 (by simp) (.refl ..) (hasFDerivAt_id y) h
 
+private lemma differentiableAt_cayleyChartInv_rotate
+    {Φ : V → U J} {t : ℝ} {p : V}
+    (hΦ : DifferentiableAtU Φ p)
+    (hu : IsUnit ((circleScalar t * Φ p).1.1 + 1)) :
+    DifferentiableAt ℝ (cayleyChartInv <| circleScalar t * Φ ·) p := by
+  let z (q : V) : Matrix n n ℂ := (circleScalar t * Φ q).1.1 + 1
+  have hz : DifferentiableAt ℝ z p :=
+    (hΦ.const_mul (circleScalar t).1.1).add_const 1
+  have hunit : IsUnit (z p) := hu
+  have hinv : DifferentiableAt ℝ (fun q ↦ Ring.inverse (z q)) p :=
+    (differentiableAt_inverse (𝕜 := ℝ) hunit).comp p hz
+  have hraw := ((hinv.const_smul (2 : ℂ)).const_sub 1).const_mul J
+  have raw := hraw.const_smul (2 : ℂ)
+  have hform : (fun q ↦ cayleyChartInv (circleScalar t * Φ q)) =
+      (skewCoords.toContinuousLinearMap ∘ ((2 : ℂ) •
+        (fun q ↦ J * (1 - (2 : ℂ) • Ring.inverse (z q))))) := by
+    funext q
+    simp only [Function.comp_apply, Pi.smul_apply, LinearMap.coe_toContinuousLinearMap,
+      cayleyChartInv, z, nonsing_inv_eq_ringInverse]
+    rfl
+  rw [hform]
+  exact skewCoords.toContinuousLinearMap.differentiableAt.comp p raw
+
+private lemma chart_rotate_isUnit_measurable :
+    MeasurableSet {q : U J × ℝ | IsUnit ((circleScalar q.2 * q.1).1.1 + 1)} := by
+  simp only [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  apply IsOpen.measurableSet
+  let det (q : U J × ℝ) := (((q.2 * Complex.I).exp • 1) * q.1.1.1 + 1 : Matrix n n ℂ).det
+  have hc : Continuous det := by
+    dsimp [det]
+    fun_prop
+  change IsOpen (det ⁻¹' ({0} : Set ℂ)ᶜ)
+  exact isClosed_singleton.isOpen_compl.preimage hc
+
+
+private lemma ae_chart_rotate_isUnit (μ : Measure (U J)) [SFinite μ] :
+    ∀ᵐ t : ℝ, ∀ᵐ x ∂μ,
+      IsUnit ((circleScalar t * x).1.1 + 1) := by
+  apply (μ.ae_ae_comm chart_rotate_isUnit_measurable).1
+  apply Filter.Eventually.of_forall
+  intro x
+  filter_upwards [((-x.1.1⁻¹).finite_spectrum.countable.preimage_circleMap 0
+    one_ne_zero).ae_notMem volume] with t ht
+  simpa [Algebra.smul_def, circleScalar, circleMap] using (of_not_not ht).mul x.1.isUnit
+
 /-- Let J be a hermitian involution, Φ: V → U(J) injective and differentiable on a measurable A,
 with Jacobian w for Jg⁻¹dg in measure preserving coordinates e. For almost every real t and
 all f ≥ 0, ∫_A (w(p)/vol U(n)) f(e^{it}Φ(p)) dp ≤ ∫ f d`haarU`. -/
@@ -136,27 +184,23 @@ lemma Haar.lintegral_chart_rotate_le [FiniteDimensional ℝ V] [MeasureSpace V] 
     [(@volume V _).IsAddHaarMeasure] (he : MeasurePreserving e) {A} {Φ : V → U J} (hA :
   MeasurableSet A) (hi : A.InjOn Φ) {w : V → ℝ} (hΦ : ∀ p ∈ A, DifferentiableAtU Φ p ∧ |(e.symm ∘ₗ
   skewCoords ∘ₗ logDerivU Φ p).det| = w p) : ∀ᵐ t, ∀ f, ∫⁻ p in A, .ofReal (w p / volU (card n)) * f
-  (circleScalar t * Φ p) ≤ lintegral volume f := .mono ((((volume.restrict A).map Φ).ae_ae_comm (by
-  measurability)).1 (.of_forall fun x ↦ (((-x.1.1⁻¹).finite_spectrum.countable.preimage_circleMap 0
-  one_ne_zero).ae_notMem _).mono fun t h ↦ show IsUnit ((circleScalar t * x :).1.1 + 1) by
-  simpa [Algebra.smul_def, circleScalar, circleMap] using (of_not_not h).mul x.1.isUnit)) fun t h
-  f ↦ by
-  have ⟨O, o, m, h⟩ :=
+  (circleScalar t * Φ p) ≤ lintegral volume f := by
+  filter_upwards [ae_chart_rotate_isUnit ((volume.restrict A).map Φ)] with t h
+  intro f
+  have ⟨O, o, m, valid⟩ :=
     ((ae_restrict_mem hA).and (ae_of_ae_map ((isClosedEmbedding_U.continuousOn_iff.2
     (hΦ · · |>.1.continuousAt.continuousWithinAt)).aemeasurable hA) h)).exists_measurable_mem
-  have k p u := cayleyChart_cayleyChartInv _ (h p u).2
-  have D p u :
-    HasFDerivAt (cayleyChartInv <| circleScalar t * Φ ·) _ p := have := (hΦ p (h p u).1).1
-    (skewCoords.toContinuousLinearMap.differentiableAt.comp p (by
-                    simp [nonsing_inv_eq_ringInverse]; fun_prop (disch := aesop))).hasFDerivAt
+  have k p u := cayleyChart_cayleyChartInv _ (valid p u).2
+  have D (p : V) (u : p ∈ O) :=
+    (differentiableAt_cayleyChartInv_rotate (hΦ p (valid p u).1).1 (valid p u).2).hasFDerivAt
   grw [lintegral_eq_cayleyChart, ← he.setLIntegral_comp_preimage_emb (he.1.measurableEmbedding
-    e.injective), restrict_mono_ae (s := A) (ae_imp_of_ae_restrict o), setLIntegral_congr_fun m,
-    ← lintegral_image_eq_lintegral_abs_det_fderiv_mul _ m (D · · |> (e.symm.toContinuousLinearEquiv
+    e.injective), restrict_mono_ae (s := A) (ae_imp_of_ae_restrict o), setLIntegral_congr_fun m]
+  rw [← lintegral_image_eq_lintegral_abs_det_fderiv_mul _ m (D · · |> (e.symm.toContinuousLinearEquiv
     ).hasFDerivAt.comp _ |>.hasFDerivWithinAt) (.of_comp (g := cayleyChart J ∘ e) (by aesop))]
   gcongr; aesop
   simp +contextual [*, mul_div_assoc, cayleyChart_cayleyChartInv, EqOn,
     (hΦ ..).2 ▸ cayleyChart_jacobian (circleScalar t : U J)⁻¹ 1 1 _ e (D ..) (k ..).1
-    (.mono ((((hΦ ..).1.const_mul _).add_const _).continuousAt (h ..).2.unit.nhds) _)]; tauto
+    (.mono ((((hΦ ..).1.const_mul _).add_const _).continuousAt (valid ..).2.unit.nhds) _)]; tauto
 
 include hb hφ
 

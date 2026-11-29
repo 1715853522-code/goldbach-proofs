@@ -96,9 +96,12 @@ lemma hodge_vanishing_along_diagonal {x : _ → c.baseAlg} (hx : (polyEval x).Et
 /-- Open covers are dense for Hodge cohomology: the coefficients (A,M) ↦ ⋀_A M satisfy Zariski
 descent `HasZariskiDescent` for the rings A ⊕ M. -/
 lemma hasZariskiDescent_hodgeCoeff : HasZariskiDescent (@HodgeTest.sqZeroExt k _ ⋙ forget₂ _ _)
-  hodgeCoeff := fun Y U h X y ↦ ((span_eq_top_iff_finite _).1
-  (ne_top_iff_exists_maximal.not_right.2 fun ⟨m, l, e⟩ ↦ (h X y m l).elim fun _ a ↦ a.1
-  (e (subset_span a.2)))).elim fun s ⟨l, e⟩ ↦ (IsCohomDense.mono (U := someUnitLocus fun i : s ↦
+  hodgeCoeff := fun Y U h X y ↦
+  let ι := @HodgeTest.sqZeroExt k _ ⋙ forget₂ (CommAlg k) CommRingCat
+  let S : Set ↑(ι.obj X) := {r | ∀ B f, IsUnit (@ι.map X B f r) → Y.map f y ∈ U B}
+  have hS : span S = ⊤ := ne_top_iff_exists_maximal.not_right.2 fun ⟨m, l, e⟩ ↦
+    (h X y m l).elim fun _ a ↦ a.1 (e (subset_span a.2))
+  ((span_eq_top_iff_finite S).1 hS).elim fun s ⟨l, e⟩ ↦ (IsCohomDense.mono (U := someUnitLocus fun i : s ↦
   X.baseProj _) (fun _ g ↦ isCohomEquiv_someUnitLocus (by erw
   [← Set.image_eq_range (X.baseProj ≫ _), ← Ideal.map_span, e, Ideal.map_top])) fun _ _ ⟨i, u⟩ ↦
   l i.2 _ _ (TrivSqZeroExt.isUnit_iff_isUnit_fst.2 u)).isCohomEquiv

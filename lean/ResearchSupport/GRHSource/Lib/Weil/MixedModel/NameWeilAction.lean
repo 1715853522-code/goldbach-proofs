@@ -75,14 +75,40 @@ vacuum of V₁ to the vacuum of V. -/
 @[simp] lemma Std.map_vacElem : D.map V₁.vacElem = V.vacElem :=
   IsVacuum.ext (map_integral_and_map_vacuum D.beta_phi D.vacuumFn_apply).2
 
+set_option backward.isDefEq.respectTransparency false in
+private lemma adelic_ω_modelEval {m : Type*} [Fintype m] {t : m → ℤˣ}
+    (U : Space E m t) (k : G E t) (v : 𝒮 U) (x : m → 𝔸 E) :
+    modelEval x (U.ω k v : Model (adelicHeis E t)) = weilMultiplier k *
+      (∫ y, modelEval y (v : Model (adelicHeis E t)) *
+        ((adelicHeis E t).β (k.mat *ᵥ y) x * vacuumFn (x - k.mat *ᵥ y))
+          ∂(vacuumMeasure (E := E) (n := m))) := by
+  unfold Space.ω weilRep
+  change modelEval x (weilOp adelicAction k (v : Model (adelicHeis E t))) = _
+  simp only [weilOp, _root_.smul_apply, ContinuousLinearMap.flip_apply,
+    adelicAction_Δ, valueAt_apply, IsVacuum.smul_apply, integrated_apply_eq_integral,
+    Rep.moveBy_ρ, smul_eq_mat_mulVec, IsVacuum.heisOp_apply, IsVacuum.vacElem_apply]
+
 /-- Let φ be a vacuum-preserving change of coordinates with twist σ. If φ(gx) = g₁φ(x) for all x
 and σ(Δ(g₁)) = c·Δ(g), then (ω(g₁)f)^φ = c·ω(g)(f^φ) for all f in 𝒮(V₁). -/
 lemma Std.ω_map {g g₁} (h : ∀ x, D.φ (g.mat *ᵥ x) = g₁.mat *ᵥ D.φ x) {c} (hc : σ (weilMultiplier
-  g₁) = c * weilMultiplier g) f : D.map (V₁.ω g₁ f) = c • V.ω g (D.map f) := IsVacuum.ext fun _ ↦ by
-  erw [transport_apply]; show _ =
-    c * _; repeat erw [Space.ω, weilRep, IsVacuum.smul_apply, integrated_apply_eq_integral]
-  simp [hc, ← h, ← map_sub, beta_phi,
-    map_integral_and_map_vacuum D.beta_phi D.vacuumFn_apply]; ring!
+  g₁) = c * weilMultiplier g) f : D.map (V₁.ω g₁ f) = c • V.ω g (D.map f) := IsVacuum.ext fun x ↦ by
+  erw [transport_apply]
+  change σ (modelEval (D.φ x) (V₁.ω g₁ f : Model (adelicHeis E s₁))) =
+    modelEval x (c • (V.ω g (D.map f) : Model (adelicHeis E s)))
+  have hv₁ := adelic_ω_modelEval V₁ g₁ f (D.φ x)
+  have hv := adelic_ω_modelEval V g (D.map f) x
+  have hs : modelEval x (c • (V.ω g (D.map f) : Model (adelicHeis E s))) =
+      c * modelEval x (V.ω g (D.map f) : Model (adelicHeis E s)) :=
+    map_smul (modelEval x) c _
+  refine (congrArg σ hv₁).trans (Eq.trans ?_ ((congrArg (c * ·) hv).symm.trans hs.symm))
+  obtain ⟨hIntegral, hVacuum⟩ := map_integral_and_map_vacuum D.beta_phi D.vacuumFn_apply
+  rw [map_mul, hc, ← mul_assoc]
+  refine congrArg ((c * weilMultiplier g) * ·) ?_
+  rw [hIntegral]
+  congr 1
+  funext y
+  rw [map_mul, map_mul, ← h y, ← map_sub, D.beta_phi, hVacuum]
+  rfl
 
 /-- For a change of coordinates with archimedean part A and twist σ, the continuous σ-semilinear
 map of Fock spaces sending v to σ∘v∘A. -/

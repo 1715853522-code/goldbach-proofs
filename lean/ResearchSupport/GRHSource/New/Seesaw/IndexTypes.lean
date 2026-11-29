@@ -16,6 +16,44 @@ variable {P} (D : Data P) {w : FinPlace D.E} (a n j : ℕ) {S T α : Type}
 
 namespace Data
 
+
+/-! The scale conditions of the data, with the `OfScientific` numerals of `Data.scale` written out,
+and the linear consequences of them used below. -/
+
+private lemma c_le_log_logB : (1000000000000 : ℝ) * P.c ≤ Real.log D.logB := by
+  have := D.scale.1; rwa [show (1e12 : ℝ) = 1000000000000 by norm_num] at this
+
+private lemma logX_mul_le_logX₁ : (1000000 : ℝ) * D.logX ≤ D.logX₁ := by
+  have := D.scale.2.2.1; rwa [show (1e6 : ℝ) = 1000000 by norm_num] at this
+
+private lemma logX₁_mul_le_logB : (1000000 : ℝ) * D.logX₁ ≤ D.logB := by
+  have := D.scale.2.2.2.1; rwa [show (1e6 : ℝ) = 1000000 by norm_num] at this
+
+private lemma logX_ge : (1000000 : ℝ) ≤ D.logX := by
+  have := mul_le_mul_of_nonneg_left ((c_ge (P := P)).1 : (64 : ℝ) ≤ P.c)
+    (by norm_num : (0 : ℝ) ≤ 1000000000000)
+  linarith [D.c_le_log_logB, D.scale.2.1]
+
+private lemma logB_pos : 0 < D.logB := by
+  linarith [D.logX₁_mul_le_logB, D.logX_mul_le_logX₁, D.logX_ge]
+
+private lemma abs_chowlaSelbergConst_le_c : |chowlaSelbergConst P.d| ≤ P.c := by
+  have h1 : (0 : ℝ) ≤ (exists_isJetConjugate_generator P).choose := by positivity
+  have h2 : (0 : ℝ) ≤ 2 * (P.d : ℝ) + 6 := by positivity
+  have h3 : (0 : ℝ) ≤ (P.N₀ : ℝ) := Nat.cast_nonneg _
+  have h4 : (0 : ℝ) ≤ ∑ w ∈ primitiveRoots P.N₀ ℂ,
+      |‖(Polynomial.cyclotomic P.N₀ ℂ).derivative.eval w‖.log| :=
+    Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  unfold Parameters.c
+  linarith
+
+/-- Discharges the exponent inequality `l < l'` that `Data.le_of_hasLogBound` requires, from the
+scale conditions of the data. -/
+local macro "scale_lin" : tactic => `(tactic|
+  (try simp only [max_def]) <;> (try simp) <;>
+    linarith [D.scale.2.1, D.c_le_log_logB, D.logX_mul_le_logX₁, D.logX₁_mul_le_logB, D.logX_ge,
+      D.logB_pos, (c_ge (P := P)).1, (c_ge (P := P)).2.1, (c_ge (P := P)).2.2.1])
+
 instance hasLogBound_varpi (v : D.Φ) (u) :
   D.HasLogBound u (v (P.ϖ D.s)) (ite u 12 10 * D.logX) := by
   obtain ⟨hz, e⟩ := isPrimitiveRoot_zeta.map_of_injective v.embedding.injective,
@@ -23,8 +61,23 @@ instance hasLogBound_varpi (v : D.Φ) (u) :
   simp [↓infinitePlace_apply_varpi, ← v.norm_embedding_eq, ← eval_map_apply,
     ← expand_towerDeg_cyclotomic, ← derivative_map,
     derivative_expand, hz.norm'_eq_one out, pos, -norm_pos_iff] at *
-  exact Real.exp_log e ▸ .of_mem_Icc (a := by grind [Data, c, single_le_sum,
-            (mem_primitiveRoots one_le).2 (hz.pow one_le (mul_comm ..))])
+  exact Real.exp_log e ▸ .of_mem_Icc (a := by
+    have hw : (InfinitePlace.embedding v) (P.ζ D.s) ^ towerDeg D.s ∈ primitiveRoots P.N₀ ℂ :=
+      (mem_primitiveRoots one_le).2 (hz.pow one_le (mul_comm ..))
+    have hL : |Real.log ‖eval ((InfinitePlace.embedding v) (P.ζ D.s) ^ towerDeg D.s)
+        (derivative (cyclotomic P.N₀ ℂ))‖| ≤ P.c := by
+      refine le_trans (Finset.single_le_sum (f := fun x : ℂ ↦
+        |‖(Polynomial.cyclotomic P.N₀ ℂ).derivative.eval x‖.log|) (fun x _ ↦ abs_nonneg _) hw) ?_
+      have h1 : (0 : ℝ) ≤ (exists_isJetConjugate_generator P).choose := by positivity
+      have h2 : (0 : ℝ) ≤ 2 * (P.d : ℝ) + 6 := by positivity
+      have h3 : (0 : ℝ) ≤ (P.N₀ : ℝ) := Nat.cast_nonneg _
+      have h4 : (0 : ℝ) ≤ |chowlaSelbergConst P.d| := abs_nonneg _
+      unfold Parameters.c
+      linarith
+    cases u <;> simp <;>
+      linarith [(abs_le.mp hL).1, (abs_le.mp hL).2, D.scale.2.1, D.c_le_log_logB,
+        D.logX_mul_le_logX₁, D.logX₁_mul_le_logB, D.logX_ge, (c_ge (P := P)).1,
+        (c_ge (P := P)).2.1, (c_ge (P := P)).2.2.1])
 
 /-- The root discriminant is the geometric mean of the `|ϖ|_v`, so lies in `[x¹⁰, x¹²]`. -/
 instance hasLogBound_rootDisc (u) : D.HasLogBound u D.rootDisc (ite u 12 10 * D.logX) := have :=
@@ -126,7 +179,11 @@ structure Pair where
 def rowParameter v i := ite (i + 1 < D.k) (D.k / 2 - 1 - i : ℤ) (D.h₂ - D.w (i + 2 - D.k) v)
 
 instance {u} : D.HasLogBound u (P.bigOmega D.s) (ite u 0 (-13 * D.logX)) :=
-  bigOmega.eq_1 .. ▸ .of_mem_Icc (a := by grind [Data, c, sum_nonneg])
+  bigOmega.eq_1 .. ▸ .of_mem_Icc (a := by
+    have hc := abs_chowlaSelbergConst_le_c (P := P)
+    cases u <;> simp <;>
+      linarith [(abs_le.mp hc).1, (abs_le.mp hc).2, D.scale.2.1, D.c_le_log_logB,
+        D.logX_mul_le_logX₁, D.logX₁_mul_le_logB, D.logX_ge, (c_ge (P := P)).1])
 
 /-- The real number λ = m·(mean over infinite places v of log w(v)) + (m − 1) log(g·rd_E/2π) −
 (15/2) log b, with w = `Data.nominalWeight`, g = g₀g₁. -/
@@ -135,15 +192,57 @@ def logLevelTarget := D.m * ((∑ v, .log (D.nominalWeight v)) / D.f) + (D.m - 1
 
 /-- The number λ = `Data.logLevelTarget` satisfies m log b ≤ λ ≤ 29 m log b. -/
 lemma logLevelTarget_mem_Icc : D.logLevelTarget ∈ Set.Icc (D.m * D.logB) (29 * D.m * D.logB) := by
-  constructor <;> [grw [logLevelTarget, ← (D.le_of_hasLogBound : D.b ^ 2 ≤ _ * _ / _),
-    ← (D.le_of_hasLogBound : 1 ≤ D.nominalWeight _)]; grw [logLevelTarget, (D.le_of_hasLogBound :
-    _ * _ / _ ≤ D.b ^ 27), (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.b ^ 2)]] <;>
-    simp [HasLogBound.pos D] <;> grind [Data, (D.le_of_hasLogBound : 99 * D.logB ≤ D.m * D.logB)]
+  have hm : (10000 : ℝ) ≤ D.m := by exact_mod_cast D.le_m
+  have hw1 : ∀ v : D.Φ, (1 : ℝ) ≤ D.nominalWeight v := fun v ↦
+    D.le_of_hasLogBound (e := by scale_lin)
+  have hw2 : ∀ v : D.Φ, D.nominalWeight v ≤ D.b ^ 2 := fun v ↦
+    D.le_of_hasLogBound (e := by scale_lin)
+  have hG1 : D.b ^ 2 ≤ D.gProd * D.rootDisc / (2 * Real.pi) :=
+    D.le_of_hasLogBound (e := by scale_lin)
+  have hG2 : D.gProd * D.rootDisc / (2 * Real.pi) ≤ D.b ^ 27 :=
+    D.le_of_hasLogBound (e := by scale_lin)
+  have hlog1 : Real.log (D.b ^ 2) = 2 * D.logB := by simp [Data.b, Real.log_pow]
+  have hlog2 : Real.log (D.b ^ 27) = 27 * D.logB := by simp [Data.b, Real.log_pow]
+  have hS1 : 0 ≤ ∑ v : D.Φ, Real.log (D.nominalWeight v) :=
+    Finset.sum_nonneg fun v _ ↦ Real.log_nonneg (hw1 v)
+  have hS2 : (∑ v : D.Φ, Real.log (D.nominalWeight v)) ≤ 2 * D.logB * D.f := by
+    calc (∑ v : D.Φ, Real.log (D.nominalWeight v))
+        ≤ ∑ _v : D.Φ, Real.log (D.b ^ 2) :=
+          Finset.sum_le_sum fun v _ ↦ Real.log_le_log (HasLogBound.pos D) (hw2 v)
+      _ = ∑ _v : D.Φ, 2 * D.logB := Finset.sum_congr rfl fun _ _ ↦ hlog1
+      _ = 2 * D.logB * D.f := by
+          simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
+  constructor
+  · have hA : 0 ≤ D.m * ((∑ v : D.Φ, Real.log (D.nominalWeight v)) / D.f) :=
+      mul_nonneg (Nat.cast_nonneg _) (div_nonneg hS1 (Nat.cast_nonneg _))
+    have hB : (D.m - 1) * (2 * D.logB) ≤
+        (D.m - 1) * Real.log (D.gProd * D.rootDisc / (2 * Real.pi)) := by
+      rw [← hlog1]
+      exact mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hG1) (by linarith)
+    have hK : (D.m - 1) * (2 * D.logB) - 15 / 2 * D.logB - D.m * D.logB =
+        (D.m - 19 / 2) * D.logB := by ring
+    have hK' : 0 ≤ (D.m - 19 / 2) * D.logB := mul_nonneg (by linarith) D.logB_pos.le
+    show D.m * D.logB ≤ D.logLevelTarget
+    simp only [logLevelTarget]
+    linarith
+  · have hA : D.m * ((∑ v : D.Φ, Real.log (D.nominalWeight v)) / D.f) ≤ D.m * (2 * D.logB) :=
+      mul_le_mul_of_nonneg_left ((div_le_iff₀ (by positivity)).mpr hS2) (Nat.cast_nonneg _)
+    have hB : (D.m - 1) * Real.log (D.gProd * D.rootDisc / (2 * Real.pi)) ≤
+        (D.m - 1) * (27 * D.logB) := by
+      rw [← hlog2]
+      exact mul_le_mul_of_nonneg_left (Real.log_le_log (HasLogBound.pos D) hG2) (by linarith)
+    have hK : 29 * D.m * D.logB - (D.m * (2 * D.logB) + (D.m - 1) * (27 * D.logB) -
+        15 / 2 * D.logB) = (69 / 2) * D.logB := by ring
+    have hK' : 0 ≤ (69 / 2 : ℝ) * D.logB := mul_nonneg (by norm_num) D.logB_pos.le
+    show D.logLevelTarget ≤ 29 * D.m * D.logB
+    simp only [logLevelTarget]
+    linarith
 
 /-- The level: a chosen prime N ≡ 1 mod M_ω² with log N ∈ [λ, λ + √(log b)], where λ =
 `Data.logLevelTarget` and M_ω = `Parameters.Mω`. -/
 def N := (D.exists_prime_window _
-  (Set.Icc_subset_Icc D.le_of_hasLogBound D.le_of_hasLogBound D.logLevelTarget_mem_Icc)).choose
+  (Set.Icc_subset_Icc (D.le_of_hasLogBound (e := by scale_lin))
+    (D.le_of_hasLogBound (e := by scale_lin)) D.logLevelTarget_mem_Icc)).choose
 
 /-- The level N of the data is a prime number. -/
 lemma N_prime : D.N.Prime := by grind [N]
@@ -159,7 +258,12 @@ lemma log_N_mem_window :
 
 /-- The level N satisfies m log b ≤ log N ≤ 30 m log b. -/
 lemma log_N_mem_Icc : .log D.N ∈ Set.Icc (D.m * D.logB) (30 * D.m * D.logB) := by
-  grind [N, D.logLevelTarget_mem_Icc, (D.le_of_hasLogBound : √D.logB ≤ D.m * D.logB)]
+  have h1 := Set.mem_Icc.mp D.log_N_mem_window
+  have h2 := Set.mem_Icc.mp D.logLevelTarget_mem_Icc
+  have h3 : √D.logB ≤ D.m * D.logB := D.le_of_hasLogBound (e := by scale_lin)
+  constructor
+  · linarith [h1.1, h2.1]
+  · linarith [h1.2, h2.2, h3]
 
 instance {u} : D.HasLogBound u (.log D.N) (D.logX / 2 + D.logB.log + ite u 32 0) :=
   .of_mem_Icc _ _ D.log_N_mem_Icc
@@ -167,7 +271,7 @@ instance {u} : D.HasLogBound u (.log D.N) (D.logX / 2 + D.logB.log + ite u 32 0)
 instance : Fact D.N.Prime := ⟨D.N_prime⟩
 
 instance : D.HasLogLower D.N (101 * D.logB) :=
-  ⟨(Real.le_log_iff_exp_le (HasLogBound.pos D)).1 D.le_of_hasLogBound⟩
+  ⟨(Real.le_log_iff_exp_le (HasLogBound.pos D)).1 (D.le_of_hasLogBound (e := by scale_lin))⟩
 
 /-- There is an integer π of E with ππ̄ = N, the level. -/
 lemma exists_pi_mul_star : ∃ π : 𝓞 D.E, π * star π = D.N :=

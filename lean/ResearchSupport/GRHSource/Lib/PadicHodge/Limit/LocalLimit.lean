@@ -16,6 +16,16 @@ attribute [-simp] map_eq_zero isUnit_map_iff
 open Matrix Polynomial MonoidAlgebra Finset Module Metric IsUltrametricDist Submodule Set
   hodgeTateMaps TensorProduct Function LinearMap Amax Classical Filter
 
+private lemma weighted_sum_mem_ball {ℓ : ℕ} [ThePrime ℓ] {G : Type*}
+    (t : Finset G) (c : G → ℤ_[ℓ]) (f : G → PadicAlgCl ℓ)
+    {η : ℝ} (hη : 0 < η) (hf : ∀ g ∈ t, f g ∈ ball 0 η) :
+    ∑ g ∈ t, c g • f g ∈ ball 0 η := by
+  change _ ∈ ball_openAddSubgroup (PadicAlgCl ℓ) hη
+  apply sum_mem
+  intro g hg
+  change _ ∈ ball (0 : PadicAlgCl ℓ) η
+  exact balanced_ball_zero.smul_mem (c g).2 (hf g hg)
+
 /-- Let tr r (r continuous, with `IsTraceNondeg`) be a uniform limit of combinations of traces of
 continuous representations unramified or crystalline at A, finitely many in all or all with jumps J.
 So is r; jump multiplicities and, under coefficientwise uniform convergence, killing polynomials of
@@ -39,8 +49,8 @@ lemma local_clauses_of_trace_limit {ℓ} [ThePrime ℓ] [PadicIso ℓ] {E m I : 
   have B {b c} (H : W b c) η hη := (tendstoUniformly_iff.1 H η hη).mono fun n h y ↦ show
     b * (groupRingHom ⟨r⟩ y).trace - ∑ x, (a * c) n x * (groupRingHom _ y).trace ∈ ball 0 η by
     simpa [lift_apply, Finsupp.sum, mul_sum, univ.sum_comm, smul_sub, smul_sum, -mem_ball] using!
-      sum_mem (S := ball_openAddSubgroup _ hη) fun g _ ↦ balanced_ball_zero.smul_mem
-      (y.coeff g).2 (mem_ball_zero_iff.2 (mem_ball_iff_norm.1 (h g)))
+      weighted_sum_mem_ball y.coeff.support y.coeff _ hη
+        (fun g _ ↦ mem_ball_zero_iff.2 (mem_ball_iff_norm.1 (h g)))
   -- a linear relation that holds in all `ρ θ x` holds in `r`
   have Z S {b c : ℕ → _} (H : ∀ {l}, W (b l) (c l)) (y : ∀ _ _, _) (h : ∀ θ x, ∑ l ∈ S, c l θ x •
       groupRingHom (ρ θ x) _ = 0) {M} (e : ∀ θ, M = ∑ l ∈ S, b l • groupRingHom ⟨r⟩ (y θ l)) :

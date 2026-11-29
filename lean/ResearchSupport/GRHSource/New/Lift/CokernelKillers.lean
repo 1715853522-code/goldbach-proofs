@@ -151,10 +151,23 @@ lemma mem_liftIdeal_zero_of_mem_one c κ (hm : p * a ≤ n) (H :
   n.factorial ≤ κ + padicValNat p (p * a).factorial) : p ^ κ * k.z.1 ^ a ∈ S.liftIdeal r 0 i := by
   induction' hm with n _ ih generalizing c
   exact mem_of_dvd _ (by simp_all) (p_pow_mul_z_pow_mem_liftIdeal_iff.1 H)
-  obtain ⟨⟨t, _⟩, α, β, E⟩ := exists_smul_z 1,
+  obtain ⟨⟨t, ht⟩, α, β, h_lift⟩ := exists_smul_z 1,
     k.exists_tau_mul_E_eq_mul_epsTilt_pow_sub n.succ_ne_zero
-  erw [padicValNat.mul (by simp) (by positivity), ← add_assoc] at e
-  exact ih _ (mem_liftIdeal_of_derivation α β ⟨_, t, rfl⟩ H (by simp_all; grobner)) e
+  let f : k.S := p ^ c * k.z ^ n.succ
+  have h_smul : toGp t.1 • f.1 =
+      p ^ c * (WittVector.teichmuller p epsTilt ^ n.succ * k.z.1 ^ n.succ) := by
+    simp [f, ht, mul_pow]
+  have h_der : k.zTau * k.E * (↑(p ^ (c + padicValNat p n.succ) * k.z ^ n : k.S) + β * f) =
+      α * (toGp t.1 • f.1 - f) := by
+    simp only [h_smul, f, zTau]
+    push_cast
+    linear_combination (norm := (simp only [pow_succ]; ring)) (p : Ainf) ^ c * k.z.1 ^ n.succ * h_lift
+  rw [Nat.factorial_succ] at e
+  simp only [Nat.padicValNat_def, Nat.multiplicity_mul n.succ_ne_zero n.factorial_ne_zero,
+    ← add_assoc] at e
+  exact ih (c + padicValNat p n.succ)
+    (mem_liftIdeal_of_derivation α β ⟨_, t, rfl⟩ H h_der)
+    (by simpa only [Nat.padicValNat_def] using e)
 
 /-- If p^c z^a E^n lies in the level-one ideal `Lift.KummerChart.PairingSide.liftIdeal` at the
 letter i, then so does p^b z^κ whenever b ≥ c + dn + v_p(n!) and κ ≥ a + n, where
@@ -163,9 +176,20 @@ lemma mem_liftIdeal_of_mul_E_pow {b} (H : ↑(p ^ c * k.z ^ a * k.E ^ n) ∈ S.l
   c + k.differentExp * n + padicValNat p
   n.factorial ≤ b ∧ a + n ≤ κ) : p ^ b * k.z.1 ^ κ ∈ S.liftIdeal r 1 i := by
   induction' n with n ih generalizing a c
-  exact mem_of_dvd _ (by simp_all) H
-  refine @ih a.succ (c + cost 0 n.succ) ?_
-    (by clear H; grind [cost, padicValInt, Nat.factorial, padicValNat.mul])
+  · have hc : c ≤ b := by omega
+    have ha : a ≤ κ := by simpa using e.2
+    have h_base : (p : Ainf) ^ c * k.z.val ^ a ∈ S.liftIdeal r 1 i := by simpa using H
+    exact mem_of_dvd _ (mul_dvd_mul (pow_dvd_pow _ hc) (pow_dvd_pow _ ha)) h_base
+  refine @ih a.succ (c + cost 0 n.succ) ?_ ?_
+  swap
+  · have h_step_cost : cost 0 n.succ = padicValNat p n.succ + k.differentExp := by
+      simp only [cost, padicValInt, Int.natAbs_natCast, Nat.mul_zero, Nat.add_zero, Nat.padicValNat_def]
+    obtain ⟨hc, ha⟩ := e
+    simp only [Nat.mul_succ, Nat.factorial_succ, Nat.padicValNat_def,
+      Nat.multiplicity_mul n.succ_ne_zero n.factorial_ne_zero] at hc
+    rw [h_step_cost]
+    simp only [Nat.padicValNat_def]
+    omega
   obtain ⟨g, ω, υ, _, _, -, ⟨b, R⟩, Q⟩ := exists_depth_step 0 n.cast_add_one_ne_zero
   have ⟨v, _⟩ := zTau_mul_E_dvd_smul_sub g k.z
   have ⟨t, _⟩ := sub_one_dvd_pow_sub_one (1 + tau * k.E * v) a
@@ -173,19 +197,51 @@ lemma mem_liftIdeal_of_mul_E_pow {b} (H : ↑(p ^ c * k.z ^ a * k.E ^ n) ∈ S.l
   simp_all [zpow_add, sub_eq_iff_eq_add', mul_assoc, ← mul_one_add, mul_comm tau]
   grobner
 
+private lemma mul_add_pow_mem {R : Type*} [CommRing R] {I : Ideal R} {s E q u v : R}
+    {n κ : ℕ} (hE : s * E ^ n ∈ I) (hq : q ^ (κ + 1) ∈ I) :
+    s * (u * E + v * q) ^ (n + κ) ∈ I := by
+  have hE_colon : (u * E) ^ n ∈ I.colon {s} := by
+    simpa [mem_colon_singleton, mul_pow, mul_assoc, mul_comm s] using I.mul_mem_left (u ^ n) hE
+  have hq_colon : (v * q) ^ (κ + 1) ∈ I.colon {s} := by
+    simpa [mem_colon_singleton, mul_pow] using I.mul_mem_right s (I.mul_mem_left (v ^ (κ + 1)) hq)
+  simpa [mem_colon_singleton, mul_comm] using
+    Ideal.add_pow_mem_of_pow_mem_of_le _ hE_colon hq_colon (k := n + κ) (by omega)
+
 /-- If all allowed jumps are ≤ n, then for each κ some power z^a with (p − 1)a ≤ e(n + κ) lies,
 at every letter, in the level-zero ideal `Lift.KummerChart.PairingSide.liftIdeal` of modulus p^κ. -/
 lemma exists_z_pow_mem_liftIdeal (hn : ∀ i, ∀ u ∈ S.U i, u ≤ n) κ : ∃ a, (∀ i, k.z.1 ^ a ∈
-  S.liftIdeal (p ^ κ) 0 i) ∧ a * p ≤ k.e * (n + κ) + a := (exists_minimal_of_wellFoundedLT _
-  (radical_le_radical_iff.2 (Ideal.span_le.2 (Set.pair_subset ⟨κ, by simp⟩ ⟨_, mem_iInf.2 fun _ ↦
-  mem_liftIdeal_iff.2 ⟨0, fun c ↦ ⟨_, letterProj_mem_withExponents
-  (frobKisinAinf_zero.ge (frame_theorem.2.2.1 _ (mk_one_mem_ainfLattice (0, c)))), by simp; rfl⟩⟩⟩))
-  (Ainf.mem_radical_of_not_isUnit (by exact k.chart.4) not_p_dvd_tau))).imp fun a m ↦
-  ⟨mem_iInf.1 m.1, p.mul_le_of_le_div _ _
-  (m.le (by simpa using fun i ↦ (mem_liftIdeal_zero_of_mem_one 0 0 (Nat.mul_div_le ..) (by
-  simpa [pow_add] using! (sup_pow_add_le_pow_sup_pow.trans (c := under _ (colon _ {_ ^ a})) (by simp
-    [span_singleton_pow, mul_comm (_ ^ n), mul_mem_right, mul_E_pow_mem_liftIdeal_one (mem_iInf.1
-    m.1 _) (hn _)]) (Ideal.pow_mem_pow ((Ideal.span_insert ..).le k.z_pow_mem_span) _))))))⟩
+  S.liftIdeal (p ^ κ) 0 i) ∧ a * p ≤ k.e * (n + κ) + a := by
+  let I : Ideal Ainf := ⨅ i : Letter, S.liftIdeal (p ^ κ) 0 i
+  have h_tau : tau ^ S.extLattice.jumpBound ∈ I := by
+    exact mem_iInf.2 fun _ ↦ mem_liftIdeal_iff.2 ⟨0, fun c ↦
+      ⟨_, letterProj_mem_withExponents
+        (frobKisinAinf_zero.ge (frame_theorem.2.2.1 _ (mk_one_mem_ainfLattice (0, c)))), by simp; rfl⟩⟩
+  have h_p : (p : Ainf) ^ κ ∈ I := mem_iInf.2 fun _ ↦ p_pow_mem_liftIdeal_self
+  have h_radical : span {(p : Ainf), tau} ≤ I.radical :=
+    Ideal.span_le.2 (Set.pair_subset ⟨κ, h_p⟩ ⟨S.extLattice.jumpBound, h_tau⟩)
+  have h_exists : ∃ a : ℕ, k.z.val ^ a ∈ I :=
+    Ideal.mem_radical_iff.1 (radical_le_radical_iff.2 h_radical
+      (Ainf.mem_radical_of_not_isUnit (by exact k.chart.4) not_p_dvd_tau))
+  obtain ⟨a, ha⟩ := exists_minimal_of_wellFoundedLT _ h_exists
+  obtain ⟨u, v, h_span⟩ : ∃ u v : k.S, u * k.E + v * p = k.z ^ k.e :=
+    Ideal.mem_span_pair.1 k.z_pow_mem_span
+  have h_z_pow : u.val * k.E.val + v.val * p = k.z.val ^ k.e := by
+    exact_mod_cast congrArg Subtype.val h_span
+  have h_up (i : Letter) : k.z.val ^ (a + k.e * (n + κ)) ∈
+      S.liftIdeal (p ^ κ) 1 (k.letterFrob i) := by
+    rw [pow_add k.z.val, pow_mul, ← h_z_pow]
+    apply mul_add_pow_mem (n := n) (κ := κ)
+    · exact mul_E_pow_mem_liftIdeal_one (mem_iInf.1 ha.prop _) (hn _)
+    · exact mem_of_dvd _ (pow_dvd_pow _ (Nat.le_succ κ)) p_pow_mem_liftIdeal_self
+  have h_down (i : Letter) : k.z.val ^ ((a + k.e * (n + κ)) / p) ∈
+      S.liftIdeal (p ^ κ) 0 i := by
+    have h_cost : padicValNat p (a + k.e * (n + κ)).factorial ≤
+        padicValNat p (p * ((a + k.e * (n + κ)) / p)).factorial := by
+      simp only [Nat.padicValNat_def, multiplicity_mul_div_factorial, le_refl]
+    simpa using mem_liftIdeal_zero_of_mem_one 0 0 (Nat.mul_div_le (a + k.e * (n + κ)) p)
+      (by simpa using h_up i) (by simpa using h_cost)
+  exact ⟨a, mem_iInf.1 ha.prop, (Nat.mul_le_of_le_div p _ _ (ha.le (mem_iInf.2 h_down))).trans_eq
+    (Nat.add_comm _ _)⟩
 
 /-- Unramified chart, p ≥ 5: if all allowed jumps are ≤ (p − 3)(s + t), then p^s E^t times the part
 of A_inf ⊗ C at the letter i lifts to the extension's module of standard exponents of level 0. -/
@@ -195,8 +251,36 @@ lemma killsCokernel_of_isUnramified (s t : ℕ) (hn : ∀ i, ∀ u ∈ S.U i, u 
   simp_all [IsUnramified, KillsCokernel, add_pow, Finset.mul_sum]
   have K m := mem_liftIdeal_zero_of_mem_one 0 (s + t - m) (mul_le_mul_right (b.le_max_right m) p)
     (p_pow_mul_z_pow_mem_liftIdeal_iff.2 (mem_of_dvd _ (by simp) (H i)))
-    (by grind [padicValNat_factorial_mul,
-    @Nat.lt_of_mul_lt_mul_left (p - 2) (b + padicValNat p b.factorial) (s + t).succ (by
-    obtain ⟨⟨P, rfl⟩, _⟩ := hp.dest, @sub_one_mul_padicValNat_factorial p _ b; lia)])
+    (by
+      have legendre : (p - 1) * padicValNat p b.factorial ≤ b := by
+        rw [Nat.padicValNat_def, (Fact.out : p.Prime).sub_one_mul_multiplicity_factorial]
+        exact Nat.sub_le _ _
+      have val_le : b + padicValNat p b.factorial ≤ s + t := by
+        have hb_mul : b * p = (p - 1) * b + b := by
+          rw [Nat.mul_comm b p, ← Nat.succ_mul, show (p - 1).succ = p by omega]
+        have hbt : (p - 1) * b ≤ (p - 2) * (s + t) + 1 := by
+          rw [← show (p - 3).succ = p - 2 by omega, Nat.succ_mul]
+          omega
+        have hscaled : (p - 2) * (b + padicValNat p b.factorial) ≤ (p - 2) * (s + t) + 1 := by
+          calc
+            (p - 2) * (b + padicValNat p b.factorial)
+              ≤ (p - 2) * b + (p - 1) * padicValNat p b.factorial := by
+                rw [mul_add]
+                gcongr <;> omega
+            _ ≤ (p - 2) * b + b := Nat.add_le_add_left legendre _
+            _ = (p - 1) * b := by rw [← Nat.succ_mul, show (p - 2).succ = p - 1 by omega]
+            _ ≤ (p - 2) * (s + t) + 1 := hbt
+        by_contra! hval
+        have hmul := Nat.mul_le_mul_left (p - 2) (Nat.succ_le_of_lt hval)
+        rw [Nat.mul_succ] at hmul
+        omega
+      have h_factorial (x : ℕ) : padicValNat p (p * x).factorial = x + padicValNat p x.factorial := by
+        simpa only [Nat.padicValNat_def, Nat.add_comm] using multiplicity_factorial_mul (p := p) x
+      rw [h_factorial, h_factorial]
+      rcases max_cases b m with ⟨he, hle⟩ | ⟨he, hle⟩
+      · rw [he]
+        omega
+      · rw [he]
+        omega)
   exact liftIdeal_le_of_p_pow_mem (by simpa using K 0)
     (sum_mem fun m _ ↦ mem_of_dvd _ (by grw [add_tsub_le_assoc]; ring_nf; simp) (K m))

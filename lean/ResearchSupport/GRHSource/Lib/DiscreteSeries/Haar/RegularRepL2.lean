@@ -23,8 +23,11 @@ noncomputable instance : MetricSpace (U J) := isClosedEmbedding_U.1.comapMetricS
 instance :
     ProperSpace (U J) := ⟨(isClosedEmbedding_U.isCompact_preimage <| isCompact_closedBall ·.1.1 ·)⟩
 
-lemma isCompact_U_norm_le T : IsCompact {y : U J | ‖y.1.1‖ ≤ T} := by simpa only [←
-    mem_closedBall_zero_iff] using! isClosedEmbedding_U.isCompact_preimage (isCompact_closedBall ..)
+lemma isCompact_U_norm_le T : IsCompact {y : U J | ‖y.1.1‖ ≤ T} := by
+  rw [show {y : U J | ‖y.1.1‖ ≤ T} = (fun y : U J ↦ y.1.1) ⁻¹' Metric.closedBall 0 T by
+    ext y
+    exact mem_closedBall_zero_iff.symm]
+  exact isClosedEmbedding_U.isCompact_preimage (isCompact_closedBall 0 T)
 
 /-- Let ν be a measure on a group S with a topology, positive on nonempty open sets. If f : S →
 ℝ is continuous and f(1) < r, the set {s | f(s) ≤ r} has nonzero measure. -/

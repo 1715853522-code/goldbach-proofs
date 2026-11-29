@@ -50,9 +50,13 @@ lemma exists_isJetConjugate_generator P : ∃ C : ℕ, ∀ s, ∃ B : _ → 𝔸
     (forall_and.1 fun σ ↦ ?_).imp (⟨c, c0, ?_, ·⟩) (⟨F, W, h1, ?_, ·⟩)
   refine (fr (e σ) (he σ) (by simp [hA, field, N, ne])).elim fun _ ⟨W', h', _⟩ ↦ (fun J ↦ ⟨fun _ ↦
     ?_, σ (P.periodFactor s) / Ω σ * P.areaScale, _, W', ?_,
-    J⟩) (denseRange_finiteImage.induction_on · ⟨(isLocallyConstant_rho_finVec
-    W).comp₂ ((isLocallyConstant_rho_finVec W').comp_continuous (by fun_prop)) (IsJetConjugate _ _ _
-    _) Not⟩ fun γ ↦ ?_)
+    J⟩) (denseRange_finiteImage.induction_on · (by
+    have hP := (isLocallyConstant_rho_finVec W).comp₂
+      ((isLocallyConstant_rho_finVec W').comp_continuous
+        (by fun_prop : Continuous fun b ↦ (⇑(finAdeleIncl (↥(QuadField P.d)) (P.E s)) ∘ β) σ • b))
+      (IsJetConjugate (↑σ) (placePerm s σ) (P.jetScale s)
+        (σ (P.periodFactor s) / ↑(Ω σ) * ↑P.areaScale))
+    simpa using hP.isClosed_fiber True) fun γ ↦ ?_)
   any_goals simp_rw [← V.smul_apply, hc, ← θ_ϱ, map_sum]
   · grw [norm_sum_le, sum_le_card_nsmul _ _ (M.exp ^ _), card_le_univ, hJ]; swap
     simp_intro .. [↓rho_finVec, by simpa [rho_finVec_mem_finitePart, W, W'] using
@@ -78,8 +82,9 @@ lemma exists_isJetConjugate_generator P : ∃ C : ℕ, ∀ s, ∃ B : _ → 𝔸
     apply Fintype.sum_equiv ((placePerm s σ).prodCongr 1); rintro ⟨⟩
     simp [jetScale, starRingEnd_apply, ← map_star_complex, placePerm_spec, apply_ite σ,
       ← smul_eq_C_mul]; field_simp
-  convert! H σ T (t i.2 i.1.1) (g (by simp)) using 2 <;>
+  convert H σ T (t i.2 i.1.1) (g (by simp)) using 1 <;>
     simp [t, monomialSection, coe_trace_eq_sum, -star_ζ, mul_assoc, ← mul_sum] <;> field_simp
+  · rfl
   iterate 2 simp [IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg, ↓rho_finVec, *, finitePart,
     span_le,
     (eq_inv_smul_iff₀ c0).2 hc, finHeisOp, smul_sum, smul_smul, sum_smul_mem, mem_span_of_mem]

@@ -80,7 +80,7 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
   have H (g : Gp p) := by simpa [mul_assoc, mul_eq_one_symm U] using congr(g • $U * u)
   let W := (u ^ h * ainfToBPlus q) • 1 - of ((u ^ m · ·) * y) * Z
   have hW : B * Z = 1 + ainfToBPlus c.z • W := by
-    ext i j; linear_combination (norm := (simp +zetaDelta [mul_apply, ← sub_eq_of_eq_add (f ..),
+    ext i j; linear_combination (norm := (simp +zetaDelta [Matrix.mul_apply, ← sub_eq_of_eq_add (f ..),
       mul_sub, mul_add, ← mul_assoc, ← mul_pow, U, mul_sum, hu, hZ, mul_comm (Z' ..),
       smul_def (A := BPlus), mul_right_comm _ (Z ..)]; split <;> ring_nf))
       congr(u ^ h * (c.extendedCoord c.oneIndex ($e i j) + ainfToBPlus ($hq) * row 1 i j))
@@ -95,10 +95,11 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
   choose F hF using fun i j ↦ mem_range_of_approx ev.toAddMonoidHom (ev.toSemilinearMap.2 X)
     (X := {x : ℕ × (d → _) // ∃ q : ℕ, ∃ A : d → _, ∀ j, x.2 j ∈ c.bicommutant ∧ ainfToBPlus (A j) =
     q • (B * Z) i j - ainfToBPlus c.z ^ x.1.succ * x.2 j}) (fun ⟨(n, W), _⟩ ↦
-    p ^ (n - padicValNat p n ! + 2) * (frobEnd ^ l) (W j)) (fun ⟨(n, W), q, A, e⟩ ↦ by
+    p ^ (n - multiplicity p n ! + 2) * (frobEnd ^ l) (W j)) (fun ⟨(n, W), q, A, e⟩ ↦ by
     have ⟨α, β, f⟩ := c.exists_tau_mul_E_eq_mul_epsTilt_pow_sub n.succ_ne_zero
-    set v := padicValNat p n.succ
-    let a := n.succ - padicValNat p n.succ !
+    set v := multiplicity p n.succ
+    simp only [padicValNat, Nat.fst_maxPowDvdDiv] at f
+    let a := n.succ - multiplicity p n.succ !
     choose s W' hW' H using fun j ↦ show ∃ s : c.S, ∃ W' ∈ c.bicommutant, ainfToBPlus s =
       p ^ v.succ * W j - ainfToBPlus c.z * W' from ((univ.dvd_sum fun l _ ↦
       (map_dvd ainfToBPlus (hG l j)).mul_left (W l)).sub ((tau_mul_z_dvd_smul_sub hΛ
@@ -107,16 +108,26 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
         c.z ^ n.succ) * (p ^ v.succ • W j - ainfToBPlus c.z * (ainfToBPlus α * D + -ainfToBPlus (p ^
         v • r + β * c.E) * W j)) := by linear_combination (norm :=
         (simp [← smul_algebraMap_eq_algebraMap_smul t (A _), smul_sub, e, ht, mu, mul_sub,
-        mul_assoc, mul_apply, ← mul_sum]; ring)) -ainfToBPlus c.z ^ n.succ * (ainfToBPlus α * hD
+        mul_assoc, Matrix.mul_apply, ← mul_sum]; ring)) -ainfToBPlus c.z ^ n.succ * (ainfToBPlus α * hD
         + W j * congr(ainfToBPlus ($f - p ^ v • tau * $hr))) - ainfToBPlus α * congr(q • $hY i j)
       (tau_mul_z_pow_dvd ⟨_, hV⟩).rec fun x hx ↦ ⟨_, _, c.extendedCoord_mem_bicommutant _ _, by
         simp [hx, ne_zero_of_map c.theta_z_ne_zero] at hV
         simpa [e, extendToBPlus_ainfToBPlus, -map_add] using congr(c.extendedCoord c.oneIndex $hV)⟩
     use C (p ^ a * (c.φ ^ l) (s j)), ⟨(n.succ, W'), p ^ v.succ * q, p ^ v.succ • A + (c.z.1 ^
       n.succ * s ·), by simp; grind⟩
-    simp [show n - padicValNat p n ! + 2 = a + v + 1 by clear * -; grind [padicValNat_factorial_le,
-      factorial, padicValNat.mul], ← frobEnd_pow_ainfToBPlus, hX, H]; ring) ⟨(0, W i), 1, row 1
-    i, by simp (maxDischargeDepth := 5) [↓hW, W, mul_apply, sub_mem, _root_.sum_mem, mul_mem, *]⟩
+    have hval : multiplicity p n.succ ! = v + multiplicity p n ! := by
+      rw [Nat.factorial_succ]
+      exact Nat.multiplicity_mul (p := p) n.succ_ne_zero (Nat.factorial_ne_zero n)
+    have hle := multiplicity_factorial_le (p := p) n
+    have hle' := multiplicity_factorial_le (p := p) n.succ
+    have hexp : n - multiplicity p n ! + 2 = a + v + 1 := by
+      dsimp only [a]
+      omega
+    have ha : 1 + n - multiplicity p (1 + n)! = a := by
+      rw [Nat.add_comm]
+    change ↑p ^ (n - multiplicity p n ! + 2) * (frobEnd ^ l) (W j) = _
+    simp [← frobEnd_pow_ainfToBPlus, hX, H, ha, hexp]; ring) ⟨(0, W i), 1, row 1
+    i, by simp (maxDischargeDepth := 5) [↓hW, W, Matrix.mul_apply, sub_mem, _root_.sum_mem, mul_mem, *]⟩
   have ⟨⟨V, hV⟩, ε, hε⟩ : IsUnit (1 + @X c.S _ • of F) ∧ IsUnit (1 + X * C (p * (c.φ ^ l) r))
     := by simp [isUnit_iff_isUnit_det, det_one_add_smul X, isUnit_iff_constantCoeff]
   have hD := Matrix.map_mul.symm.trans (show (B * Z).map (frobEnd ^ l) = ev.mapMatrix V by
@@ -125,7 +136,7 @@ lemma radius_lemma (ht : t • c.z = teichmuller p epsTilt * c.z.1) {Z Z' : Matr
     (hp b).unit, MulAction.surjective (ε ^ b) V
   refine ⟨V.map ev₀.mapMatrix.1.1, _, fun g hg ↦ congrArg (·⁻¹.1) (show
     D.map (MulSemiringAction.toRingHom ..).mapMatrix.1 = D by ext; simp [B, *,
-    coe_pow, Commute.iterate_right (smul_frobEnd g) l _]), by
+    RingHom.coe_pow, Commute.iterate_right (smul_frobEnd g) l _]), by
     erw [← mul_smul_comm, D.eq_inv_mul_iff_mul_eq, e, smul_mul_assoc, hD]; ext
     simp [frobE, hε, hX, eq_add_of_sub_eq' hr, ← mul_pow, ← mul_assoc, smul_def (A := BPlus),
       Units.smul_def, ← frobEnd_pow_ainfToBPlus]; ring!, fun A δ hA x ↦
@@ -292,8 +303,13 @@ lemma isCrystalline_of_trace_limit {h} (hR : Continuous R.rep) (hn : IsTraceNond
   lift z to c.Index → D q using fun s g ↦ (eqLocus_eq_ker_sub _ id).ge (P.1 _ fun k ↦ by
     erw [sub_zero, ← sub_sub_cancel (Q _) (z s), map_sub, LinearMap.sub_apply,
       tensorAction_periodTensorMap (R := ℤ_[p]), ← map_sub]
-    exact sub_mem (hker (hP.1 (by simp [sum_mem,
-      smul_mem _ _ (y ..).2]) g)).1 (nsmulRange.map_mem _ (hz ..))
+    have hy (i) : Q' k ↑(y k i) ∈ D (π k) := (y k i).property
+    have hs : Q' k (∑ i, c.coord s (b k i) • y k i) ∈ D (π k) := by
+      rw [map_sum]
+      refine sum_mem fun i _ ↦ ?_
+      rw [← IsScalarTower.algebraMap_smul (A := A), (Q' k).map_smul, IsScalarTower.algebraMap_smul (A := A)]
+      exact (D (π k)).smul_mem _ (hy i)
+    exact sub_mem (hker (hP.1 hs g)).1 (nsmulRange.map_mem _ (hz ..))
     simp)
   choose G N using fun k ↦ Filter.eventually_atTop.1 (.all (b k · |> c.eventually_sub_sum_mem <| k))
   let W := partialSups G
@@ -306,8 +322,8 @@ lemma isCrystalline_of_trace_limit {h} (hR : Continuous R.rep) (hn : IsTraceNond
     simpa [← e, ne, -nsmul_eq_mul] using (z s).2 ·)⟩, Subtype.ext e⟩)))
   refine isAdmissible_of_one_tmul_mem_span fun v ↦
     (smul_mem_iff_of_isUnit _ h₀).1 (span_subset_span A _ _ ?_)
-  simpa [Q, periodTensorMap, Algebra.smul_def] using mapsTo_span (f := periodTensorMap A Bcris
-    (applyVec (u ()) v)) (forall_mem_range.2 (fixedPeriods.map (by simp [hu]) ·.2))
+  simpa [Q, periodTensorMap, Algebra.smul_def, TensorProduct.smul_tmul'] using mapsTo_span (f := periodTensorMap A Bcris
+    (applyVec (u ()) v)) (forall_mem_range.2 (fixedPeriods.map (ρ' := viaGroupRing w R) (by simp [hu, Matrix.mulVec_mulVec]) ·.2))
     ((range_liftBaseChange A (D _).subtype).le (x := Q (e ⊗ₜ 1)) ⟨ω, sub_eq_zero.1 (P.1 _ fun k ↦ by
     simpa [← he k, sub_smul, sum_smul, smul_sum, smul_sub, univ.sum_comm, smul_comm (c.b _)]
       using sub_mem (sub_mem (sum_mem (t := W k) fun s _ ↦ nsmulRange.map_mem (lsmul _ _ (-c.b s))

@@ -24,6 +24,7 @@ attribute [-simp] WithZero.inv_exp
 attribute [local simp] WithZero.exp_neg
 
 include hϖ hx hτ hP in
+set_option maxHeartbeats 1_000_000 in
 /-- Let I₁ fix x, diagonal units act on x by τ, and each permutation preserving the coordinates
 τ_i of τ act on x by a scalar. An exponent (θ, l) with l(x) ≠ 0 gives a permutation σ and an
 exponent (θ∘σ, l') with l'(σ⁻¹x) ≠ 0 and |θ_{σ(i)}(ϖ)| non-increasing, ϖ a uniformiser. -/
@@ -66,7 +67,7 @@ lemma IsExponent.exists_sorted (hl : IsExponent ρ (torusChar θ) l) (h0 : l x �
     all_goals simp [dominantTorus, w, ← log_le_log, apply_ite, *] at ht e c ⊢; clear * - ht e c
               rcases @ht j, (@ht · i); grind
   use S ∘ₗ (U w - (ξ w).1 • 1), fun d e z ↦ .trans
-    (by simp [S, U, iwahori_operator_mul, mul_comm, *]) (P d e _ (by simp [U, *]))
+    (by simp [S, U, iwahori_operator_mul, mul_comm, hw, e]) (P d e _ (by simp [U, *]))
   simp_intro H
   cases hP (swap (σ i) (σ j)) fun a ε _ ↦ by
     by_contra; have Z π := congr(l (ρ $(diagGL_mul_permGL (mulSingle (σ⁻¹ a) ε) π⁻¹) x))
@@ -101,6 +102,7 @@ lemma IsIwahoriEigen.exists_isExponent (hB : IsUnitary ρ.ρ B) {ξ y} (H : IsIw
     compactMean_mem_levelSpace z⟩)
 
 include hϖ hx hτ hP hB in
+set_option maxHeartbeats 1_000_000 in
 /-- Let ρ be unitary, x ≠ 0 and τ as in `IsExponent.exists_sorted`, V_x the span of the
 translates of x, with finite-dimensional I₁-fixed part. Some exponent (θ, l) has l(x) ≠ 0
 and θ_i = τ_i on units, and V_x holds an eigenvector for θ∘σ with |θ_{σ(i)}(ϖ)|

@@ -30,8 +30,11 @@ lemma IsPotCrys.isCrystalline_of_inertia_fixes {p} [ThePrime p] {Γ R T} [Group 
   let ⟨i, k, _, v, e⟩ := mem_sup_of_normal_left (hs := ⟨fun _ h g ↦
     isLocalGalois_padic.4 g ▸ h.conj g⟩).1 m
   obtain ⟨t, w, rfl⟩ := W v
-  erw [← div_mul_cancel g t, map_mul, mul_apply, w, ← linearFrob_apply h, hI] <;>
-    simp [isWeilPair_zero_iff, ← e, k, a]) h
+  rw [← div_mul_cancel g t, map_mul]
+  change (((actionRep ℤ_[p] Bcris toGp).tprod (overZp ρ)) (g / t) :
+    _ →ₗ[ℤ_[p]] _) ((((actionRep ℤ_[p] Bcris toGp).tprod (overZp ρ)) t :
+    _ →ₗ[ℤ_[p]] _) y) = y
+  erw [w, ← linearFrob_apply h, hI] <;> simp [isWeilPair_zero_iff, ← e, k, a]) h
 
 variable {ℓ E m A} [ThePrime ℓ] [Field E] [EmbeddedNumberField E] [Fintype m] {r : GalRep ℓ E m}
 
@@ -53,5 +56,13 @@ lemma isGoodAt_iff : IsGoodAt r A ↔ IsFiniteTypeAt r A ∧ ∀ s ∈ inertiaGr
   ⟨⟨by aesop, g.isPotCrys⟩, fun s i ↦ ⟨by aesop, fun t ↦ by simp_all [← (ℓ.pow_right_inj Fact.out).1
   (t.eq_pow_of_isFrob (PadicPlaceEmbedding.isWeilPair_zero_iff.2 i)), IsKilledBy,
   IsCrystalline.isPotCrys, IsCrystalline.linearFrob_eq_one]⟩⟩, fun ⟨h, g⟩ ↦
-  ⟨by simp_all [PolyKillsAt], h.2.isCrystalline_of_inertia_fixes fun s t ↦ by simpa using
-  ((g _ (PadicPlaceEmbedding.isWeilPair_zero_iff.1 t)).2 t).2⟩⟩
+  ⟨by simp_all [PolyKillsAt], h.2.isCrystalline_of_inertia_fixes fun s t ↦ by
+    have killed := ((g _ (PadicPlaceEmbedding.isWeilPair_zero_iff.1 t)).2 t).2
+    change Polynomial.eval₂ (coefEnd (PadicAlgCl ℓ) (m → PadicAlgCl ℓ))
+      (linearFrob (decompRep r A) s 0) (Polynomial.X - 1) = 0 at killed
+    let f := coefEnd (PadicAlgCl ℓ) (m → PadicAlgCl ℓ)
+    let x := linearFrob (decompRep r A) s 0
+    have eval : Polynomial.eval₂ f x (Polynomial.X - 1) = x - 1 :=
+      (Polynomial.eval₂_sub (p := Polynomial.X) (q := 1) f (x := x)).trans
+        (congrArg₂ (· - ·) (Polynomial.eval₂_X f x) (Polynomial.eval₂_one f x))
+    exact sub_eq_zero.mp (eval.symm.trans killed)⟩⟩

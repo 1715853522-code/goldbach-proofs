@@ -54,13 +54,24 @@ lemma three_lines_bound_of_LFunction_eq_zero : ∃ C,
       thetaTailIntegral_zero_le_two_mul h1 hp hχ
       hT, two_mul_le_add_sq, pow_add_pow_le, J] <;> norm_num [hz] <;> first | positivity | nlinarith
   -- on `re z = 2`: `Γ_j² - Γ_j L · mellin f = Γ_j L ∫_0^{1/T} θ^μ(t) t ^ z dt / t`
-  · have I := (integrableOn_exp_neg_Ioi 0).const_mul 3
-    have P {c} h t k : ‖ofReal t ^ (z - 1) • gaussianTheta j c t‖ ≤ 3 * rexp (-t) :=
+  · have I : IntegrableOn (fun t : ℝ ↦ 3 * rexp (-t)) (Ioi 0) :=
+      (integrableOn_exp_neg_Ioi 0).const_mul 3
+    have P {c : ℕ → ℂ} (h : ∀ n, ‖c n‖ ≤ 1) (t : ℝ) (k : 0 < t) : ‖ofReal t ^ (z - 1) • gaussianTheta j c t‖ ≤ 3 * rexp (-t) :=
       (norm_mul_le_of_le
       le_rfl (summable_and_norm_gaussianTheta_le h k).2).trans_eq (by norm_num [k, hz]; field)
-    erw [sq, ← mul_one (_ * _), ← mul_mu_eq_one χ, mul_mul_mul_comm, ← mellin_gaussianTheta,
-      ← mellin_gaussianTheta n]
-    grw [← mul_sub, e, norm_mul, mellin, norm_integral_le_of_norm_le I (ae_restrict_of_forall_mem _
+    have hz1 : 1 < z.re := by rw [hz]; norm_num
+    have product :
+        (gaussianMellin j z * χ.LFunction z) * mellin (gaussianTheta j (fun n ↦ χ n * μ n)) z =
+          gaussianMellin j z ^ 2 := by
+      rw [mellin_gaussianTheta (j := j) (s := z) n hz1, χ.LFunction_eq_LSeries hz1,
+        mul_mul_mul_comm]
+      have hm := LSeries.mul_mu_eq_one χ hz1
+      change LSeries (χ ·) z * LSeries (fun n ↦ χ n * μ n) z = 1 at hm
+      rw [hm, mul_one, sq]
+    nth_rw 1 [← product]
+    rw [mellin_gaussianTheta_char (j := j) h1 hp (lt_trans zero_lt_one hz1), ← mul_sub,
+      ← mellin_gaussianTheta_char (j := j) h1 hp (lt_trans zero_lt_one hz1)]
+    grw [e, norm_mul, mellin, norm_integral_le_of_norm_le I (ae_restrict_of_forall_mem _
       (P _)), integral_const_mul, integral_exp_neg_Ioi_zero, mellin, ← setIntegral_sdiff _
       (I.mono' (by fun_prop [gaussianTheta, gaussianMonomial]) (ae_restrict_of_forall_mem _ (P n))),
       norm_setIntegral_le_of_norm_le_const _ fun t j ↦ by grw [P n t j.1, ← j.1.out]]

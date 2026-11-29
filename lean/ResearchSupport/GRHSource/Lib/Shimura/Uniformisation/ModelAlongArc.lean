@@ -111,7 +111,9 @@ lemma exists_unit_on_roots_of_unity (φ : O →+* ℂ) : ∃ ε : (Ô ℚ)ˣ, �
   choose N hN _ using exists_forall_mul_mem_Ô (U.restrict id)
   obtain ⟨P, _, I⟩ := isPrimitiveRoot_exp N hN, NeZero.mk hN, IsFractionRing.injective O ℂ
   have Q := (J _ (P.isOfFinOrder hN) ▸ P).of_map_of_injective I
-  have P' := isRoot_cyclotomic_iff.1 (map_cyclotomic _ φ ▸ (Q.isRoot_cyclotomic hN.pos).map)
+  have P' : IsPrimitiveRoot (φ (ζ (cexp (2 * ↑Real.pi * Complex.I / ↑N)))) N := by
+    rw [← isRoot_cyclotomic_iff, ← map_cyclotomic N φ]
+    exact (Q.isRoot_cyclotomic hN.pos).map (f := φ)
   obtain ⟨⟨k, _⟩, l, _⟩ := P.eq_pow_of_pow_eq_one P'.1, P'.eq_pow_of_pow_eq_one P.1
   refine ⟨(k, l), by simp, mem_biInter fun t _ ↦ (Q.eq_pow_of_pow_eq_one (ξ := ζ (ψf E t)) (I
     (by simp_all [isOfFinOrder_ψf, ← Circle.coe_pow, ← map_nsmul_eq_pow, ψf_of_mem]))).elim ?_⟩
@@ -176,11 +178,21 @@ GL_n(E), then on the torsion points given by the models ψ acts by the adelic ma
 lemma torsionPoint_comp {z ψ} (h : ∀ w, m.π w ≫ ψ = m'.π (realVecAction z.1 w)) y :
   m.fullStructure.torsionPoint (torsionClass y) ≫ ψ = m'.fullStructure.torsionPoint (torsionClass
   ((g'⁻¹ * toFinGL z * g).1 *ᵥ y)) :=
-  denseRange_frameCoords (g := g).induction_on y ⟨IsLocallyConstant.comp₂
-  isOpen_preimage_torsionClass (.comp_continuous isOpen_preimage_torsionClass (by fun_prop))
-  (m.fullStructure.torsionPoint · ≫ ψ = m'.fullStructure.torsionPoint ·) Not⟩ (by
-  simpa [← torsionPoint_frameTorsionClass, frameTorsionClass_apply, frameCoords, LinearMap.compLeft,
-    comp_def, RingHom.map_mulVec] using h <| toRealVectors ·)
+  by
+    have hc : Continuous (fun x : D.Index → 𝔸f E ↦ (g'⁻¹ * toFinGL z * g).1 *ᵥ x) := by
+      fun_prop
+    have hclass : IsLocallyConstant (@torsionClass E _ _ D.Index) :=
+      isOpen_preimage_torsionClass
+    have ht := hclass.comp_continuous hc
+    have hs : IsClosed {a : D.Index → 𝔸f E |
+        m.fullStructure.torsionPoint (torsionClass a) ≫ ψ =
+          m'.fullStructure.torsionPoint (torsionClass ((g'⁻¹ * toFinGL z * g).1 *ᵥ a))} :=
+      ⟨(hclass.comp₂ ht (m.fullStructure.torsionPoint · ≫ ψ =
+        m'.fullStructure.torsionPoint ·)) {q : Prop | ¬q}⟩
+    refine (denseRange_frameCoords (g := g)).induction_on y hs ?_
+    intro w
+    simpa [← torsionPoint_frameTorsionClass, frameTorsionClass_apply, frameCoords,
+        LinearMap.compLeft, comp_def, RingHom.map_mulVec] using h (toRealVectors w)
 
 /-- Let π, π' model x, x' on (g, ℓ), (g', ℓ') over an arc. An O_E-linear ψ: x → x' with ψ*[N'] =
 μ[N], μ ≠ 0, comes from z in GL_n(E): ψπ = π'z, zℓz⁻¹ = ℓ', z multiplying the Riemann form

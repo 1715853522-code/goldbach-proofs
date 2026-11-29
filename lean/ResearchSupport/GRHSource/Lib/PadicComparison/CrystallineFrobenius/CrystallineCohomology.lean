@@ -155,8 +155,8 @@ lemma ellAdicPull_frobEnd : ellAdicPull n (freeAb.map (mapOnTests (frobEnd hX j)
   ext; exact congrArg (_ ⊗ₜ ·) ((hasUnivPoints_elements.isBijective n).1 ((map_pull_eq_pull_map
     (by rfl) ..).symm.trans ((H.map_id _).trans (congr($(pull_whiskerRight (⟨fun A ↦
     ⟨ofHom (frobPow (hX _ A.2) _)⟩, by intros; ext; exact (map_pow ..).symm⟩ : elementsProj
-    (testIncl ⋙ U) ⟶ _) ..) _).symm.trans congr(pull ⟨_, $(by ext A ⟨⟨⟩⟩; congrm ⟨⟨fun i ↦ ⟨_ ∘
-    $(by ext q; simp [q.2.pow_mem_iff_mem, NeZero.pos]), _⟩⟩⟩)⟩ _ n _)))))
+    (testIncl ⋙ U) ⟶ _) ..) _).symm.trans congr(pull ⟨_, $(by ext A ⟨⟨⟩⟩; congrm ⟨WittVector.mk' fun i ↦ ⟨_ ∘
+    $(by ext q; simp [q.2.pow_mem_iff_mem, NeZero.pos]), _⟩⟩)⟩ _ n _)))))
 
 include hR hℓ hp
 
@@ -169,26 +169,34 @@ it. -/
 lemma congruence_relation [IsProper W.hom] {g} (hg : IsFrob A (p ^ f) g) {I : Type} [Fintype I] (u :
   I → (W ⟶ Y)) (e : I → ℕ) m (h : CongruenceRelation m (algebraMap R Ω ⁻¹' A.nonunits) p (e · * f)
   u) x : ∑ i, m i • (ellAdicCohom ..).map (u i).op (galoisAction R Ω Γ Y n (g⁻¹ ^ e i) x) = 0 := by
+  have hp' : (p : ↥A) ∈ IsLocalRing.maximalIdeal ↥A :=
+    (ValuationSubring.valuation_lt_one_iff A p).2 hp
   algebraize [RingHom.codRestrict _ A hR]
   obtain ⟨y, rfl⟩ := (isCohomEquiv_generic_fibre hp hℓ Y).bijective_ellAdicPull.2 x
   let σ i := (MulSemiringAction.toRingHom ..).restrict A A (mem_decompGroup_iff.1
     (pow_mem (inv_mem hg.1) (e i)) · |>.2)
   let mv i : baseChangeOf .. ⟶ (geomPoints ..) Y := (geomPoints ..).2 (u i) ≫ baseChangeTransition _
     (ofHom (σ i)) (by ext r; exact smul_algebraMap _ r)
-  let F i := frobEnd (fun _ x ↦ by simpa using x.2 p hp) (e i * f) ≫
-    (zeroPoints (fibreProd.snd ..) (A · < 1)).ι ≫ mv i
+  let F i := frobEnd (fun _ x ↦ by simpa using x.2 p hp') (e i * f) ≫
+    (zeroPoints (fibreProd.snd ..) (IsLocalRing.maximalIdeal ↥A)).ι ≫ mv i
   conv_lhs => enter [2, i]; erw [comp, ← freeAb.4, comp, ← freeAb.4, freeAb.4 (mapOnTests
     (baseChangeTransition _ (ofHom A.subtype) rfl)) (mapOnTests (mv i)), ← comp, ← map_zsmul]
   have := by
     simpa [← comp] using congr(ellAdicPull n $(relationLocus_sum_eq_zero m (mapOnTests <| F ·)) y)
-  refine (map_sum ..).symm.trans ((congrArg _ ((Set.ext A.valuation_lt_one_iff ▸
-    ((isProperOver_pointsToBase _).baseChange _).proper_base_change hℓ :
+  refine (map_sum ..).symm.trans ((congrArg _ ((((isProperOver_pointsToBase _).baseChange _).proper_base_change hℓ :
     IsCohomEquiv ..).bijective_ellAdicPull.1 ((((isProperOver_pointsToBase _).baseChange
     _).isCohomDense_of_coincidences F fun z B x H ↦ ?_).isCohomEquiv.bijective_ellAdicPull.1
     (by simpa [F, ← comp, ellAdicPull_frobEnd])))).trans (map_zero _))
-  have hP i a := z.2 (a - σ i a ^ _) (by simpa [σ] using! (hg.pow (e i)).2 (σ i a) (by simp))
-  exact (@h _ _ (.of_eq_zero Fact.out (by simpa using z.2 p hp)) _ (congr($(z.1.2).1.1 ·).trans <|
-    z.2 _ ·)).mono fun i j h ↦ H (baseChangeOf.ext congr(⟨$h⟩) fun a ↦ by
+  have hconv : ∀ {x1 : ↥R}, x1 ∈ ⇑(algebraMap (↑R) Ω) ⁻¹' ↑(ValuationSubring.nonunits A) →
+      (algebraMap (↑R) ↥A) x1 ∈ IsLocalRing.maximalIdeal ↥A := by
+    intro x1 hx
+    obtain ⟨ha, hm⟩ := (ValuationSubring.mem_nonunits_iff_exists_mem_maximalIdeal (A := A)).mp hx
+    exact hm
+  have hP i a := z.2 (a - σ i a ^ ((p ^ f) ^ e i)) (by
+    refine (ValuationSubring.valuation_lt_one_iff A _).mpr ?_
+    simpa [σ] using! (hg.pow (e i)).2 (σ i a) (by simp))
+  exact (@h _ _ (.of_eq_zero Fact.out (by simpa using z.2 p hp')) _ (fun x1 hx ↦
+    (congr($(z.1.2).1.1 x1)).trans (z.2 _ (hconv hx)))).mono fun i j h ↦ H (baseChangeOf.ext congr(⟨$h⟩) fun a ↦ by
     simpa [← pow_mul'] using! (hP i a).trans (hP j a).symm)
 
 /-- For Y proper and charted over R (`IsCharted`), Ω the algebraic closure of ℚ, A a
@@ -289,7 +297,7 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
       hτ (fix ..) (map_one _)⟩⟩, by intros; ext; apply τ.naturality_apply⟩
     let N := freeAb V.toFunctor
     .trans (congrArg (H.map _ _ n) (Js n Y _ _ (Functor.whiskerRight β (restrictAlg ℤ _ ⋙
-      moduleCoeff (asModules (𝟭 _))) :) (fun _ _ _ h ↦ congrArg up (congrArg₂ (tmul _) (mul_one _)
+      moduleCoeff (asModules (𝟭 _))) :) (fun _ _ _ h ↦ congrArg ULift.up (congrArg₂ (tmul _) (mul_one _)
       (hτ (map_one _) (ext fun i ↦ congr($(pow_iterate ..) _).symm.trans (iterate_fixed (h i) _)))))
       _)) (.trans (map_pull_eq_pull_map
       (b := (Functor.whiskerRight (toTwistAlg hσ hj γ) N :)) ..) (.trans (congrArg _ (hC z)) (.trans
@@ -312,8 +320,9 @@ lemma ellAdicCohom.isCrystalline_and_linearFrob_rel {p} [ThePrime p] {R :
   refine (iff_self_and.2 fun c ↦ LinearMap.ext_on_range S fun z ↦ ?_).1
     (eq_top_mono (Submodule.span_mono (range_subset_iff.2 D)) S)
   let T := ⨅ i, (V.whisker _).preimage (testPoints.map (u i))
-  refine (JY ..).1 (((InfClosed.iInf_mem (s := IsCohomDense _) (fun _ a _ ↦
-    a.inf) .of_top_le fun _ ↦ U.preimage _ : T ∈ _).isCohomEquiv n).1 ?_)
+  refine (JY ..).1 (((InfClosed.iInf_mem (s := {W | IsCohomDense _ W}) (fun _ ha _ hb ↦
+    IsCohomDense.inf ha hb) IsCohomDense.of_top_le fun _ ↦ U.preimage _ :
+      T ∈ _).isCohomEquiv n).1 ?_)
   simp [linearFrob_apply c.isPotCrys (hW _), D, Jn, H.map_map]
   exact .trans congr(∑ i, m i • $(congr(H.map _ $freeAb.hom_ext n _).trans
     ((H.map_comp ..).trans ((congrArg _ (key _ (hf (hW i)) z)).trans (H.map_map (T.homOfLe (iInf_le

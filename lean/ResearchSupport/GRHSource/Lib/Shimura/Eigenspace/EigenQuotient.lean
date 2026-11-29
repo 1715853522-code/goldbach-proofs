@@ -36,7 +36,10 @@ lemma exists_isEigenQuotient [TopologicalSpace Γ] [IsTopologicalGroup Γ] (h : 
     ((cancel_right e.surjective).1 (by ext; exact (ker_mkQ _).ge (subset_span (by tauto))))), by
     simp [← map_smul, ← Quotient.mk_smul, Submodule.Quotient.eq]; aesop, by intros; exact ⟨S.liftQ
     (liftBaseChange _ (lsum ℕ ‹_›)) (span_le.2 (by aesop_cat)) ∘ₗ e.symm, by simp [G]⟩⟩
-  choose R hR using fun g ↦ H.2.2 _ (F · ∘ₗ ρ _ g) (by simp [← H.2.1, ← End.mul_apply, (h ..).eq])
+  choose R hR using fun g ↦ H.2.2 _ (F · ∘ₗ ρ _ g) (by
+    intro i s x
+    change F i ((ρ i g) (T i s x)) = θ s • F i ((ρ i g) x)
+    rw [← mul_apply_eq_comp, ← (h i s g).eq, mul_apply_eq_comp, H.2.1])
   exact ⟨finrank (PadicAlgCl ℓ) (_ ⧸ S), (toMatrixAlgEquiv'.toMonoidHom.comp
     ⟨⟨R, ext_on_range H.1 (by simp_all)⟩, fun _ _ ↦
   ext_on_range H.1 (by simp_all)⟩).toHomUnits, F, ⟨by simp_all [toMatrixAlgEquiv'], H⟩,
@@ -75,9 +78,14 @@ lemma IsEigenQuotient.exists_word_kill_of_jump_eq_zero {γ : _ →ₐ[_] ℂ_[�
   ∀ i y, HasHodgeTateWeight (ρ i) u y
   → (c.sum fun L z ↦ z • ((L.map (T i)).prod.restrictScalars _).baseChange ℂ_[ℓ]) y = 0 := by
   let Φ v L : End _ (∀ i, hodgeTateMaps (ρ i) (toAlgHom ..) v) := piMap fun i ↦ hodgeTateMaps.pull
-    (List.map (T i) L).prod (by simp_all [← End.mul_apply, (Commute.list_prod_left ..).eq])
+    (List.map (T i) L).prod (by
+      filter_upwards with g
+      intro x
+      have commutes : Commute (List.map (T i) L).prod (ρ i g) :=
+        Commute.list_prod_left _ _ (by simpa using fun s _ ↦ hc i s g)
+      simpa only [mul_apply_eq_comp] using congrArg (fun f : End ℚ_[ℓ] (V i) ↦ f x) commutes.eq)
   have := IsLocalization.isAlgebraic ℚ_[ℓ] ℤ_[ℓ]⁰
-  refine (exists_words_comb_eq_zero (Φ u) (by aesop)
+  refine (exists_words_comb_eq_zero (W := ∀ i, hodgeTateMaps (ρ i) (toAlgHom ..) u) (Φ u) (by aesop)
     (by intros; ext; exact congrArg _ congr($(hc' ..) _)) fun f
     hf ↦ let := γ.toModule; (@h.2.2.2 _ _ _ _ (of_algHom (γ.extendScalarsOfIsLocalization _ _⁰))
     (⟨f · |>.1.1, by simp [Algebra.smul_def]⟩) fun _ s _ ↦ by

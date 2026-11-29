@@ -23,8 +23,16 @@ variable {E} [Field E] [CMType E] {ψ} {m : (E →+* ℂ) → ℤ} {k}
 constant, the algebraic Hecke character ψ|·|^{k/2} of infinity type m. -/
 def IsHeckeOfType.toAlgebraic : AlgHeckeChar E :=
   ⟨(ψ * .toHomUnits ⟨⟨(finIdeleAbs · |>.sqrt), by simp⟩, id (by
-  simp [finIdeleAbs])⟩ ^ k, .ofAdd m), (_ ⊓ idelesUnitOff ∅).isOpen_mono (by aesop_cat (add simp
-  [finIdeleAbs, ideleAbs_eq_prod_of_v_eq_one])) (H.1.and (isOpen_idelesUnitOff _)), fun x ↦ by
+  simp [finIdeleAbs])⟩ ^ k, .ofAdd m), (ψ.ker ⊓ idelesUnitOff ∅).isOpen_mono (by
+    intro x hx
+    rcases (show ψ x = 1 ∧ _ from hx) with ⟨hψ, hu⟩
+    have habs : finIdeleAbs x = 1 := by
+      change ideleAbs (finIdeleIncl x) = 1
+      rw [ideleAbs_eq_prod_of_v_eq_one (x := finIdeleIncl x) (by
+        intro w
+        exact (show ∀ v : FinPlace E, Valued.v (x.1 v) = 1 from by simpa using hu) w)]
+      simp
+    simp [hψ, habs, MonoidHom.mem_ker, ← Units.val_inj]) (H.1.and (isOpen_idelesUnitOff _)), fun x ↦ by
   simp [abs_norm_eq_prod_norm_sq, eq_inv_of_mul_eq_one_left (H.2 x), prod_embeddings_eq_prod_pairs,
     sqrt_prod, ← prod_zpow, ← mul_inv, ← prod_mul_distrib]; congr! 1
   simp [← hk ‹_›, div_zpow, zpow_add₀, zpow_sub₀, field, ← mul_zpow, mul_conj', sq]⟩

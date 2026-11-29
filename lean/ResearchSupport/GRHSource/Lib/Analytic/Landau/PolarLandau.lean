@@ -45,7 +45,7 @@ lemma integrableOn_laplace_of_abs_le {C} (m : Measurable E) (h : ∀ v ≥ 0, |E
 /-- Laplace transform of a power: for complex s with re s > 0 and every natural number k, ∫₀^∞
 t^k e^{−st} dt = k!/s^{k+1}. -/
 lemma laplace_pow (h : (-s).re < 0) k : ∫ t : ℝ in Ioi 0, t ^ k * exp (-s * t) = k ! / s ^ (k + 1)
-  := (iteratedDeriv_complexMGF (interior_maximal (@integrableOn_exp_mul_Ioi · · 0) isOpen_Iio h) _ ▸
+  := (iteratedDeriv_complexMGF (interior_maximal (@integrableOn_exp_mul_Ioi · · 0) isOpen_Iio (show (-s).re ∈ Iio (0 : ℝ) from h)) _ ▸
   EqOn.iteratedDeriv_of_isOpen (@integral_exp_mul_complex_Ioi · · 0) (isOpen_re_lt 0) k h).trans (by
  simp [neg_div, iteratedDeriv_eq_iterate, zpow_sub₀ (h.ne ∘ congr rfl), neg_pow s, pow_succ, field])
 
@@ -105,18 +105,29 @@ lemma IsPolar.landau {r} (h : IsPolar E r) {β : ℝ} (hβ : 0 < β) (hr : ∀ x
   have H ρ u := ((ContinuousWithinAt.tendsto (by fun_prop (disch := aesop))).sub (h ρ
     (hβ.trans u))).congr fun z ↦ (.symm (mul_sub ..) : _ = _ * Ψ z)
   obtain ⟨a, ha⟩ := exists_isLUB (Sᶜ.insert_nonempty β) ⟨2 + β, (by grind [e ⟨·, 0⟩])⟩
-  obtain ⟨A, T⟩ := interior_maximal (fun x ↦ (·.not_ge.imp_symm (ha.1 <| .inr ·))) isOpen_Ioi,
-    ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
-  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop, analyticOnNhd_complexMGF.mono (@A ·.re)
-  have I {ρ} hρ := eventuallyEq_iff_sub.2 <| meromorphicOrderAt_eq_top_iff.1 <| ((
+  have A : Ioi a ⊆ interior S :=
+    interior_maximal (fun _ hx ↦ hx.not_ge.imp_symm (ha.1 <| .inr ·)) isOpen_Ioi
+  have T := ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
+  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop,
+    (analyticOnNhd_complexMGF (μ := μ) (X := (-|·|))).mono
+      (show {z : ℂ | a < z.re} ⊆ {z | z.re ∈ interior S} from fun _ hz ↦ A hz)
+  have I {ρ : ℂ} (hρ : a < ρ.re) := eventuallyEq_iff_sub.2 <| meromorphicOrderAt_eq_top_iff.1 <| ((
    N.meromorphicOn.fun_sub G.meromorphicOn).meromorphicOrderAt_ne_top_of_isPreconnected (x := ρ)
-   (convex_halfSpace_re_gt a).isPreconnected hρ (by grind : a < re ⟨a ⊔ β + 3, 0⟩)).mtr <|
-   meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), by clear hr; grind⟩)
+   (convex_halfSpace_re_gt a).isPreconnected hρ (show (⟨a ⊔ β + 3, 0⟩ : ℂ) ∈ {z : ℂ | a < z.re} by grind)).mtr <|
+   meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), by
+     constructor
+     · change 2 + β < max a β + 3
+       linarith [le_max_right a β]
+     · intro z hz
+       have hz' : 2 + β < z.re := hz.1
+       exact sub_eq_zero.mpr (e z (by linarith) (by linarith)).2.symm⟩)
   obtain rfl | p := (ha.1 (.inl rfl)).eq_or_lt
   simpa using tendsto_nhds_unique ((H ρ hρ).congr' (I hρ).mul_left)
     (tendsto_inf_left (.mul (.sub_const le_rfl ρ) (G _ hρ).continuousAt))
   have J := (T.eventually (N a).eventually_analyticAt).mp (mem_inf_of_right
-    fun z u B ↦ (B.frequently_eq_iff_eventually_eq (G _ u)).1 (I u).frequently)
+    fun z u B ↦
+      have hz : a < (z : ℂ).re := by simpa using (show a < z from u)
+      (B.frequently_eq_iff_eventually_eq (G _ hz)).1 (I hz).frequently)
   obtain ⟨ε, o, D⟩ := (MeromorphicAt.analyticAt (by fun_prop) (continuousWithinAt_compl_self.1
     ((H a p).trans_eq congr(𝓝 $((ge_of_tendsto ((H a p).comp T) (J.mp (mem_inf_of_right fun z u B ↦
     by simp [B.self_of_nhds, complexMGF_ofReal, mul_nonneg, u.out.le, mgf_nonneg]))).eq_of_not_lt'

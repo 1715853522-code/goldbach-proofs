@@ -32,6 +32,7 @@ number of elements of the field k (0 if k is infinite). -/
 noncomputable abbrev heckePolyCoeff {n k} [Field k] (X : ℂ) (U : Submodule k (n → k)) :=
   (-X) ^ finrank k U * Nat.card k ^ (finrank k U).choose 2
 
+set_option maxHeartbeats 2000000 in
 /-- The q-binomial theorem for subspaces: for a subspace W of a finite vector space over a field
 with q elements, ∑_{U ⊆ W} (−X)^{dim U} q^{binom(dim U, 2)} = ∏_{l < dim W} (1 − q^l X) for
 X ∈ ℂ. -/
@@ -39,10 +40,10 @@ lemma q_binomial_submodule n k [Finite n] [Field k] [Finite k] (W : Submodule k 
     ∑ U with U ≤ W, heckePolyCoeff X U = trivialHecke (.card k) (finrank k W) X :=
   ((@le_iff_reflTransGen_covBy _ _
   Fintype.toLocallyFiniteOrder ⊥ W).1 bot_le).rec (by simp [filter_eq', heckePolyCoeff]) @fun H W _
-  ⟨⟨l, n⟩, h⟩ ih ↦ have m U {v} (a : U ≤ W) (c : v ∈ U ∧ v ∉ U ⊓ H) : U ⊓ H ⊔ k ∙ v = U := by rw [
+  ⟨⟨l, hn⟩, h⟩ ih ↦ have m U {v} (a : U ≤ W) (c : v ∈ U ∧ v ∉ U ⊓ H) : U ⊓ H ⊔ k ∙ v = U := by rw [
     inf_sup_assoc_of_le, eq_of_le_of_not_lt _ (h (left_lt_sup.2 _))] <;> aesop
   by rw [← sum_sdiff, ih, sum_congr rfl, (fun t ↦ @sum_comm' _ _ _ _ _ t (t W) ({U | U ≤ W ∧ · ∈
-    U})) (fun U ↦ Set.toFinset (U \ ↑(U ⊓ H))) (by simp; tauto), sum_congr rfl fun v _ ↦ (sum_nbij'
+    U})) (fun (U : Submodule k (n → k)) ↦ Set.toFinset (U \ ↑(U ⊓ H))) (by simp; tauto), sum_congr rfl fun v _ ↦ (sum_nbij'
     (· ⊓ H) (· ⊔ k ∙ v) _ _ _ _ (by tauto)).trans (ih ▸ mul_sum _ _ (-X / (Nat.card k - 1))).symm]
     <;> intros <;> simp_all [(disjoint_span_singleton_of_notMem _).symm.eq_bot,
     l.trans', -Submodule.coe_inf,

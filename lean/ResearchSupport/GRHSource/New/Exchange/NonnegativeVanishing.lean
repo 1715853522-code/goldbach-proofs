@@ -49,9 +49,18 @@ lemma centreCoeff_eq_zero_of_not_negative {E} [Field E] [CMType E] [H : WeilData
     simp [f, funext_iff, dotProduct_comm] at hr h1
     let z := .single τ τ 1 ⊗ₖ (vecMulVec (star r) r ⊗ₖ diagonal 1) *ᵥ y
     let F (η : ℂ) : PairFock E t s := η ^ M.succ • realHeisOp (y + (conj η - 1) • z) vacVector
-    have e (L : _ →L[ℂ] _) {f} (h : ∀ η, η * conj η = 1 → L (F η) = f η) d := (L.integral_comp_comm
-      integrable_of_compactSpace).symm.trans (congr(∫ θ, $(h _ (by simp))).trans (@integral_toCircle
-      f d))
+    have e (L : PairFock E t s →L[ℂ] ℂ) {f : ℂ → ℂ}
+        (h : ∀ η, η * conj η = 1 → L (F η) = f η)
+        (d : DifferentiableOn ℂ f (Metric.closedBall 0 |1|)) :
+        L (∫ θ : UnitAddCircle, F θ.toCircle) = f 0 := by
+      have hc : Continuous (fun θ : UnitAddCircle ↦ F θ.toCircle) := by fun_prop (disch := simp)
+      have hφ : Integrable (fun θ : UnitAddCircle ↦ F θ.toCircle) := integrable_of_compactSpace hc
+      have h1 : L (∫ θ : UnitAddCircle, F θ.toCircle) = ∫ θ : UnitAddCircle, L (F θ.toCircle) :=
+        (L.integral_comp_comm hφ).symm
+      have h2 : (∫ θ : UnitAddCircle, L (F θ.toCircle)) = ∫ θ : UnitAddCircle, f θ.toCircle :=
+        integral_congr_ae (Filter.Eventually.of_forall fun θ ↦ h _ (by simp))
+      have h3 : (∫ θ : UnitAddCircle, f θ.toCircle) = f 0 := integral_toCircle d
+      exact h1.trans (h2.trans h3)
     refine (e l (fun η h0 ↦ ?_) (differentiableOn_const _)).symm.trans (.trans (congrArg l (ext
       fun w ↦ (e (modelEval w) (fun η h0 ↦ by rw [map_smul, valueAt_apply, heisOp_apply,
       Heisenberg.IsVacuum.vacElem_apply, beta_mul_realVac,

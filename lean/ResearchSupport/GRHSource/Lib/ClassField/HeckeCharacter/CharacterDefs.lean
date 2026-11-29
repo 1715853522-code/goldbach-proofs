@@ -41,7 +41,9 @@ def HeckeChar.atUnif (χ : HeckeChar E) w := (χ.finPart (locIdele w (uniformize
 /-- The continuous homomorphism x ↦ x/x̄ from the units of a commutative topological monoid R
 with involution to the elements u with uū = 1. -/
 def divStar : Rˣ →ₜ* unitary R := ⟨.mk' (fun x ↦ ⟨x * star _,
-  (x.mul_inv_mem_unitary (star x)).2 (by simp [mul_comm])⟩) (by simp; grind), by fun_prop⟩
+  (x.mul_inv_mem_unitary (star x)).2 (by simp [mul_comm])⟩) (by simp; grind), by
+    change Continuous (fun x : Rˣ ↦ (⟨(x : R) * star (↑x⁻¹ : R), _⟩ : unitary R))
+    fun_prop⟩
 
 lemma coe_divStar (x : Rˣ) : (divStar x).1 = x * star ↑x⁻¹ := rfl
 

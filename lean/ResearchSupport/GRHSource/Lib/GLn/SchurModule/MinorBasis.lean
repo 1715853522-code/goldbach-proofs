@@ -12,6 +12,7 @@ This file: Products of minors form a basis over every ring, with character ident
 open MvPolynomial Finset MonomialOrder Submodule Finsupp Nat
 attribute [local simp] zero_lt_iff single_apply sub_mem sum_smul_mem
 
+set_option maxHeartbeats 4000000 in
 /-- For finitely many coloured rows and finitely many columns of colours τ and heights h, there
 is one family of minor products that, over every commutative ring R, is linearly independent
 and whose span contains the semi-invariant module of the corresponding weight.
@@ -38,7 +39,7 @@ lemma PolyRep.exists_minorProduct_basis {Φ J m} [Fintype m] [Fintype J] c τ h 
     columnOrder.degree ∘ rowExpansion y).fix fun f ih hf ↦ ?_⟩, @fun S t ↦
     rec (nomatch ·.2 y) fun N _ f x ↦ ?_
   have ⟨x, hx⟩ := a.splitSupport.exists_max_image (columnOrder.toSyn ·) (by simpa [splitSupport])
-  simp_all [← (HasLeadingTerm.sum (L · _) _ (by grind) (absurd hx.1)).2, ← map_sum, sigma_sum,
+  simp_all [← (HasLeadingTerm.sum (L · _) _ (by grind only) (absurd hx.1)).2, ← map_sum, sigma_sum,
     linearIndependent_iff, mem_splitSupport_iff_nonzero, linearCombination_apply]
   exact (mem_span_range_iff_exists_finsupp.1 ((hI ..).2 (HasLeadingTerm.leadingCoeff_mem_nabla
     (K ⟨_, degree_rowExpansion_mem_interlacing hf⟩ ▸ hf)))).elim fun a ha ↦

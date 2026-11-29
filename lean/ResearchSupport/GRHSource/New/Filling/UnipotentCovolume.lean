@@ -99,7 +99,7 @@ lemma Filling.lintegral_classCutoff_eq_unipCovolume {E} [Field E] [CMType E] [St
     S.classCutoff c $(mul_assoc ..)).trans (tsum_classCutoff_eq_one ..)),
     toReal_ofReal S.unipCovolume_pos.le, unipCovolume, ← sum_range_reflect,
     sum_range, frameScaleProd, prod_comm, Fin.prod_univ_castSucc]
-  simp [*, volume_pi_pi, ← measureReal_def, Fintype.card_subtype, card_filter,
+  simp [*, Set.univ_inter, volume_pi_pi, ← measureReal_def, Fintype.card_subtype, card_filter,
     basisScale, ↓prod_sum_type, ←
     prod_subtype _ mem_filter_univ, ↓sum_sum_type, prod_filter, filter_lt_eq_Ioi, mul_pow, abs_div,
     pow_right_comm _ _ 2, pow_succ _ (_ + _), prod_pow_eq_pow_sum, ↓p.measure_preimage, prod_ite,

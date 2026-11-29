@@ -41,11 +41,30 @@ lemma Space.theta_omega_ratEmbed_of_mul_k [WeilData E] (γ : U V.J) (D :
     _ congr($(a.map_det toAdele))] <;> simp_all [chiAdelic, upsilon_toAdele, lAdelic, kAdelic,
     ideleAbs_toAdele, ← Matrix.mul_assoc, splittingOfGram] <;> ext _ ⟨⟩)
 
+lemma Space.isRatInvariant_rawTheta_boxProd_flip [WeilData E] (y : 𝒮 V.neg) :
+    V.IsRatInvariant ((V.sum V.neg).rawTheta ∘L (boxProd (V₁ := V) signs_comp_refl).flip y) := by
+  rintro _ ⟨x, h⟩ f
+  have h0 : V.neg.vecAtPoint 0 = 0 := by simp [vecAtPoint]
+  have hγ : (V.vecAtPoint x ⊕ᵥ (0 : n → 𝔸 E)) ∘ ⇑(Equiv.refl (n ⊕ n)).symm =
+      V.vecAtPoint x ⊕ᵥ V.neg.vecAtPoint 0 := by rw [h0]; funext i; rfl
+  have t : (V.sum V.neg).rawTheta
+      (boxProd (V₁ := V) signs_comp_refl ((Heisenberg.IsVacuum.heisOp (V.vecAtPoint x)) f) (V.neg.ϱ 0 y)) =
+      (V.sum V.neg).rawTheta (boxProd (V₁ := V) signs_comp_refl f y) := by
+    refine (congr((V.sum V.neg).rawTheta
+      $(boxProd_rho signs_comp_refl (V.vecAtPoint x) 0 f y))).trans ?_
+    rw [hγ]
+    exact (V.sum V.neg).isThetaFunctional_rawTheta.1 _ ⟨x ⊕ᵥ 0, sum_vecAtPoint ..⟩ _
+  subst h
+  change (V.sum V.neg).rawTheta
+    (boxProd (V₁ := V) signs_comp_refl ((Heisenberg.IsVacuum.heisOp (V.vecAtPoint.toAddMonoidHom x)) f) y) =
+    (V.sum V.neg).rawTheta (boxProd (V₁ := V) signs_comp_refl f y)
+  simpa using t
+
 /-- The theta functional is invariant under rational points: θ(ω(γ)f) = θ(f) for every γ in the
 rational unitary group of V and every f in 𝒮(V). -/
 lemma Space.theta_omega_ratEmbed [WeilData E] (γ : U V.J) f
     : V.θ (V.ω (V.ratEmbed γ) f) = V.θ f := let W := V.sum V.neg; by
-    by_contra; suffices boxProd signs_comp_refl V.vacElem
+    by_contra hne; suffices boxProd signs_comp_refl V.vacElem
       V.neg.vacElem = 0 by simpa using congr(W.dataInner $this $this)
     ext; choose z a _ using ((unitary E).subtype_injective.tendsto_cofinite.eventually (.all
       (![1, γ] ·|>.1.1ᴴ.finite_spectrum))).exists.imp fun _ h ↦ (h ·|>.mul V.isUnit_J)
@@ -56,15 +75,19 @@ lemma Space.theta_omega_ratEmbed [WeilData E] (γ : U V.J) f
     have ⟨u, hu⟩ := W.witt (.of_isUnit_gram ((D 1).gram_eq_hypSum ▸ isUnit_J _)) (.of_isUnit_gram
       ((D 0).gram_eq_hypSum ▸ isUnit_J _)) (by simp)
     simp [fromCols_ext_iff] at hu; rw [← θ_ϱ, rho_boxProd]; set y := ϱ V.neg _ _
-    have := theta_omega_ratEmbed_of_mul_k (u * U.sum rfl (γ, 1)) (D 0).symm 1 (by
+    have hthis := theta_omega_ratEmbed_of_mul_k (u * U.sum rfl (γ, 1)) (D 0).symm 1 (by
       erw [Matrix.mul_assoc, fromBlocks_mul_fromRows]; aesop) (boxProd signs_comp_refl f y)
     erw [map_mul, map_mul, theta_omega_ratEmbed_of_mul_k u (D 1) (a 1 * (a 0)⁻¹) (by simp [↓hu, D]),
-      sum_ratEmbed] at this
-    obtain ⟨⟩ : ∃ c, _ ∘L (boxProd signs_comp_refl).flip y = c • _ :=
-      V.isThetaFunctional_rawTheta.eq_smul fun _ ⟨x, h⟩ (f : 𝒮 V) ↦ by
-      simpa [← h] using! congr(W.rawTheta $(boxProd_rho signs_comp_refl ..)).trans
-        (W.isThetaFunctional_rawTheta.1 _ ⟨x ⊕ᵥ 0, sum_vecAtPoint ..⟩ _)
+      sum_ratEmbed] at hthis
+    obtain ⟨w, hw⟩ : ∃ c, _ ∘L (boxProd signs_comp_refl).flip y = c • _ :=
+      V.isThetaFunctional_rawTheta.eq_smul (Space.isRatInvariant_rawTheta_boxProd_flip y)
     simp_all [θ, DFunLike.ext_iff, omega_boxProd signs_comp_refl (mat_sum _)]
+    have hw0 : w = 0 := by
+      by_contra hw'
+      refine hne (mul_left_cancel₀ hw' ?_)
+      rw [← hw (V.ω (V.ratEmbed γ) f), ← hw f]
+      exact hthis
+    rw [hw, hw0, zero_mul]
 
 lemma Space.hom_point_inv_mul_kronecker {m m'} (A : Matrix n' m' E) (B : Matrix m n₁ E) :
   (V'.hom T).x⁻¹.1 * (A ⊗ₖ Bᵀ).map toAdele =

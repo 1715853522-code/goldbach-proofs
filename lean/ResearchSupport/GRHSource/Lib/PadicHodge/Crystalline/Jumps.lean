@@ -107,9 +107,28 @@ lemma jump_eq_zero_iff : jump ρ γ u = 0 ↔ ∀ f ∈ hodgeTateMaps ρ γ u, f
 /-- For j with open image and T finitely generated over R, there is a natural number a such that
 every jump k of T at γ (nonzero multiplicity) satisfies −a ≤ k ≤ a. -/
 lemma exists_jump_bound : ∃ a : ℕ, ∀ k, jump ρ γ k ≠ 0 → -a ≤ k ∧ k ≤ a :=
-    (exists_fun_fin_finrank_span_eq _ (∃ u, · ∈ _)).elim fun _ ⟨h, e, _⟩ ↦ (skolem.1 h).rec fun a
-  h ↦ (exists_le (a · |>.natAbs)).imp fun _ b _ ↦ Not.imp_symm fun n ↦ jump_eq_zero_iff.2 fun _ m ↦
-    (span_eq_bot.2 (by grind)).le (mem_span_same_weight h m (e.ge (subset_span ⟨_, m⟩)))
+  by
+    let S := {f | ∃ u : ℤ, f ∈ hodgeTateMaps ρ γ u}
+    obtain ⟨f, hf, hs, _⟩ := exists_fun_fin_finrank_span_eq ℂ_[p] S
+    obtain ⟨k, hk⟩ := Classical.skolem.mp hf
+    obtain ⟨a, ha⟩ := exists_le (fun i ↦ Int.natAbs (k i))
+    refine ⟨a, fun u hu ↦ ?_⟩
+    by_contra hn
+    apply hu
+    apply jump_eq_zero_iff.2
+    intro m hm
+    have hmS : m ∈ S := ⟨u, hm⟩
+    have hmSpan := mem_span_same_weight hk hm (hs.ge (subset_span hmS))
+    have he : {i | k i = u} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro i hi
+      have hiEq : k i = u := hi
+      have habs := ha i
+      rw [hiEq] at habs
+      omega
+    simpa [he] using hmSpan
+
+
 
 variable [Algebra.IsAlgebraic ℤ_[p] R] [Module ℤ_[p] T] [IsScalarTower ℤ_[p] R T] [Free R T]
 
@@ -132,7 +151,7 @@ lemma jump_eq_of_pairing [Module R T'] {σ} (h : IsPotCrys ρ) (b : T' ≃ₗ[R]
 lemma hasJumps_of_cyclotomicGp_zpow c (h : ∀ g x, ρ g x = (χ g ^ c).1 • x) :
   HasJumps ρ γ (.replicate (finrank R T) (-c))
   := have := γ.domain_nontrivial; by simpa using (hasJumps_of_rows (finBasis ..) 1 (-c) (by
-    simp_all [LinearMapClass.map_smul_of_tower (S := R), eq_comm, one_apply, apply_ite])).1
+    simp_all [LinearMapClass.map_smul_of_tower (S := R), eq_comm, Matrix.one_apply, apply_ite, smul_ite, smul_zero, smul_one])).1
 
 omit [Module.Finite R T] [Algebra.IsAlgebraic ℤ_[p] R] [Free R T] in
 /-- If ρ' is the twist of ρ by χ^c on T, then the multiplicity of the jump u−c of ρ' at γ equals

@@ -127,10 +127,11 @@ lemma bad_share_le {n ι} [Fintype n] [Fintype ι] {k : ι → _}
     |>.re) _ fun c g ↦ mod_cast (prod_le_prod₀ (by simp_all) fun w _ ↦ show (m : ℂ) ≤ _ by
     obtain ⟨⟨⟩, l, _⟩ := hr, (mem_filter.1 g).2.1 w
     simpa [labelIdem, m, ← hq w, l] using (labelChar_degree_bounds _ l).2).1] <;>
-    simp_all [goodTuples, sq, monicsOfDegree, NeZero.pos, subset_iff, ↓← dvd_iff_isRoot]
+    simp [goodTuples, sq, monicsOfDegree, NeZero.pos, subset_iff, ↓← dvd_iff_isRoot]
   grind [one_add_mul_sub_le_pow, @one_sub_div_pow_le_exp_neg f _ (hL.trans (by bound))]
-  refine' fun c g _ _ w ↦ ⟨⟨_, fun Q q ↦ by_contra
+  intro c g w hw
+  refine ⟨fun i ↦ (g i).1, fun i ↦ ⟨⟨?_, fun Q q ↦ by_contra
     (let ⟨_, _, _, h⟩ := Q.exists_monic_irreducible_factor ·
-    ((mul_dvd_mul h h).trans q).rec _), _⟩, _⟩ <;> grind [Irreducible.natDegree_pos,
+    ((mul_dvd_mul h h).trans q).rec ?_), ?_⟩, ?_⟩, ⟨w, hw (g w).1.1 (g w).1.2⟩⟩ <;> grind [Irreducible.natDegree_pos,
     Monic.natDegree_mul, monic_X_sub_C, natDegree_X_sub_C, =_ X_dvd_iff, monic_X, natDegree_X,
     dvd_def, Monic.mul, → Monic.of_mul_monic_left]

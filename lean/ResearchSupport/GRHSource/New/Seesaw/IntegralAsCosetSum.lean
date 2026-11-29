@@ -79,7 +79,9 @@ lemma Grading.exists_integral_eq_sum_over_cut [WeilData E]
   obtain ⟨⟨⟩, ⟨⟩⟩ := z, p, discreteTopology o.2
   let ψ := indicator T (coverMultiplicity Y.besselFin A T · : _ → NNReal)⁻¹
   have hφ := (by fun_prop : Continuous (ψ ∘ QuotientGroup.mk)).measurable
-  erw [← setIntegral_eq_integral_of_forall_compl_eq_zero (not_imp_comm.1 <| hs ·),
+  have hS : ∀ x : G E ε, x ∉ {y | coverMultiplicity Y.besselFin A T y.2 ≠ 0} → (P * y) x = 0 :=
+    fun x hx ↦ not_imp_comm.1 (hs x) hx
+  erw [← setIntegral_eq_integral_of_forall_compl_eq_zero hS,
     restrict_withDensity',
     (integral_quotMeasure_stages _ _ id ?_ (((congrArg _ (funext fun t ↦ ?_)).trans
     (withDensity_indicator_one (isOpen_ne_fun ..).measurableSet)).subst (measurePreserving_smul_prod
@@ -91,17 +93,42 @@ lemma Grading.exists_integral_eq_sum_over_cut [WeilData E]
     (Continuous.aestronglyMeasurable _), ← indicator_smul_left, integral_indicator T.measurableSet,
     setIntegral_finset _ (.mono_set _ (biUnion_of_singleton _).ge)]
   any_goals fun_prop
-  iterate 3 simp [real_def, map_apply measurable_coe, measure_union_cosets o.2.measurableSet, field,
+  all_goals (try simp [real_def, map_apply measurable_coe, measure_union_cosets o.2.measurableSet, field,
     -enorm_mul, ← T.mul_sum, NNReal.smul_def, zero_lt_iff,
-    inter_eq_left.2 o.1 ▸ measure_inter_eq_inv_relIndex isCompact_Kf o.2]
+    inter_eq_left.2 o.1 ▸ measure_inter_eq_inv_relIndex isCompact_Kf o.2])
+  intro i hi
+  refine integrableOn_singleton (hfx := by finiteness) (hx := ?_)
+  simpa [real_def, map_apply measurable_coe, measure_union_cosets o.2.measurableSet, field,
+    NNReal.smul_def, inter_eq_left.2 o.1 ▸ measure_inter_eq_inv_relIndex isCompact_Kf o.2] using
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_isLevel J)
   simp [smul_def, α, ← lintegral_mul_const', Prod.mul_def] at hβ' ⊢
-  rw [lintegral_lintegral_swap, ← lintegral_congr (lintegral_mul_left_eq_self _ ⟨_, ·⁻¹.2⟩),
-    lintegral_lintegral_swap, ← lintegral_congr (lintegral_mul_left_eq_self _
-    ⟨_, Y.snd_mem_besselFin ·.2⟩), lintegral_lintegral_swap] <;> try fun_prop
-  simp [lintegral_mul_const', indicator, *]
-  let := Classical.dec; show ∫⁻ u, ψ (u⁻¹ • t.2) ∂η = _
-  split_ifs with m <;> simp [ψ, indicator, coverMultiplicity_smul, apply_ite, m]
-  erw [lintegral_indicator_const (measurable_inv.smul_const t.2 T.measurableSet), (congrArg _
-    ((subset_preimage_image ..).antisymm fun r ⟨s, h, e⟩ ↦ (hT (s⁻¹ * r) (QuotientGroup.eq.1 e :)
-    _).2 (by simpa [mul_smul]))).trans (measure_union_cosets k.2.preimage_val.measurableSet m),
-    ENNReal.inv_mul_cancel_left, haarMeasure_self] <;> simp [*]
+  calc
+    _ = ∫⁻ (a : ↥Y.besselFin), ∫⁻ (h : ↥Y.besselGroup),
+        β (((h : G E ε)).1 * t.1, (a : Gf E ι)) * ↑(ψ ↑(((h : G E ε)).2 * t.2)) ∂haar ∂η := by
+      rw [← lintegral_lintegral_swap (by fun_prop)]
+    _ = ∫⁻ (a : ↥Y.besselFin), ∫⁻ (h : ↥Y.besselGroup),
+        β (((h : G E ε)).1 * t.1, (a : Gf E ι)) *
+          ↑(ψ ↑((a : Gf E ι)⁻¹ * (((h : G E ε)).2 * t.2))) ∂haar ∂η := by
+      refine lintegral_congr fun ⟨a, ha⟩ ↦ ?_
+      rw [← lintegral_mul_left_eq_self _ (⟨(1, a⁻¹), Y.besselFin.inv_mem ha⟩ : ↥Y.besselGroup)]
+      simp [mul_assoc]
+    _ = ∫⁻ (h : ↥Y.besselGroup), ∫⁻ (a : ↥Y.besselFin),
+        β (((h : G E ε)).1 * t.1, ((h : G E ε)).2 * (a : Gf E ι)) *
+          ↑(ψ ↑((a : Gf E ι)⁻¹ * t.2)) ∂η ∂haar := by
+      rw [lintegral_lintegral_swap (by fun_prop)]
+      refine lintegral_congr fun ⟨h, hh⟩ ↦ ?_
+      rw [← lintegral_mul_left_eq_self _ (⟨((h : G E ε)).2, Y.snd_mem_besselFin hh⟩ : ↥Y.besselFin)]
+      simp [mul_assoc, Prod.mul_def]
+    _ = ∫⁻ (a : ↥Y.besselFin), ↑(ψ ↑((a : Gf E ι)⁻¹ * t.2)) ∂η := by
+      rw [lintegral_lintegral_swap (by fun_prop)]
+      refine lintegral_congr fun a ↦ ?_
+      rw [lintegral_mul_const _ (by fun_prop), hβ', one_mul]
+    _ = _ := by
+      simp [lintegral_mul_const', indicator, *]
+      let := Classical.dec
+      show ∫⁻ u, ψ (u⁻¹ • t.2) ∂η = _
+      split_ifs with m <;> simp [ψ, indicator, coverMultiplicity_smul, apply_ite, m]
+      erw [lintegral_indicator_const (measurable_inv.smul_const t.2 T.measurableSet), (congrArg _
+        ((subset_preimage_image ..).antisymm fun r ⟨s, h, e⟩ ↦ (hT (s⁻¹ * r) (QuotientGroup.eq.1 e :)
+        _).2 (by simpa [mul_smul]))).trans (measure_union_cosets k.2.preimage_val.measurableSet m),
+        ENNReal.inv_mul_cancel_left, haarMeasure_self] <;> simp [*]

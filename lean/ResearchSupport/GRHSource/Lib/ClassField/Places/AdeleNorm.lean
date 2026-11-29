@@ -30,7 +30,8 @@ attribute [local simp] WithZero.exp_neg
 lemma exists_idele_divisor_hom : ∃ d : _ →* _ˣ, (∀ a w, v (a.1 w) ≤ 1 ↔ 0 ≤ count K w (d a)) ∧
   d.ker = idelesUnitOff ∅ ∧ (∀ v, d (locIdele v (uniformizer v)) = mk0 K ⟨v.1, by simp [ne_bot]⟩) ∧
   ∀ x, d (principalIdele x) = toPrincipalIdeal _ K x := by
-  choose d hd using fun a : (𝔸f K)ˣ ↦ (⟨.mk0 _ (by simp [finprod_ne_zero, zpow_ne_zero, ne_bot]),
+  choose d hd using fun a : (𝔸f K)ˣ ↦ (⟨.mk0 _ (by
+    exact finprod_ne_zero fun w ↦ zpow_ne_zero _ (by simp [ne_bot])),
     (count_finprod K · _ (.mono (finite_idele_val_ne_one a) (by aesop)))⟩ :
     ∃ I, ∀ w, count K w (Units.val I) = -log (v (a.1 w)))
   refine ⟨.mk' d ?_, ?_, Subgroup.ext ?_, .symm ⟨?_, ?_⟩⟩ <;> simp_all [count_mul, count_one,
@@ -80,8 +81,18 @@ lemma finiteIndex_idele_subgroup_of_isOpen H (h : H.IsOpen) (h' : ∀ x : Kˣ, I
     isCompact_idelesUnitOff_empty.relIndex_ne_zero (isOpen_mono le_sup_left h),
     (finiteIndex_of_le (exists_idele_classGroup_hom.choose_spec.trans_le (by order))).1⟩⟩
 
-instance : NonarchimedeanGroup (𝔸f K)ˣ := have : TotallyDisconnectedSpace (𝔸f K)ˣ := ⟨fun s _ h ↦
-    s.subsingleton_of_image (by aesop_cat) (h.image (·.1 ·) (by fun_prop)).subsingleton⟩
+private theorem finiteIdeleTotallyDisconnected : TotallyDisconnectedSpace (𝔸f K)ˣ := by
+  constructor
+  intro s _ h
+  intro x hx y hy
+  apply Units.ext
+  ext w
+  let f : (𝔸f K)ˣ → LocField w := (evalAt w) ∘ Units.val
+  have hf : Continuous f := (continuous_evalAt w).comp Units.continuous_val
+  exact congrArg (fun z : LocField w ↦ z.toCompletion) ((h.image f hf.continuousOn).subsingleton ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩)
+
+instance : NonarchimedeanGroup (𝔸f K)ˣ :=
+  have := finiteIdeleTotallyDisconnected (K := K)
   have := (@isCompact_idelesUnitOff_empty K _ _).compactSpace
   .nonarchimedean_of_emb (idelesUnitOff ∅).subtype
     (isOpen_idelesUnitOff _).isOpenEmbedding_subtypeVal

@@ -44,8 +44,20 @@ lemma IsHCParam.eq_hcParameter i : l w i = hcParameter κ e (card n) w (decrPosi
 
 lemma IsHCParam.exists_decrPosition_eq {q} (hq : q < card n) : ∃ i, decrPosition (l w) i = q ∧
   l w i = hcParameter κ e (card n) w q ∧ ∀ x <
-  l w i, q < #{k | x < l w k} := ((exists_equiv_decrPosition (h w).1).choose.surjective ⟨q, hq⟩).imp
-  (by grind [eq_hcParameter, card_lt_card, ssubset_iff.2 ⟨·, _⟩])
+  l w i, q < #{k | x < l w k} := by
+  obtain ⟨e', he'⟩ := exists_equiv_decrPosition (h w).1
+  obtain ⟨i, hi⟩ := e'.surjective ⟨q, hq⟩
+  have hpos : decrPosition (l w) i = q := (he' i).1.trans (congrArg Fin.val hi)
+  refine ⟨i, hpos, ?_, ?_⟩
+  · rw [h.eq_hcParameter w i, hpos]
+  · intro x hx
+    rw [← hpos]
+    apply card_lt_card
+    have hsub : univ.filter (fun k : n ↦ l w i < l w k) ⊆ univ.filter (fun k : n ↦ x < l w k) := by
+      intro k hk
+      have hk' : l w i < l w k := by simpa using hk
+      simpa using hx.trans hk'
+    exact (Finset.ssubset_iff_of_subset hsub).2 ⟨i, by simp [hx], by simp⟩
 
 lemma IsHCParam.hasGap c : (l w).HasGap c := ⟨(h w).1, by grind [h.eq_hcParameter], nofun⟩
 

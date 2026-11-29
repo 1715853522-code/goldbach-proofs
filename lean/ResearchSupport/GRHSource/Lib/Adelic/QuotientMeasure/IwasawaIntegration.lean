@@ -17,6 +17,7 @@ variable {G M} [Group G] [Group M] [TopologicalSpace G] [IsTopologicalGroup G] [
   (L : ∀ m f, Measurable f → ∫⁻ n, f (i m * n * (i m)⁻¹) ∂lam = .ofReal (w m) * ∫⁻ n, f n ∂lam)
 include hN hw h₀ hi H L
 
+set_option maxHeartbeats 1000000 in
 omit hw in
 /-- Iwasawa integration formula. Let G = N·i(M)·K with G, M, N unimodular, N closed, K compact,
 conjugation by i(m) scaling integrals over N by w(m) > 0. Then ∫∫∫ f(i(m)nk) dn dm dk = d∫f
@@ -39,7 +40,8 @@ lemma lintegral_iwasawa [IsMulRightInvariant lam] : ∃ d, ∀ f, Measurable f �
   trans ∫⁻ y, g y * J f y ∂μ
   simp (disch := fun_prop) [↓r, lintegral_mul_const, J, lintegral_prod, by simpa using b 1]
   simp (disch := fun_prop) [J, ← lintegral_const_mul]
-  rw [lintegral_lintegral_swap, ← funext fun h ↦ (lintegral_mul_right_eq_self _
+  rw [lintegral_lintegral_swap]
+  rw [← funext fun h ↦ (lintegral_mul_right_eq_self _
     h.1).trans (lintegral_mul_left_eq_self _ (i h.2.1 * h.2.2)⁻¹), lintegral_lintegral_swap]
   congr with x; any_goals fun_prop
   rw [t x, eq_comm, ← lintegral_mul_left_eq_self _ (k x, (m x)⁻¹, 1)]

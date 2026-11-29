@@ -48,33 +48,110 @@ locus is dense for F, then F satisfies `IsDetectedAtPoints`. -/
 lemma IdealFamily.isDetectedAtPoints_of_proper (I : IdealFamily _) [InvertsPrime A ℓ] {p} (hX :
   @IsProperOver X ⟨ℤ⟩ p) {F} (β : locConstAlong (testOfPoint A X) ⟶ F) (hβ : ∀ a,
   I.pullToTests.I a = ⊥ → Bijective (β a)) (hΓ : IsCohomDense F I.pullToTests.botLocus) :
-  IsDetectedAtPoints (testOfPoint A X) F := let W : Subfunctor (baseChangeOf _ (zIsInitial.to _)) :=
-    ⟨_, fun f x ↦ @I.botLocus.map ⟨x.1⟩ _ ⟨f, rfl⟩ ⟨⟩⟩
-  have ⟨h, T, a, ha⟩ := hX.baseChange _
+  IsDetectedAtPoints (testOfPoint A X) F := by
+  let W : Subfunctor (baseChangeOf p (zIsInitial.to (of A))) :=
+    ⟨fun C => {x | I.I (.mk (obj := C) x.1) = ⊥}, fun f x ↦ @I.botLocus.map ⟨x.1⟩ _ ⟨f, rfl⟩ ⟨⟩⟩
+  obtain ⟨h, T, a, ha⟩ := hX.baseChange (zIsInitial.to (of A))
   let s := W.ι ≫ fibreProd.snd ..
   have k {C} f := @I.2 ⟨a.1⟩ (.mk (obj := C) ((baseChangeOf ..).map f a).1) ⟨f, rfl⟩
-  have hs : IsProperOver s := ⟨(by convert h · ·.1 ·.1; exact Subtype.ext_iff), _, ⟨_, (k (ofHom
-    _)).symm.trans (map_quotient_self _)⟩, fun O z i ↦ (ha O z.1 i).elim fun u e ↦ ⟨ofHom
-    (Ideal.Quotient.lift _ _ fun _ b ↦ Subtype.ext (((k _).trans (e ▸ z.2)).le (le_comap_map b))),
-    Subtype.ext ((Functor.map_comp_apply ..).symm.trans e)⟩⟩
-  let κ : Comparison (locConstCoeff _) F := ⟨_ ⋙ TestOver.toTest A, β⟩
-  let u c : (I.pullToTests.botLocus.preimage (toUnit (testOfPoint A X ⋙ reprBy c))).toFunctor ⟶ κ.φ
-    ⋙ testIncl ⋙ baseChangeOf s (ofHom _) := ⟨fun _ ↦ ↾fun x ↦ ⟨(⟨⟨_, congr(⟨$(zIsInitial.hom_ext
-    ..)⟩)⟩, x.2⟩, ⟨_⟩), congr(⟨ofHom $(x.1.1.1.1.comp_algebraMap.symm)⟩)⟩, fun _ _ f ↦
-    .symm congr(↾fun _ ↦ ⟨(⟨$(baseChangeOf.ext f.2 f.1.1.1.2), _⟩, _), _⟩)⟩
-  have t c := Comparison.HasUnivPoints.isBijective (u :=
-    u c) fun T y ↦ let : Algebra A T.1 := y.1.1.1.1.2.1.1.toAlgebra
-    ⟨.mk (obj := ⟨_, T.2⟩) _, ⟨⟨⟨CommAlgCat.ofHom ⟨_, (congr($(y.2).1.1 ·).symm)⟩⟩⟩, y.1.1.2⟩,
-      𝟙 T, .symm
-      (Functor.map_id_apply ..), fun _ _ f k ↦ ⟨⟨⟨CommAlg.homOfRingHom _ (congr($k.1.1.1.1.2.1.1
-      ·).symm)⟩, congr($k.1.1.1.1.1).symm⟩, ⟨congr(⟨⟨⟨CommAlg.homOfRingHom $k.symm.1.2.1.1 _⟩⟩, _⟩),
-      rfl⟩, fun _ e ↦ e.2 ▸ rfl⟩, .comp (hβ _ y.1.1.2) bijective_id⟩
-  let e {c n} := (ofBijective _ ((hΓ.preimage _).isCohomEquiv n)).trans (ofBijective _ (t c n)).symm
-  have w {c k} φ n x : HV.map _ (baseChangeTransition s ((ringOf (𝟭 _)).map φ) (hom_ext
-    φ.1.1.comp_algebraMap)) n _ = e _ := (t k n).1 (.trans (κ.map_pull_eq_pull_map (a :=
-    freeAbMap (u c)) (a' := freeAb.map (Subfunctor.fromPreimage _
-    (Functor.whiskerLeft _ (reprMap φ)))) ..).symm (by simp [e, H.map_map, -Functor.map_comp]; rfl))
-  ⟨fun c n x ↦ by simpa only [← e.map_eq_zero_iff, ← w] using!
-    hs.isOpen_zero_set_and_eq_zero InvertsPrime.isUnit_prime ⟨of _, c.2⟩, fun V k φ a b n ↦
-    (Comparison.bijective_iff_of_comm_sq (w φ n) e.bijective e.bijective).2
-    (hs.isCohomEquiv_field_extension InvertsPrime.isUnit_prime _ a b V.2.1 k.2.1 n)⟩
+  have hs : IsProperOver s := by
+    refine ⟨(by convert h · ·.1 ·.1; exact Subtype.ext_iff), _, ⟨_, (k (ofHom
+      _)).symm.trans (map_quotient_self _)⟩, ?_⟩
+    intro K _ _ O z i
+    obtain ⟨v, hv⟩ := ha O z.1 i
+    have hz : I.I (.mk ((baseChangeOf p (zIsInitial.to (of A))).map
+        (v ≫ ofHom O.subtype) a).1) = ⊥ := by
+      rw [hv]
+      exact z.2
+    refine ⟨ofHom (Ideal.Quotient.lift _ _ fun _ b ↦
+      Subtype.ext (((k _).trans hz).le (le_comap_map b))), ?_⟩
+    exact Subtype.ext ((Functor.map_comp_apply ..).symm.trans hv)
+  let κ : Comparison (locConstCoeff ⟨ZMod ℓ⟩) F := ⟨testOfPoint A X ⋙ TestOver.toTest A, β⟩
+  let Wc (c : TestOver A) : PointFunctor := baseChangeOf s (ofHom (algebraMap A c.1))
+  let U (c : TestOver A) : Subfunctor (testOfPoint A X ⋙ reprBy c) :=
+    I.pullToTests.botLocus.preimage (toUnit (testOfPoint A X ⋙ reprBy c))
+  let u (c : TestOver A) : (U c).toFunctor ⟶ κ.φ ⋙ testIncl ⋙ Wc c := by
+    refine ⟨fun d ↦ ↾fun x ↦ ?_, ?_⟩
+    · refine ⟨(⟨⟨(d.2, ⟨ofHom (algebraMap A d.1.1)⟩), ?_⟩, x.2⟩,
+        ⟨ofHom x.1.1.1.1.toRingHom⟩), ?_⟩
+      · apply ULift.ext
+        exact zIsInitial.hom_ext _ _
+      · apply ULift.ext
+        exact CommRingCat.hom_ext x.1.1.1.1.comp_algebraMap.symm
+    · intro d d' f
+      apply ConcreteCategory.hom_ext
+      intro x
+      symm
+      apply baseChangeOf.ext
+      · exact Subtype.ext (baseChangeOf.ext f.2 f.1.1.1.2)
+      · intro a
+        rfl
+  have t (c : TestOver A) : κ.IsBijective (freeAbMap (u c)) := by
+    apply Comparison.HasUnivPoints.isBijective
+    intro T y
+    letI : Algebra A T.1 := y.1.1.1.1.2.1.1.toAlgebra
+    let tA : TestOver A := ⟨.of A T.1, T.2⟩
+    let b : (ringOf (𝟭 (TestOver A)) ⋙ X).Elements := .mk (obj := tA) y.1.1.1.1.1
+    have hy (a : A) : y.1.2.1.1 (algebraMap A c.1 a) = algebraMap A tA.1 a :=
+      (congrArg (fun z => z.down.hom a) y.2).symm
+    let cToB : c ⟶ tA := ⟨CommAlg.homOfRingHom y.1.2.1.1 hy⟩
+    have hyI : I.pullToTests.I b = ⊥ := y.1.1.2
+    let bpt : (U c).toFunctor.obj b := ⟨⟨cToB⟩, hyI⟩
+    refine ⟨b, bpt, 𝟙 T, ?_, ?_, .comp (hβ b hyI) bijective_id⟩
+    · change (u c).app b bpt = (testIncl ⋙ Wc c).map (𝟙 T) y
+      rw [Functor.map_id_apply]
+      apply baseChangeOf.ext
+      · apply Subtype.ext
+        exact baseChangeOf.ext rfl (fun _ => rfl)
+      · intro a
+        rfl
+    · intro D z f h
+      let fRing : of T.1 ⟶ (ringOf (testOfPoint A X)).obj D := testIncl.map f
+      have hAlg (a : A) : fRing.hom (algebraMap A tA.1 a) = algebraMap A D.obj.1 a :=
+        (congrArg (fun x => x.1.1.1.1.2.1.hom a) h).symm
+      let fTest : tA ⟶ D.obj := ⟨CommAlg.homOfRingHom fRing.hom hAlg⟩
+      have hPt : (ringOf (𝟭 (TestOver A)) ⋙ X).map fTest b.val = D.val :=
+        (congrArg (fun x => x.1.1.1.1.1) h).symm
+      let hTest : b ⟶ D := ⟨fTest, hPt⟩
+      refine ⟨hTest, ⟨?_, ?_⟩, ?_⟩
+      · apply Subtype.ext
+        apply ULift.ext
+        apply ObjectProperty.hom_ext
+        apply ConcreteCategory.hom_ext
+        intro a
+        exact (congrArg (fun x => x.1.2.1.1 a) h).symm
+      · change (𝟙 T ≫ (show T ⟶ κ.φ.obj D from κ.φ.map hTest)) = f
+        rw [Category.id_comp]
+        rfl
+      · intro g hg
+        have he : (show T ⟶ κ.φ.obj D from κ.φ.map g) = f :=
+          (Category.id_comp _).symm.trans hg.2
+        apply Functor.Elements.Hom.ext
+        apply ObjectProperty.hom_ext
+        apply ConcreteCategory.hom_ext
+        intro a
+        exact congrArg (fun m : T ⟶ κ.φ.obj D => (testIncl.map m).hom a) he
+  let e {c : TestOver A} {n : ℕ} :
+      H (freeAb.obj (testOfPoint A X ⋙ reprBy c)) F n ≃+
+        H (freeAb.obj (testIncl ⋙ Wc c)) (locConstCoeff ⟨ZMod ℓ⟩) n :=
+    (ofBijective _ ((hΓ.preimage _).isCohomEquiv n)).trans (ofBijective _ (t c n)).symm
+  have w {c k : TestOver A} (φ : c ⟶ k) (n : ℕ)
+      (x : H (freeAb.obj (testOfPoint A X ⋙ reprBy c)) F n) :
+      HV.map _ (baseChangeTransition s ((ringOf (𝟭 _)).map φ)
+        (hom_ext φ.1.1.comp_algebraMap)) n (e x) =
+          e (H.map F (freeAb.map ((testOfPoint A X).whiskerLeft (reprMap φ))) n x) := by
+    refine (t k n).1 (.trans (κ.map_pull_eq_pull_map (a := freeAbMap (u c))
+      (a' := freeAb.map (Subfunctor.fromPreimage _ ((testOfPoint A X).whiskerLeft (reprMap φ))))
+      (by exact freeAb.hom_ext fun _ _ => rfl) n _).symm ?_)
+    have h_pull_e {d : TestOver A} (y : H (freeAb.obj (testOfPoint A X ⋙ reprBy d)) F n) :
+        κ.pull (freeAbMap (u d)) n (e y) = H.map F (freeAb.map (U d).ι) n y :=
+      (ofBijective _ (t d n)).apply_symm_apply _
+    refine (congrArg _ (h_pull_e x)).trans (Eq.trans ?_ (h_pull_e _).symm)
+    rw [H.map_map, H.map_map]
+    rfl
+  refine ⟨fun c n x ↦ ?_, fun V k φ a b n ↦ ?_⟩
+  · simpa only [← e.map_eq_zero_iff, ← w] using!
+      hs.isOpen_zero_set_and_eq_zero (n := n) InvertsPrime.isUnit_prime ⟨of _, c.2⟩
+        (a := ofHom (algebraMap A c.1)) (x := e x)
+  · exact (Comparison.bijective_iff_of_comm_sq (w φ n) e.bijective e.bijective).2
+      (hs.isCohomEquiv_field_extension InvertsPrime.isUnit_prime _ a b V.2.1 k.2.1 n)

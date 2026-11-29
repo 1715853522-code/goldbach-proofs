@@ -21,8 +21,15 @@ lemma norm_locField_eq_q_zpow {x : LocField w} : x ≠ 0 → ‖x‖ = w.q ^ (v 
   simp_all [FinitePlace.norm_def, WithZeroMulInt.toNNReal, toAdd_unzero_eq_log]
 
 lemma eq_norm_inv_of_uniformizer (χ : (LocField w)ˣ →* ℝ) (h : ∀ {x}, v x.1 = exp (-1) → χ x = w.q)
-  {x} : χ x = ‖x.1‖⁻¹ := by simpa [norm_locField_eq_q_zpow, h (v_uniformizer w), field] using @h (x
-  * uniformizer w ^ (v x.1).log * uniformizer w) (by simp [WithZero.exp_neg, -inv_exp])
+  {x} : χ x = ‖x.1‖⁻¹ := by
+  have hq : (w.q : ℝ) ≠ 0 := by exact_mod_cast w.q_bounds.2.1
+  have hnorm : χ x * (w.q : ℝ) ^ (v x.1).log * w.q = w.q := by
+    simpa [h (v_uniformizer w)] using
+      @h (x * uniformizer w ^ (v x.1).log * uniformizer w)
+        (by simp [WithZero.exp_neg, -inv_exp])
+  rw [norm_locField_eq_q_zpow x.ne_zero]
+  apply eq_inv_of_mul_eq_one_left
+  exact mul_right_cancel₀ hq (hnorm.trans (one_mul _).symm)
 
 lemma isValuationPair_Ohat : IsValuationPair (Ô E) := fun a b ↦ ⟨⟨_, idem_mem_Ô {w | v (a w) ≤
   v (b w)}⟩, by aesop (add simp [exists_eq_mul_iff_v_le, idem_apply, le_of_lt])⟩
@@ -47,7 +54,7 @@ additive Haar measure on the finite adeles equals |a|⁻¹, where |a| = `finIdel
 adelic absolute value. -/
 lemma genIndex_eq_inv_finIdeleAbs (a : (𝔸f E)ˣ) : genIndex a.1 = (finIdeleAbs a)⁻¹ :=
   mem_of_locIdele_mem (H := (genIndex.1.comp (coeHom
-  _)).eqLocus (invMonoidHom.comp _)) (isClosed_of_isOpen _ (isOpen_mono (fun _ _ ↦ .symm (by
+  _)).eqLocus (invMonoidHom.comp (finIdeleAbs (E := E)))) (isClosed_of_isOpen _ (isOpen_mono (fun _ _ ↦ .symm (by
   simp_all [Nat.card_unique, genIndex_eq_card isOpen_Ô isCompact_Ô, mem_Ô, finIdeleAbs,
   ideleAbs_eq_prod_of_v_eq_one])) (isOpen_idelesUnitOff ∅))) fun w ↦
   .trans (eq_norm_inv_of_uniformizer ((genIndex.1.comp _).comp _) (fun _ ↦ by
@@ -56,7 +63,9 @@ lemma genIndex_eq_inv_finIdeleAbs (a : (𝔸f E)ˣ) : genIndex a.1 = (finIdeleAb
     algebraMap_ResField_surjective w).of_comp).1, genIndex_eq_card isOpen_Ô isCompact_Ô (mem_Ô.2 _)]
   congr with
   all_goals simp_all +decide [Ideal.mem_span_singleton, Subtype.ext_iff, dvd_def, ← and_forall_ne w,
-    exists_eq_mul_iff_v_le, mem_Ô.1, ← lt_mul_exp_iff_le, ← WithZero.exp_add])) (by simp)
+    mem_Ô.1, ← lt_mul_exp_iff_le, ← WithZero.exp_add]
+  rw [exists_eq_mul_iff_v_le]
+  simp_all [← and_forall_ne w, mem_Ô.1, ← lt_mul_exp_iff_le, ← WithZero.exp_add])) (by simp)
 
 lemma genIndex_eq_inv_norm (a : (LocField w)ˣ) : genIndex a.1 = ‖a.1‖⁻¹ :=
   eq_norm_inv_of_uniformizer (genIndex.1.comp (coeHom _))
@@ -71,7 +80,15 @@ lemma map_mulVec_haar_finAdele μ [IsAddHaarMeasure μ] (a : GL n (𝔸f E)) :
 /-- For a in GL_n of the adeles of E, the map x ↦ ax pushes the Haar measure on adelic n-vectors
 forward to |det a|⁻¹ times itself, with the adelic absolute value. -/
 lemma volume_map_mulVec_adele : volume.map (a.1 *ᵥ ·) = ENNReal.ofReal (ideleAbs a.det)⁻¹ •
-  volume := map_haar_eq_smul_of_semiconj _ (.mk ⟨.arrowProdEquivProdArrow .., by tauto⟩)
+  volume := map_haar_eq_smul_of_semiconj _
+  (.mk ⟨.arrowProdEquivProdArrow .., by tauto⟩
+    (by
+      change Continuous (fun x : n → 𝔸 E ↦ ((fun i ↦ (x i).1), fun i ↦ (x i).2))
+      fun_prop)
+    (by
+      change Continuous (fun x : (n → InfinitePlace E → ℂ) × (n → 𝔸f E) ↦
+        fun i ↦ (x.1 i, x.2 i))
+      fun_prop))
   (congrFun (by ext : 3; exacts [Prod.fst_sum, Prod.snd_sum])) ((MeasurePreserving.prod
   ⟨(LinearMap.continuous_of_finiteDimensional _).measurable,
   map_linearMap_addHaar_eq_smul_addHaar addHaar ((a.map (.fst
@@ -88,7 +105,21 @@ lemma volume_map_mulVec_adele : volume.map (a.1 *ᵥ ·) = ENNReal.ofReal (idele
 standard measure forward to |det(b)^n det a|⁻¹ times itself, with |·| the module of an
 idele. -/
 lemma volume_map_mul_mul_adele (b : GL Unit (𝔸 E)) : volume.map (α := Matrix n Unit (𝔸 E))
-  (a.1 * · * b.1) = ENNReal.ofReal (ideleAbs (b.det ^ Fintype.card n * a.det))⁻¹ • volume :=
-  map_haar_eq_smul_of_semiconj _ (.mk ⟨.mk _ (· <| Prod.swap ⟨·, ·⟩), vec_add⟩) (.symm <|
-  kronecker_mulVec_vec _ · _) ((volume_map_mulVec_adele (kroneckerGL ..)).trans
-  (by simp [ideleAbs]; erw [det_kronecker']; simp))
+  (a.1 * · * b.1) = ENNReal.ofReal (ideleAbs (b.det ^ Fintype.card n * a.det))⁻¹ • volume := by
+  let c : GL (Unit × n) (𝔸 E) := kroneckerGL (transposeGL b) a
+  have hdet : c.det = b.det ^ Fintype.card n * a.det := by
+    apply Units.ext
+    change (Matrix.kronecker b.1ᵀ a.1).det = _
+    rw [Matrix.kronecker, det_kronecker']
+    simp
+  let e : Matrix n Unit (𝔸 E) ≃ₜ+ (Unit × n → 𝔸 E) :=
+    { toFun := Matrix.vec
+      invFun := fun y ↦ Matrix.of fun i j ↦ y (j, i)
+      left_inv := fun _ ↦ rfl
+      right_inv := fun y ↦ funext fun ⟨j, i⟩ ↦ rfl
+      map_add' := vec_add
+      continuous_toFun := by unfold Matrix.vec; fun_prop
+      continuous_invFun := by fun_prop }
+  refine map_haar_eq_smul_of_semiconj (ν := (volume : Measure (Unit × n → 𝔸 E))) volume e
+    (ψ := (c.1 *ᵥ ·)) (fun x ↦ (kronecker_mulVec_vec _ x _).symm) ?_
+  rw [volume_map_mulVec_adele, hdet]

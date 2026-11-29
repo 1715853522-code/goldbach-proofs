@@ -36,13 +36,25 @@ lemma stdLattice.exists_gauss_sum_finProjAction (g s : Gf E ι) : ∃ (Q : Modul
   (γ (t • q)) = psi₀ E (Star.star ↑t * t * γ q) ∧ (t.1 • s⁻¹.1.1 ∈ (Ô E).matrix → t • q = 0) := by
   let L := intVectors (Ô E) ι
   let M := L.comap (.coprod 1 1) ⊓ (L.comap (s.1.1 • .id)).prod (L.comap ((g * s).1 • .id))
+  have hsum : ∀ x ∈ (L.prod L : Set ((ι → 𝔸f E) × (ι → 𝔸f E))),
+      x ∈ L.comap (LinearMap.coprod 1 1) := by
+    intro x hx
+    change x.1 ∈ L ∧ x.2 ∈ L at hx
+    change x.1 + x.2 ∈ L
+    exact L.add_mem hx.1 hx.2
+  let P : Set ((ι → 𝔸f E) × (ι → 𝔸f E)) := ↑(L.prod L).toAddSubgroup
+  let T : Set ((ι → 𝔸f E) × (ι → 𝔸f E)) :=
+    ↑((L.comap (s.1.1 • .id)).prod (L.comap ((g * s).1 • .id)))
+  let C : Set ((ι → 𝔸f E) × (ι → 𝔸f E)) :=
+    ↑(L.comap (LinearMap.coprod 1 1) : Submodule (Ô E) ((ι → 𝔸f E) × (ι → 𝔸f E)))
+  have hinter : C ∩ (T ∩ P) = T ∩ P :=
+    inter_eq_right.mpr fun x hx ↦ hsum x (show x ∈ T ∧ x ∈ P from hx).2
   have := AddSubgroup.fintypeOfIndexNeZero (IsCompact.relIndex_ne_zero_add
     (K := M.toAddSubgroup) (H := (L.prod L).toAddSubgroup) ?k ?o)
   refine ⟨.of _ (M ⧸ submoduleOf _ M), this, _, by
     dsimp [finProjAction]; erw [integral_integral (((IsCompact.integrableOn ?k _ ((@continuous_psi₀
       E).comp _)).integrable_indicator ?m).congr ?r), ← integral_congr_ae ?r, integral_indicator ?m,
-      setIntegral_eq_finsum ?k ?o ?p, inter_comm, inter_assoc, inter_eq_right.2 fun _ ↦ (·.2.rec
-      add_mem), prod_inter_prod, measureReal_prod_prod, latticeMeasure_inter_eq_glMultiplier,
+      setIntegral_eq_finsum ?k ?o ?p, inter_comm, inter_assoc, hinter, prod_inter_prod, measureReal_prod_prod, latticeMeasure_inter_eq_glMultiplier,
       latticeMeasure_inter_eq_glMultiplier]
     simp [↓← finMultiplier.eq_1, ↓finMultiplier_inv, ← Complex.mul_conj']
     field_simp [finMultiplier_ne_zero]; rfl
@@ -92,9 +104,14 @@ lemma stdLattice.mem_cocycleRadical :
     finProjAction_cocycle_eq_one_of_mem, -weilOp,
     isVacuum_finVac.2, show finMultiplier (_ * R) =
     finMultiplier _ * finMultiplier _ from glMultiplier_mul (atPlace_eq_one_or _ hb)] at e N
-  let t := Subtype.mk _ (idem_mem_Ô (star {w})ᶜ)
+  let t := Subtype.mk _ (idem_mem_Ô ({star w} : Set (FinPlace E))ᶜ)
   have k q := (c t q).2 (idem_mul_mem_Ô.2 fun u n ↦ (by
-    clear c; by_cases u = w <;> aesop : (s⁻¹.atPlace u).1 ∈ (LocInt u).matrix) · ·)
+    have hstar : star u ≠ w := fun e ↦ n (by simpa using congrArg star e)
+    by_cases hu : u = w
+    · subst u
+      exact h hstar
+    · rw [map_inv, mem_supportedOn.1 hs u hu hstar, inv_one]
+      exact Subring.one_mem _ : (s⁻¹.atPlace u).1 ∈ (LocInt u).matrix) · ·)
   by_cases! hw : w.IsSplit
   apply N ▸ eq_coe_norm_of_nonneg
   simp [by simpa [sub_smul, k, (by ext1; simp [t, idem_apply]; grind : (1 - star t.1) *

@@ -1,6 +1,11 @@
 import ResearchSupport.GRHSource.Lib.General.NumberTheory.UpsilonValues
 import ResearchSupport.GRHSource.Lib.Weil.Periods.DegreeAndUnipotent
 
+private theorem square_mul_apply {n R : Type*} [Fintype n] [NonUnitalNonAssocSemiring R]
+    (A B : Matrix n n R) (i j : n) :
+    (A * B) i j = ∑ k, A i k * B k j := rfl
+
+
 /-! Part of: Transfer of Bessel and Fourier–Jacobi periods under a theta lift (one unfolding step)
 (known result; see Lib.Weil.Periods.UnfoldingStep).
 
@@ -79,7 +84,19 @@ omit [Fintype X] in
 lemma Grading.map_gradedGram_mul_apply {R κ : Type} {M} [CommRing R] (f : E →+* R) (A :
   Matrix ι' κ R) : ∀ i p, ((gradedGram Y'.indexEquiv M).map f * A) i p =
   f (gradedGram Y'.indexEquiv M i (Y'.stringReversal i)) * A (Y'.stringReversal i) p := by
-  simp [gradedGram, mul_apply, reindex_equiv Y'.indexEquiv, apply_ite f, ← Fin.rev_eq_iff]
+  intro i p
+  rw [Matrix.mul_apply, Finset.sum_eq_single (Y'.stringReversal i)]
+  · simp
+  · intro j _ hj
+    suffices he : gradedGram Y'.indexEquiv M i j = 0 by simp [he]
+    obtain ⟨x, rfl⟩ := Y'.indexEquiv.surjective i
+    obtain ⟨y, rfl⟩ := Y'.indexEquiv.surjective j
+    cases x <;> cases y <;>
+      simp_all [Grading.stringReversal, gradedGram, eq_comm]
+    rename_i x y
+    intro h
+    exact (False.elim (hj ((congrArg Fin.rev h).trans (Fin.rev_rev y)).symm))
+  · simp
 
 lemma Grading.vecMul_J_apply y : ∀ a, (y ᵥ* V.J.map toAdele) a =
   y (Y.stringReversal a) * gradedGram Y.indexEquiv N (Y.stringReversal a) a := by
@@ -105,6 +122,7 @@ lemma Grading.hasDegreeGe_zero_of_mem_besselGroup : g ∈ Y₁.besselGroup →
   HasDegreeGe Y₁.gradeOf Y₁.gradeOf 0
   (V.ratCoordMatrix g) := by simp [mem_besselGroup_iff, reindex_equiv Y₁.indexEquiv]; grind
 
+set_option maxHeartbeats 1_000_000 in
 lemma Grading.exists_besselGroup_proj : ∃ p : Y.besselGroup →* _, Continuous p ∧
   (∀ r, r * (Y.inclX (p r))⁻¹ ∈ Y.unipotent) ∧ (∀ a, p ⟨_, Y.inclX_mem_besselGroup a⟩ = a) ∧
   (∀ r, ↑r ∈ Y.unipotent ↔ p r = 1) ∧ ∀ r, r.1 ∈ Y.ratBessel → p r ∈ (stdSpace ..).Γ := by
@@ -112,10 +130,14 @@ lemma Grading.exists_besselGroup_proj : ∃ p : Y.besselGroup →* _, Continuous
     (U.of ?_ (toBlocks₁₁ ((V.ratCoordMatrix r).onFun Y.indexEquiv)) (flip .trans (congr(toBlocks₁₁
     ($((V.toRatCoords r).2).onFun Y.indexEquiv)).trans ?_) (r.rec ?_)))) ?_, G.continuous_iff.2 ?_,
     .symm ⟨?h, fun _ ↦ ((?h.2.1 _).2 ((MonoidHom.div_mem_ker_iff _).2 (?h.1 _).symm) :)⟩⟩ <;>
-    simp +contextual [G.mat, gradedGram, entrywise, Space.mem_Gamma_iff_ratCoordMatrix,
+    try simp [G.mat, gradedGram, entrywise, Space.mem_Gamma_iff_ratCoordMatrix,
     reindex_equiv Y.indexEquiv, ← (stdSpace ..).isEmbedding_ratCoordMatrix.2.eq_iff,
     mem_besselGroup_iff, Y.2, ratCoordMatrix_inclX, toBlocks₁₁] <;>
     first | fun_prop | simp [Space.ratCoordMatrix]; grind -funext [star_zero, sum_eq_zero]
+  case h =>
+    simp +contextual [G.mat, gradedGram, entrywise, Space.mem_Gamma_iff_ratCoordMatrix,
+      reindex_equiv Y.indexEquiv, ← (stdSpace ..).isEmbedding_ratCoordMatrix.2.eq_iff,
+      mem_besselGroup_iff, Y.2, ratCoordMatrix_inclX, toBlocks₁₁]
 
 /-- Every g in `Grading.besselGroup` is a product n·a with n in the grade-raising unipotent group
 `Grading.unipotent` and a in the image of the adelic group U(X). -/
@@ -133,7 +155,7 @@ lemma Space.ratCoordMatrixFin_snd g : V.ratCoordMatrixFin g.2 =
   (V.ratCoordMatrix g).map (RingHom.snd ..) := by simp_rw [ratCoordMatrix_eq, Matrix.map_mul]; rfl
 
 lemma Space.ratCoordMatrix_inr g a b : V.ratCoordMatrix (1, g) a b = ((1 : Matrix ..) a b,
-  V.ratCoordMatrixFin g a b) := by simpa [ratCoordMatrix_eq, mul_apply, Prod.fst_sum, funext_iff,
+  V.ratCoordMatrixFin g a b) := by simpa [ratCoordMatrix_eq, square_mul_apply, mul_apply, Prod.fst_sum, funext_iff,
   apply_ite, Prod.ext_iff, ratCoordMatrixFin_snd (1, g)] using congr(($V.x.mul_inv a b).1)
 
 /-- For a hermitian space (J, x), the finite part x_f of x satisfies x_fᴴ J x_f = 1 over the

@@ -60,6 +60,7 @@ lemma exists_symm_eq_chartCoords_skewOfReal {𝔰} : ∃ e : _ ≃ₗ[ℝ] _, Me
   simp [sum_add_distrib, @sum_comm (Fin _) _ (@Subtype 𝔰.κ _)]; nth_rw 2 [sum_comm]; ring
   simp [finrank_matrix]; grind [@Fintype.card_pos _ _ ⟨𝔰.k₀⟩]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- For some measure-preserving real-linear identification e of the parameter space, at every p
 with Z in Ω the chart `openCellChart` is differentiable and its logarithmic derivative has
 |det| equal to g(Z)^{|κ|−1} times two Cayley weights `cayleyDensity`; g(Z) = |det Z|² − |D_ϱ|²
@@ -86,6 +87,10 @@ lemma openCellChart_jacobian {𝔰 : Shape} : ∃ e : _ ≃ₗ[ℝ] _, MeasurePr
     simp +zetaDelta [coe_gramSection, *, mul_mul_eq_of_mul_eq (diagLast_sqrt_mul_inv _)]; abel
   have q v A B : besselTangent v * M A B = 0 ∧
     (M A B)ᴴ * besselTangent v = 0 := by simp [M, besselTangent]
+  have hKL v : Kᴴ * besselTangent v = besselTangent v := by
+    simp only [K, conjTranspose_add, conjTranspose_one, Matrix.add_mul, one_mul, (q ..).2, add_zero]
+  have hKR v : besselTangent v * K = besselTangent v := by
+    simp only [K, Matrix.mul_add, mul_one, (q ..).1, add_zero]
   have t := abs_det_skew_congruence e.symm (F p * K) (skewCoords ∘ₗ logDerivU openCellChart p)
   generalize hT : (e.symm.1 ∘ₗ _ : End ..) = T at t
   have hT w : T w = _ := .trans (by simp [← hT, conjTranspose_logDerivU, *])
@@ -102,7 +107,7 @@ lemma openCellChart_jacobian {𝔰 : Shape} : ∃ e : _ ≃ₗ[ℝ] _, MeasurePr
     (LinearMap.id.ext _), det_mulLeft_mulRight_real 1 (cayleyChart 1 p.2.2.2.1).1.1] at t
   simpa [abs_det_logDerivU_cayleyChart, mul_pow, pow_mul, Δ, diagLast, d.le, abs_of_pos, *,
     gramDiscReal_eq, prod_univ_castSucc, pow_add, field] using t.symm
-  all_goals simp [*, K, chartCoords, Prod.mk_zero_zero, LinearEquiv.prodAssoc]
+  all_goals simp [hT, K, chartCoords, Prod.mk_zero_zero, LinearEquiv.prodAssoc]
   rotate_right; exact fun _ ↦ .trans (by simp [R, M, besselTangent]) congr(_ * (_ *
     ($(((mulLeftLinearMap .. ∘ₗ mulRightLinearMap ..).toContinuousLinearMap.hasFDerivAt.comp _ hγ
     ).unique ((hasFDerivAt_id _).congr_of_eventuallyEq
@@ -110,7 +115,7 @@ lemma openCellChart_jacobian {𝔰 : Shape} : ∃ e : _ ≃ₗ[ℝ] _, MeasurePr
   all_goals simp [entrywise, @skewCoords.eq_1 𝔰.BesselIndex, inclMatrix, -re_sum, -im_sum, R,
     skewOfReal,
     sum_univ_castSucc, -Matrix.mul_sub, -Matrix.add_mul]; clear * -; simp [besselTangent,
-    inclMatrix, mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
+    inclMatrix, Matrix.mul_apply, -map_add] <;> first | (intros; simp [skewOfReal]; grind) |
     aesop (add simp skewCoords)
 
 /-- The chart `openCellChart` is injective where Z lies in the open cell. -/
@@ -132,6 +137,7 @@ lemma openCellChart_injOn {𝔰 : Shape} : (𝔰.openCell ×ˢ Set.univ).InjOn o
 
 open Real Fintype Metric
 
+set_option maxHeartbeats 1000000 in
 /-- Let M ≥ 8(ϱ+1), 𝗀(Z) ≥ M⁻¹, all |Z_ab| ≤ M², P ≥ M^{9(ϱ+1)} and ‖Z' − Z‖ < P⁻⁶. Then 𝗀(Z') ≥
 𝗀(Z)/2, Z' lies in Ω (`Shape.openCell`), and ‖Z'⁻¹‖, ‖Z'‖, δ(Z')^{−1/2} ≤ P, with δ =
 `cornerDefect`. -/
@@ -143,10 +149,16 @@ lemma mem_openCell_and_bounds_of_near {𝔰 M P Z Z'} (hg : M⁻¹ ≤
   have k := h.out.trans_le (c := 1) (by bound)
   have z {Y} (h : dist Y Z < 1) a b : ‖Y a b‖ ≤ M ^ 3 := by
     grw [norm_le_insert', hZ, ← Y.sub_apply, norm_apply_le_l2_opNorm, ← dist_eq_norm]; nlinarith
+  have differentiableMinor (l : Fin (𝔰.ϱ + 2)) (Y : 𝔰.FrameMat) :
+      DifferentiableAt ℂ (fun x : 𝔰.FrameMat ↦ leadingMinor x l ^ 2) Y := by
+    have hd : DifferentiableAt ℂ (fun x : 𝔰.FrameMat ↦ leadingMinor x l) Y := by
+      simp [leadingMinor, det_apply]
+      fun_prop
+    exact hd.fun_pow 2
   have s l := (abs_norm_sub_norm_le ..).trans ((norm_sub_le_of_holomorphic_bdd (f :=
-    (leadingMinor · l ^ 2)) (fun _ _ ↦ ⟨by simp [leadingMinor, det_apply]; fun_prop, by grw
-    [norm_pow, leadingMinor, norm_det_le_norm_pow, l2_opNorm_le_of_apply
-    (by tauto), ← sq, Fintype.card_fin, mul_pow, ← pow_mul, ← pow_mul, p, l.is_le, r, p] <;> lia⟩)
+    (leadingMinor · l ^ 2)) (c := Z) (r := 1) (B := P ^ 4) (fun Y hY ↦ ⟨differentiableMinor l Y, by
+    grw [norm_pow, leadingMinor, norm_det_le_norm_pow, l2_opNorm_le_of_apply (A := Y.submatrix (castLE l.is_le) (castLE l.is_le))
+    (fun i j ↦ z (mem_ball.1 hY) _ _), ← sq, Fintype.card_fin, mul_pow, ← pow_mul, ← pow_mul, p, l.is_le, r, p] <;> first | lia | ring_nf <;> exact le_rfl⟩)
     _ k).trans (c := M⁻¹ / 4) (by grw [mem_ball_iff_norm.1 h]; field; nlinarith))
   have ⟨g, a⟩ : gramDiscReal Z ≤ 2 * gramDiscReal Z' ∧ 0 < gramDiscReal Z' := by
     simp_all [Fin.forall_fin_succ', gramDiscReal, leadingMinor, frameDisc, mul_conj',
@@ -157,10 +169,12 @@ lemma mem_openCell_and_bounds_of_near {𝔰 M P Z Z'} (hg : M⁻¹ ≤
   have d := hg; grw [mul_le_of_le_one_right] at d; rw [mul_inv, inv_mul_le_iff₀] at hg
   simp [IsBoundedInCell, Z'.inv_def, norm_smul, mem_openCell_iff]; grw [d, l2_opNorm_le_of_apply (by
     simp_intro .. [adjugate_fin_succ_eq_det_submatrix']
-    grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply (by tauto), ← sq, Fintype.card_fin,
+    grw [norm_det_le_norm_pow, l2_opNorm_le_of_apply (A := Z'.submatrix _ _) (fun i j ↦ z k _ _), ← sq, Fintype.card_fin,
       𝔰.ϱ.le_succ, r]),
     hg, norm_det_le_norm_pow, l2_opNorm_le_of_apply (z k), ← sq, Fintype.card_fin, r]
   ring; repeat first | bound | simp [*, cornerDefect, ← pow_add]
 
 lemma euclidean_enorm_sq_eq_sum {I} [Fintype I] (u : EuclideanSpace ℂ I) : ‖u‖ₑ ^ 2 =
-  ∑ i, ‖u i‖ₑ ^ 2 := by simp [enorm, u.nnnorm_eq, ← ENNReal.coe_pow]
+  ∑ i, ‖u i‖ₑ ^ 2 := by
+  change ((‖u‖₊ : ENNReal) ^ 2) = ∑ i, (‖u i‖₊ : ENNReal) ^ 2
+  simp [u.nnnorm_eq, ← ENNReal.coe_pow]

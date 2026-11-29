@@ -25,9 +25,13 @@ local add_aesop_rules 1% (by rw [apply_apply_eq_swap_add_bracket])
 
 lemma HCParam.exists_highest_vector (W : Submodule ℂ H) [Module.Finite ℂ W] (h0 : W ≠ ⊥) (hW : ∀ a
   b, ε a = ε b → W ∈ (ρ.E a b).invtSubmodule) : ∃ μ : n → ℂ, ∃ v ∈ W, v ≠ 0 ∧ (∀ a, ρ.E a a v = μ
-  a • v) ∧ ρ.IsCompactPrimitive l v := ({μ | _}.exists_max_image ((↑) ∘ l ⬝ᵥ · |>.re) (.subset (.pi'
+  a • v) ∧ ρ.IsCompactPrimitive l v := ({μ : n → ℂ | ∃ v ∈ W, v ≠ 0 ∧ ∀ a, ρ.E a a v = μ a • v}.exists_max_image ((↑) ∘ l ⬝ᵥ · |>.re) (.subset (.pi'
   (finite_hasEigenvalue <| restrict _ <| hW · _ rfl)) (by simp; bound))
-  (.right (exists_eigenvector_of_commute _ (hW · _ rfl) (by aesop) (U := ⊥) (.symm (by aesop))))
+  (by
+    obtain ⟨μ, _, v, hv, hn, he⟩ :=
+      exists_eigenvector_of_commute (fun a ↦ ρ.E a a) (hW · _ rfl) (by aesop)
+        (U := ⊥) (.symm (by aesop))
+    exact ⟨μ, v, hv, hn, he⟩)
   ).imp fun μ ⟨⟨v, h⟩, H⟩ ↦ ⟨v, by simpa [h] using fun a b e f ↦ not_imp_comm.1 (H (μ +
   (single a 1 - single b 1)) ⟨_, by tauto, ·, by aesop⟩) (by simpa)⟩
 

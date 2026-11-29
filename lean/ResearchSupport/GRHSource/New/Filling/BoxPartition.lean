@@ -164,7 +164,21 @@ lemma le_genIndex_det_of_fixesNormAtLeast [StablyUnram E] {k x} (s :
   intro g u ⟨A, F, G⟩; choose l H using S'.exists_reduceAboveG_eq
   let Q := @of _ _ (Ô E) (⟨_, ht.isInt_conjTranspose · ·⟩) * (frameImage 1).fromCols
     (frameImage (intGL.map (.id _) ⟨_, k.2⟩).1)
-  obtain rfl : (Q.map (↑))ᴴ = P := by aesop (add simp [mul_apply, star_mul])
+  obtain rfl : (Q.map (↑))ᴴ = P := by
+    rw [← i]
+    change (Q.map (Ô E).subtype)ᴴ = _
+    dsimp only [Q]
+    rw [Matrix.map_mul, Matrix.conjTranspose_mul]
+    congr 1
+    · apply congrArg Matrix.conjTranspose
+      apply Matrix.ext
+      intro a b
+      rcases b with b | b
+      · simp [framePair, frameImage, Matrix.map_apply, Matrix.one_apply]
+        split_ifs <;> rfl
+      · rfl
+    · ext a b
+      simp [Matrix.map_apply, Matrix.conjTranspose_apply, Matrix.of_apply]
   have p := genIndex_pos u.unit; simp [← ext_iff, ← conjTranspose_submatrix] at z u p ⊢
   erw [submatrix_map, ← (Ô E).subtype.map_det,
     genIndex_eq_card isOpen_Ô isCompact_Ô (by simp) u] at *
@@ -425,8 +439,23 @@ middle parts of kf and of n. -/
 lemma xRows_conjTranspose_mul_eq {R σ} [CommRing R] [StarRing R] {𝔰 : Shape} {T : 𝔰.Form R} {k :
   T.G} {n : Matrix 𝔰.BesselIndex σ R} : (isotropicFramePair k)ᴴ * T.splitGram * n = 0 →
   zFormPair T * linkMatrix k * n = 0 → (xRows (T.frameGram k))ᴴ * -n.toRows₁ = (frameMiddle
-  k.1.1)ᴴ * T * n.toRows₂.toRows₁ := by simp +contextual [← framePair_last_eq_zFormPair_mul,
-  ← ext_iff, mul_apply, splitGram, frameGram, forall_fin_succ', neg_eq_iff_add_eq_zero]
+  k.1.1)ᴴ * T * n.toRows₂.toRows₁ := by
+  intro hIso hLast
+  rw [← framePair_last_eq_zFormPair_mul] at hLast
+  have hFrame : (frameImage k.1.1)ᴴ * T.splitGram * n = 0 := by
+    ext i j
+    refine Fin.lastCases ?_ (fun a ↦ ?_) i
+    · exact congrFun₂ hLast (.inr ()) j
+    · exact congrFun₂ hIso (.inr a) j
+  have hn (a : Fin 𝔰.ϱ) (j : σ) : n (eStar a) j = 0 := by
+    have h := congrFun₂ hIso (.inl a) j
+    simpa [Matrix.mul_assoc, Matrix.mul_apply, entrywise, splitGram, frameImage,
+      Fintype.sum_sum_type] using h
+  ext i j
+  rw [Matrix.mul_neg, Matrix.neg_apply, neg_eq_iff_add_eq_zero]
+  have h := congrFun₂ hFrame i j
+  simpa [Matrix.mul_apply, entrywise, splitGram, frameGram, frameImage, frameMiddle,
+    Fintype.sum_sum_type, Finset.sum_mul, Finset.mul_sum, star_mul, hn] using h
 
 
 attribute [-simp] AddSubgroupClass.coe_norm Set.indicator_of_mem Set.indicator_of_notMem
@@ -448,16 +477,20 @@ lemma frameVector_sub_eq_sum (h : (frameImage γ.1.1).toRows₂ = toRows₂ (fra
 
 open Norms.L2Operator
 
-/-- Under the standing hypotheses, a weight in the sense of `Filling.IsBoxPartition` exists for the
-class c: the function chosen by Hilbert's ε has all the properties required there. -/
-lemma isBoxPartition_epsilon :
-  S.IsBoxPartition c (epsilon (S.IsBoxPartition c)) := have := S.thousand_le_b
+set_option maxRecDepth 1800 in
+private lemma exists_classUnip_frameMatrix_le {t : _ → _} (ht : ∀ v, t v ∈ besselU) (s : Finset (_ × _)) : ∃ u : S.classUnip c, ∀ᵉ (v)
+    (p ∈ s), ‖frameMatrix (t v * S.ratToInf u v) p.1 p.2‖ ≤ S.b ^ (60 * 𝔰.ϱ + 91) := by
+  have := S.thousand_le_b
   have m (u : S.classUnip c) := u.2.1.ratToInf_mem_unitriangularOn
-  have R {t : _ → _} (ht : ∀ v, t v ∈ besselU) (s : Finset (_ × _)) : ∃ u : S.classUnip c, ∀ᵉ (v)
-    (p ∈ s), ‖frameMatrix (t v * S.ratToInf u v) p.1 p.2‖ ≤ S.b ^ (60 * 𝔰.ϱ + 91) :=
-    s.induction_on_min_value (·.1) (by simp) fun ⟨k, b⟩ s n hs ⟨w, H⟩ ↦ by
+  exact s.induction_on_min_value (·.1) (by simp) fun ⟨k, b⟩ s n hs ⟨w, H⟩ ↦ by
     have T v := frameMatrix_unitriangular (mul_mem (ht v) (m w v))
-    if h : b ≤ k then use w; simp_all [apply_ite norm]; bound else
+    if h : b ≤ k then
+      use w
+      simp_all [apply_ite norm]
+      split
+      · exact one_le_pow₀ S.one_le_b
+      · positivity
+    else
       cases' k with k; grind
       choose x o hx using exists_rat_near_of_mem_differentIdeal (mod_cast S.varpi_ne_zero)
         (by simp [S.span_ϖ]) _ 0; simp at T o
@@ -476,7 +509,17 @@ lemma isBoxPartition_epsilon :
         S.f_le_b] <;> simp [r, ↓basisScale_besselFrame, basisScale]
       grw [div_le_one_of_le₀ (by gcongr <;> grind [one_le_abs_kappa]), levelPrime_le, levelPrime_le,
         N_le, IsAdmissible.ϖ_le]
-      ring_nf; field_simp; repeat bound
+      ring_nf
+      field_simp
+      · exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ S.one_le_b) (by norm_num)
+      · positivity
+
+set_option maxRecDepth 1800 in
+/-- Under the standing hypotheses, a weight in the sense of `Filling.IsBoxPartition` exists for the
+class c: the function chosen by Hilbert's ε has all the properties required there. -/
+lemma isBoxPartition_epsilon :
+  S.IsBoxPartition c (epsilon (S.IsBoxPartition c)) := have := S.thousand_le_b
+  have m (u : S.classUnip c) := u.2.1.ratToInf_mem_unitriangularOn
   let θ := MonoidHom.toHomUnits ⟨⟨fun (u : S.classUnip c) v ↦ frameMatrix (S.ratToInf u v), by
     simp [frameMatrix, submatrix_one, besselFrame_injective]⟩, by simp [← frameMatrix_mul (m _ _)]⟩
   have := (mk'_surjective θ.ker).countable
@@ -495,7 +538,7 @@ lemma isBoxPartition_epsilon :
     ← (cosetProdEquiv θ.ker).tsum_eq, (mul_right_injective _).tsum_eq (f := I y), ← image_univ]
   choose w hw r using (exists_norm_le_of_besselSize_le (y := y ·) le_rfl)
   apply ENNReal.mul_inv_cancel _ (mt (tsum_subtype ..).trans _) <;> simp
-  exacts [(R hw .univ).imp' (↑) fun u H v b ↦ by grw [kerLift_mk, f, pow_succ', frameVector_eq_sum b
+  exacts [(exists_classUnip_frameMatrix_le c hw .univ).imp' (↑) fun u H v b ↦ by grw [kerLift_mk, f, pow_succ', frameVector_eq_sum b
     (mul_mem (hw v) (m _ _)), norm_sum_le, norm_smul_le, H v (_, b), norm_frameVector_le, ← r,
     ← succ_le_b] <;> simp, ((S.finite_classUnip_inter_compact c _ (isCompact_univ_pi fun v ↦
     (isCompact_closedBall 0 _).matrix)).preimage (Units.val_injective.comp (kerLift_injective
@@ -507,6 +550,8 @@ lemma isBoxPartition_epsilon :
 lemma tsum_classCutoff_eq_one : ∑' u : S.classUnip c, S.classCutoff c (S.ratToInf u * y) = 1 := by
   simp [classCutoff, (isBoxPartition_epsilon c).2, (S.exists_cutoff_classUnip _).choose_spec.2.1]
 
+set_option maxHeartbeats 1_000_000 in
+set_option maxRecDepth 1800 in
 /-- Frame count: let w_p ≤ β_{k_p}(δ_p⁻¹y')·x, with p ↦ (k_p, δ_p) injective. If, where w_p ≠ 0,
 γ_p ∈ δ_p𝖴_{k_p}(g) lies over (c,s,k_p), γ_p⁻¹y ∈ `Filling.boxedPoints`, and the frames y⁻¹γ_pf
 differ in a real subspace V, then ∑w_p ≤ b^(6(ϱ+1)² dim V)·x. -/
@@ -534,7 +579,7 @@ lemma tsum_classCutoff_box_le {c s α y y' x} {k γ δ w : α → _} (hi : ∀ {
   grw [one_le_pow₀ ‹_›, ← two_mul, o, ← pow_succ']; gcongr; nlinarith [S.ϱ_le]
   set g := _ * γ q; let F u v := frameVector ((S.ratToInf u v)⁻¹ * ((S.ratToInf (γ p))⁻¹ * y) v)
   have J {f : _ → E} (z : ∀ {s c γ}, γ ∈ S.termsOver _ s c → IsIntegral ℤ (f γ)) a (h : ∀ v, _ ≤ _
-    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (.mul (.inv (K p))
+    * ‖F g v a - F 1 v a‖) := sub_eq_zero.1 (eq_zero_of_norm_Φ ((@z _ _ g (termsOver.mul (termsOver.inv (K p))
     (K q))).sub (z (S.classUnip _).one_mem.2)) fun v ↦ (h v).trans_lt
     ((lt_div_iff₀' ε).1 (by simp_all [g, F, pi_norm_lt_iff])))
   suffices _ from Matrix.ext (Sum.rec (WellFoundedGT.fix fun a I b ↦ J (f := (·.1 _ _))

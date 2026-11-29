@@ -198,7 +198,11 @@ lemma IsPotCrys.eventually_linearFrob_eq_one [Module.Finite R T] [Free.{0} R T]
   choose n a d hd using (mem_span_set'.1 <| h.ge (x := 1 ⊗ₜ chooseBasis R T ·) ⟨⟩)
   filter_upwards [Eventually.all fun l ↦ .all (d l · |>.2)] with g k s
   ext t; rw [← (chooseBasis R T).sum_repr t]
-  simp [↓map_sum, ← coefEnd_tmul, ← End.mul_apply, ← (commute_coefEnd_linearFrob h s _).eq]
+  simp only [map_sum, one_apply]
+  apply Finset.sum_congr rfl
+  intro i hi
+  change linearFrob ρ g 0 (1 ⊗ₜ _) = 1 ⊗ₜ _
+  rw [← coefEnd_tmul, ← End.mul_apply, ← (commute_coefEnd_linearFrob h s _).eq, End.mul_apply]
   simp [← hd, linearFrob_apply h s _ ▸ k _ _]
 
 include e

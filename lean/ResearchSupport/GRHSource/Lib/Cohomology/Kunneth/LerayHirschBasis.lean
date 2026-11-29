@@ -58,8 +58,12 @@ lemma exists_lerayHirsch_basis (M : TorsionCoeff g) (hl : IsDetectedAtPoints g M
   IsLerayHirschBasis (fun i : b ↦ i.1.2) (freeAb (reprBy c)) := by
   have {N} := AddCommGroup.zmodModule (M.nsmul_totalH_eq_zero (N := N))
   let u (i : Sigma (H (locConstAlong g) M.F)) := i.2.toTotalH.pullbackAlong oneLocConst
-  obtain ⟨b, -, o, q, l⟩ := exists_linearIndepOn_extension (by by_cases u j = 0 <;> simp_all :
-    LinearIndepOn (ZMod ℓ) u ({j} ∩ u.support)) le_top
+  have h_seed : LinearIndepOn (ZMod ℓ) u ({j} ∩ u.support) := by
+    by_cases hj : u j = 0
+    · have hj' : j ∉ u.support := by simpa only [Function.mem_support, not_ne_iff] using hj
+      simp [hj']
+    · exact (LinearIndepOn.singleton (R := ZMod ℓ) hj).mono Set.inter_subset_left
+  obtain ⟨b, -, o, q, l⟩ := exists_linearIndepOn_extension h_seed le_top
   let f {c : TestOver A} h : ⟨of A (ResidueField A), isTest_of_preValuationRing⟩ ⟶ c :=
     ⟨ofHom (Ideal.Quotient.liftₐ _ structureMap.1 ((Ideal.map_eq_bot_iff_le_ker _).1 h))⟩
   use b, by tauto, fun c h ↦ lerayHirsch_bijective_of_fields hl fun k φ hk ↦

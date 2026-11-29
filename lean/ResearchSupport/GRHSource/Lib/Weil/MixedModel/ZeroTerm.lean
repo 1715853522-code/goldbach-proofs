@@ -340,7 +340,7 @@ lemma realVec_realMatrix_mulVec y : realVec (realMatrix A *ᵥ y) = A *ᵥ realV
 
 omit [WeilData E] [Fintype p] in
 lemma realMatrix_orthonormal (h : IsOrthoIntegral A) : (realMatrix A)ᴴ * realMatrix A = 1 := by
-  simp_all [realMatrix, ← ext_iff, mul_apply, IsOrthoIntegral]; aesop
+  simp_all [realMatrix, ← ext_iff, Matrix.mul_apply, IsOrthoIntegral]; aesop
 
 /-- For a splitting of V over V₀, write y = la + ιw + kb and y' = la' + ιw' + kb'. Then β(y,y')
 = ψ(½ȷ(a'*b + b'*a)) β₀(w,w'), with β₀ the bicharacter for the signs of V₀. -/
@@ -367,7 +367,11 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw a f : T (t.1⁻¹ᴴ *ᵥ realVec a
   have o y : realVac (realMatrix (D.frameAt g t) *ᵥ y) =
     realVac y := by simp [realVac, star_mulVec_dotProduct, r]
   have k := (measurePreserving_equiv (realHeis 1) (realHeis 1) (φ :=
-    {toLin'OfInv r (by simp +arith [D.card_eq, r, mul_eq_one_comm_of_card_eq]) with}) o).comp
+    {toLin'OfInv r (by simp +arith [D.card_eq, r, mul_eq_one_comm_of_card_eq]) with
+      continuous_toFun :=
+        (toLin'OfInv r (by simp +arith [D.card_eq, r, mul_eq_one_comm_of_card_eq])).toLinearMap.continuous_of_finiteDimensional
+      continuous_invFun :=
+        (toLin'OfInv r (by simp +arith [D.card_eq, r, mul_eq_one_comm_of_card_eq])).symm.toLinearMap.continuous_of_finiteDimensional}) o).comp
     (realCoordSum (realSigns_comp_split (@signs_comp_refl _ (1 ⊕ᵥ s₀)))).measurePreserving_equiv
   have γ y := And.intro ((integral_add_right_eq_self _ y).trans (integral_gauss (A := scalar _ 2⁻¹)
     (by simp [IsAccretive, add_pos]) (y + y))) ((adelicSum E (n := p) 1).2 (y, 0) ⟨·, 0⟩)
@@ -378,9 +382,11 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw a f : T (t.1⁻¹ᴴ *ᵥ realVec a
     erw [← integral_add_left_eq_self _ x, ← integral_smul, map_integrated_eq_integral _ (M ∘L _),
       ← (k.fubini ?i).2, ← ((realCoordSum (realSigns_comp_split (@signs_comp_refl _
       (hypSigns p)))).measurePreserving_equiv.fubini (k.fubini ?i).1.integral_prod_left).2]
-    congr! with a; simp [o, toLin'OfInv, OrthogonalSum.vac_equiv]; simp [*, N,
+    congr! with a; simp [o, toLin'OfInv, OrthogonalSum.vac_equiv, -Equiv.trans_refl,
+      -Equiv.prodCongr_refl_refl]; simp [*, N,
       realVec_realMatrix_mulVec, frameAt, ← g.mat.mul_assoc, adelicHeis,
-      ← G.mat_mul, star_mulVec_dotProduct, ← conjTranspose_mul, mul_add]
+      ← G.mat_mul, star_mulVec_dotProduct, ← conjTranspose_mul, mul_add, -Equiv.trans_refl,
+      -Equiv.prodCongr_refl_refl]
     simp_rw [smul_comm (_ * realVac _), mul_smul, integral_smul, projReal, integrated,
       map_integrated_eq_integral, smul_smul, integral_smul_const]
     convert congr((_ * (_ * $((γ (x + x + a)).1))) • _) <;>
@@ -411,6 +417,8 @@ section
 attribute [-simp] map_add map_mul Set.compl_union
 
 open MeasureTheory Matrix stdLattice Prod Finset IsIntMatrix RingHom Complex MatMul
+
+open scoped Pointwise
 variable {E n n₀ p : Type _} [Field E] [CMType E] [WeilData E] [Fintype n] {s : n → ℤˣ} [Fintype n₀]
   [Fintype p] {s₀ : n₀ → ℤˣ} {V : Space E n s} {V₀ : Space E n₀ s₀} (D : V.Splitting V₀ p)
   (S : Set (FinPlace E)) (g : G E s) (t : GL p (𝔸 E)) (Ψ : _ → ℂ) (a : p → 𝔸f E) (w : n₀ → 𝔸f E)
@@ -479,6 +487,8 @@ S ∪ S̄, u = ω(g)P^S f. Then T(t*⁻¹αx)u is P^S T(t*⁻¹αx′)u if x is 
 lemma IsAdapted.omega_projOn_of_isMixedLaw : T (t.1⁻¹ᴴ *ᵥ finVec x) (V.ω g (V.projOn S f)) =
   boxIndicator p S.conjClosure x •
   V₀.projOn S (T (t.1⁻¹ᴴ *ᵥ finVec (idem S.conjClosureᶜ • x)) (V.ω g (V.projOn S f))) := by
+  have hx : idem (Sᶜ ∩ (star ⁻¹' S)ᶜ) • x = x - idem S.conjClosure • x := by
+    rw [← Set.compl_union, idem_compl, sub_smul, one_smul] <;> rfl
   simp; split
   refine (V₀.map_projOn_eq_const 1 fun y _ ↦ ?_).symm
   nth_rw 2 [← V.finHeisOp_projOn ((h.finFrameVector_mem_integralBox (-x) y 0 S.conjClosure).2 _)]
@@ -486,6 +496,10 @@ lemma IsAdapted.omega_projOn_of_isMixedLaw : T (t.1⁻¹ᴴ *ᵥ finVec x) (V.ω
     smul_left_injective ℂ · ?_)
   nth_rw 2 [← V.finHeisOp_projOn ((h.finFrameVector_mem_integralBox 0 0 b ⊤).2 _)]
   all_goals simp_all [hT.apply_omega_rho_finFrameVector]
+  all_goals have h2 : (half : 𝔸f E) + half = 1 := by rw [← two_mul_half]; ring
+  all_goals have hx3 : idem (Sᶜ ∩ (star S)ᶜ) • x = x - idem S.conjClosure • x := funext fun i ↦ by simpa using hx i
+  all_goals try rw [hx3]
+  all_goals try (rw [← add_mul, ← add_mul, h2, one_mul, one_mul])
   grind
 
 lemma IsAdapted.exists_omega_vacElem_of_isMixedLaw : ∃ c : ℂ, ∀ x, T x (V.ω g V.vacElem) =
@@ -496,7 +510,11 @@ lemma IsAdapted.exists_omega_vacElem_of_isMixedLaw : ∃ c : ℂ, ∀ x, T x (V.
      by_cases z ∈ stdLattice .. <;> simp_all [e ▸ (adelicSum ..).3 _, ↓integrated_finHeisOp,
        finFrameVector, ↓star_dot_finFrameVector, ↓idem_compl,
       stdLattice.finVac, sq, ω_ϱ, star_dot_self_eq_sum, realVac, show realVec a + finVec z =
-       _ by simpa [realVec, finVec] using! e]; ring⟩
+       _ by simpa [realVec, finVec] using! e,
+      show idem (Set.univ : Set (FinPlace E)).conjClosure • z = z by
+        have : idem (Set.univ : Set (FinPlace E)).conjClosure = 1 := by
+          ext w; simp [Set.conjClosure]
+        simp [this]]; ring⟩
 
 /-- For S disjoint from S̄, Ψ Schwartz–Bruhat above S, g adapted to t, T obeying
 `Space.Splitting.IsMixedLaw`, x finite adelic: T(t*⁻¹αx)ω(g)(Ψ⊗f) = Ψ_x ⊗ T(t*⁻¹αx′)ω(g)P^S f, with
@@ -512,12 +530,20 @@ lemma IsAdapted.omega_name_of_isMixedLaw (hS : S.IsConjDisjoint) (hΨ : IsSchwar
   simp [*]; congr!; obtain ⟨a, w, b, rfl⟩ := D.exists_eq_finFrameVector g t ‹_›
   simp_rw [smul_finFrameVector, hT.apply_omega_rho_finFrameVector, h.omega_projOn_of_isMixedLaw hT
     (x + _), map_smul, ← name_schrodingerAct_boxIndicator hS, smul_name]
-  congr; ext; rw [smul_comm, eq_comm]; apply fourier_boxIndicator b
-  any_goals simp_intro .. [schrodingerAct, -integralBox]
-  simp [finFrameVector, -frameAt,
-    ← Sum.elim_add_add]; erw [h.finFrameVector_mem_integralBox]; simp [ite_and]
-  rw [psi₀_congr (half * idem S * star (x + x + a) ⬝ᵥ b) (zero_mem _)]; congr!; swap; simp
-  repeat grind [star_dotProduct, idem_mul_self, idem_conjClosure_eq_add_star, idem_mul_star]
+  have hcancel : idem S.conjClosureᶜ • (x + idem S.conjClosure • a) = idem S.conjClosureᶜ • x := by
+    rw [smul_add, ← mul_smul, idem_compl, sub_mul, one_mul, idem_mul_self, sub_self, zero_smul, add_zero]
+  rw [hcancel]
+  congr; ext
+  · rw [smul_comm, eq_comm]; apply fourier_boxIndicator b
+    any_goals simp_intro .. [schrodingerAct, -integralBox]
+    simp [finFrameVector, -frameAt,
+      ← Sum.elim_add_add]; erw [h.finFrameVector_mem_integralBox]; simp [ite_and]
+    rw [psi₀_congr (half * idem S * star (x + x + a) ⬝ᵥ b) (zero_mem _)]; congr!; swap; simp
+    repeat grind [star_dotProduct, idem_mul_self, idem_conjClosure_eq_add_star, idem_mul_star]
+  · first
+      | (ext w; simp [Set.conjClosure])
+      | (ext w; grind [Set.conjClosure])
+      | grind [Set.conjClosure]
 
 end
 

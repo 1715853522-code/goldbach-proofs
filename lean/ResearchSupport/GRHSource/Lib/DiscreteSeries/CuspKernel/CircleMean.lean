@@ -32,7 +32,7 @@ lemma IsBoundedMeasurable.of [TopologicalSpace Z] [BorelSpace Z] [SecondCountabl
   ≤ C) (c : Continuous F := by fun_prop) : IsBoundedMeasurable F := ⟨c.stronglyMeasurable, h⟩
 
 lemma IsBoundedMeasurable.comp (h : IsBoundedMeasurable F) (j : W → Z) (m :
-  Measurable j := by fun_prop) : IsBoundedMeasurable (F <| j ·) := ⟨by fun_prop, h.2.imp (by tauto)⟩
+  Measurable j := by fun_prop) : IsBoundedMeasurable (F <| j ·) := ⟨by fun_prop, h.2.imp fun _ hC w ↦ hC (j w)⟩
 
 lemma IsBoundedMeasurable.memLp_top (h : IsBoundedMeasurable F) :
     MemLp F ∞ μ := memLp_top_of_bound ⟨_, h.1, .rfl⟩ _ (.of_forall h.2.choose_spec)
@@ -112,40 +112,56 @@ lemma integral_idem_mul_eq_zero [IsTopologicalGroup G] [SecondCountableTopology 
     And.intro ((IsBoundedMeasurable.of ⟨_, f.norm_coe_le_norm⟩).integrable_mul_comp hk (x * ·)) (by
     grw [L1.norm_of_fun_eq_integral_norm, ← integral_mul_const, norm_integral_le_of_norm_le]
     fun_prop; simp : ‖∫ g, k g * f (x * g)‖ ≤ ‖hk.toL1‖ * ‖f‖)
-  let T := (⟨⟨fun f ↦ ofNormedAddCommGroup _ (continuous_of_dominated (by fun_prop) (by simp)
+  let T : (G →ᵇ ℂ) →L[ℂ] (G →ᵇ ℂ) := (⟨⟨fun f ↦ ofNormedAddCommGroup _ (continuous_of_dominated (by fun_prop) (by simp)
     (he.norm.mul_const ‖f‖) (.of_forall (by fun_prop))) _ (hd he f), by simp [*, integral_add]⟩, by
-    simp [mul_left_comm]⟩ : _ →ₗ[ℂ] _).mkContinuous _ (norm_le_of_nonempty.2 <| hd he ·)
+    simp [mul_left_comm]⟩ : (G →ᵇ ℂ) →ₗ[ℂ] (G →ᵇ ℂ)).mkContinuous _ (norm_le_of_nonempty.2 <| hd he ·)
   choose τ hτ b hW hb using hb _ ((by fun_prop :
     ContinuousAt (DomMulAct.mk ·⁻¹ • he.toL1) _) (Metric.ball_mem_nhds _ one_half_pos))
   obtain ⟨ha, n, h0, hn⟩ := by simpa using And.intro (hb 1) (exists_nat_gt (0 ⊔ ∫ g,
     ‖.pi / ‖τ.1‖.log‖ * ‖e g‖ * ℓ g))
   let m := ofNormedAddCommGroup (circleMap 0 1 <| H · * ((↑n)⁻¹ * (.pi * ‖τ.1‖.log⁻¹))) (by
     fun_prop) 1 (by simp)
-  let p := T.eqLocus 1 ⊓ ⨅ r ∈ D.comap (.inl ..), (compContinuousCLM _ _ (.mulLeft r)).eqLocus 1
+  let p : Submodule ℂ (G →ᵇ ℂ) := T.eqLocus 1 ⊓ ⨅ r ∈ D.comap (.inl ..), (compContinuousCLM _ _ (.mulLeft r)).eqLocus 1
   have V f : T (T f) = T f := by simpa [k.convolution_self, T] using fun x ↦
     (_root_.integral_conv id he he (.of ⟨_, (f.norm_coe_le_norm <| x * ·)⟩)).2
-  let U : p →L[ℂ] p := (compContinuousCLM _ _ (.mulLeft (b 1))).restrict fun f k ↦ by
+  let translate : (G →ᵇ ℂ) →L[ℂ] (G →ᵇ ℂ) := compContinuousCLM _ _ (.mulLeft (b 1))
+  let U : p →L[ℂ] p := translate.restrict fun f k ↦ by
     simp_all +zetaDelta [← mul_assoc]
     intros; convert k.2 _ (by simpa using mul_mem (mul_mem ha ‹_›) (inv_mem ha)) _ using 2; simp
-  let S : p →L[ℂ] p := (T * .mul _ _ m).restrict fun f k ↦ ⟨V _, by simp_all +zetaDelta [hP (_, 1)]⟩
+  let multiply : (G →ᵇ ℂ) →L[ℂ] (G →ᵇ ℂ) := .mul _ _ m
+  have invariant (f : G →ᵇ ℂ) (hf : f ∈ p) : (T * multiply) f ∈ p := by
+    refine ⟨V _, ?_⟩
+    simp_all +zetaDelta [hP (_, 1), multiply]
+  let S : p →L[ℂ] p := (T * multiply).restrict invariant
   have w := (1 - U).opNorm_le_bound one_half_pos.le fun ⟨f, k, l⟩ ↦ norm_le_of_nonempty.2 fun x ↦
     show ‖f x - f _‖ ≤ _ * ‖f‖ by
     simp_all [T]; grw [← hW]; simpa [dist_eq_norm', ← mul_assoc, *, integral_sub, he.comp_mul_left,
       ← l _ (by simpa using div_mem (hb x) ha) (_ * x), ← integral_mul_left_eq_self (fun g ↦ e (_ *
       g) * _) (b x)] using! hd (he.sub (he.comp_mul_left (b x)⁻¹)) f x
-  have := by simpa [((by ext; simp [U, S, T, ← integral_const_mul, *, hP _ ha, add_mul, exp_add, m,
+  have := by simpa [((by ext; simp [U, translate, S, multiply, T, ← integral_const_mul, *, hP _ ha, add_mul, exp_add, m,
     circleMap, mul_left_comm] : SemiconjBy U S (exp ((↑n)⁻¹ * Real.pi * -I) • S)).pow_right
     n).eq, mul_sub, smul_pow, ← exp_nat_mul, h0.ne', field, mul_two, SameRay.rfl.norm_add] using
     norm_add_le_of_le (norm_mul_le_of_le w (refl ‖S ^ n‖)) (norm_mul_le_of_le le_rfl w)
-  refine congr($((Function.Injective.of_ker S fun ⟨f, k, _⟩ h ↦ Subtype.ext (norm_le_zero_iff.1
-    (le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn) ((le_div_iff₀' (by simpa)).1
-    (norm_le_of_nonempty.2 fun x ↦ .trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_))))).iterate _ ((this
-    _ ⟨V f, by simp_all [T]⟩).trans (iterate_map_zero ..).symm)).1 x)
-  simpa [(congr($h) : T (m * f) = 0), m] using congr(‖$k x‖).ge
-  rw [← mul_div, mul_right_comm, ← integral_const_mul]
-  apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
-  grw [(lipschitzWith_circleMap 0 1).norm_sub_le, ← hl]
-  simp [field, ← sub_mul]
+  have hinj : Function.Injective S := by
+    apply Function.Injective.of_ker S
+    rintro ⟨f, k, _⟩ hf
+    apply Subtype.ext
+    apply norm_le_zero_iff.1
+    refine le_imp_le_of_lt_imp_lt (mul_lt_mul_of_pos_right hn) ?_
+    apply (le_div_iff₀' (by simpa)).1
+    apply norm_le_of_nonempty.2
+    intro x
+    refine le_trans (b := ‖T (m * f - m x • f) x‖) ?_ ?_
+    · simpa [(congr($hf) : T (m * f) = 0), m] using congr(‖$k x‖).ge
+    · rw [← mul_div, mul_right_comm, ← integral_const_mul]
+      apply norm_integral_le_of_norm_le; fun_prop; simp [← sub_mul, m]
+      grw [(lipschitzWith_circleMap 0 1).norm_sub_le, ← hl]
+      simp [field, ← sub_mul]
+  let F : p := ⟨T f, V f, by simp_all [T]⟩
+  have hzero : F = 0 := (hinj.iterate n) (by
+    rw [← FunLike.coe_pow_eq_iterate S n]
+    exact (this _ F.2).trans (map_zero (S ^ n)).symm)
+  exact congrArg (fun z : p ↦ z.1 x) hzero
 
 /-- Let T_θ, θ on the circle, be a jointly measurable family of maps preserving an s-finite
 measure μ. If f is integrable and the mean over θ of f(T_θ x) is g(x) for every x, then ∫ f

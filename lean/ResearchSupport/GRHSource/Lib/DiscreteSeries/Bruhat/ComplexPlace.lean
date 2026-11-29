@@ -29,7 +29,7 @@ attribute [local simp] wave skewAdjoint.mem_iff LeftInverse Matrix.mul_apply inc
   Place ℂ := have e := HasGaussianIntegral.integral_exp_eq (V := ℂ) one_pos
   have J := Integrable.of_integral_ne_zero (e.trans_ne (by simp))
   have h z := integral_cexp_neg_mul_sq_norm_add (b := 1) one_pos (2 * I) (z / I)
-  have := ofReal_integral_norm_eq_lintegral_enorm (J.const_mul π)
+  have := ofReal_integral_norm_eq_lintegral_eNorm (J.const_mul π)
   by refine .mk (haar := AddEquiv.isAddHaarMeasure_map _ ⟨⟨_, (·.1.im), ?_, by simp_all
     [RightInverse, Complex.ext_iff, self_eq_neg]⟩, ?_⟩ ?_ ?_) (toTraceOne := ⟨2⁻¹, ?_⟩) (.mk0
     (I / 2) ?_) (volume.map fun r : ℝ ↦ ⟨r * I, by simp⟩) ⟨⟨(‖·‖ₑ ^ 2), ?_⟩, ?_⟩ ⟨wave, ?_, by
@@ -137,22 +137,77 @@ lemma map_orbitPoint_cellLaw_top (_ : 1 < 𝔰.k) : (cellLaw 𝔰.ϱ ∗ₘ volu
     ((fun Γ ↦ map (χ Γ) (volume.withDensity fun p ↦ .ofReal (sphereDensity 𝔰.k (Γ + ‖p.1‖ ^ 2)⁺)))
     <| 2 * im ·.1)) ⟨fun a s ↦ ?_, fun f m ↦ ?_⟩] <;> simp (disch := with_unfolding_all fun_prop)
     only [lintegral_map, lintegral_mconv, lintegral_withDensity_eq_lintegral_mul, Pi.mul_apply]
-  any_goals exact continuous_lintegral_and_lt_top ((s.image_auto (· 𝔰.z)).prod isCompact_univ) (by
-    fun_prop) fun _ _ h ↦ ⟨⟨_, subset_closure (right_ne_zero_of_mul h), rfl⟩, ⟨⟩⟩
+  on_goal 2 =>
+    exact continuous_lintegral_and_lt_top ((s.image_auto (· 𝔰.z)).prod isCompact_univ) (by
+      fun_prop) fun _ _ h ↦ ⟨⟨_, subset_closure (right_ne_zero_of_mul h), rfl⟩, ⟨⟩⟩
   all_goals simp (disch := fun_prop) only [volume_eq_prod, lintegral_prod, lintegral_const_mul]
   · rw [← lintegral_neg_eq_self, (by simp : 2 * im _ = -1)]; congr with c
     rw [← lintegral_inv_eq_self]; by_cases 1 < ‖c‖; congr!
     all_goals simp_all [cellDensity, χ, -middleGram, -splitGram]
-  erw [lintegral_lintegral_swap, ← measurePreserving_sumElim.lintegral_comp, lintegral_prod_symm,
-    ← (volume_preserving_funUnique ..).symm.lintegral_comp] <;> try fun_prop
-  congr with c; erw [lintegral_eq_polar 𝔰.k₀, ← lintegral_indicator (by simp),
-    ← lintegral_add_right_eq_self
-    _ (‖c‖ ^ 2), ← smul_map_volume_mul_left two_ne_zero, lintegral_smul_measure, lintegral_map,
-    lintegral_map, smul_eq_mul, ← lintegral_const_mul] <;> try fun_prop (disch := simp)
-  congr with Γ; fun_cases indicator <;> simp_all [-mulVec_smul, ← mul_div, mul_assoc]
-  congr! 5 with u
-  simp [-mulVec_smul, χ, apply_ite conj, mul_left_comm I, -map_mul, ← Finset.sum_mul,
-    by simpa using congr(diag $(u.2) 𝔰.k₀)]; norm_cast; grind
+  let q (a : 𝔰.MiddleIndex → ℂ) : 𝔰.BesselIndex → ℂ := inclMatrix ℂ (inr ∘ inl) *ᵥ a
+  let A (a : 𝔰.MiddleIndex → ℂ) : ENNReal :=
+    f (star (q a) ⬝ᵥ (𝔰.middleGram (1 : ℂ)).splitGram *ᵥ q a, q a)
+  let H (b : skewAdjoint ℂ) (c : ℂ) : ENNReal :=
+    .ofReal (sphereDensity 𝔰.k (2 * (b : ℂ).im + ‖c‖ ^ 2)⁺) *
+      ∫⁻ u : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ), f ((↑((Place.skewUnit : ℂˣ)⁻¹) : ℂ) * ↑b, χ (2 * (b : ℂ).im) (c, u))
+  change (∫⁻ a, A a) = ∫⁻ b, ∫⁻ c, H b c ∂volume ∂Place.skewMeasure
+  have hA : Measurable A := by dsimp [A, q]; fun_prop
+  have hJoined : Measurable (fun p : (𝔰.κ → ℂ) × (Unit → ℂ) ↦ A (Sum.elim p.1 p.2)) :=
+    hA.comp measurable_sumElim_pair
+  have hSplit : (∫⁻ a, A a) = ∫⁻ c : ℂ, ∫⁻ w : 𝔰.κ → ℂ, A (Sum.elim w fun _ ↦ c) := by
+    calc
+      _ = ∫⁻ p : (𝔰.κ → ℂ) × (Unit → ℂ), A (Sum.elim p.1 p.2) :=
+        (measurePreserving_sumElim.lintegral_comp hA).symm
+      _ = ∫⁻ u : Unit → ℂ, ∫⁻ w : 𝔰.κ → ℂ, A (Sum.elim w u) :=
+        lintegral_prod_symm' _ hJoined
+      _ = _ := ((volume_preserving_funUnique Unit ℂ).symm.lintegral_comp
+        (f := fun u ↦ ∫⁻ w : 𝔰.κ → ℂ, A (Sum.elim w u)) (by fun_prop)).symm
+  have hSwap : (∫⁻ b, ∫⁻ c, H b c ∂volume ∂Place.skewMeasure) =
+      ∫⁻ c, ∫⁻ b, H b c ∂Place.skewMeasure ∂volume :=
+    lintegral_lintegral_swap (f := H) (Measurable.aemeasurable (by dsimp [H, Function.uncurry, χ]; fun_prop))
+  rw [hSplit, hSwap]
+  apply lintegral_congr
+  intro c
+  let g (w : 𝔰.κ → ℂ) : ENNReal := A (Sum.elim w fun _ ↦ c)
+  let R (r : ℝ) : ENNReal :=
+    .ofReal (sphereDensity 𝔰.k r / 2) *
+      ∫⁻ u : U (1 : Matrix 𝔰.κ 𝔰.κ ℂ), g (u.1.1 *ᵥ √r • Pi.single 𝔰.k₀ 1)
+  let K (r : ℝ) : ENNReal := (Ioi (0 : ℝ)).indicator R (r + ‖c‖ ^ 2)
+  let skew (r : ℝ) : skewAdjoint ℂ := ⟨(r : ℂ) * I, by simp⟩
+  change (∫⁻ w, g w) = ∫⁻ b, H b c ∂Place.skewMeasure
+  have hg : Measurable g :=
+    hA.comp (measurable_sumElim_pair.comp (measurable_id.prodMk measurable_const))
+  have hR : Measurable R := by dsimp [R]; fun_prop
+  have hK : Measurable K :=
+    (hR.indicator measurableSet_Ioi).comp (measurable_id.add_const _)
+  have hSkew : Measurable skew := by unfold skew; fun_prop
+  have hH : Measurable (fun b ↦ H b c) := by dsimp [H, χ]; fun_prop
+  have hscale : (∫⁻ r, K r) = 2 * ∫⁻ r, K (2 * r) := by
+    calc
+      _ = ∫⁻ r, K r ∂(ENNReal.ofReal |(2 : ℝ)| • volume.map fun x : ℝ ↦ 2 * x) := by
+        rw [smul_map_volume_mul_left two_ne_zero]
+      _ = _ := by
+        rw [lintegral_smul_measure, lintegral_map hK (by fun_prop)]
+        norm_num
+  calc
+    _ = ∫⁻ r in Ioi 0, R r := lintegral_eq_polar 𝔰.k₀ hg
+    _ = ∫⁻ r, (Ioi (0 : ℝ)).indicator R r := (lintegral_indicator measurableSet_Ioi R).symm
+    _ = ∫⁻ r, K r := (lintegral_add_right_eq_self _ (‖c‖ ^ 2)).symm
+    _ = 2 * ∫⁻ r, K (2 * r) := hscale
+    _ = _ := by
+      rw [← lintegral_const_mul 2 (f := fun r : ℝ ↦ K (2 * r)) (hK.comp (by fun_prop))]
+      change (∫⁻ r : ℝ, 2 * K (2 * r)) =
+        ∫⁻ b, H b c ∂volume.map skew
+      rw [lintegral_map hH hSkew]
+      apply lintegral_congr
+      intro r
+      dsimp only [K, R, H, skew, g, A, q]
+      fun_cases indicator <;> simp_all [-mulVec_smul, ← mul_div, mul_assoc]
+      congr! 5 with u
+      simp [-mulVec_smul, χ, apply_ite conj, mul_left_comm I, -map_mul, ← Finset.sum_mul,
+        by simpa using congr(diag $(u.2) 𝔰.k₀)]
+      norm_cast
+      grind
 
 instance : IsProbabilityMeasure (volume.map (@embedH 𝔰)) :=
   (isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance

@@ -142,8 +142,18 @@ lemma exists_uniform_trace_sum_eq_jump {p} [ThePrime p] Γ [Group Γ] [𝒥 : Ov
   let F y := P.2 * (u y).map γ; suffices ∑ s, thetaBdR _ • F _ = D k₁ * F x by
     simpa [F, Finset.mul_sum, mul_assoc, P.1.trace_mul_comm, D, o, hJ w, Multiset.count_map,
       ← isUnit_iff, NeZero.ne, AddMonoidHom.map_trace] using! congr((P * $this).trace)
+  have eb' (i j : r.Index) :
+      (b i) (Pi.single j 1) = (↑P⁻¹ : Matrix r.Index r.Index ℂ_[p]) i j := by
+    simpa only [Pi.basisFun_apply] using eb i j
   ext i c; simp [D, Matrix.sum_apply, -ite_mul, -mulVec_single, show ∀ y, F y i c = b i (u y *ᵥ
-    Pi.single c 1) by simp [pi_eq_sum_univ' (col _ c), F, ← eb, ↓mul_apply, mul_comm]]
+    Pi.single c 1) by
+      intro y
+      simp [pi_eq_sum_univ' (col _ c), F, -Matrix.mul_apply]
+      rw [Matrix.mul_apply]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [← Matrix.coe_units_inv P, ← eb' i j]
+      exact mul_comm _ _]
   refine (LinearMap.eqOn_span (f := dotProductBilin ℤ _ _ ∘ₗ .pi (.flip .id ∘ ε)) (g := .mulLeft
     .. ∘ₗ .flip .id x) (Set.forall_mem_image.2 fun l e ↦ ?_) (hodgeTateMaps.mem_span_same_weight hβ
     (hodgeTateMaps.pull (φ :=

@@ -30,10 +30,13 @@ lemma amitsur_charpoly_mem_matrix (ρ : Λ →ₐ[R] Matrix σ σ L) (c : ∀ w 
   let φ := (blockFlattenAlgEquiv N).toAlgHom.comp ρ.mapMatrix; amitsur_charpoly_mem_of_span φ
     (top_unique fun P _ ↦ P.matrix_eq_sum_single ▸ sum_mem fun q _ ↦ subset_span fun k ↦ by
     erw [show φ _ = (φ 1).submatrix id (q, ·) * (φ P).submatrix (q, ·) id by
-      ext ⟨⟩; simp [φ, one_apply, Matrix.sum_apply, Matrix.single, ite_and, -map_sum]
-      aesop, ← coeff_X_pow_mul, charpoly_mul_comm', coeff_X_pow_mul', map_one, mul_submatrix_one 1]
+      ext ⟨i, j⟩ k
+      by_cases h : q = i <;> simp [φ, Matrix.sum_apply, Matrix.single, ite_and, -map_sum,
+        Matrix.one_apply, Prod.mk.injEq, h, eq_comm], ← coeff_X_pow_mul, charpoly_mul_comm',
+      coeff_X_pow_mul', map_one, mul_submatrix_one 1]
     split; apply c (P q q); simp) P k
 
+set_option maxHeartbeats 1000000 in
 /-- Ribet's construction for representations u_x of O[G] with characteristic polynomials over S.
 Let the O[G]-linear form V send the rows of M into 𝔞·V(w) plus the left ideal of r with all tr
 u(rg) ∈ 𝒥. Some f ∈ S equals det u_x(M)·tr u_x(h) where u_x(𝔞h) = 0, and f·det u(V(w)) ∈ 𝒥. -/
@@ -47,8 +50,10 @@ lemma exists_ribet_element_cramer [Nonempty σ] (u : Y → O[G] →ₐ[O] Matrix
   let ρ := lift S _ G (piRingEquiv.symm.toMonoidHom.comp (.pi ((lift ..).symm ∘
     (ofId O L).mapMatrix.comp ∘ u)))
   have c := amitsur_charpoly_mem_of_span ρ (eq_top_mono (span_mono (Set.range_subset_iff.2 fun g k ↦
-    ⟨⟨_, h₂ g k⟩, by ext x; simpa [ρ] using! ext_iff.1 (charpoly_map (ρ (.single g 1))
-    (Pi.evalRingHom _ x)) k⟩)) (basis ..).span_eq)
+    ⟨⟨_, h₂ g k⟩, by
+      ext x
+      simpa [ρ] using! congrArg (fun p ↦ p.coeff k)
+        (charpoly_map (ρ (.single g 1)) (Pi.evalRingHom _ x))⟩)) (basis ..).span_eq)
   let ι := mapRingHom G κ
   have he x r i j : ρ (ι r) i j x = algebraMap O L (u x r i j) := by
     rw [lift_unique' (u x)]
@@ -63,16 +68,31 @@ lemma exists_ribet_element_cramer [Nonempty σ] (u : Y → O[G] →ₐ[O] Matrix
   obtain ⟨⟨⟩, rfl⟩ := trace_eq_neg_charpoly_coeff (ρ _) ▸ neg_mem (c (a * ι h) _)
   use ⟨_, ‹_›⟩, by simp! +contextual [a, Matrix.trace, sum_mul, *, map_mul ρ, ← ι.map_mul, -map_mul,
     (algebraMap ..).map_mul, S.smul_def]
-  convert sum_mem fun p _ ↦ span_induction (p := fun r _ ↦ ∀ b, (ρ (b * ι r)).trace ∈ 𝒥)
-    (fun r g b ↦ ?_) ?_ ?_ ?_ (hm p) (η * ι h * (ι ∘ w ᵥ* W) p)
+  have hsum : (∑ p, (ρ ((η * ι h * (ι ∘ w ᵥ* W) p) * ι (V (M p) - m p * V w))).trace) ∈ 𝒥 := by
+    apply sum_mem
+    intro p _
+    refine span_induction (p := fun r _ ↦ ∀ b, (ρ (b * ι r)).trace ∈ 𝒥)
+      (fun r g b ↦ ?_) ?_ ?_ ?_ (hm p) (η * ι h * (ι ∘ w ᵥ* W) p)
+    · induction b using induction_on
+      · convert g ‹_›
+        simp [↓(u _ r).trace_mul_comm, ← he, ι, Matrix.trace]
+      · rw [add_mul, map_add, trace_add]
+        exact add_mem ‹_› ‹_›
+      · rw [smul_mul_assoc, map_smul, trace_smul]
+        exact smul_mem _ _ ‹_›
+    all_goals simp +contextual [mul_add, add_mul, smul_mem, ← mul_assoc, ι.map_mul, -map_mul, *]
+  convert hsum using 1
   simp [← trace_sum, ← mul_sum]; rw [trace_mul_comm, (_ : ∑ _, _ = ρ (a * ι (V w)))]
   ext; simp [(ρ η).trace_mul_comm, S.smul_def, *]; ring
-  simpa! [mulVec, vecMul, *, V.pi_apply_eq_sum_univ w, V.pi_apply_eq_sum_univ (M _),
-    one_apply, smul_sum, apply_ite, sum_mul, a, mul_sub, -Matrix.mul_apply]
-    using congr(ρ $((M.map ι).dotProduct_mulVec (_ ᵥ* W) _))
-  induction b using induction_on
-  convert g ‹_›; simp [↓(u _ r).trace_mul_comm, ← he, ι, Matrix.trace]
-  all_goals simp +contextual [mul_add, add_mul, smul_mem, ← mul_assoc, ι.map_mul, -map_mul, *]
+  have hsingle (i : N) : (Pi.single i 1 : N → O[G]) = fun j ↦ if i = j then 1 else 0 := by
+    ext j
+    simp [Pi.single_apply, eq_comm]
+  have hdot := (M.map ι).dotProduct_mulVec ((ι ∘ w) ᵥ* W) (fun p ↦ ι (V (Pi.single p 1)))
+  rw [Matrix.vecMul_vecMul] at hdot
+  simpa [mulVec, vecMul, *, V.pi_apply_eq_sum_univ w, V.pi_apply_eq_sum_univ (M _),
+    Matrix.one_apply, hsingle, smul_sum, apply_ite, sum_mul, a, mul_sub,
+    -Matrix.mul_apply]
+    using congrArg ρ hdot
 
 /-- The finitely supported function [γa] − y[a] + pΣ_g θ(g)[g] on G; paired with u − 1 it gives
 (u(γa) − 1) − y(u(a) − 1) + pΣθ(g)(u(g) − 1). -/

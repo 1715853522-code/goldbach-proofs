@@ -28,9 +28,23 @@ lemma EtaleChart.point_mem_locus : a.point ∈ a.locus _ := ⟨_, X.map_id_apply
 /-- Let a be a chart of a functor X on algebras over a commutative ring k. A subfunctor V of X that
 is contained in the image of a and open in that image is open in X. -/
 lemma EtaleChart.isOpenSub_of_le_locus {V} (h : V ≤ a.locus) (o : IsOpenSub (V.preimage
-  a.locus.ι)) : IsOpenSub V := le_antisymm (a := fieldLocus V.1) (o.fieldLocus_le · (a :=
-  ⟨·, a.isOpenSub.fieldLocus_le _ (by tauto)⟩) ·) (V.rec (by tauto)) ▸ isOpenSub_fieldLocus fun
-  A x ↦ ⟨span {f | ∀ B ψ, IsUnit (ψ f) → X.map ψ x ∈ V B}, fun _ φ k ↦ let := k.toField
+  a.locus.ι)) : IsOpenSub V := by
+  have hEq : fieldLocus (fun K x ↦ x ∈ V K) = V := by
+    apply le_antisymm
+    · intro A x hx
+      have hxL : x ∈ a.locus A := a.isOpenSub.fieldLocus_le A (a := x) (by
+        intro K φ hK
+        exact h K (hx K φ hK))
+      let y : a.locus.toFunctor.obj A := ⟨x, hxL⟩
+      have hy : y ∈ (V.preimage a.locus.ι) A := o.fieldLocus_le A (a := y) (by
+        intro K φ hK
+        exact hx K φ hK)
+      exact hy
+    · intro A x hx K φ _
+      exact V.map φ hx
+  rw [← hEq]
+  apply isOpenSub_fieldLocus
+  exact fun A x ↦ ⟨span {f | ∀ B ψ, IsUnit (ψ f) → X.map ψ x ∈ V B}, fun _ φ k ↦ let := k.toField
   by simpa [span_le, not_subset] using
     ⟨fun e ↦ have ⟨f, H, E⟩ := a.isOpenSub.exists_basicOpen φ x k (h _ e)
     ((A.exists_toAway_comp_iff ..).2 H.isUnit).rec fun | χ, rfl => (o.exists_basicOpen χ ⟨_, E _ (A.toAway f) (algebraMap_isUnit _)⟩

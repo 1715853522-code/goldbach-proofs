@@ -9,6 +9,7 @@ Transport of the coefficient, its measure and product formula through a frame to
 noncomputable section
 
 open Matrix Finset Norms.Frobenius Complex intervalIntegral ComplexConjugate MatrixOrder WithLp
+  MeasureTheory
 variable {n} [Fintype n] {ε h} {l : @HCParam n ε} {P X Y : Matrix n n ℂ} {ρ σ : ℝ}
 
 /-- The complex diagonal matrix diag(w) of an integer vector w. -/
@@ -19,7 +20,7 @@ lemma frobenius_norm_sq_eq_sum : ‖X‖ ^ 2 = ∑ i, ∑ j, ‖X i j‖ ^ 2 := 
 
 lemma norm_trace_mul_le (a : ‖X‖ ≤ ρ := by rfl) (b : ‖Y‖ ≤ σ := by rfl) : ‖(X * Y).trace‖ ≤ ρ * σ :=
   ((innerSL ℂ (toLp 2 (toLp 2 <| Xᴴ ·))).le_of_opNorm_le_of_le (x := toLp ..)
-  (by simpa using norm_star X ▸ a) b).trans' (by simp [↓X.trace_mul_comm, inner, trace, mul_apply])
+  (by simpa using norm_star X ▸ a) b).trans' (by simp [↓X.trace_mul_comm, inner, trace, Matrix.mul_apply])
 
 lemma trace_star_mul_self_eq_norm_sq : (Xᴴ * X).trace = ↑(‖X‖ ^ 2) :=
   sum_comm.trans (by simp [frobenius_norm_sq_eq_sum, conj_mul'])
@@ -51,16 +52,49 @@ lemma trace_mul_logOneAdd (h : ‖X‖ ≤ 2⁻¹) D : let f s := trace (D * ((1
 `logOneAdd`; an integrated form of Jacobi's formula. -/
 lemma det_one_add_eq_exp_trace_logOneAdd (h : ‖X‖ ≤ 2⁻¹) :
   (1 + X).det = cexp (logOneAdd X).trace := by
-  obtain ⟨⟨i, e⟩, u⟩ := trace_mul_logOneAdd h 1,
-    (inv_one_add_bounds <| norm_smul_le_of_le_one · h ·)
-  refine have := integral_eq_sub_of_hasDerivAt ?_ (i.sub i) (f := fun t ↦
-      (1 + t • X).det / exp (∫ s in 0..t, ((1 + s • X)⁻¹ * X).trace)); by simp_all; grind
-  simp_intro s hs
-  convert! ((hasDerivAt_det (nonsing_inv_mul ..) ((((hasDerivAt_id s).smul_const X).const_add
-    1).const_mul _)).const_mul (1 + s • X).det).div (integral_hasDerivAt_right (i.mono_set
-    ?_) ⟨⊤, ?_⟩ ?_).cexp _
-  any_goals simp [field, Set.Icc_subset_Icc, *]
-  all_goals simp [Matrix.inv_def]; fun_prop (disch := simp [*])
+  let M (t : ℝ) : Matrix n n ℂ := 1 + t • X
+  let f (t : ℝ) : ℂ := ((M t)⁻¹ * X).trace
+  let F (t : ℝ) : ℂ := ∫ u in 0..t, f u
+  obtain ⟨hi, htrace⟩ := trace_mul_logOneAdd h (1 : Matrix n n ℂ)
+  have hi' : IntervalIntegrable f volume 0 1 := by simpa only [M, f, one_mul] using hi
+  have htrace' : F 1 = (logOneAdd X).trace := by simpa only [F, M, f, one_mul] using htrace
+  have hderiv (t : ℝ) (ht : t ∈ Set.uIcc (0 : ℝ) 1) :
+      HasDerivAt (fun t ↦ (M t).det / cexp (F t)) 0 t := by
+    have htt : t ∈ Set.Icc (0 : ℝ) 1 := by simpa only [Set.uIcc_of_le zero_le_one] using ht
+    have hu := (inv_one_add_bounds (norm_smul_le_of_le_one t h ⟨htt.1, htt.2⟩)).1
+    have hdet : (M t).det ≠ 0 := hu.1
+    have hinv : (M t)⁻¹ * M t = 1 := hu.2.2
+    have hM : HasDerivAt M X t := by
+      simpa only [M, one_smul] using! (((hasDerivAt_id' t).smul_const X).const_add (1 : Matrix n n ℂ))
+    have hlocal : HasDerivAt (fun u ↦ ((M t)⁻¹ * M u).det) (f t) t :=
+      hasDerivAt_det hinv (hM.const_mul (M t)⁻¹)
+    have hD : HasDerivAt (fun u ↦ (M u).det) ((M t).det * f t) t :=
+      (hlocal.const_mul (M t).det).congr_of_eventuallyEq (Filter.Eventually.of_forall fun u ↦ by
+        change (M u).det = (M t).det * ((M t)⁻¹ * M u).det
+        rw [← Matrix.det_mul, ← mul_assoc, hu.2.1, one_mul])
+    have hMc : Continuous M := by dsimp [M]; fun_prop
+    have hfc (u : ℝ) (hu : (M u).det ≠ 0) : ContinuousAt f u := by
+      have hd : ContinuousAt (fun v ↦ (M v).det⁻¹) u := hMc.matrix_det.continuousAt.inv₀ hu
+      have hm : ContinuousAt (fun v ↦ (M v).det⁻¹ • (M v).adjugate * X) u :=
+        (hd.smul (by fun_prop)).mul_const X
+      have hmul : ContinuousAt (fun v ↦ (M v)⁻¹ * X) u := by
+        simpa only [Matrix.inv_def, Ring.inverse_eq_inv] using hm
+      exact (traceLinearMap n ℂ ℂ).toContinuousLinearMap.continuous.continuousAt.comp hmul
+    have hfm : StronglyMeasurableAtFilter f (nhds t) volume :=
+      ContinuousAt.stronglyMeasurableAtFilter (s := {u | (M u).det ≠ 0})
+        (isOpen_ne_fun hMc.matrix_det continuous_const) hfc t hdet
+    have hF : HasDerivAt F (f t) t :=
+      integral_hasDerivAt_right (hi'.mono_set (Set.uIcc_subset_uIcc_left ht)) hfm (hfc t hdet)
+    have hE := hF.cexp
+    refine (hD.div hE (exp_ne_zero _)).congr_deriv ?_
+    ring
+  have hconst := integral_eq_sub_of_hasDerivAt hderiv
+    (by simp : IntervalIntegrable (fun _ : ℝ ↦ (0 : ℂ)) volume 0 1)
+  have hratio : (1 + X).det / cexp (logOneAdd X).trace = 1 := by
+    apply sub_eq_zero.mp
+    simpa only [intervalIntegral.integral_zero, htrace', M, F, integral_same, exp_zero, zero_smul,
+      add_zero, one_smul, Matrix.det_one, div_one] using hconst.symm
+  exact (div_eq_iff (exp_ne_zero _)).1 hratio |>.trans (one_mul _)
 
 lemma norm_logOneAdd_le (h : ‖X‖ ≤ 2⁻¹) : ‖logOneAdd X‖ ≤ 2 * ‖X‖ :=
   (norm_integral_le_of_norm_le_const fun _ _ ↦ by grw [norm_le_insert', ← sub_one_mul, norm_mul_le,
@@ -120,7 +154,14 @@ variable {ε : _} {A J} {l : @HCParam n ε} [p : SignFrame J ε] [IsHermInvoluti
 
 /-- The isomorphism of topological groups U(J) → U(diag ε), g ↦ p⁻¹gp, for an invertible p with
 p*Jp = diag(ε). -/
-def frameEquiv : U J ≃ₜ* USign ε := .mk (U.conj _ p.2).symm
+def frameEquiv : U J ≃ₜ* USign ε where
+  toMulEquiv := (U.conj p.p p.2).symm
+  continuous_toFun := Continuous.subtype_mk (by
+    change Continuous (fun g : U J ↦ p.p⁻¹ * g.1 * p.p)
+    fun_prop) _
+  continuous_invFun := Continuous.subtype_mk (by
+    change Continuous (fun g : USign ε ↦ p.p * g.1 * p.p⁻¹)
+    fun_prop) _
 
 /-- The function g ↦ ψ_λ(p⁻¹gp) on U(J), for l = 2λ and a frame p with p*Jp = diag(ε). -/
 def HCParam.psiInFrame (l : HCParam ε) (g : U J) := l.dsCoeff (frameEquiv g)

@@ -27,10 +27,26 @@ lemma MixedModel.exists_section {ι ι'} [Fintype ι] [Fintype ι'] {ε : ι →
   have iG y : Integrable (G y) := hc.smul_right.integrable
   have mF : StronglyMeasurable (Function.uncurry (FourierTransform.fourier <| G ·)) :=
     .integral_prod_right (stronglyMeasurable (by simp; fun_prop))
-  obtain ⟨q, eq, hq, hr⟩ : ∃ q, (∀ p : (_ × _) × _, cexp (q p) =
+  let phaseFn (p : ((ι → ℂ) × (ι' → ℂ)) × EuclideanSpace ℂ p) : ℂ :=
+    let v := A p.2 p.1.1
+    let z := p.1.2
+    (star z ⬝ᵥ signMatrix ε' *ᵥ v - star v ⬝ᵥ signMatrix ε' *ᵥ z) / 2
+      - (star (z - v) ⬝ᵥ (z - v)) / 2
+  have phase : ∃ q, (∀ p : (_ × _) × _, cexp (q p) =
     (realHeisOp (A p.2 p.1.1) vacVector : fockSpace ε') p.1.2) ∧ ContDiff ℝ ∞ q ∧ ∀ r t x,
-    q (r • t, x) = q (t, x) * .ofReal r ^ 2 := ⟨_, fun _ ↦ .trans (exp_add ..)
-    (heisOp_apply ..).symm, by simp [entrywise]; fun_prop, by simp [star_trivial, field]⟩
+    q (r • t, x) = q (t, x) * .ofReal r ^ 2 := by
+    refine ⟨phaseFn, ?_, ?_, ?_⟩
+    · intro x
+      rw [heisOp_apply, vacElem_apply]
+      change _ = _ * realVac _
+      simp [phaseFn, realHeis, realVac, sub_eq_add_neg, Complex.exp_add]
+      congr 1 <;> ring
+    · dsimp [phaseFn]
+      simp only [entrywise, Pi.star_apply, Complex.star_def]
+      fun_prop
+    · intro r t x
+      simp [phaseFn, star_trivial, field]
+  obtain ⟨q, eq, hq, hr⟩ := phase
   refine ⟨_, .imp_right (fun hI x ↦ ?_) (isRapidDatum_integral (ν := (realMeasure _).prod volume)
     (comp_aestronglyMeasurable₂ (g := (realHeisOp <| k ·.2)) (by fun_prop) aestronglyMeasurable_id
     mF.aestronglyMeasurable) fun N ↦ ?_).symm⟩

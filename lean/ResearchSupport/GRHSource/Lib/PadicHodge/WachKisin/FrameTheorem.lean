@@ -62,7 +62,7 @@ lemma frame_theorem : ((∀ (f : _ →ₗ[k.S] k.S) {ι : Type} [Fintype ι] (v 
   set a := L.jumpBound
   let e := finBasis ℤ_[p] L.Carrier
   obtain ⟨M, U, v, hM, hv, hU, eU⟩ := isChartOf.exists_isPeriodMatrix a a (ρ := .comp (overZp _) _)
-    (L.inClass.1.mono le_sup_right :) e (Nat.sInf_mem exists_jump_bound)
+    (L.inClass.1.mono le_sup_right :) e (Nat.sInf_mem (s := {a : ℕ | ∀ u, jump ((overZp L.ρ).comp k.Γ'.subtype) (ofId ..) u ≠ 0 → -a ≤ u ∧ u ≤ a}) exists_jump_bound)
   obtain ⟨Q, Q', Z, Y, B, hQ, hZ, eZ, X, hB, hG⟩ := hU.exists_frame
   let s := Fintype.linearCombination Ainf (M := L.Ambient) (DiagTensor.mk 1 ∘ e)
   have hs : ainfLattice = s.range := by simp [ainfLattice_eq_span_basis, s, e]
@@ -147,14 +147,38 @@ lemma frame_theorem : ((∀ (f : _ →ₗ[k.S] k.S) {ι : Type} [Fintype ι] (v 
       ν] using (hν 1 (FrobGroup.φ • c ·)).symm⟩⟩
   obtain ⟨V, D, hD, eV, R⟩ := radius_lemma (fixes _) (by simpa using
     (exists_smul_z 1).choose_spec) hZ X (hG _ (fixes _)).choose_spec b a
-  refine (map_nsmul (Fintype.linearCombination ..) ..).subst (mapsTo_span (fun y ↦ Exists.rec
-    fun r h ↦ ⟨⟨y, rfl⟩, fun μ hμ g ↦ ?_⟩) (R A δ d c))
+  have hspan := R A δ d c
+  refine (map_nsmul (Fintype.linearCombination ..) ..).subst
+    (mapsTo_span (fun y hy ↦ ?_) hspan)
+  change ∃ r : _ → ℕ, ∀ i, ainfToBPlus k.E ^ A ∣
+    (V.1.map (algebraMap _ BPlus) *ᵥ fun i ↦ ainfToBPlus (y i)) i - r i at hy
+  obtain ⟨r, h⟩ := hy
+  refine ⟨⟨y, rfl⟩, fun μ hμ g ↦ ?_⟩
   choose w f using h
-  simpa [by simpa [-mulVec, -mulVec_add, ν, eV, ← mulVec_mulVec, eq_add_of_sub_eq' (funext f : _ =
-    (_ : BPlus) • w), algebraMap.smul, ← smul_sum] using G' μ l (y ·), ↓mulVec_add, mul_add, frobE,
+  have split : (V.1.map (algebraMap _ BPlus) *ᵥ fun i ↦ ainfToBPlus (y i)) =
+      (ainfToBPlus k.E ^ A : BPlus) • w + fun i ↦ (r i : BPlus) :=
+    funext fun i ↦ by
+      simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using (eq_add_of_sub_eq' (f i)).trans (add_comm _ _)
+  have Gμ := G' μ l (y ·)
+  simp only [eV, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec] at Gμ
+  rw [show (⇑ainfToBPlus ∘ fun i ↦ (y i : Ainf)) = (fun i ↦ ainfToBPlus (y i)) from rfl, split] at Gμ
+  have coeff : (algebraMap Ainf BdR ((k.frobE l).1 ^ a)) ≠ 0 :=
+    fun h ↦ (pow_ne_zero a (k.frobE_ne_zero (a := l))) ((algebraMap_injective Ainf BdR) (by simpa only [map_zero] using h))
+  have factor (w : Fin (finrank ℤ_[p] L.Carrier) → BPlus) :
+      (Algebra.cast ∘ (((k.frobE l).1 ^ a) • w) : _ → BdR) =
+        (k.frobE l).1 ^ a • (Algebra.cast ∘ w : _ → BdR) := by
+    funext i
+    simp [Function.comp_apply, algebraMap.smul]
+  rw [factor, dotProduct_smul] at Gμ
+  have normalized := mul_left_cancel₀ coeff (by simpa only [Algebra.smul_def] using Gμ)
+  simp only [Fintype.linearCombination_apply, ν, Function.comp_apply, smul_iterate_apply] at normalized ⊢
+  change toGp g.1 • μ (∑ i, (y i : Ainf) • FrobGroup.φ ^ l • n i) -
+    μ (∑ i, (y i : Ainf) • FrobGroup.φ ^ l • n i) ∈ hodgeFil A
+  rw [normalized]
+  simpa [↓mulVec_add, mul_add, frobE, Finset.mul_sum, mul_left_comm,
     smul_sum, ← by simpa using (I l).1 hμ g, by simpa [← ext_iff] using hD _ (fixes g).1] using
-    (fun F ↦ sub_mem (smul_mem_hodgeFil (toGp g) F) F) (sum_mem
-    fun ν _ ↦ mul_mem_hodgeFil (K l hμ).1 (mul_mem_hodgeFil (frobE_zpow_mem_hodgeFil 0 A)
+    (fun F ↦ sub_mem (smul_mem_hodgeFil (toGp g) F) F) (sum_mem (t := Finset.univ)
+    fun ν _ ↦ mul_mem_hodgeFil (K l (ν := ν) hμ).1 (mul_mem_hodgeFil (frobE_zpow_mem_hodgeFil 0 A)
     (@algebraMap_mem_hodgeFil_zero _ _ ↑(D ν ⬝ᵥ w))))
   choose s f S using (isChartOf.exists_mem_bicommutant_of_fixed (b := ∑ i,
     l (e i) * M i ·) fun g ↦ by simpa [E, ψ, ← map_mul, ← map_sum] using ((I 0).1 hμ g _).symm)

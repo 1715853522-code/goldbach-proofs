@@ -69,6 +69,36 @@ lemma integral_thetaIntegral_lineRadical {f} (h : IsTargetBounded _ V f) g : ∫
     (.of_bound (by fun_prop) _ (.of_forall fun _ ↦ (h ..).trans ((exists_mul_height_pow_le
     (k.image_auto (· * g)) _).choose_spec _ _ (o ..) ⟨_, e .., mul_assoc ..⟩)))
 
+/-- The sum of `constTermAt` over the rational points of the line `E ∙ X.k.col ()` is the sum over
+`Eˣ` of the line terms. -/
+lemma lineConstTermSum_eq (f : 𝒮 (W'.hom V')) (g : G E s') :
+    (fun h ↦ ∑' x : (E ∙ ·) ⁻¹' {E ∙ X.k.col ()}, constTermAt A (replicateCol _ x.1)
+      (pairWeil _ _ a b (g, h) f)) = fun h ↦ ∑' ξ : Eˣ, θ _
+      (lineTerm A X true (toAdele ↑ξ) (pairWeil _ _ a b (g, h) f)) :=
+  funext fun h ↦ (((ofInjective _ ((smul_left_injective _ (mt
+    (congrArg (_ * replicateCol _ ·)) (X.gram_lk.trans_ne (by simp)))).comp val_injective)).trans
+    (subtypeEquivRight fun _ ↦ span_singleton_eq_span_singleton.symm.trans comm)).tsum_eq
+    _).symm.trans (tsum_congr (constTermAt_smul_k A X ·.ne_zero))
+
+/-- The sum of `constTermAt` over the rational points of a line is invariant under the rational
+group. -/
+lemma lineConstTermSum_smul (f : 𝒮 (W'.hom V')) (g : G E s') (γ : U V'.J)
+    (y : Submodule E (r' → E)) (h : G E t') :
+    (∑' x : (E ∙ ·) ⁻¹' {γ • y}, constTermAt A (replicateCol _ x.1)
+      (pairWeil _ _ a b (g, V'.ratEmbed γ * h) f)) =
+    (∑' x : (E ∙ ·) ⁻¹' {y}, constTermAt A (replicateCol _ x.1) (pairWeil _ _ a b (g, h) f)) :=
+  (((toPerm γ).subtypeEquiv fun x ↦ .trans (smul_left_cancel_iff γ).symm (by erw [smul_span]; simp)).tsum_eq
+    _).symm.trans (tsum_congr fun x ↦ by simpa [constTermAt_eq_integral A a b,
+    rep_apply_apply] using! congr(integral _ fun _ ↦ $(thetaTerm_ratEmbed_mul ..)))
+
+/-- The sum of `constTermAt` over the rational points of a line is measurable. -/
+lemma lineConstTermSum_measurable (f : 𝒮 (W'.hom V')) (g : G E s') (y : Submodule E (r' → E)) :
+    Measurable fun h ↦ ∑' x : (E ∙ ·) ⁻¹' {y}, constTermAt A (replicateCol _ x.1)
+      (pairWeil _ _ a b (g, h) f) :=
+  .tsum fun _ ↦ by simpa [constTermAt_eq_integral A a b, -sourceTerm_radicalElt] using
+    (Continuous.stronglyMeasurable (by fun_prop)).integral_prod_left.measurable
+
+
 /-- Unfolding: for some real c ≠ 0, if the term x = 0 vanishes, ∫_{[U(V′)]} Σ_x `constTermAt`
 x (ω(g,h)f) dh is c times the integral of |t|^(rk V+1) Σ_{ξ∈E^×} θ(`lineTerm`) over
 ideles mod E^×, [U(V)] and the maximal compact subgroup, when this integrand is integrable.
@@ -85,7 +115,8 @@ lemma exists_unfold_constant_term : ∃ c ≠ (0 : ℝ), ∀ a b f g, let F h :=
     V'.ratEmbed := by simpa [Units.smul_def, -Prod.forall, ← ext_iff, smul_span, funext_iff,
     ← ratEmbed_mulVec_vecAtPoint, -Subtype.exists, comm.trans span_singleton_eq_span_singleton,
     Unique.forall_iff, mul_comm (toAdele _), ← comm.trans V'.vecAtPoint_injective.eq_iff,
-    Subgroup.smul_def] using! Set.ext_iff.1 Set.image_preimage_eq_range_inter.symm
+    Subgroup.smul_def] using! Set.ext_iff.1 (Set.image_preimage_eq_range_inter (f := V'.ratEmbed)
+    (t := {g : G E t' | ∃ ξ : Eˣ, X.ActsOnFrame g (scalar _ ↑ξ)})).symm
   let P b : selfAdjoint (Matrix Unit Unit (𝔸 E)) := ⟨_, .add_star_self (toAdele (2⁻¹ : E) • b)⟩
   let η (p : _ × selfAdjoint _) := X.radicalElt p.1 p.2.1
   have ρ c b : X.radicalElt c b ∈ Set.range η := ⟨(c, P b), G.ext_mat (by
@@ -134,25 +165,38 @@ lemma exists_unfold_constant_term : ∃ c ≠ (0 : ℝ), ∀ a b f g, let F h :=
       ← lintegral_orbitMeasure_lintegral (ν := @count V.Γ _)]; rfl; repeat fun_prop
   let k y h := ∑' x : (E ∙ ·) ⁻¹' {y}, constTermAt A (replicateCol _ x.1) (pairWeil _ _ a b (g,
     h) f)
-  have ek : k (E ∙ X.k.col ()) = _ := funext fun h ↦ (((ofInjective _ ((smul_left_injective _ (mt
-    (congrArg (_ * replicateCol _ ·)) (X.gram_lk.trans_ne (by simp)))).comp val_injective)).trans
-    (subtypeEquivRight fun _ ↦ span_singleton_eq_span_singleton.symm.trans comm)).tsum_eq
-    _).symm.trans (tsum_congr (constTermAt_smul_k A X ·.ne_zero))
-  have hk γ y h : k (γ • y) (V'.ratEmbed γ * h) = k y h := (((toPerm γ).subtypeEquiv fun x ↦ .trans
-    (smul_left_cancel_iff γ).symm (by erw [smul_span]; simp)).tsum_eq _).symm.trans (tsum_congr fun
-    x ↦ by simpa [constTermAt_eq_integral A a b,
-    rep_apply_apply] using! congr(integral _ fun _ ↦ $(thetaTerm_ratEmbed_mul ..)))
-  have km y : Measurable (k y) :=
-    .tsum fun _ ↦ by simpa [constTermAt_eq_integral A a b, -sourceTerm_radicalElt] using
-    (Continuous.stronglyMeasurable (by fun_prop)).integral_prod_left.measurable
-  refine (integral_tsum_orbit V'.ratEmbed_injective (by rfl) km hk rfl fun _ ↦ .rfl).elim
-    fun f O ↦ (H _ (km _) (fun n e h ↦ ?_) f (ek ▸ i)).elim fun p q ↦ .trans (congrArg _ (funext fun
-    h ↦ ((hasSum_subtype_iff_of_support_subset fun y hy ↦ ?_).2 ((hasSum_constTermAt A a
-    b).summable.hasSum.tsum_fiberwise _)).tsum_eq.symm)) (ek ▸ q ▸ (O (.inr p)).2.1)
-  obtain ⟨⟨⟨⟩, rfl⟩, p, q, r⟩ := e, A.sourceTerm_levi V' (a / upsilonU1) b 1 1 n,
-    (X.homTarget_zeroTerm_pairWeil W · (b / upsilonU1) n 1 1 · · 1),
-    map_mul (pairWeil W' V' a b) (1, n) (g, h)
-  clear * - p q r ek; simp_all [lineTerm, radicalElt_mul_iAdelic, η]
-  obtain ⟨⟨x, rfl⟩, hx⟩ := not_forall.1 (hy <| tsum_congr · |>.trans tsum_zero)
-  exact (V'.witt (.of_ne_zero (x := x) (hx <| · ▸ o _)) ⟨_, X.gram_lk⟩ (X.gram_kk ▸ by_contra
-    (hx <| ite_eq_right ·))).imp fun _ e ↦ (map_span ..).trans (by simp [← e]; rfl)
+  have ek : k (E ∙ X.k.col ()) = fun h ↦ ∑' ξ : Eˣ, θ _ (lineTerm A X true (toAdele ↑ξ)
+    (pairWeil _ _ a b (g, h) f)) := lineConstTermSum_eq A X a b f g
+  have hk γ y h : k (γ • y) (V'.ratEmbed γ * h) = k y h := lineConstTermSum_smul A a b f g γ y h
+  have km y : Measurable (k y) := lineConstTermSum_measurable A a b f g y
+  refine (integral_tsum_orbit (Γ := V'.Γ) (μ := volume)
+    (D := {y | E ∙ X.k.col () ∈ orbit (U V'.J) y}) (y := E ∙ X.k.col ())
+    V'.ratEmbed_injective (by rfl) km hk rfl fun _ ↦ .rfl).elim fun f' O ↦
+    (H _ (km _) (fun n e h ↦ ?_) f' ?_).elim fun p q ↦ ?_
+  · obtain ⟨⟨⟨⟩, rfl⟩, p, q, r⟩ := e, A.sourceTerm_levi V' (a / upsilonU1) b 1 1 n,
+      (X.homTarget_zeroTerm_pairWeil W · (b / upsilonU1) n 1 1 · · 1),
+      map_mul (pairWeil W' V' a b) (1, n) (g, h)
+    clear * - p q r ek; simp_all [lineTerm, radicalElt_mul_iAdelic, η]
+  · rw [ek]; exact i
+  · have hsupp : ∀ h, support (fun c ↦ ∑' x : ↥((E ∙ ·) ⁻¹' {c}), constTermAt A
+        (replicateCol _ x.1) (pairWeil W' V' a b (g, h) f)) ⊆
+        {y | E ∙ X.k.col () ∈ orbit (U V'.J) y} := by
+      intro h y hy
+      obtain ⟨⟨x, rfl⟩, hx⟩ := not_forall.1 (fun hall : ∀ z : ↥((E ∙ ·) ⁻¹' {y}),
+          constTermAt A (replicateCol _ z.1) (pairWeil W' V' a b (g, h) f) = 0 ↦
+        hy <| (tsum_congr hall).trans tsum_zero)
+      exact (V'.witt (.of_ne_zero (x := x) (hx <| · ▸ o _)) ⟨_, X.gram_lk⟩ (X.gram_kk ▸ by_contra
+        (hx <| ite_eq_right ·))).imp fun _ e ↦ (map_span ..).trans (by simp [← e]; rfl)
+    have hpt : ∀ h, (∑' x : r' → E, constTermAt A (replicateCol _ x)
+        (pairWeil W' V' a b (g, h) f)) = ∑' z : ↥{y | E ∙ X.k.col () ∈ orbit (U V'.J) y},
+        k z.1 h := fun h ↦ ((hasSum_subtype_iff_of_support_subset
+        (s := {y | E ∙ X.k.col () ∈ orbit (U V'.J) y})
+        (f := fun c ↦ ∑' x : ↥((E ∙ ·) ⁻¹' {c}), constTermAt A (replicateCol _ x.1)
+          (pairWeil W' V' a b (g, h) f)) (hsupp h)).2
+        ((hasSum_constTermAt A a b).summable.hasSum.tsum_fiberwise (fun x ↦ E ∙ x))).tsum_eq.symm
+    have hmid : (∫ h, ∑' x : r' → E, constTermAt A (replicateCol _ x)
+        (pairWeil W' V' a b (g, h) f) ∂V'.quotMeasure) = ∫ h, ∑' z : ↥{y | E ∙ X.k.col () ∈
+        orbit (U V'.J) y}, k z.1 h ∂V'.quotMeasure :=
+      congrArg (fun F : G E t' → ℂ ↦ ∫ h, F h ∂V'.quotMeasure) (funext hpt)
+    refine hmid.trans ((O (.inr p)).2.1.trans ?_)
+    rw [ek] at q ⊢; exact q

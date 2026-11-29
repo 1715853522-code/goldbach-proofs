@@ -11,7 +11,7 @@ orders. -/
 
 noncomputable section
 
-attribute [-simp] mul_apply one_apply
+attribute [-simp] Matrix.mul_apply Matrix.one_apply
 
 namespace BaseLevel
 

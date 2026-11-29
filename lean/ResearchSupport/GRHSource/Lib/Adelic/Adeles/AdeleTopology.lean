@@ -35,10 +35,13 @@ lemma algebraMap_ResField_surjective : (⇑(algebraMap (𝓞 E) (ResField w))).S
     (exists_int_approx w · 0 |>.imp fun _ ↦ residue_eq_iff_valuation_sub_lt_one.2)
 
 lemma card_ResField : .card (ResField w) = w.q := card_congr
-    (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1 ▸ by rcongr; simp
+    (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1 ▸ by
+      rw [show RingHom.ker (algebraMap (𝓞 E) (ResField w)) = w.1 from
+        Ideal.ext (fun x ↦ RingHom.mem_ker.trans algebraMap_ResField_eq_zero)]
+      exact (Ideal.absNorm_eq_natCard _).symm
 
 instance instFiniteResField : Finite (ResField w) :=
-  finite_of_card_ne_zero (by simp [card_ResField])
+  finite_of_card_ne_zero (by rw [card_ResField]; exact w.q_bounds.2.1)
 
 instance : ProperSpace (LocField w) :=
     properSpace_iff_completeSpace_and_isDiscreteValuationRing_integer_and_finite_residueField.2
@@ -63,11 +66,20 @@ instance : Fact (∀ w : FinPlace E, IsOpen (LocInt w).carrier) := ⟨(isOpen_in
 
 deriving instance T0Space, LocallyCompactSpace for 𝔸f E
 
-lemma isCompact_Ô :
-    IsCompact (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr ((range_structureMap ..).subst
-    (isCompact_range (X := ∀ w, LocInt w) isEmbedding_structureMap.continuous))
+private lemma coe_integralAdeles :
+    (Ô E : Set (𝔸f E)) = {f | ∀ w : FinPlace E, f w ∈ LocInt w} :=
+  Set.ext fun _ ↦ mem_Ô
 
-lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr (isOpen_forall_mem out)
+lemma isCompact_Ô : IsCompact (Ô E : Set (𝔸f E)) := by
+  rw [coe_integralAdeles]
+  have h := range_structureMap (𝓕 := Filter.cofinite) (fun w : FinPlace E ↦ LocField w)
+    (fun w ↦ (LocInt w : Set (LocField w)))
+  exact h.subst (isCompact_range (X := ∀ w : FinPlace E, LocInt w)
+    isEmbedding_structureMap.continuous)
+
+lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := by
+  rw [coe_integralAdeles]
+  exact isOpen_forall_mem out
 
 @[fun_prop] lemma continuous_evalAt : Continuous (evalAt w) := continuous_eval w
 

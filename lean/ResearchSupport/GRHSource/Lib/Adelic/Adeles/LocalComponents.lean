@@ -35,7 +35,7 @@ variable [NumberField.IsCMField E] (hw : _ ≠ w) (g : GL n (LocField w)) (S :
   Set (FinPlace E)) {g k : Gf E n}
 
 /-- The set S ∪ S̄ of the finite places in S and their complex conjugates. -/
-abbrev Set.conjClosure := S ∪ star ⁻¹' S
+noncomputable abbrev Set.conjClosure := S ∪ star ⁻¹' S
 
 lemma Set.Finite.cj (h : S.Finite) : S.conjClosure.Finite := h.union h.star
 
@@ -89,7 +89,11 @@ lemma Gf.mem_Kf_iff_of_supportedOn : g ∈ supportedOn n S →
   (g ∈ Kf .. ↔ ∀ w ∈ S, g.atPlace w ∈ Kw ..) := by grind [atPlace_star_mem_iff]
 
 @[simp] lemma star_idem_conjClosure : star (idem S.conjClosure) =
-  idem S.conjClosure := by simp [star_idem, S.union_comm]
+  idem S.conjClosure := by
+  rw [star_idem]
+  congr 1
+  ext v
+  simp [Set.conjClosure, or_comm]
 
 variable (n S) in
 /-- The endomorphism of G_f that keeps the components of g at the places of S ∪ S̄ and replaces
@@ -116,7 +120,18 @@ lemma Gf.mem_of_Kf_le_of_supportedOn_le {H} (hK : Kf E n ≤ H) (hw : ∀ w, sup
   have ⟨S, f, h⟩ := hasBasis_cofinite.eventually_iff.1 g.eventually_atPlace_mem_Kw
   induction S, f using Set.Finite.induction_on generalizing g
   exact hK (by grind)
-  grind [g.exists_supportedOn_mul_trivialOn {‹_›}, atPlace_eq_one_or, mul_mem, -mem_supportedOn]
+  case insert w s hw' hs ih =>
+    obtain ⟨a, ha, b, hb, rfl, _⟩ := exists_supportedOn_mul_trivialOn {w} g
+    apply H.mul_mem (hw w ha) (ih b ?_)
+    intro v hv
+    by_cases hvw : v = w
+    · rw [mem_trivialOn.1 hb v (by simp [hvw])]
+      exact Subgroup.one_mem _
+    · rcases atPlace_eq_one_or ha hb v with hv' | hv'
+      · have hg := h (show v ∈ (insert w s)ᶜ from by simpa [hvw] using hv)
+        simpa [map_mul, hv'] using hg
+      · rw [hv']
+        exact Subgroup.one_mem _
 
 variable {S : Finset (FinPlace E)} (hS : ∀ w ∈ S, star w ∉ S) (hw :
   _ ≠ w) (g : GL n (LocField w)) {u : FinPlace E}

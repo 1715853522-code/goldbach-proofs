@@ -94,6 +94,11 @@ lemma hecke_transfer_of_equivariant (Λ : _ →ₗ[ℂ] W) π ρ (hΛ : ∀ g h,
   congr!
   simp [funext_iff, residueDatum, add_comm, prod_range_add, Nat.add_sub_assoc, rank_le_card_width]
   congr! 4 <;> simp [frobValue, atUnif, field, pow_add]
+  have hq : (0 : ℝ) < (w.q : ℝ) := by exact_mod_cast (FinPlace.q_bounds w).2.2.2
+  have hB : ((Real.sqrt (w.q : ℝ) : ℝ) : ℂ) ^ card m ≠ 0 := by
+    refine pow_ne_zero _ ?_
+    exact Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hq)
+  rw [mul_div_cancel_right₀ _ hB]
 
 /-- Let w be split, ranks n of S, n + k of T, a, b unramified and f the vacuum at w, B bilinear,
 ρ(h)B(f,v) = B(ω(g,h)f, π(g)v) for finite g, h, and v K_w-fixed. Then B(f,v) is K_w-fixed

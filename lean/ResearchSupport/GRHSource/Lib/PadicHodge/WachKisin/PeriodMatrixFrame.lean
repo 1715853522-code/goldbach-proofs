@@ -45,6 +45,7 @@ lemma _root_.exists_fixed_ker {R} [CommRing R] [IsDomain R] [ValuationRing R] {M
   generalize e : w ν = t at *; cases (funext ha : w = t • a)
   use a, ν, ?_, ?_, fun g h ↦ by_contra (@hm _ ⟨sub_ne_zero.2 ·, ?_⟩ ?_ ν ?_ ?_) <;> aesop
 
+set_option maxHeartbeats 1_000_000 in
 /-- For a period matrix U for (h, v) there are Q, L over A_inf, Z over S_B, Z' over B^+, B over
 S with QL = τ^h, UZ = E^hQ, Z'Z = E^h, φQ = vQB, and gZ ∈ Z·M_d(A_inf) for all g fixing Λ
 and θ(z).
@@ -61,7 +62,20 @@ lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q
     w * ainfToBPlus (m • c.E.1) = ainfToBPlus (c.E.1 * r)) : U * w ^ h • (F * m • Z) =
     c.E.1 ^ h • (r ^ h • ρ * m • Q).map ainfToBPlus := by
     erw [mul_smul_comm, ← mul_assoc, ← h₁, mul_assoc, ← map_mul (toRingHom _ _ m).mapMatrix]
-    ext; simp [@smul_def _ BPlus, mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *]
+    let f : BPlus →+* BPlus := toRingHom FrobGal BPlus m
+    change w ^ h • (ρ.map ainfToBPlus * (U * Z).map f) = _
+    have e' : U * Z = (ainfToBPlus c.E.1) ^ h • Q.map ainfToBPlus := by
+      rw [e]
+      ext i j
+      simp [Algebra.smul_def]
+    rw [e', Matrix.map_smul' _ _ _ (map_mul f), mul_smul_comm, smul_smul,
+      map_pow, ← mul_pow]
+    have hf (z : Ainf) : f (ainfToBPlus z) = ainfToBPlus (m • z) :=
+      smul_algebraMap_eq_algebraMap_smul m z
+    rw [hf, h₂]
+    ext
+    simp [@smul_def _ BPlus, Matrix.mul_apply, Finset.mul_sum,
+      mul_left_comm (ainfToBPlus _), hf, *]
   choose b o using (hN _ _ (fun i ↦ mul_mem (pow_mem (mul_mem (ainfToBPlus_mem_bicommutant _) hu) h)
     (sum_mem fun _ _ ↦ by apply_rules [mul_mem, frobEnd_mem_bicommutant])) congr(col $(act _
     (v⁻¹ • 1) F _ 1 (congr(_ * $eF).trans (by simp)) (by simpa using! congr(_ * $eu))) ·))
@@ -122,7 +136,14 @@ lemma IsPeriodMatrix.exists_frame {U h v} (hU : c.IsPeriodMatrix U h v) : ∃ (Q
   obtain ⟨Y, rfl⟩ : Q.map ainfToBPlus ∣ U := (hQ (by rw [hX, ← mul_smul_comm])).imp' (q ^ n • ·.map
     ainfToBPlus + (t * c.E) ^ h • L.map ainfToBPlus * U.map w) (by simp +contextual [mul_add,
     ← Matrix.map_mul, *, -map_pow])
-  use Q, L, Z, Y, bᵀ, hL, hZ, e, (isRegular_of_isLeftRegular_det (mul_right_injective₀
-    (mt (ainfToBPlus.map_det Q).trans (by simpa)))).1 (by simpa), by simp [o]; rfl, fun g H ↦
-    (hQ (A g H)).imp fun L hL ↦
-    isLeftRegular_iff_mulVec_injective.2 hU.mulVec_injective (by simpa [← hL, e] using! A g H)
+  have hdet : (Q.map ainfToBPlus).det ≠ 0 := mt (ainfToBPlus.map_det Q).trans (by simpa)
+  have hregular := isRegular_of_isLeftRegular_det (mul_right_injective₀ hdet)
+  refine ⟨Q, L, Z, Y, bᵀ, hL, hZ, e, hregular.1 ?_, ?_, ?_⟩
+  · simpa only [Matrix.mul_assoc, mul_smul_comm, mul_one] using e
+  · rw [o]
+    rw [one_pow, one_smul, smul_mul_assoc, smul_smul, mul_inv_cancel, one_smul, one_mul]
+    ext i j
+    rfl
+  · intro g H
+    exact (hQ (A g H)).imp fun L hL ↦
+      isLeftRegular_iff_mulVec_injective.2 hU.mulVec_injective (by simpa [← hL, e] using! A g H)

@@ -135,5 +135,6 @@ lemma tame_types_exponent (hj : Surjective Γ.overGp.toGp) {F K} (hL : InClass F
     hm hp (by grw [u, n, n']; lia), d.killsCokernel_of_isKilledBy ?_ ?_ m hm hp ?_,
     d.killsCokernel_of_isKilledBy ?_ ?_ m' hm hp ?_⟩) ?_ (fun _ ↦
     (?_ : IsInJumpWindow η (-ε) b W _ ∧ _)) ?_ ?_ c _) <;> (first | gcongr | simp_all [hY.2.2,
-    hL.2.2, KummerChart.differentExp, ↓padicValNat.eq_zero_of_not_dvd d.tame]) <;> clear * - hp n n'
+    hL.2.2, KummerChart.differentExp, show padicValNat p ((Icc 1 r).lcm fun x ↦ p ^ x - 1) = 0 by
+      rw [Nat.padicValNat_def, ← he]; exact multiplicity_eq_zero_of_not_dvd d.tame]) <;> clear * - hp n n'
     hU <;> grind [NoMultipleNear, → Int.le_abs_of_dvd, KummerChart.letterJumps]

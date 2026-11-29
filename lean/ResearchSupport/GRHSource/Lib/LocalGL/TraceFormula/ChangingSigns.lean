@@ -36,8 +36,8 @@ lemma finite_isSignedFrame_classes {E n} [Field E] [CMBase E] [Fintype n] {V} (h
     apply matrix_ext_𝔸 <;> push_cast [Matrix.map_mul] <;> tauto)) (y := mkAdelicGL ((Unitary.toUnits
     ⟨_, u ·⟩), ν.map ((finAdeleIncl ℚ E).domRestrict _).1 • 1)) (by simp [Set.matrix, ← map_inv,
              entry_norm_bound_of_unitary, u, ite_mem, pi_norm_le_iff_of_nonneg, Units.smul_def]))
-  obtain rfl := _root_.funext fun i ↦ by_contra (((Z.map _).isUnit.posDef_star_left_conjugate_iff.2
-    p).diag_pos.ne' <| by simpa [mul_apply] using congr(Φ v $(o ⟨i, ·⟩ ⟨i, ‹_›⟩)))
+  obtain rfl := _root_.funext fun i ↦ by_contra (((Z.map (Φ v)).isUnit.posDef_star_left_conjugate_iff.2
+    p).diag_pos.ne' <| by simpa [← map_conjTranspose_mul_mul, star_eq_conjTranspose] using congr(Φ v $(o ⟨i, ·⟩ ⟨i, ‹_›⟩)))
   set Y := (star Z * J)⁻¹
   exact (G _ _ ⟨_, (IsFrameFor.conj_iff (toFinGL Y⁻¹ * _) Y).2 (by simpa), rfl⟩).elim fun b e ↦ ⟨_,
     hY, _, ⟨_, ⟨_, hy, rfl⟩, .trans (by simp; tauto) e⟩, (DoubleCoset.eq ..).2 ⟨_, ⟨Y, rfl⟩, _,

@@ -6,7 +6,8 @@ This file: Holomorphic implies analytic in several variables; analyticity of par
 Cauchy estimate, holomorphy of parametric integrals, Mellin integrals on a strip. -/
 
 open MeasureTheory Metric ContinuousMap Module Real Finset AbstractMeasure Complex Set
-variable {E F K} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {p : E}
+universe u
+variable {E : Type u} {F K} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {p : E}
   [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSpace K] [CompactSpace K] {f : E → K → ℂ}
   {_ : MeasurableSpace K} [BorelSpace K] (μ : Measure K) [IsFiniteMeasure μ]
 
@@ -33,20 +34,57 @@ lemma isAnalyticFamily_of_differentiable (hf : ∀ᶠ x in nhds p, ∀ k, Contin
     DifferentiableAt ℂ (f · k) x) : IsAnalyticFamily f p := by
   induction' _ : finrank ℂ E with n i generalizing E K
   use .const _ ⟨f p, .of_at ?_⟩ <;> simp_all [finrank_zero_iff_forall_zero] <;> fun_prop
-  have e : E ≃L[ℂ] ℂ × ULift (Fin n → ℂ) := .ofFinrankEq (by simpa [add_comm])
+  have e : E ≃L[ℂ] ℂ × ULift.{u} (Fin n → ℂ) := .ofFinrankEq (by simpa [add_comm])
   choose r o s using (nhds_basis_closedBall.1 _).1 (e.symm_map_nhds_eq _ ▸ hf)
   let u (w : ℂ) : C(K × sphere (e p).1 r, ℂ) := .mk (·.2) - w • 1
-  have U {w} (_ : dist w (e p).1 < r) := (u w).isUnit_iff_forall_isUnit.2 (by
-    simp [u]; grind [dist_eq_norm])
-  refine (i (f := fun x q ↦ u (e p).1 q * .I * f (e.symm (q.2, x)) q.1 / (2 * π * .I)) (.mono
-    (ball_mem_nhds _ o) fun x h k ↦ (s (max_le k.2.2.le h.le) _).imp (by fun_prop) (by fun_prop))
-    (by simp)).elim fun H ⟨a, g⟩ ↦ ⟨_, ((contractSndCLM (strongIntegral ((volume.restrict (.Icc 0
-    (2 * π))).map (⟨_, circleMap_mem_sphere _ o.le ·⟩)) (evalCLM ℂ))).analyticAt _).comp (((((
-    analyticOnNhd_inverse _ (U (by simpa))).comp (by fun_prop)).comp analyticAt_fst).mul (a.comp
-    analyticAt_snd)).comp (e.analyticAt _)), .mono (e.continuousAt (prod_mem_nhds (ball_mem_nhds _
+  have U {w} (hw : dist w (e p).1 < r) : IsUnit (u w) :=
+    (u w).isUnit_iff_forall_isUnit.2 fun k ↦ by
+      have hne : (k.2 : ℂ) ≠ w := fun heq ↦ hw.ne (by
+        simpa only [Metric.mem_sphere, heq] using k.2.2)
+      simpa [u, isUnit_iff_ne_zero] using sub_ne_zero.mpr hne
+  let f' (x : ULift.{u} (Fin n → ℂ)) (q : K × sphere (e p).1 r) :=
+    u (e p).1 q * .I * f (e.symm (q.2, x)) q.1 / (2 * π * .I)
+  have hf' : ∀ᶠ x in nhds (e p).2, ∀ k, ContinuousAt f'.uncurry (x, k) ∧
+      DifferentiableAt ℂ (f' · k) x := by
+    refine Filter.Eventually.mono (p := fun x ↦ x ∈ ball (e p).2 r)
+      (ball_mem_nhds (e p).2 o) ?_
+    intro x hx k
+    have hz : ((k.2 : ℂ), x) ∈ closedBall (e p) r := by
+      change max (dist (k.2 : ℂ) (e p).1) (dist x (e p).2) ≤ r
+      exact max_le (Metric.mem_sphere.mp k.2.2).le (Metric.mem_ball.mp hx).le
+    have h := s hz k.1
+    let j : (ULift.{u} (Fin n → ℂ) × (K × sphere (e p).1 r)) → E × K :=
+      fun z ↦ (e.symm (z.2.2, z.1), z.2.1)
+    have hj : Continuous j := by
+      dsimp [j]
+      exact (e.symm.continuous.comp ((continuous_subtype_val.comp
+        (continuous_snd.comp continuous_snd)).prodMk continuous_fst)).prodMk
+          (continuous_fst.comp continuous_snd)
+    have hc : ContinuousAt (f.uncurry ∘ j) (x, k) :=
+      ContinuousAt.comp (f := j) (g := f.uncurry) (x := (x, k)) h.1 hj.continuousAt
+    have hd : DifferentiableAt ℂ (fun y ↦ f (e.symm (k.2, y)) k.1) x :=
+      DifferentiableAt.comp (f := fun y : ULift.{u} (Fin n → ℂ) ↦ e.symm (k.2, y))
+        (g := fun z : E ↦ f z k.1) x h.2 (by fun_prop)
+    have hu : ContinuousAt (fun z : ULift.{u} (Fin n → ℂ) × (K × sphere (e p).1 r) ↦
+        u (e p).1 z.2) (x, k) :=
+      ((u (e p).1).continuous.comp continuous_snd).continuousAt
+    have hn : (2 * (π : ℂ) * Complex.I) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero
+    refine ⟨((hu.mul continuousAt_const).mul hc).div continuousAt_const hn, ?_⟩
+    dsimp only [f']
+    simp_rw [div_eq_mul_inv]
+    exact (hd.const_mul (u (e p).1 k * Complex.I)).mul_const _
+  obtain ⟨H, a, g⟩ := i hf' (by simp)
+  have hu : AnalyticAt ℂ u (e p).1 := by fun_prop
+  have huinv : AnalyticAt ℂ (fun w ↦ Ring.inverse (u w)) (e p).1 :=
+    (analyticOnNhd_inverse _ (U (by simpa))).comp hu
+  have hprod := (huinv.comp analyticAt_fst).mul (a.comp analyticAt_snd)
+  refine ⟨_, ((contractSndCLM (strongIntegral ((volume.restrict (.Icc 0
+    (2 * π))).map (⟨_, circleMap_mem_sphere _ o.le ·⟩)) (evalCLM ℂ))).analyticAt _).comp
+    (hprod.comp (e.analyticAt _)), .mono (e.continuousAt (prod_mem_nhds (ball_mem_nhds _
     o) (g.and (ball_mem_nhds _ o)))) fun y ⟨w, g, x⟩ ↦ ?_⟩
   ext; erw [strongIntegral_eval, integral_map] <;> try fun_prop
-  simpa [circleIntegral_def_Icc, g, u, integral_div, mul_left_comm, field, mul_div,
+  simpa [circleIntegral_def_Icc, g, u, f', integral_div, mul_left_comm, field, mul_div,
     eq_inv_of_mul_eq_one_left congr($(Ring.inverse_mul_cancel _ (U w)) _)] using
     DifferentiableOn.circleIntegral_sub_inv_smul (fun z h ↦ (@s (z, _) (max_le h x.le)
     _).2.comp_differentiableWithinAt z (by fun_prop)) w
@@ -106,6 +144,7 @@ lemma eventually_differentiableAt_integral {f : E → X → F} {z g} [FiniteDime
   )
   (.of_forall fun x ↦ norm_sub_le_of_holomorphic_bdd (h · · x)) (by fun_prop) d).2⟩
 
+set_option maxHeartbeats 1000000 in
 /-- Let N > 0 be measurable, T·N^t integrable and the integral of |T|·N^s finite. Then ∫ T·N^z dμ
 converges absolutely and is continuous for real z in [s, t], and is real-analytic on (s, t). -/
 lemma mellin_analytic_on_strip {T : X → ℂ} {N} {s t : ℝ} (p : ∀ a, 0 < N a) (n : Measurable N) :
@@ -113,8 +152,11 @@ lemma mellin_analytic_on_strip {T : X → ℂ} {N} {s t : ℝ} (p : ∀ a, 0 < N
     (∀ z ∈ Set.Icc s t, Integrable (F z) μ) ∧ ContinuousOn (∫ a, F · a ∂μ) (Set.Icc s t) ∧
     AnalyticOnNhd ℝ (∫ a, F · a ∂μ) (Set.Ioo s t) := by
   push_cast [Real.rpow_def_of_pos, p]; intro h k
-  have m := by simpa [← Complex.exp_add, mul_assoc, mul_sub] using fun z ↦
-    k.1.fun_mul (n.log.complex_ofReal.mul_const (z - t)).cexp.aestronglyMeasurable
+  have m (z : ℂ) :
+      AEStronglyMeasurable (fun a ↦ T a * Complex.exp ((Real.log (N a) : ℂ) * z)) μ := by
+    have hm := k.1.fun_mul (n.log.complex_ofReal.mul_const (z - t)).cexp.aestronglyMeasurable
+    simpa only [← mul_assoc, mul_assoc, ← Complex.exp_add, ← mul_add,
+      add_sub_cancel] using hm
   have I := (k.prodMk ⟨m s, h⟩).norm
   exact (fun b ↦ have J z h := .of_forall (b z h · |>.2)
     ⟨(I.mono' (m _) <| J · ·), continuousOn_of_dominated (by tauto) J I (.of_forall (by fun_prop)),

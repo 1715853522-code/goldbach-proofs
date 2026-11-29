@@ -25,7 +25,7 @@ lemma IsTameGeneratorFor.exists_apply_eq_nsmul (h : IsPlaceOver A v) (hm : ↑m 
   (f : G → V) (l : IsLocallyConstant f) (a : ∀ g ∈ inertiaGroup G A, ∀ k ∈ inertiaGroup G A, f (g *
   k) = f g + f k) : ∃ c : ℕ, f τ = c • f γ := hγ.rec fun i ⟨π, y, u, hy, e⟩ ↦ (((h.decompGroup_spec
   G).1.tame_inertia ((h.decompGroup_spec G).2.2 u) (h.valuation_natCast_eq_one_iff.2 hm)
-  congr($hy.1) (.mk' _ (a _ ·.2 _ ·.2)) (l _).preimage_val.preimage_val (char_nsmul_eq_zero m <|
+  congr($hy.1) (.mk' _ (a _ ·.2 _ ·.2)) (by change IsOpen (Subtype.val ⁻¹' Subtype.val ⁻¹' f ⁻¹' {0}); exact (l {0}).preimage_val.preimage_val) (char_nsmul_eq_zero m <|
   f ·) (P := Multiplicative V)).2 ⟨⟨_, i.1⟩, i⟩).1 (by simpa [← e,
   ← IsPrimitiveRoot.coe_units_iff] using! isPrimitiveRoot_rootPowHom_one Ω m) ⟨⟨τ, hτ.1⟩, hτ⟩
 
@@ -69,9 +69,8 @@ lemma SplitPlaces.power_residue_reciprocity (γ : ι → G) (hγ : ∀ i, IsTame
     exact .trans (sub_eq_zero.1 (κ.map_sub .. ▸ J (S.isPlaceOver θ) (S.level_notMem _) _
       (O.ordRat_eq_zero_iff.1 (by simp [*, Q, O.ordRat_ofBase, (s.isPlaceOver
       _).isUniformiser_iff.1, n.2 ▸ (S.isPlaceOver θ).ordRat_ofBase x])) (a.conj _))) ((fun c : ℤ ↦
-      j ((C ⟨_, ((c • ofBase G Ω (.ofMul π)).2 ·)⟩ (c • unitsRep θ.2.out⁻¹ y) (by simp [(ofBase G Ω
-      _).2 _, smul_comm m, ← map_nsmul, *]) _).trans (.trans (by simp [← zsmul_one, ← l,
-      smul_sub, -zsmul_eq_mul] : unitsRep (_ : G) _ - _ = _) (map_cycCharMod_mul ..).symm))) _)
+      j ((C ⟨_, ((c • ofBase G Ω (.ofMul π)).2 ·)⟩ (c • unitsRep θ.2.out⁻¹ y) (by rw [← Nat.cast_smul_eq_nsmul ℤ, smul_comm (m : ℤ), Nat.cast_smul_eq_nsmul, ← map_nsmul, hy]; exact congrArg (c • ·) ((ofBase G Ω (.ofMul π)).2 _)) _).trans (.trans (by simp [← zsmul_one, ← l,
+      zsmul_sub, -zsmul_eq_mul] : unitsRep (_ : G) _ - _ = _) (map_cycCharMod_mul ..).symm))) _)
   let b := AddMonoidHom.mk' (fun x i ↦ (κ ((fixedSUnits N U).inclusion inf_le_right x)).1 ⟨_,
     (s.isFrob i).2⟩) (by clear * -; aesop)
   have L x h θ := j ((C x _ (R _) (S.φ θ)).trans
@@ -89,13 +88,26 @@ lemma SplitPlaces.power_residue_reciprocity (γ : ι → G) (hγ : ∀ i, IsTame
     simp [idelesUnitOff, Units.ext_iff, ideleAt, field] at H
     exact ⟨_, corestrict_mem _ s.mem_and_conj_mem (trivialisedCocycles.exists_mem_of_orbit_reps
       (PlaceAboveS.bijective_orbits Q N A') ((κ X).2.imp (continuous_bot (f := (· • a))).comp fun h
-      p q ↦ t _ p.2 _ ▸ by simp [h, add_smul]) (Set.ext S.mem_inertia_iff ▸ fun g ⟨u, b, k, B, h,
-      i⟩ ↦ by simp [J h b X (h.valuationVia_eq_one_iff.2 (H u b ▸ by simp [Ne.symm (k ⟨_, ·⟩)])),
+      p q ↦ t _ p.2 _ ▸ by simp [h, add_smul]) (fun g hg ↦ by
+        obtain ⟨u, b, k, B, h,
+          i⟩ := (S.mem_inertia_iff g).1 hg
+        simp [J h b X (h.valuationVia_eq_one_iff.2 (H u b ▸ by simp [Ne.symm (k ⟨_, ·⟩)])),
       i]) 0 (Sum.rec (fun u g e ↦ by simp [Z X g (ext ((A' u).smul_root_eq_of_local_pow (by
       simpa [u.2.ne_of_notMem, S.level_notMem] using mem_iInf.1 hx u) congr($(R X).1) g
-      (by repeat injections) (c g)))]) fun u g e ↦ by simp [(eq_one_or_isComplexConj
-      (by injections)).resolve_right (·.false_of_isTotallyComplex),
-      Z])).choose_spec.1, fun i ↦ congr(∑ δ, V.ρ _ ($(.trans (by exact δ.ind' (by simp [(eq_one_iff
+      (by repeat injections) (c g)))]) fun u g e ↦ by
+      have fixed : MulSemiringAction.toAlgAut G ℚ Ω (g : G) •
+          Function.surjInv (comap_surjective (k := fixedFieldOf Q) (K := Ω)) u =
+          Function.surjInv (comap_surjective (k := fixedFieldOf Q) (K := Ω)) u :=
+        by
+          apply Sum.inr.inj (α := {B : ClosurePlace // B N < 1})
+          with_unfolding_all exact e
+      have hg : (g : G) = 1 :=
+        (eq_one_or_isComplexConj (K := K) fixed).resolve_right
+          (fun h ↦ (show IsComplexConj g from h).false_of_isTotallyComplex)
+      have g1 : g = 1 := Subtype.ext hg
+      subst g
+      have hκ := Z X (1 : Q) (by simp)
+      simpa [hκ])).choose_spec.1, fun i ↦ congr(∑ δ, V.ρ _ ($(.trans (by exact δ.ind' (by simp [(eq_one_iff
       _).2, d, X])) ((n (i, δ) x).trans (by rw [← H _ (S.level_notMem _),
       Finset.prod_eq_single (i, δ)] <;> simp +contextual [v, S.v_injective.ne, eq_comm]))) • a))⟩⟩
   have T y (g : Q) (e : g.1 • y = y) := by simpa [*] using p.2.1 g y
@@ -108,8 +120,7 @@ lemma SplitPlaces.power_residue_reciprocity (γ : ι → G) (hγ : ∀ i, IsTame
     e⟩)) ⟨·, ·⟩), fun ⟨x, i, f⟩ ↦ eq_zero_of_forall_hom_eq_zero ((bijective_ofZMod_comp
     (char_nsmul_eq_zero m)).2.forall.2 fun u ↦ (hilbert90_unitsRep ⟨fun g : Q ↦ (rootPowHom ..).1 (u
     (P.2 g)), by fun_prop, by simp [← map_cycCharMod_mul, *]⟩).elim fun r e ↦ ?_)⟩
-  obtain ⟨a, hr⟩ := ((ofBase_bijective Q).2 ⟨m • r, by simp [← add_eq_of_eq_sub (e _),
-        ← map_nsmul]⟩).imp fun _ ↦ (congr($(·).1).symm)
+  obtain ⟨a, hr⟩ := ((ofBase_bijective Q).2 ⟨m • r, by intro g; rw [map_nsmul, ← add_eq_of_eq_sub (e g), nsmul_add, ← map_nsmul, show m • (u (P.2 g)) = 0 from char_nsmul_eq_zero m _]; simp⟩).imp fun _ ↦ (congr($(·).1).symm)
   have E {g : Q} (k : P.2 g = 0) := by simpa [k] using (e g).symm
   have J {B v} k h := (@J B v k h ⟨_,
     f⟩ (i _ (k.valuation_natCast_eq_one_iff.2 h)) · · ▸ map_zero (ofZMod m))

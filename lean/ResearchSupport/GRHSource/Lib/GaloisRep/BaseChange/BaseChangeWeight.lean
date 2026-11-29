@@ -27,7 +27,17 @@ lemma IsStep.isNormRoot_of_one_side {μ} (hμ : IsStep E' μ) {B T} (e : B = pla
   IsNormRoot n (adeleMap σ) p (idem B) (normKer _ μ) P z ∧ ∀ γ a : Gf E' n, IsRootQuotient γ
   (idem B • z) a → ∀ u, .below E u ∈ T → a.atPlace u = aeval (γ.atPlace u).1 (z.map (evalAt u)) :=
   have I (u : FinPlace E') S := (evalAt_apply ..).trans (idem_apply S u)
-  ⟨⟨by ext : 2; simp_all [← evalAt_apply, ← coeff_map]; grind, by
+  ⟨⟨by
+    ext a : 2
+    simp_all [← coeff_map]
+    ext u
+    have hEval : (evalAt u) ((1 - idem B) * z.coeff a) =
+        (evalAt u) ((1 - idem B) * (1 : (𝔸f E')[X]).coeff a) := by
+      by_cases hB : u ∈ B
+      · simp [I u B, hB]
+      · have hT : FinPlace.below E u ∉ T := fun hu ↦ hB ((e u).2 (Or.inl hu))
+        simp [I u B, hB, ← coeff_map, hz u hT]
+    exact congrArg (fun v : LocField u => v.toCompletion) hEval, by
   rintro g rfl
   have N : (twistedNorm (.map (adeleMap σ)) p z).aeval g.1.1 = cutGL (idem_mul_self (.below E ⁻¹'
     T)) g.1 := matrix_ext_evalAt fun u ↦ if a : _ then (N u a).elim (by simp_all [sub_eq_iff_eq_add,
@@ -48,7 +58,9 @@ lemma heckeSplit_comp_baseChangeGf hu hw (s : (⇑(locMap _ (.refl (u.below E)))
   heckeSplit (π.comp baseChangeGf) (w :=
   u.below E) hw j x = heckeSplit π (w := u) hu j x := heckeFun_comp _ (by simp)
   ((mem_sphericalAt_iff _).1 hx) (by simp) (GL_map_surjective _ s) (by apply locMap_mem_Kw) (fun _ ↦
-  by erw [← π.inv_apply_eq_iff, ← End.mul_apply, ← map_mul, h _ (mem_supportedOn.2 fun v _ _ ↦ ?_)]
+  by erw [← π.inv_apply_eq_iff, ← (mul_apply_eq_comp :
+      ∀ (f g : Module.End ℂ W) (x : W), (f * g) x = f (g x)), ← map_mul,
+    h _ (mem_supportedOn.2 fun v _ _ ↦ ?_)]
      by_cases star v = u <;> [rw [← atPlace_star_eq_one_iff]; by_cases v = u] <;> aesop)
   (by simp [basicDoubleCoset, indicator_apply, ← map_inv, -coe_units_inv, ← map_det,
   ← mapMatrix_apply, v_locMap_eq_of_isUnit_log _ rfl ((s (uniformizer u)).imp (by simp_all))])
@@ -157,5 +169,11 @@ lemma exists_twisted_weightRep_trace (hσ : σ ≠ 1) [hp : Fact (finrank E E').
   simp [LinearMap.ext (g := toLin' _) (stdSpace_weightRep_apply γ), G, j, U.map, weylRep,
     Units.smul_def, comp_def]
   simp [*, twistedNorm, ← h]
-  refine k.rec ?_ ?_ δ (G 0 δ) <;> intros <;> simp [reindex_equiv (consEquiv _), ← mul_assoc,
-    mul_apply, sum_mul, Fintype.sum_prod_type_right, prod_univ_succ, *, univ_eq_empty] <;> rfl)
+  refine Nat.rec (motive := fun k ↦ ∀ (δ : ↥(U 1))
+      (g : Matrix (WeylIndexFam (fun v ↦ n) κ.1) (WeylIndexFam (fun v ↦ n) κ.1) ℂ),
+      (g * (G 0) (List.iterate (⇑ω) (ω δ) k).unattach.prod).trace =
+        ∑ x : Fin (k + 1) → WeylIndexFam (fun v ↦ n) κ.1,
+          g (x (last k)) (x 0) *
+            ∏ x_1 : Fin k, (G (↑x_1 + 1)) (↑δ) (x x_1.castSucc) (x x_1.succ)) ?_ ?_ k δ (G 0 δ) <;>
+    intros <;> simp [reindex_equiv (consEquiv _), ← mul_assoc, Matrix.mul_apply, sum_mul,
+    Fintype.sum_prod_type_right, prod_univ_succ, *, univ_eq_empty] <;> rfl)

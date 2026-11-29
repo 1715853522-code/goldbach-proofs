@@ -61,7 +61,7 @@ lemma formConst_mul_lintegral_le [Nonempty I] (hW : Place.IsBessel W 1)
   (hF.gauge hL).selfNormProduct j p q F W x) : ‖(hF.formConst : ℂ)‖ₑ * (hF.complexLevel.headDensity
   j p q * ∫⁻ x, f x ∂hF.complexLevel.groupMeasure) ≤ .ofReal (𝔰.bandConst * L ^ (10 ^ 9 * 𝔰.n ^ 4) *
   ρ ^ (24 * 𝔰.k) * t ^ (9900000 * 𝔰.n ^ 3) / t ^ s * ε) := by
-  obtain ⟨⟨l, _, _⟩ : 2 ≤ L ∧ 1 ≤ ρ ∧ 1 ≤ L, c, _, ⟨_, _⟩, -, N, -⟩ := by bound [hF.ten_le],
+  obtain ⟨⟨l, hρ1, hL1⟩ : 2 ≤ L ∧ 1 ≤ ρ ∧ 1 ≤ L, c, _, ⟨_, _⟩, -, N, -⟩ := by bound [hF.ten_le],
     hF.isCut_complexLevel, one_le_two.trans two_le_pi, hF.haarRatio_spec
   let T i := t * L ^ (11 * 𝔰.n * i)
   have o i a b (h : a ≤ 11 * 𝔰.n * i * b := by lia) : L ^ a ≤ T i ^ b := by
@@ -76,29 +76,67 @@ lemma formConst_mul_lintegral_le [Nonempty I] (hW : Place.IsBessel W 1)
     hj hq (Θ := .ofReal ε * (hF.haarRatio * card I) ^ 2) ?_ sdiff_le (e := .ofReal
     ((π * ρ ^ 24) ^ 𝔰.k * ρ ^ (9999 * 𝔰.n) / T i ^ s)) fun x m ↦ ?_]
   have := @toReal_ne_zero
-  simp (disch := finiteness) [RealPlaceSizes.gauge, floorModulus, ← toReal_le_toReal,
+  have h2 : (2 : ℝ≥0∞) ≠ 0 := by norm_num
+  have h2t : (2 : ℝ≥0∞) ≠ ∞ := by norm_num
+  refine (ENNReal.toReal_le_toReal ?_ ?_).mp ?_
+  · have hΛ (Γ : Gauge hF.complexLevel) : Γ.Λ ≠ ∞ := Γ.one_le_c_and_ne_top.2
+    refine ENNReal.mul_ne_top (eNorm_ne_top) ?_
+    refine ENNReal.mul_ne_top ?_ ?_
+    · refine ENNReal.mul_ne_top ?_ ?_
+      · refine ENNReal.mul_ne_top ?_ ?_
+        · refine ENNReal.mul_ne_top ?_ ?_
+          · refine ENNReal.mul_ne_top ?_ ?_
+            · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+                (by simp [floorModulus])
+            · exact ENNReal.pow_ne_top (by simp)
+          · exact ENNReal.pow_ne_top (hΛ _)
+        · exact ENNReal.pow_ne_top (hΛ _)
+      · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+          (ENNReal.pow_ne_top (ENNReal.mul_ne_top hF.haarRatio_spec.1.2 (by simp)))
+    · exact hΛ _
+  · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.zpow_ne_top h2 h2t _)
+  · simp (disch := first | assumption | positivity | bound | norm_num) [RealPlaceSizes.gauge, floorModulus, ← toReal_le_toReal,
     *, T, formConst, bandConst, volU, field,
     mul_pow, ← pow_mul, abs_of_nonneg, ENNReal.zpow_sub, ENNReal.zpow_neg]
-  nth_grw 1 [tsub_le_self, l, l, hL, ← hF.mul_cube_lt_s]; ring_nf; gcongr <;> omega
+    nth_grw 1 [tsub_le_self, l, l, hL, ← hF.mul_cube_lt_s]; ring_nf; gcongr <;> omega
   repeat grw [Level.pairingNorm, (ofReal_norm _).ge, norm_inner_le_norm]
   simp +contextual [mul_pow, lintegral_mul_const, N, hW.2, c.law, -upperMeasure, enorm_smul,
     ← ofReal_norm (wave _), hW.stronglyMeasurable.enorm.pow, c.stronglyMeasurable.enorm.pow]
   grw [hε, hF.lintegral_sq_cut_le]; ring_nf; rfl
-  by_cases i = 0 ∧ 1 < t; grw [h] <;> bound
-  grw [hf x, formMajorant_sq_le _ c hW hj hp ⟨⟩
-    (by grw [hF.gauge.floorMassLe_one ⟨j, by lia⟩ hasFibreBound_floorQuadric ·, volume_le]) (σ :=
-    volume (Metric.ball (0 : ℂ) (T i)⁻¹)) (by bound) hs fun z _ a b d ↦ ?_, hF.volumeExponent_eq]
-  gcongr; simp (disch := finiteness) [RealPlaceSizes.gauge,
-    ← toReal_le_toReal]; ring_nf; gcongr <;> grind [RealPlaceSizes]
-  cases i; simp_all [T, ht.antisymm', ← NNReal.coe_lt_one, not_lt_of_ge]
-  contrapose m
-  simpa using fun _ ↦ ⟨_, le_rfl, ⟨⟩, by simpa [RealPlaceSizes.gauge, HasMatSize] using!
-    ((hF.gauge (g _ 0)).hasMatSize_sub_one_of_floorValues _ hj hp hq (by
-    simpa [RealPlaceSizes.gauge] using fun _ _ ↦
-      (o _ _ 1).trans') ((c.2 (by aesop)).imp fun u ⟨h, j⟩ ↦ ⟨h, (c.2 (by aesop)).imp fun v ⟨k, l⟩ ↦
-    ⟨k, j, l, by simpa using (hasMatSize_box _ l).sub (hasMatSize_box _ j)⟩⟩)
-    b d fun a h ↦ (Set.not_subset.1 (m ⟨a, h, measure_mono ·⟩)).elim fun c ⟨d, r⟩ ↦ ⟨.mk0 c
-    (r <| by simp [·]; bound), d, by simp [RealPlaceSizes.gauge] at r ⊢; grw [← r, inv_inv]⟩)⟩
+  by_cases hq' : i = 0 ∧ 1 < t
+  · obtain ⟨rfl, ht2⟩ := hq'
+    have h1 := h (x := x) ht2
+    grw [h1]; simp only [T, mul_zero, pow_zero, mul_one]
+    gcongr
+    exact le_mul_of_one_le_right
+      (pow_nonneg (mul_nonneg pi_pos.le (pow_nonneg (zero_le_one.trans hρ1) 24)) 𝔰.k)
+      (one_le_pow₀ hρ1)
+  · grw [hf x, formMajorant_sq_le _ c hW hj hp ⟨⟩
+      (by grw [hF.gauge.floorMassLe_one ⟨j, by lia⟩ hasFibreBound_floorQuadric ·, volume_le]) (σ :=
+      volume (Metric.ball (0 : ℂ) (T i)⁻¹))
+      (one_le_mul_of_one_le_of_one_le
+        (one_le_pow₀ (by simp))
+        (one_le_pow₀ (one_le_pow₀ (by simp))))
+      hs fun z _ a b d ↦ ?_, hF.volumeExponent_eq]
+    gcongr
+    have hΛ (Γ : Gauge hF.complexLevel) : Γ.Λ ≠ ∞ := Γ.one_le_c_and_ne_top.2
+    refine (ENNReal.toReal_le_toReal ?_ ?_).mp ?_
+    · refine ENNReal.mul_ne_top (ENNReal.pow_ne_top ?_) (ENNReal.pow_ne_top ?_)
+      · exact measure_ball_lt_top.ne
+      · exact ENNReal.mul_ne_top (ENNReal.pow_ne_top (hΛ _))
+          (ENNReal.pow_ne_top (ENNReal.pow_ne_top (hΛ _)))
+    · exact ENNReal.pow_ne_top ENNReal.ofReal_ne_top
+    · simp (disch := first | assumption | positivity | bound | norm_num) [RealPlaceSizes.gauge]
+      ring_nf; gcongr <;> grind [RealPlaceSizes]
+    cases i; simp_all [T, ht.antisymm', ← NNReal.coe_lt_one, not_lt_of_ge]
+    contrapose m
+    simpa using fun _ ↦ ⟨_, le_rfl, ⟨⟩, by simpa [RealPlaceSizes.gauge, HasMatSize] using!
+      ((hF.gauge (g _ 0)).hasMatSize_sub_one_of_floorValues _ hj hp hq (by
+      simpa [RealPlaceSizes.gauge] using fun _ _ ↦
+        (o _ _ 1).trans') ((c.2 (by aesop)).imp fun u ⟨h, j⟩ ↦ ⟨h, (c.2 (by aesop)).imp fun v ⟨k, l⟩ ↦
+      ⟨k, j, l, by simpa using (hasMatSize_box _ l).sub (hasMatSize_box _ j)⟩⟩)
+      b d fun a h ↦ (Set.not_subset.1 (m ⟨a, h, measure_mono ·⟩)).elim fun c ⟨d, r⟩ ↦ ⟨.mk0 c
+      (r <| by simp [·]; bound), d, by simp [RealPlaceSizes.gauge] at r ⊢; grw [← r, inv_inv]⟩)⟩
 
 /-- If F satisfies `IsCutBessel`, j ≤ ϱ and p, q are sequences in ℂ^×, the majorant 𝓘_j⁺
 (`Level.formMajorant`, both functions equal to F) has finite integral over G₁ for the measure 𝖬
@@ -121,7 +159,7 @@ lemma norm_floorForm_le [Nonempty I]
   obtain ⟨⟨_, _, hp, hq, Z⟩, c, _, _, _, ⟨_, N⟩, K, k⟩ := hF.exists_gauge_isHead j p q (𝔰.n ^ 6),
     hF.isCut_complexLevel, hF.ten_le, y.norm_pos, hF.two_le_b,
     exists_add_of_le hF.ten_pow_le_varrho, exists_add_of_le hF.pow_seven_le_k
-  grw [← ofReal_le_ofReal_iff, ofReal_norm, enorm_mul, enorm_floorForm_le]
+  grw [← ofReal_le_ofReal_iff, ofReal_norm, eNorm_mul, enorm_floorForm_le]
   obtain z | Z := not_or_of_imp (Z (ρ ^ (9 * 𝔰.n)) (by bound))
   have := (formMajorant_sq_le _ c c.1 hj hp (x := ·) ⟨⟩ (σ := 0) (by tauto) le_top
     c.isNear_of_ne_zero fun _ _ _ u v ↦ z.elim fun l m ↦ ⟨minors_mem_ofSize hF.gauge.hasMatSize_box

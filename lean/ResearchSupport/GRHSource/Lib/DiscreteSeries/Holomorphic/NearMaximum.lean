@@ -37,9 +37,13 @@ lemma exists_near_max {E n} [Field E] [CMType E] [Fintype n] {s : n → _} [None
   have h1 := (norm_pos_iff.2 (ne_iff.1 h0).choose_spec).trans_le (hB _)
   peel exists_lt_of_lt_ciSup (half_lt_self h1)
   use by grind [norm_zero], by grind, fun g z ↦ le_firstMinimum_iff.2 ⟨?l, fun y hy _ ↦ ?_⟩
-  simp [field]; bound
+  exact inv_le_one_of_one_le₀ (Real.one_le_sqrt.mpr ((by norm_num : (1 : ℝ) ≤ 2 * 1).trans
+    (mul_le_mul h2 c1 (by linarith) (by linarith))))
   by_contra! H
-  have iso := form_eq_zero_of_norm_mul_lt_one hy hy (by simp [← sq, H.trans_le, field, ?l]) ▸
+  have hlt : ‖(V.move g).archCoords y‖ < 1 := lt_of_lt_of_le H
+    (inv_le_one_of_one_le₀ (Real.one_le_sqrt.mpr ((by norm_num : (1 : ℝ) ≤ 2 * 1).trans
+      (mul_le_mul h2 c1 (by linarith) (by linarith)))))
+  have iso := form_eq_zero_of_norm_mul_lt_one hy hy (by simp [← sq, field]; exact hlt) ▸
     stdForm_vecAtPoint ..
   simp [lt_sqrt, Space.archCoords, PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, field] at H hy hc
   set Y := vecAtPoint _ y
@@ -108,11 +112,11 @@ lemma exists_near_max {E n} [Field E] [CMType E] [Fintype n] {s : n → _} [None
   split at K <;> nlinarith [log_pos y0, show y.log ≤ (y - η).log + 2 * η by
     grw [log_le_iff_le_exp, exp_add, exp_log, ← add_one_le_exp] <;> nlinarith]
   wlog! a : o i ≤ o l generalizing i l
-  simpa [← conjTranspose_apply] using congr(star $(this l i a.le))
+  simpa [← Matrix.conjTranspose_apply] using congr(star $(this l i a.le))
   rw [show _ * _ = cᴴ * (signMatrix s * (c - (τ : ℂ) • vecMulVec v β)) by
     simp [← show star v ᵥ* (signMatrix s * c) = β by
       ext; simp [vecMul_eq_sum, signMatrix, c, p, ← mul_assoc, *]
-      ring, *, τ, t.re_eq_add_conj]; module, mul_apply, sum_eq_single l] <;> simp [c, signMatrix,
+      ring, *, τ, t.re_eq_add_conj]; module, Matrix.mul_apply, sum_eq_single l] <;> simp [c, signMatrix,
     diagonal_apply, β, apply_ite conj] <;> grind -zetaDelta [(mod_cast by simp [r, L,
     exp_sub, p0, ← pq] : (r l * p (o l) * r l * (p (o l) - τ * x l) : ℂ) = 1)]
-  grind [BlockTriangular, of_apply]
+  grind [BlockTriangular, Matrix.of_apply]

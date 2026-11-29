@@ -63,7 +63,11 @@ lemma Level.floorValues_mul (h : ξ ∈ unitriGroup (a + 1)) : F.floorValues a (
 @[simp] lemma Level.volume_floorValues_ne_zero_ne_top : volume (F.floorValues a x y) ≠ 0 ∧
   volume (F.floorValues a x y) ≠ ∞ := ⟨(isOpen_floorValues.preimage (.prodMk_right (x,
   y))).measure_ne_zero _ ⟨0, 0, by simp [ball_spec]⟩, (((F.ball_spec.2.2.preimage_smul x⁻¹).image
-  (by fun_prop)).measure_ne_top <| measure_mono_top (image_mono fun _ ↦ (subset_closure ·.1.1)) ·)⟩
+  (continuous_apply (eStar a))).measure_ne_top <| measure_mono_top (by
+    unfold floorValues
+    apply Set.image_mono
+    intro w hw
+    exact subset_closure hw.1.1) ·)⟩
 
 lemma Level.floorWeight_succ : F.floorWeight (a + 1) x y =
   F.floorWeight a x y * volume (F.floorValues a x y) ^ F.volumeExponent := by
@@ -94,8 +98,31 @@ lemma measurableSet_vecsOfSize {n} [Fintype n] :
 
 lemma mem_vecsOfSize_of_floorBasis_mulVec {x} (h : F.floorBasis b *ᵥ x ∈ Γ.vecsOfSize j) :
   x ∈ Γ.vecsOfSize (j + 4) := by
-  have := ((by simp [HasMatSize, floorBasis, mul_apply, -ite_mul, sum_boole_mul, -star_sum,
-    Γ.data_mem_ofSize.2.1 _] : Γ.HasMatSize 1 (F.floorBasis b)ᴴ).mul Γ.gram_mem_ofSize.1).mulVec h
+  have hselect {s t q r : Type} [Fintype q] [Fintype r] [DecidableEq r] [DecidableEq s]
+      (u : q → s) (v : t → r) (hu : Function.Injective u) (M : Matrix q r A)
+      (hM : Γ.HasMatSize 1 M) : Γ.HasMatSize 1 (inclMatrix A u * M * inclMatrix A v) := by
+    rw [mul_inclMatrix]
+    intro i k
+    change (inclMatrix A u * M) i (v k) ∈ Γ.ofSize 1
+    by_cases hi : i ∈ Set.range u
+    · obtain ⟨r, rfl⟩ := hi
+      simpa [Matrix.mul_apply, inclMatrix, Matrix.one_apply, hu.eq_iff] using hM r (v k)
+    · have hne (r : q) : i ≠ u r := fun e ↦ hi ⟨r, e.symm⟩
+      simpa [Matrix.mul_apply, inclMatrix, Matrix.one_apply, hne] using
+        (Γ.zero_one_mem_ofSize 1).1
+  have hentry : Γ.HasMatSize 1 (F.floorBasis b) := by
+    rw [floorBasis]
+    apply hselect
+    · intro i k h
+      rcases i with i | (i | i) <;> rcases k with k | (k | k) <;>
+        simpa [Subtype.ext_iff] using h
+    · intro i k
+      cases i <;> cases k <;> simp [Γ.zero_one_mem_ofSize]
+      exact Γ.data_mem_ofSize.2.1 _ _
+  have hstar : Γ.HasMatSize 1 (F.floorBasis b)ᴴ := fun i k ↦ by
+    rw [Matrix.conjTranspose_apply]
+    exact Γ.neg_star_mem_ofSize.2.2 (hentry k i)
+  have := (hstar.mul Γ.gram_mem_ofSize.1).mulVec h
   simp_all +arith [gram_floorBasis, dotProduct]
 
 /-- In the basis of V_b, q is a product measure in (fixed, orthonormal, fibre) coordinates,

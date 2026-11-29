@@ -61,14 +61,18 @@ def unitaryLiePart : unitaryLie (signMatrix ε) := ⟨(2⁻¹ : ℝ) • (X - (s
 lemma eq_unitaryLiePart_add_I_smul X : X =
   unitaryLiePart ε X + I • unitaryLiePart ε (-I • X) := by ext; simp [unitaryLiePart]; grind [I_sq]
 
-/-- The gl_n(ℂ)-module of smooth E-valued functions on all matrices: Y in the Lie algebra of
-U(diag ε) differentiates along the field x ↦ xY, extended complex linearly. -/
-def rightDerivMat : GlModule n (SmoothMat n E) := let r X : End ℂ (SmoothMat n E) := (by
+private def rightDerivMatRealPart (X : Matrix n n ℂ) : End ℂ (SmoothMat n E) := by
     use! fun f ↦ ⟨_, (contDiff_infty_iff_fderiv.1 f.2).2.clm_apply ((mul ℝ _).flip
     (unitaryLiePart ε X).1).contDiff⟩ <;> aesop (add simp [fderiv_add, fderiv_const_smul,
-      (SmoothMat.differentiable _ _)])); by
+      (SmoothMat.differentiable _ _)])
+
+/-- The gl_n(ℂ)-module of smooth E-valued functions on all matrices: Y in the Lie algebra of
+U(diag ε) differentiates along the field x ↦ xY, extended complex linearly. -/
+def rightDerivMat : GlModule n (SmoothMat n E) :=
+  let r := rightDerivMatRealPart ε E
+  by
     refine ⟨⟨⟨fun X ↦ r X + I • r (-I • X), ?_⟩, fun ⟨_, _⟩ ↦ ?_⟩, fun _ _ ↦ .trans ?_ (lie_def ..)⟩
-    all_goals intros; ext f; simp +decide [r, lieBracket, -flip_apply, ← fderiv_apply_lieBracket
+    all_goals intros; ext f; simp +decide [r, rightDerivMatRealPart, lieBracket, -flip_apply, ← fderiv_apply_lieBracket
       (contDiffAt (n := ∞) f.2)]; simp [unitaryLiePart, mk_eq_add_mul_I, add_smul, smul_sub,
       mul_smul, smul_smul I, @smul_comm ℂ]; module
 
@@ -76,7 +80,7 @@ def rightDerivMat : GlModule n (SmoothMat n E) := let r X : End ℂ (SmoothMat n
 derivatives. -/
 def rightDeriv : GlModule n (SmoothU ε E) := ((rightDerivMat ε E).onRange _ fun X f h ↦
   funext fun g ↦ by have k Y := ((SmoothMat.differentiable f _).hasFDerivAt.comp_hasDerivAt _
-  (hasDerivAt_expU Y g 0)).deriv.symm.trans congr(deriv ($h ∘ _) _); simp_all [rightDerivMat]).1
+  (hasDerivAt_expU Y g 0)).deriv.symm.trans congr(deriv ($h ∘ _) _); simp_all [rightDerivMat, rightDerivMatRealPart]).1
 
 variable {ε X E}
 
@@ -88,7 +92,7 @@ variable {ε X E}
 lemma hasDerivAt_curve f {γ : ℝ → USign ε} {t} (h : HasDerivAt (γ · |>.1.1) ((γ t).1 * X) t) :
     HasDerivAt (f.1 <| γ ·) ((rightDeriv ε E X f).1 (γ t)) t := have ⟨_, F, rfl⟩ := f
   ((SmoothMat.differentiable ..).hasFDerivAt.comp_hasDerivAt t h).congr_deriv (by
-    erw [(GlModule.onRange ..).2]; simp [rightDerivMat, unitaryLiePart,
+    erw [(GlModule.onRange ..).2]; simp [rightDerivMat, rightDerivMatRealPart, unitaryLiePart,
       ← two_smul ℝ, by simpa [logDerivU, h.deriv,
       ← mul_assoc, mem_U.1, isHermitian.eq] using (conjTranspose_logDerivU h.differentiableAt 1)])
 

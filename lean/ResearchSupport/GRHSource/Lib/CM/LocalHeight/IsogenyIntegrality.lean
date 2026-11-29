@@ -154,9 +154,19 @@ lemma CMLattice.rescale_translatedWpDeriv_mem {C' a N} (h : C.IsIsogeny (@period
     C.norm_translate_le_naiveHeight_pow h 0 1 nofun (by simp) <| C'.norm_monomialSection_le ·)
   simp (disch := fun_prop) [C'.taylorAtZero_congr (monomialSection_eq _ _), taylorVia, pow_mul',
     ← rescale_map] at *
-  obtain ⟨_, k⟩ := C.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (A ..)
+  obtain ⟨w, k⟩ := C.isSeriesGenerator_translatedWpDeriv.exists_mul_eq_one (A ..)
     (by simpa using congr(‖PowerSeries.constantCoeff $(B 1 0 0)‖).symm)
-  grind [mul_mem (A 0 0 1) (pow_mem k.1 3), (taylorVia ιₚ C.θ ^ N).inv_mul_cancel (by simp)]
+  constructor
+  · have hm := mul_mem (A 0 0 1) (pow_mem k.1 3)
+    have b₁ := B 1 0 0
+    have b₃ := B 0 0 1
+    norm_num at b₁ b₃
+    rw [b₁, mul_pow, mul_assoc] at b₃
+    have hb := mul_left_cancel₀ (pow_ne_zero 3 (pow_ne_zero N (show taylorVia ιₚ C.θ ≠ 0 by intro hz; have hh := congrArg PowerSeries.constantCoeff hz; simpa [taylorVia] using hh))) b₃
+    have hd := congrArg (· * w ^ 3) hb
+    rw [mul_right_comm, ← mul_pow, k.2, one_pow, one_mul] at hd
+    exact hd.symm ▸ hm
+  · exact ⟨_, A 1 0 0, by simpa using B 1 0 0⟩
 
 /-- If a complex number a satisfies aΛ ⊂ Λ' for the lattices of two CM data for d (a prime ≡ 7
 mod 8), then a is p-adically integral: |ι(a)|_p ≤ 1. -/

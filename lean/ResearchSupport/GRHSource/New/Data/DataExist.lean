@@ -25,12 +25,12 @@ lemma exists_three_term_free {G H} [CommGroup G] [CommGroup H] (φ : G →* H) c
   use image (c * g ^ map (L * M) ·) (sphere n M k)
   rw [card_image_iff.2 fun _ a _ b _ ↦ this.mono (fun v k ↦ show ∀ i, _ from fun i ↦ ?_)
     a b ?_] <;> simp_all
-    [← map_pow, sphere, Behrend.box, -map_apply, ↓forall_mem_image] <;> try nlinarith [k.1 i]
+    [← map_pow, sphere, Behrend.box, -Matrix.map_apply, ↓forall_mem_image] <;> try nlinarith [k.1 i]
   intro i j _ o _ u hu _ v hv _ w hw _ H
   obtain ⟨a, ha, rfl⟩ := lt_iff_exists_add.1 o
   have e := @this ((i + a) • v) (by simp; nlinarith [hv ·]) (i • w + a • u)
     (by simp; nlinarith [hu ·, hw ‹_›]) (by simpa [pow_add, pow_mul', ↓div_pow,
-    div_eq_iff_eq_mul, ← mul_assoc, -map_apply, -nsmul_eq_mul] using H)
+    div_eq_iff_eq_mul, ← mul_assoc, -Matrix.map_apply, -nsmul_eq_mul] using H)
   simp [by simpa [← mul_sum, *, ← add_mul, ha.ne', mul_left_comm i] using show
     ∑ l, (i + a) * (a * Int.natAbs (u l - v l) ^ 2 + i * v l ^ 2) =
     ∑ l, i * (i * w l ^ 2 + a * u l ^ 2) by simp [funext_iff] at e; zify at *; grind]

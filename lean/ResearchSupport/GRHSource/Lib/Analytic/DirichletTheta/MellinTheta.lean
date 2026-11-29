@@ -28,19 +28,44 @@ noncomputable def gaussianMellin (j : Fin 2) : ℂ → ℂ := mellin (gaussianMo
 
 variable {j : Fin 2} {c : ℕ → ℂ} {q} {t : ℝ} {s : ℂ} [NeZero q] {χ : DirichletCharacter ℂ q}
 
+private lemma mellin_bounded_on_strip {f : ℝ → ℂ}
+    (hc : ∀ s : ℂ, 0 < s.re → MellinConvergent f s) :
+    ∃ G, ∀ z, re z ∈ Icc 2⁻¹ 2 → ‖mellin f z‖ ≤ G := by
+  refine ⟨_, fun z hz ↦ norm_integral_le_of_norm_le ((hc 2⁻¹ (by norm_num)).prodMk (hc 2 (by norm_num))).norm
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht ↦ ?_)⟩
+  simp only [mem_Ioi] at ht
+  simp only [norm_smul, Prod.norm_def]
+  simp only [Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.sub_re,
+    Complex.one_re, Complex.inv_re, Complex.normSq_ofNat]
+  rcases le_total t 1 with h | h
+  · apply le_max_of_le_left
+    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge ht h (by norm_num at *; linarith [hz.1])) (norm_nonneg _)
+  · apply le_max_of_le_right
+    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le h (by norm_num at *; linarith [hz.2])) (norm_nonneg _)
+
 /-- If f is measurable and |f(t)| ≤ D e^{−t} for t > 0, then its Mellin transform is holomorphic
 in Re s > 0 and bounded on the strip 1/2 ≤ Re s ≤ 2. -/
 lemma mellin_differentiableOn_and_bounded {D} {f : ℝ → ℂ} (b : ∀ {t}, 0 < t → ‖f t‖ ≤ D * rexp (-t))
     (m : AEStronglyMeasurable f := by fun_prop (disch := simp) [gaussianTheta, gaussianMonomial]) :
   DifferentiableOn ℂ (mellin f) {z | 0 < z.re} ∧ ∃ G, ∀ z, re z ∈ Icc 2⁻¹ 2 → ‖mellin f z‖ ≤ G := by
-  refine (fun o p a ↦ have c s := mellinConvergent_of_isBigO_rpow_exp (s := s) one_pos a o p
-    ⟨fun _ ↦ (mellin_differentiableAt_of_isBigO_rpow_exp one_pos a o p · |>.differentiableWithinAt),
-    _, fun z _ ↦ norm_integral_le_of_norm_le ((c 2⁻¹ ?_).prodMk (c 2 ?_)).norm
-    (ae_restrict_of_forall_mem ?_ fun t ↦ ?_)⟩) ?_ ?_ fun _ _ ↦ (volume.finiteAt_nhdsWithin
-    ..).integrableAtFilter ⟨⊤, ?_⟩ ?_ <;> simp_all [Asymptotics.isBigO_iff]
-  use D, 1, by grind
-  iterate 2 exact ⟨_, mem_inf_of_right fun t k ↦ (b k).trans (by grw [le_abs_self D, ← k.out])⟩
-  bound [le_total t 1]
+  have ho : f =O[atTop] fun x ↦ rexp (-1 * x) := by
+    refine Asymptotics.isBigO_iff.2 ⟨D, ?_⟩
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    simpa using b ht
+  have hp : f =O[nhdsWithin 0 (Ioi 0)] (fun x : ℝ ↦ x ^ (-(0 : ℝ))) := by
+    refine Asymptotics.isBigO_iff.2 ⟨|D|, ?_⟩
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    simp only [neg_zero, Real.rpow_zero, norm_one, mul_one]
+    exact (b ht').trans (by grw [le_abs_self D, Real.exp_le_one_iff.2 (neg_nonpos.2 ht'.le), mul_one])
+  have ha : LocallyIntegrableOn f (Ioi 0) volume := by
+    intro t ht
+    refine (volume.finiteAt_nhdsWithin ..).integrableAtFilter ⟨⊤, ?_⟩ ?_
+    · exact ⟨by simp, by simpa using m⟩
+    · exact ⟨|D|, mem_inf_of_right fun x hx ↦ (b hx).trans (by
+        grw [le_abs_self D, Real.exp_le_one_iff.2 (neg_nonpos.2 hx.le), mul_one])⟩
+  exact ⟨fun s hs ↦ (mellin_differentiableAt_of_isBigO_rpow_exp (b := 0) one_pos ha ho hp hs).differentiableWithinAt,
+    mellin_bounded_on_strip (fun s ↦ mellinConvergent_of_isBigO_rpow_exp (s := s) one_pos ha ho hp)⟩
 
 lemma norm_gaussianMonomial_le (h : 0 ≤ t) : ‖gaussianMonomial j t‖ ≤ 3 * rexp (-t) ^ 2 := by
   grw [gaussianMonomial, norm_of_nonneg (by bound), show t ^ j.1 ≤ t + 1 by fin_cases j <;> grind,
@@ -160,7 +185,7 @@ lemma mellin_gaussianTheta_char (hs : 0 < s.re) : mellin (gaussianTheta j (χ ·
   ((mellin_differentiableOn_and_bounded (norm_gaussianTheta_char_le h1 hp)).1.analyticOnNhd
     (o 0)).eqOn_of_preconnected_of_eventuallyEq
   ((gaussianMellin_differentiableOn_and_bdd.1.mul (by fun_prop)).analyticOnNhd (o 0))
-    (convex_halfSpace_re_gt 0).isPreconnected (by simp : 0 < re 2) (.mono ((o 1).mem_nhds (by simp))
+    (convex_halfSpace_re_gt 0).isPreconnected (z₀ := 2) (by simp : 0 < re 2) (.mono ((o 1).mem_nhds (by simp))
   (by simp_all [mellin_gaussianTheta, χ.LFunction_eq_LSeries])) hs
 
 /-- For j ≤ 1, primitive non-principal χ mod q with χ(−1) = (−1)^j, T > 0 and q ≤ T²: ∫_0^∞
@@ -168,7 +193,7 @@ lemma mellin_gaussianTheta_char (hs : 0 < s.re) : mellin (gaussianTheta j (χ ·
 lemma thetaTailIntegral_zero_le_two_mul (hχ : χ.IsPrimitive) {T : ℝ} (hT : 0 < T) (h : q ≤ T ^ 2) :
     thetaTailIntegral j (χ ·) 0 ≤ 2 * thetaTailIntegral j (χ ·) T⁻¹ := by_cases (fun i ↦ by
   grw [two_mul, ← sub_le_iff_le_add, ← setIntegral_sdiff _ i, Ioi_sdiff_Ioi, thetaTailIntegral,
-    ← show _ '' Ioo 0 T⁻¹ ⊆ Ioi T⁻¹ from forall_mem_image.2 fun t ⟨a, b⟩ ↦ inv_strictAnti₀
+    ← show (fun t : ℝ ↦ (q * t)⁻¹) '' Ioo 0 T⁻¹ ⊆ Ioi T⁻¹ from forall_mem_image.2 fun t ⟨a, b⟩ ↦ inv_strictAnti₀
     (b := q * t) ?_ (by grw [h, b]; simp [sq]), integral_image_eq_integral_abs_deriv_smul _
     fun t k ↦ (hasDerivAt_const_mul _).hasDerivWithinAt.fun_inv (by simp [k.1.ne']),
     integral_Ioc_eq_integral_Ioo, setIntegral_congr_fun]

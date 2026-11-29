@@ -90,7 +90,8 @@ include h e in
 same holds for the twist σ = χ^c ρ, for any integer c. -/
 lemma IsAdmissible.tate_twist : IsAdmissible σ F :=
   (exists_tate_twist_unit c e).elim fun _ ⟨_, _, H⟩ ↦ eq_top_mono (span_le.2 fun _
-  a ↦ (smul_mem_iff'' _).1 (subset_span (a.mono fun _ _ ↦ (H ..).trans (by simpa)))) h
+  (a : _ ∈ fixedPeriods ρ Bcris F) ↦
+    (smul_mem_iff'' _).1 (subset_span (a.mono fun _ _ ↦ (H ..).trans (by simpa)))) h
 
 /-- If B⊗T is spanned over B by the elements fixed by F-almost all g, the same holds for every
 finer filter F' ≤ F on Γ. -/
@@ -99,7 +100,8 @@ lemma IsAdmissible.mono (h : IsAdmissible ρ F) (h' : F' ≤ F) : IsAdmissible �
 
 lemma IsAdmissible.baseChange_mem_span_fixedPeriods (h : IsAdmissible ρ F) {f :
   T →ₗ[ℤ_[p]] T'} (hf : ∀ᶠ g in F, ∀ x, f (ρ g x) = ρ' g (f x)) x : periodTensorMap Bcris _ f x ∈
-  span Bcris (fixedPeriods ρ' Bcris F) := mapsTo_span (fun _ ↦ .map hf) (h.ge ⟨⟩)
+  span Bcris (fixedPeriods ρ' Bcris F) :=
+    mapsTo_span (s := fixedPeriods ρ Bcris F) (fun _ ha ↦ fixedPeriods.map hf ha) (h.ge ⟨⟩)
 
 lemma IsCrystalline.isPotCrys : IsCrystalline ρ → IsPotCrys ρ := (·.mono le_top)
 
@@ -127,8 +129,10 @@ variable {p : ℕ} [ThePrime p] {Γ R T : Type*} [Group Γ] [CommRing R] [AddCom
 /-- If N·g(P)·diag(χ(g)^{k_i}) = P for matrices N, P over C_p with P invertible and g in G_p,
 then the (i,l) entry of P⁻¹N is χ(g)^{−k_i} times g applied to the (i,l) entry of P⁻¹. -/
 lemma inv_mul_apply_of_isHodgeTateFrame {N k g} {P : GL ι _} (h : IsHodgeTateFrame N P.1 k g) i l :
-  (P⁻¹.1 * N) i l = (cyclotomicGp g ^ (-k i)).1 • g • P⁻¹ i l := by simpa [↓mulVec_mulVec,
-  one_apply, mulVec_apply_eq_sum] using congr((P.2 *ᵥ $(h (P.2 *ᵥ col 1 l))) i).symm
+  (P⁻¹.1 * N) i l = (cyclotomicGp g ^ (-k i)).1 • g • P⁻¹ i l := by
+  classical
+  simpa [↓mulVec_mulVec, Matrix.one_apply, mulVec_apply_eq_sum] using
+    congr((P.2 *ᵥ $(h (P.2 *ᵥ col 1 l))) i).symm
 
 /-- For j of open image, R algebraic over Z_p, T with finite basis e: if Q is invertible over
 C_p and Q·γ(ρ(g)) = diag(χ(g)^(−k_i))·gQ near 1, the k_i are the jumps at γ and the rows of
@@ -140,7 +144,10 @@ lemma hasJumps_of_rows {γ} (Q : GL ι _) k (h : ∀ᶠ g in nearOne Γ, ∀ i l
     _ := congr($((evalOnBasis e).4 _) l).trans (by simp)
   (fun H ↦ ⟨hasJumps_of_basis (F := .of_basis e) H, _, H, he⟩) fun i ↦
     mem_hodgeTateMaps_of_span e.span_eq
-  fun l ↦ h.mono fun g ↦ toLin_toMatrix e e (ρ g) ▸ by simp_all [↓toLin_self, mul_apply, mul_comm]
+  fun l ↦ h.mono fun g hg ↦ toLin_toMatrix e e (ρ g) ▸ by
+    simp [↓toLin_self, Matrix.mul_apply, mul_comm] at he ⊢
+    simpa only [he, Matrix.mul_apply, Matrix.map_apply, mul_comm, χ, MonoidHom.comp_apply,
+      _root_.zpow_neg] using hg i l
 
 variable [Module ℤ_[p] T] [IsScalarTower ℤ_[p] R T]
 

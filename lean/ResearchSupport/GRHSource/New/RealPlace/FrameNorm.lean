@@ -13,13 +13,13 @@ variable {𝔰 : Shape} (a) {y s : 𝔰.G₁} (x y' : 𝔰.G₁) {M} (a' b)
   Continuous (@frameVector 𝔰 · a) := by fun_prop [frameVector]
 
 lemma frameVector_mul (hs : s ∈ besselU0 ⊔ besselH) : frameVector (s * y) = frameVector y := by
-  ext; simp [frameVector, mul_apply, fun i a ↦ by simpa using
+  ext; simp [frameVector, Matrix.mul_apply, fun i a ↦ by simpa using
     (sup_le inf_le_right (comap_mono (by intro _ h i; grind [h i])) (inv_mem hs) i _ ⟨a, rfl⟩)]
 
 lemma frameVector_eq_sum (hs : s ∈ besselU) : frameVector y a = ∑ b,
   frameMatrix s b a • frameVector (s * y) b := by
   ext i
-  simpa [mul_comm (frameMatrix ..), frameVector, mul_apply] using!
+  simpa [mul_comm (frameMatrix ..), frameVector, Matrix.mul_apply] using!
     congrFun₂ (submatrix_mul_besselFrame hs (y⁻¹ * s⁻¹) id) i a
 
 lemma norm_frameVector_le : ‖frameVector y a‖ ≤ ‖y.1.1‖ := by
@@ -28,7 +28,7 @@ lemma norm_frameVector_le : ‖frameVector y a‖ ≤ ‖y.1.1‖ := by
 lemma norm_sum_le_mul_norm_sum_frameVector {ι} [Fintype ι] (e c : ι → _) i :
   ‖∑ a, c a * s.1 i (𝔰.besselFrame (e a))‖ ≤ ‖(s * y).1.1‖ * ‖∑ a, c a • frameVector y (e a)‖ := by
   grw [← l2_opNorm_mulVec, ← PiLp.norm_apply_le _ i]
-  simp [frameVector, mulVec_sum, ← mul_apply, mulVec_apply_eq_sum]
+  simp [frameVector, mulVec_sum, ← Matrix.mul_apply, mulVec_apply_eq_sum]
 
 lemma besselSize_le (hs : s ∈ besselS) : besselSize y ≤ ‖(s * y).1.1‖ + 1 :=
   csInf_le ⟨1, fun _ ↦ by aesop⟩ (by tauto)
@@ -37,9 +37,18 @@ lemma besselSize_le (hs : s ∈ besselS) : besselSize y ≤ ‖(s * y).1.1‖ + 
 T. -/
 lemma exists_norm_le_of_besselSize_le {T} (h : besselSize y ≤ T) : ∃ u ∈ besselU, ‖(u * y).1.1‖ ≤
   T := by
-  choose s _ using exists_lt_of_ciInf_lt (h.trans_lt (lt_add_one T))
-  choose _ _ w _ using exists_besselU_mul_toBesselH s⁻¹.2
-  use embedH w * s, by simp_all [inv_eq_iff_eq_inv], by grind [norm_embedH_mul, mul_assoc]
+  obtain ⟨s, hs⟩ := exists_lt_of_ciInf_lt (h.trans_lt (lt_add_one T))
+  obtain ⟨u, hu, w, hw⟩ := exists_besselU_mul_toBesselH s⁻¹.2
+  have he : embedH w * s = u⁻¹ := by
+    apply eq_inv_of_mul_eq_one_right
+    calc
+      u * (embedH w * s) = (u * embedH w) * s := (mul_assoc ..).symm
+      _ = 1 := by
+        rw [← hw]
+        simp
+  refine ⟨embedH w * s, he ▸ inv_mem hu, ?_⟩
+  rw [mul_assoc, norm_embedH_mul]
+  linarith
 
 lemma besselSize_besselS_mul (hs : s ∈ besselS) :
     besselSize (s * y) = besselSize y := (Equiv.mulRight ⟨s, hs⟩).iInf_congr (by simp [mul_assoc])
@@ -70,8 +79,9 @@ lemma norm_le_of_mem_frameBox (h : x ∈ frameBox M) (h1 : 1 ≤ M) (h' :
     (PiLp.single 2 j (1 : ℂ))‖ = ‖Z‖ := congrArg _ (by ext; simp [mulVec_eq_sum, inner])
   grw [← mul_le_mul_iff_left₀ (one_pos.trans_le o), add_mul, ← norm_self_mul_star,
     norm_le_insert', norm_J₁, e, ← mul_assoc, ← sub_mul, norm_mul_le, ← s, norm_sum_le]
-  simp [↓norm_rankOne, splitGram, middleGram, mul_apply, ← Pi.sub_def, ← Pi.neg_def]
-  grw [norm_sub_le, norm_sub_le, norm_add_le, h.1, h.1, h', h']
+  simp [↓norm_rankOne, splitGram, middleGram, Matrix.mul_apply, ← Pi.sub_def, ← Pi.neg_def]
+  have hz := norm_add_le (toLp 2 (fun i ↦ x.1.1⁻¹ i 𝔰.z)) (toLp 2 (fun i ↦ x.1.1⁻¹ i 𝔰.z))
+  grw [norm_sub_le, norm_sub_le, hz, h.1, h.1, h', h']
   simp; nlinarith [one_le_mul_of_one_le_of_one_le h1 o]
 
 lemma norm_inner_J₁_le {v w} : ‖⟪v, toEuclideanLin 𝔰.J₁ w⟫_ℂ‖ ≤ ‖v‖ * ‖w‖ := by

@@ -99,8 +99,11 @@ def unitriMatrix (x : UpperEntries j) := of fun a b ↦ dite (a < b) (x ⟨(a, b
 @[fun_prop] lemma continuous_unitriMatrix :
   Continuous (@unitriMatrix j) := by unfold unitriMatrix; continuity
 
-instance isHermInvolution_J₁ : IsHermInvolution 𝔰.J₁ := by constructor <;> apply
-  ext <;> simp [eq_comm, splitGram, middleGram, mul_apply]
+instance isHermInvolution_J₁ : IsHermInvolution 𝔰.J₁ := by
+  constructor <;> apply ext <;> simp [eq_comm, splitGram, middleGram]
+  intro i
+  cases i
+  simp [Matrix.mul_apply]
 
 instance : IsHermUnit 𝔰.J₁ := ⟨IsHermInvolution.isHermitian, IsHermInvolution.isUnit⟩
 
@@ -110,6 +113,7 @@ open Matrix MeasureTheory Measure Complex MeasurableEquiv Fin
 
 attribute [local instance] sigmaFinite_map
 
+set_option maxHeartbeats 1000000 in
 /-- Integration in Bruhat coordinates Z = x⁻ diag(c) x⁺, x^± unitriangular: for measurable f ≥ 0
 on n×n complex matrices, ∫ f dZ = ∫ ∏_a |c_a|^{4(n−1−a)} ∫ f(x⁻ diag(c) x⁺) dx⁻dx⁺ dc, with
 a numbered from 0. -/
@@ -126,7 +130,8 @@ lemma lintegral_bruhat_coords {n f} (hf : Measurable f) : ∫⁻ c : Fin n → �
     (c • 1), lintegral_lintegral, ← funext fun u ↦ lintegral_add_left_eq_self _
     (u.1 · • c • u.2), lintegral_lintegral_swap, ← ih]
   simp [consEquiv, prod_univ_succ, ← lintegral_const_mul']
-  ring_nf; congr!
+  ring_nf
+  congr!
   erw [lintegral_lintegral, lintegral_lintegral, ← (((A _).prod ((A _).comp (volume_preserving_pi
     fun _ ↦ conjLIE.measurePreserving.prod (.id _)))).comp ((measurePreserving_sumPiEquivProdPi
     _).comp ((measurePreserving_piCongrLeft _ (.ofBijective ((⟨·.1.map succ succ, by grind⟩) ⊕ᵥ
@@ -135,7 +140,9 @@ lemma lintegral_bruhat_coords {n f} (hf : Measurable f) : ∫⁻ c : Fin n → �
   congr!
   all_goals first | fun_prop [row] | simp [funext_iff, diagonal, sumPiEquivProdPi, mul_apply,
     unitriMatrix,
-    piCongrLeft, arrowProdEquivProdArrow, forall_fin_succ, sum_univ_succ, ExistsUnique]; grind
+    piCongrLeft, arrowProdEquivProdArrow, forall_fin_succ, sum_univ_succ, ExistsUnique]
+  all_goals try simp +contextual [Matrix.mul_apply, Fin.sum_univ_succ, Function.swap, Matrix.conjTranspose_apply]
+  all_goals grind
 
 open MatMul Norms.L2Operator
 

@@ -62,10 +62,26 @@ lemma Space.semilinear_intertwines_weil {σ} {L : _ →ₛₗ[σ] V.finitePart} 
   have k : ∀ f ∈ V.finitePart, V.dataInner (V.ω (scalarFin n u) V.vacElem) (L f) =
     c 1 * σ (V.dataInner V.vacElem f) := by
     apply span_induction <;> simp +contextual [field, *]; intro x
-    erw [mul_smul, ← diagonal_const_mulVec, ← omega_finHeisOp _ (1, scalarFin n u), dataInner_omega,
-      ← projOn_vacElem (S := ⊤)]
-    by_cases x ∈ stdLattice .. <;> simp [*, (smul_mem_stdLattice a'.2).mt, ↓dataInner_projOn,
-      mul_comm]
+    have hω : (V.finHeisOp (((u : 𝔸f E) * (a : 𝔸f E)) • x)) ((V.ω (1, scalarFin n u)) V.vacElem) =
+        (V.ω (1, scalarFin n u)) ((V.finHeisOp ((a : 𝔸f E) • x)) V.vacElem) := by
+      rw [mul_smul, ← diagonal_const_mulVec]
+      exact (omega_finHeisOp V (1, scalarFin n u) ((a : 𝔸f E) • x) V.vacElem).symm
+    rw [hω, dataInner_omega]
+    rw [show V.vacElem = (V.projOn ⊤) V.vacElem from (projOn_vacElem V (S := ⊤)).symm]
+    by_cases hx : x ∈ stdLattice E n
+    · simp [*, ↓dataInner_projOn]
+    · have hU : idem (Set.univ : Set (FinPlace E)).conjClosure = (1 : 𝔸f E) := by
+        have h1 : (Set.univ : Set (FinPlace E)).conjClosure = Set.univ := by
+          simp [Set.conjClosure]
+        rw [h1, idem_univ]
+      have hC1 : (a : 𝔸f E) • x ∉ stdLattice E n := by
+        intro H
+        have H' : (a' : 𝔸f E) • ((a : 𝔸f E) • x) ∈ stdLattice E n :=
+          smul_mem_stdLattice a'.2 H
+        have hcomm : (a' : 𝔸f E) * (a : 𝔸f E) = 1 := by rw [mul_comm]; exact i
+        rw [smul_smul, hcomm, one_smul] at H'
+        exact hx H'
+      simp [*, ↓dataInner_projOn]
   refine ⟨isUnit_coe.mul (.of_mul_eq_one _ i), _, _, this, ?_,
     fun _ ↦ ?_ ∘ (exists_schrodingerComb_eq hR ·)⟩
   · apply span_induction <;> simp +contextual [*, (commute_scalarFin _).eq, mul_comm]

@@ -67,7 +67,24 @@ lemma measurePreserving_conj_bessel {μ s} [IsHaarMeasure μ] (n : besselS ≤ n
       ).le.trans' (mul_le_mul' (mod_cast (fun v w d ↦ show χ (v * w) ≤ χ (w * (d⁻¹ * v * d)) by
       simp [mul_comm (χ v)]) ⟨_, n (mem_unitriGroup_of_mem_besselU h)⟩ ⟨_,
       n (mem_unitriGroup_of_mem_floorGroup (toBesselH_mem w))⟩ ⟨d, mem_normalizer_iff''.2 fun v ↦ by
-     simp_rw [hS, a, one_apply]; congr! 3; split <;> simp [*, zpow_ne_zero]⟩) (μ.mono fun y k ↦ ?_))
+      have hn : (‖u.1.1‖ : ℂ) ≠ 0 := by
+        exact_mod_cast (ne_of_gt (zero_lt_one.trans_le (U.one_le_norm u)))
+      rw [hS, hS]
+      constructor
+      · intro hv i j hp
+        rw [a, hv i j hp]
+        by_cases hij : i = j
+        · subst j; simp
+        · simp [Matrix.one_apply, hij]
+      · intro hv i j hp
+        specialize hv i j hp
+        rw [a] at hv
+        by_cases hij : i = j
+        · subst j; simpa using hv
+        · have hz : (‖u.1.1‖ : ℂ) ^ (level i - level j : ℤ) * v.1.1 i j = 0 := by
+            simpa only [Matrix.one_apply_ne hij] using hv
+          simpa only [Matrix.one_apply_ne hij] using
+            (mul_eq_zero.mp hz).resolve_left (zpow_ne_zero _ hn)⟩) (μ.mono fun y k ↦ ?_))
     specialize b _ h; grw [div_self_le_one, ← norm_embedH_mul] at b
     exact norm_mul_le_of_le (norm_mul_le_of_le b k) ((U.norm_inv _).trans_le b)))).1 (.trans (by
     simp [mul_iSup]) (Equiv.mulLeft ⟨s, h⟩).iSup_comp) ▸ mulEquivHaarChar_smul_map ..)
@@ -113,14 +130,12 @@ omit hS
 
 attribute [local simp] level Injective Prod.ext_iff inclMatrix
 
-/-- The free entries (`freeEntries` at `IsFreeEntry₀`) determine an element of 𝖴⁰, and they carry
-the measure `Shape.besselHaar₀` on 𝖴⁰ to Lebesgue measure.
-
-Known result: Bessel subgroup of a real unitary group: coordinates, Haar measure, Bessel
-functions. -/
-lemma besselHaar₀_spec : (Injective fun u : (𝔰.middleGram 1).besselU0 ↦
-  freeEntries IsFreeEntry₀ u.1.1.1) ∧ MeasurePreserving (freeEntries IsFreeEntry₀ ·.1.1.1)
-  𝔰.besselHaar₀ := let g :=
+private lemma exists_freeEntries_linearEquiv :
+    ∃ E : 𝔰.UnipotentParams ≃ₗ[ℝ] (Subtype (IsFreeEntry₀ (𝔰 := 𝔰)) → ℂ) × (Fin 𝔰.ϱ → ℝ),
+      MeasurePreserving E ∧ ∀ q : 𝔰.UnipotentParams, E q =
+        freeEntries IsFreeEntry₀ (𝔰.isotropicCols *
+          (q.1 * 𝔰.definiteColsᴴ + skewOfReal q.2 * 𝔰.dualColsᴴ)) := by
+  let g :=
     (mulRightLinearMap _ ℝ 𝔰.definiteColsᴴ).coprod (mulRightLinearMap _ ℝ 𝔰.dualColsᴴ ∘ₗ skewOfReal)
   have t (g : _ → ℝ) (y : _ → _ → _) (h : ∀ a, ∀ b > a, g (a, eStar b) = y b a + y a b) : ∑ x :
     Subtype IsFreeEntry₀, g x.1 + ∑ a, y a a = ∑ a, ∑ i, g (a, 𝔰.indexX₀ i) + ∑ a, ∑ b, y b a := by
@@ -131,15 +146,77 @@ lemma besselHaar₀_spec : (Injective fun u : (𝔰.middleGram 1).besselU0 ↦
     g).linearEquivOfInjective (by
     simp [g, skewOfReal, entrywise, -Complex.re_sum, -Complex.im_sum, Complex.ext_iff]; grind) (by
     rify; simpa [Module.finrank_matrix] using (t 2 1 (by bound)).symm)
-  let c a := E.symm.1 (freeEntries IsFreeEntry₀ (unipotentOf (a, 0)).1.1)
-  have e q : E (q.1, q.2 + (c q.1).2) = freeEntries IsFreeEntry₀ (unipotentOf
-    q) := have : E (c q.1) = _ := E.4 _; by simp_all [E, g, unipotentOf, mul_apply, sub_eq_add_neg]
-  have hc : Continuous c := E.symm.1.continuous_of_finiteDimensional.comp (by fun_prop)
-  by refine ⟨by simp +contextual [mem_besselU0_iff_unipotentOf, ← e, -Prod.ext_iff], .map_of_comp
-    (.congr ((HasGaussianIntegral.measurePreserving E fun q ↦ by
-    convert t (‖uncurry (g q) ·‖ ^ 2) (q.2ᵀ · · ^ 2) _ <;> simp [E, g, mul_apply, uncurry,
-      skewOfReal, div_pow, RCLike.norm_sq_eq_def]; grind).comp (.skew_product (.id _) ?_ (.of_forall
-    (map_add_right_eq_self _ <| c · |>.2)))) ?_ (.of_forall e)) ?_ ?_⟩ <;> first
+  have h_definite (q : 𝔰.UnipotentParams) (a : Fin 𝔰.ϱ) (i : 𝔰.κ) :
+      g q a (𝔰.indexX₀ i) = q.1 a i := by
+    simp [g, Matrix.mul_apply, inclMatrix, Matrix.one_apply]
+  have h_dual (q : 𝔰.UnipotentParams) (a b : Fin 𝔰.ϱ) :
+      g q a (eStar b) = skewOfReal q.2 a b := by
+    simp [g, Matrix.mul_apply, inclMatrix, Matrix.one_apply]
+  have h_entries (q : 𝔰.UnipotentParams) :
+      E q = (fun x ↦ g q x.1.1 x.1.2, fun a ↦ q.2 a a) := by
+    simp [E, Matrix.mul_apply, h_dual, skewOfReal, inclMatrix, Matrix.one_apply]
+  have h_isometry (q : 𝔰.UnipotentParams) :
+      ∑ x, ‖(E q).1 x‖ ^ 2 + ∑ a, (E q).2 a ^ 2 =
+        ∑ a, ∑ i, ‖q.1 a i‖ ^ 2 + ∑ a, ∑ b, q.2 a b ^ 2 := by
+    have h_pair (a b : Fin 𝔰.ϱ) (hab : a < b) :
+        ‖g q a (eStar b)‖ ^ 2 = q.2 a b ^ 2 + q.2 b a ^ 2 := by
+      suffices ((q.2 a b - q.2 b a) ^ 2 + (q.2 a b + q.2 b a) ^ 2) / 2 =
+          q.2 a b ^ 2 + q.2 b a ^ 2 by
+        simpa [h_dual, skewOfReal, hab.ne, div_pow, RCLike.norm_sq_eq_def, ← sq]
+      ring
+    simpa only [h_entries, h_definite] using
+      t (fun x ↦ ‖g q x.1 x.2‖ ^ 2) (fun a b ↦ q.2 b a ^ 2) h_pair
+  exact ⟨E, HasGaussianIntegral.measurePreserving E h_isometry, fun q => rfl⟩
+
+private lemma freeEntries_unipotentOf_add (q : 𝔰.UnipotentParams) :
+    (unipotentOf q).1.1 = (unipotentOf (q.1, 0)).1.1 +
+      𝔰.isotropicCols * (skewOfReal q.2 * 𝔰.dualColsᴴ) := by
+  simp only [val_unipotentOf_coe, map_zero, zero_sub, Matrix.sub_mul, Matrix.mul_sub,
+    Matrix.mul_assoc, sub_eq_add_neg, Matrix.neg_mul, Matrix.mul_neg, Matrix.add_mul,
+    Matrix.mul_add, Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add]
+  ac_rfl
+
+private lemma exists_freeEntries_shear :
+    ∃ (E : 𝔰.UnipotentParams ≃ₗ[ℝ] (Subtype (IsFreeEntry₀ (𝔰 := 𝔰)) → ℂ) × (Fin 𝔰.ϱ → ℝ))
+      (c : Matrix (Fin 𝔰.ϱ) 𝔰.κ ℂ → Matrix (Fin 𝔰.ϱ) (Fin 𝔰.ϱ) ℝ),
+      MeasurePreserving E ∧ Continuous c ∧
+      ∀ q : 𝔰.UnipotentParams,
+        E (q.1, q.2 + c q.1) = freeEntries IsFreeEntry₀ (unipotentOf q).1.1 := by
+  obtain ⟨E, h_vol, hE⟩ := exists_freeEntries_linearEquiv (𝔰 := 𝔰)
+  let shift (a : Matrix (Fin 𝔰.ϱ) 𝔰.κ ℂ) : 𝔰.UnipotentParams :=
+    E.symm (freeEntries IsFreeEntry₀ (unipotentOf (a, 0)).1.1)
+  have hp : Continuous (fun a : Matrix (Fin 𝔰.ϱ) 𝔰.κ ℂ ↦
+      (a, (0 : Matrix (Fin 𝔰.ϱ) (Fin 𝔰.ϱ) ℝ))) := continuous_id.prodMk continuous_const
+  have hu : Continuous (fun q : 𝔰.UnipotentParams ↦ (unipotentOf q).1.1) := by fun_prop
+  have hc : Continuous shift := E.symm.toLinearMap.continuous_of_finiteDimensional.comp
+    ((freeEntries IsFreeEntry₀).continuous.comp (hu.comp hp))
+  refine ⟨E, fun a ↦ (shift a).2, h_vol, hc.snd, fun q ↦ ?_⟩
+  have h_shift : E (shift q.1) = freeEntries IsFreeEntry₀ (unipotentOf (q.1, 0)).1.1 :=
+    E.apply_symm_apply _
+  have h_fst : (shift q.1).1 = q.1 := by
+    ext a i
+    have h_entry := congrFun (congrArg Prod.fst h_shift)
+      (⟨(a, 𝔰.indexX₀ i), by simp⟩ : Subtype (IsFreeEntry₀ (𝔰 := 𝔰)))
+    simpa [hE, val_unipotentOf_coe, Matrix.mul_apply, inclMatrix, Matrix.one_apply] using h_entry
+  have h_linear : E (0, q.2) =
+      freeEntries IsFreeEntry₀ (𝔰.isotropicCols * (skewOfReal q.2 * 𝔰.dualColsᴴ)) := by
+    rw [hE]
+    simp [-inclMatrix]
+  rw [freeEntries_unipotentOf_add, map_add, ← h_linear, ← h_shift, ← map_add]
+  exact congrArg E (Prod.ext (by simp [h_fst]) (add_comm _ _))
+
+/-- The free entries (`freeEntries` at `IsFreeEntry₀`) determine an element of 𝖴⁰, and they carry
+the measure `Shape.besselHaar₀` on 𝖴⁰ to Lebesgue measure.
+
+Known result: Bessel subgroup of a real unitary group: coordinates, Haar measure, Bessel
+functions. -/
+lemma besselHaar₀_spec : (Injective fun u : (𝔰.middleGram 1).besselU0 ↦
+  freeEntries IsFreeEntry₀ u.1.1.1) ∧ MeasurePreserving (freeEntries IsFreeEntry₀ ·.1.1.1)
+  𝔰.besselHaar₀ := by
+  obtain ⟨E, c, hE, hc, he⟩ := exists_freeEntries_shear (𝔰 := 𝔰)
+  refine ⟨by simp +contextual [mem_besselU0_iff_unipotentOf, ← he, -Prod.ext_iff], .map_of_comp
+    (.congr (hE.comp (.skew_product (.id _) ?_ (.of_forall
+    (map_add_right_eq_self _ <| c ·)))) ?_ (.of_forall he)) ?_ ?_⟩ <;> first
       | exact Continuous.measurable (by fun_prop) | fun_prop
 
 instance isUnimodularHaar_besselHaar₀ : IsUnimodularHaar 𝔰.besselHaar₀ :=
@@ -156,6 +233,7 @@ lemma injective_freeEntries_besselU : Injective fun u : (𝔰.middleGram 1).bess
     @besselHaar₀_spec.1 ⟨_, mem_besselU0_iff_apply.2 fun i j c ↦ by_cases
     (mem_besselU.1 (u * v⁻¹).2 i j) (by revert i j; simp_all; lia)⟩ 1 (by aesop)
 
+open scoped Pointwise in
 /-- For T ≥ 8r, r the rank, there are a compact B ⊂ {‖y‖ ≤ T^{20(ϱ+1)}} in G₁ and a measurable
 Ω ⊂ 𝖴⁰ with 0 < ν(Ω) < ∞, Ω·{‖y‖ ≤ T} ⊂ B, and ν{u : uy ∈ B} ≤ T·ν(Ω) for all y;
 ν = `Shape.besselHaar₀`. -/
@@ -176,18 +254,26 @@ lemma exists_tube (hM : 8 * 𝔰.r ≤ T) : ∃ B Ω, IsCompact B ∧ Measurable
       gcongr; exact fun u h ↦ (norm_le_insert' _ 1).trans (by simp at h ⊢; grind))))
     grw [← n] at r; have k : IsCompact (A i) := ((isCompact_U_norm_le _).preimage_smul
       (ConjAct.toConjAct d⁻¹)).preimage_val (isClosed_of_entries_eq_one mem_besselU0_iff_apply)
-    refine ⟨_, _, k.smul_set (isCompact_U_norm_le T), k.measurableSet,
+    let B : Set 𝔰.G₁ := A i • {y : 𝔰.G₁ | ‖y.1.1‖ ≤ T}
+    refine ⟨B, A i, k.smul_set (isCompact_U_norm_le T), k.measurableSet,
       measure_sublevel_ne_zero _ (by simp; bound) (by
       simp [j]; fun_prop), k.measure_ne_top, fun y ⟨u, h, z, c, f⟩ ↦ f ▸ (norm_mul_le ..).trans (by
       grw [(by simp [j] : u.1.1.1 = d * j u * d⁻¹), norm_mul₃_le, U.norm_inv, hd, hd, h.out, r,
         c.out]
-      ring_nf; bound), fun u a ↦ (⟨u, a, ·, ·, rfl⟩), fun y ↦ (lintegral_indicator_one_le _).trans
-      (h.trans' (measure_le_of_div_mem fun u ⟨s, _, z, c, f⟩ ↦
-      ⟨s⁻¹ * u, fun v ⟨q, h, w, k, l⟩ ↦ le_trans
-      (by simp [j, division_def]) ((norm_mul_le_of_le h (e _ (q⁻¹ * v * u⁻¹ * s).2.1)).trans ?_)⟩))⟩
-    grw [(le_div_iff₀' _).2 hM, (_ : Units.val _ = w.1.1 * z⁻¹), norm_mul_le, U.norm_inv,
-      c.out, k.out] <;> simp [field, eq_inv_mul_of_mul_eq f, eq_inv_mul_of_mul_eq l]
-    nlinarith
+      ring_nf; bound), fun u a y hy ↦ ⟨u, a, y, hy, rfl⟩, ?_⟩
+    intro y
+    let slice : Set (besselU0 : Subgroup 𝔰.G₁) := {u | u.1 * y ∈ B}
+    have h_translate : ∀ u ∈ slice, ∃ g : (besselU0 : Subgroup 𝔰.G₁),
+        ∀ v ∈ slice, v / g ∈ A (i + 1) := by
+      rintro u ⟨s, _, z, c, f⟩
+      refine ⟨s⁻¹ * u, ?_⟩
+      rintro v ⟨q, hq, w, k, l⟩
+      exact le_trans (by simp [j, division_def])
+        ((norm_mul_le_of_le hq (e _ (q⁻¹ * v * u⁻¹ * s).2.1)).trans (by
+          grw [(le_div_iff₀' _).2 hM, (_ : Units.val _ = w.1.1 * z⁻¹), norm_mul_le, U.norm_inv,
+            c.out, k.out] <;> simp [field, eq_inv_mul_of_mul_eq f, eq_inv_mul_of_mul_eq l]
+          nlinarith))
+    exact (lintegral_indicator_one_le _).trans ((measure_le_of_div_mem h_translate).trans h)
 
 /-- The free entries (`freeEntries` at `IsFreeEntry`) carry the measure `Shape.besselHaar` on 𝖴 to
 Lebesgue measure.

@@ -77,9 +77,20 @@ continuous. -/
 lemma continuous_lintegral_and_lt_top [TopologicalSpace Z] [T2Space Z] [BorelSpace Z]
   [IsFiniteMeasureOnCompacts ζ] {k} {F : skewAdjoint A → Z → NNReal} (h : IsCompact k) (c :
   Continuous ↿F) (s : ∀ x y, F x y ≠ 0 → y ∈ k) : Continuous (∫⁻ y, F · y ∂ζ) ∧ ∀ x, ∫⁻ y, F x y ∂ζ
-  < ∞ := by simpa [fun x ↦ lintegral_coe_eq_integral (μ := ζ) (F x) (HasCompactSupport.integrable
-  (.intro h (mod_cast by grind)))] using! continuous_ofReal.comp (continuousOn_univ.1
-  (continuousOn_integral_of_compact_support h (by fun_prop) (mod_cast by grind)))
+  < ∞ := by
+  have support (x : skewAdjoint A) : ∀ y, (F x y : ℝ) ≠ 0 → y ∈ k := by
+    intro y hy
+    apply s x y
+    exact fun hz ↦ hy (by simp [hz])
+  have integrable (x : skewAdjoint A) : Integrable (fun y ↦ (F x y : ℝ)) ζ :=
+    HasCompactSupport.integrable (.intro h (fun y hy ↦ not_not.mp fun hn ↦ hy (support x y hn)))
+  have eq (x : skewAdjoint A) :
+      (∫⁻ y, F x y ∂ζ) = ENNReal.ofReal (∫ y, (F x y : ℝ) ∂ζ) :=
+    lintegral_coe_eq_integral (F x) (integrable x)
+  refine ⟨?_, fun x ↦ (eq x).trans_lt ENNReal.ofReal_lt_top⟩
+  simp_rw [eq]
+  exact continuous_ofReal.comp (continuousOn_univ.1
+    (continuousOn_integral_of_compact_support h (by exact (continuous_subtype_val.comp c).continuousOn) (fun x y _ hy ↦ not_not.mp fun hn ↦ hy (support x y hn))))
 
 /-- For a place A and finite index sets ι, κ, joining two vectors is a volume-preserving map
 from A^ι × A^κ to A^(ι ⊔ κ). -/
@@ -213,8 +224,10 @@ lemma isDisintegration_quadricMeasure (hT : Tᴴ = T) :
     quasiMeasurePreserving_fst.ae ae_isUnit
   constructor <;> intro f c <;> simp (disch := fun_prop) [lintegral_map, lintegral_prod]
   intro s
-  have ⟨r, d⟩ := ENNReal.exists_nat_gt (P.lt_top_of_isCompact (((s.prod s).prod
-    (s.prod s)).image_auto fun (x, y) ↦ ((P.τ * skewUnit⁻¹.1) • (x - y).1 + (x - y).2) (inl 0))).ne
+  let C := (fun (x, y) ↦ ((P.τ * skewUnit⁻¹.1) • (x - y).1 + (x - y).2) (inl 0)) ''
+    ((tsupport f ×ˢ tsupport f) ×ˢ (tsupport f ×ˢ tsupport f))
+  have hC : IsCompact C := ((s.prod s).prod (s.prod s)).image_auto _
+  have ⟨r, d⟩ := ENNReal.exists_nat_gt (P.lt_top_of_isCompact hC).ne
   refine have B Γ := u.mono fun p h ↦ ?_; have N := ((lintegral_const_mul' ↑(iSup f) _
     coe_ne_top).trans_lt (mul_lt_top coe_lt_top ((lintegral_indicator_le ..).trans_lt
     (((i.integrableOn_isCompact (s.image_auto (· (inl 1)))).mul_prod ((locallyIntegrable_const
@@ -227,9 +240,14 @@ lemma isDisintegration_quadricMeasure (hT : Tᴴ = T) :
     (lintegral_mono_ae (B _))⟩
   grw [← setLIntegral_eq_of_support_subset (s := (flatChart T Γ ⟨p, ·⟩) ⁻¹' tsupport f) fun _ h ↦
     subset_closure (by tauto), le_ciSup (s.isCompact_range c).bddAbove, setLIntegral_const]
-  exact mul_right_mono (le_indicator_apply (fun _ ↦ skewMeasure_le_of_sub_mem h.unit (fun _ h _ k ↦
-    .intro ((_, _), _, _) ⟨⟨h, k⟩, by simp; ring⟩) ((mul_le_mul' (e _) d.le).trans (by
-    simp [← enorm_pow, mul_pow]))) fun n ↦ (skewMeasure.mono_null (by aesop) skewMeasure.empty).le)
+  exact mul_right_mono (le_indicator_apply (fun _ ↦
+    skewMeasure_le_of_sub_mem (C := C) h.unit (fun _ h _ k ↦
+      ⟨((_, _), _, _), ⟨h, k⟩, by simp; ring⟩) ((mul_le_mul' (e _) d.le).trans (by
+      have hsqrt : ‖√(r : ℝ)‖ₑ ^ 2 = (r : ENNReal) := by
+        rw [← eNorm_pow, Real.sq_sqrt (by positivity)]
+        simp
+      simp [mul_pow, hsqrt]))) fun n ↦
+    (skewMeasure.mono_null (by aesop) skewMeasure.empty).le)
   erw [lintegral_lintegral_swap, ← measurePreserving_pair_sumElim.lintegral_comp,
     lintegral_prod_symm, lintegral_congr_of_ae_imp u] <;> try fun_prop
   rintro ⟨_, w⟩ ⟨t, rfl⟩

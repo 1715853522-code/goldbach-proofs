@@ -10,6 +10,7 @@ Cassels, ch. II §15. -/
 
 open MeasureTheory Measure Complex QuotientAddGroup NumberField Finset Circle
 
+set_option maxHeartbeats 1000000 in
 /-- One-sided Poisson summation on the adeles of E: let F ≥ 0 be integrable and lower
 semicontinuous at the points of a finite set T ⊂ E. If S bounds all finite sums of |∫
 ψ(−ξx)F(x) dx| over ξ in E, then ∑_{t∈T} F(t) ≤ S. -/

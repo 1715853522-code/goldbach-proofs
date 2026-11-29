@@ -33,17 +33,44 @@ variable {E : Type} [Field E] [NumberField E] {n : Type} [Fintype n]
 /-- For a non-zero ideal I of O_E, the submodule of (𝔸_f / Ô)ⁿ killed by I has N(I)^|n|
 elements, where N(I) is the absolute norm and |n| the size of the index set. -/
 lemma card_torsionBySet_adelicTorsion {I : Ideal (𝓞 E)} (hI : I ≠ ⊥) :
-    .card (torsionBySet (𝓞 E) (_root_.AdelicTorsion E n) I) = I.absNorm ^ Fintype.card n := by
-  let J := (coeIdealHom (nonZeroDivisors _) E I)⁻¹.coeToSubmodule.subtype
-  rw [← (torsionBySet ..).map_comap_eq_of_surjective frameTorsionClass_surjective,
-    (_ : .comap .. = (J.compLeft n).range), ← range_comp,
-    ← card_congr (quotKerEquivRange _).toEquiv, ker_comp, ker_frameTorsionClass_one]
-  exact (index_pi fun _ ↦ (Submodule.comap J 1).toAddSubgroup).trans (Finset.prod_eq_pow_card fun _
-    _ ↦ .trans (by simpa using! card_congr (quotientEquiv _ 1 1 _ (by aesop) (by simp [mem_inv_iff,
-    *]) coeIdeal_le_one (by simpa) (by simpa)).toEquiv) ((relIndex_map_map_of_injective _ ⊤
-    (AddSubgroupClass.subtype_injective _)).trans (relIndex_top_right _)))
-  ext; simp [← map_smul_of_tower, ← mem_ker, ker_frameTorsionClass_one, J, range_compLeft,
-    mem_inv_iff, *, Algebra.smul_def, mul_comm, @forall_comm n, -map_smul, -LinearMap.map_smulₛₗ]
+    Nat.card (torsionBySet (𝓞 E) (_root_.AdelicTorsion E n) I) = I.absNorm ^ Fintype.card n := by
+  classical
+  -- Under `frameTorsionClass 1 : Eⁿ → AdelicTorsion E n`, onto with kernel `𝓞ⁿ`, the `I`-torsion is
+  -- the image of `(I⁻¹)ⁿ`. So it is `(I⁻¹ ⧸ 𝓞)ⁿ`, and `I⁻¹ ⧸ 𝓞 ≃ 𝓞 ⧸ I`.
+  let 𝔞 : FractionalIdeal (nonZeroDivisors (𝓞 E)) E := I
+  have h𝔞 : 𝔞 ≠ 0 := coeIdeal_ne_zero.2 hI
+  let J : 𝔞⁻¹.coeToSubmodule →ₗ[𝓞 E] E := 𝔞⁻¹.coeToSubmodule.subtype
+  have h_comap : (torsionBySet (𝓞 E) (_root_.AdelicTorsion E n) I).comap (frameTorsionClass 1) =
+      (J.compLeft n).range := by
+    -- the class of `y` is killed by `I` iff `c * y i ∈ 𝓞` for all `c ∈ I` and `i`
+    ext
+    simp_rw [Submodule.mem_comap, mem_torsionBySet_iff, ← map_smul, ← mem_ker]
+    simp [ker_frameTorsionClass_one, J, 𝔞, range_compLeft, mem_inv_iff h𝔞, Algebra.smul_def,
+      mul_comm, forall_comm (α := n)]
+  have h_index : (comap J 1).toAddSubgroup.index = I.absNorm := by
+    -- `e : 𝔞⁻¹ ⧸ 1 ≃ 1 ⧸ 𝔞`, since `𝔞⁻¹ * 𝔞 = 1 * 1`
+    let A : Submodule (𝓞 E) E := (𝔞⁻¹ : FractionalIdeal (nonZeroDivisors (𝓞 E)) E)
+    let B : Submodule (𝓞 E) E := (1 : FractionalIdeal (nonZeroDivisors (𝓞 E)) E)
+    let C : Submodule (𝓞 E) E := 𝔞
+    have e : (↥A ⧸ B.comap A.subtype) ≃ₗ[𝓞 E] (↥B ⧸ C.comap B.subtype) :=
+      quotientEquiv 𝔞⁻¹ 1 1 𝔞 (by simp [h𝔞]) (by simp [𝔞, mem_inv_iff h𝔞]) coeIdeal_le_one
+        h𝔞 (inv_ne_zero h𝔞)
+    let ι : 𝓞 E →+ E := AddSubgroupClass.subtype (integralClosure ℤ E)
+    calc
+      _ = (I.toAddSubgroup.map ι).relIndex (.map ι ⊤) := by
+        -- `using!`: the index is the cardinality of the quotient only after unfolding
+        -- `AddSubgroup.index` and the coercions of the fractional ideals
+        simpa [ι, 𝔞, A, B, C] using! card_congr e.toEquiv
+      _ = I.toAddSubgroup.relIndex ⊤ := relIndex_map_map_of_injective _ ⊤ Subtype.val_injective
+      _ = I.absNorm := (relIndex_top_right _).trans (Ideal.absNorm_eq_index I).symm
+  -- the torsion is `(I⁻¹)ⁿ` modulo the vectors in `𝓞ⁿ`, a subgroup whose index is a product
+  calc Nat.card (torsionBySet (𝓞 E) (_root_.AdelicTorsion E n) I)
+    _ = Nat.card (frameTorsionClass (E := E) (n := n) 1 ∘ₗ J.compLeft n).range := by
+      rw [range_comp, ← h_comap, map_comap_eq_of_surjective frameTorsionClass_surjective]
+    _ = (AddSubgroup.pi Set.univ fun _ : n ↦ (comap J 1).toAddSubgroup).index := by
+      rw [← card_congr (quotKerEquivRange _).toEquiv, ker_comp, ker_frameTorsionClass_one]
+      rfl
+    _ = I.absNorm ^ Fintype.card n := by simp [index_pi, h_index]
 
 end
 
@@ -101,9 +128,19 @@ lemma pull {S' L' e' f} F (he : ∀ z, e (F z) = e' z ≫ f) (hF : ∀ l ∈ L',
 /-- If θ gives theta coordinates of type (B, χ) for N along e, then the monomials of degree m in
 θ give theta coordinates of type (mB, χ^m) for the m-th power of N. -/
 lemma pow m : HasThetaCoords L e (N.pow m) (m • B) (χ ^ m) fun z i ↦ ∏ a, θ z (i a) := by
-  obtain ⟨⟨⟩, ⟨⟩⟩ := forall_and.1 h.3, h
-  constructor <;> simp_all [IsLinearSystem.pi, IsAppellHumbert.nsmul, thetaSpace, mul_pow,
-    landsIn_iInf, LineBundle.pow, prod_eq_zero_iff, ← exp_nsmul, mul_div]; fun_prop
+  have θ_diff (i : ι) : Differentiable ℂ fun z : V ↦ θ z i := (h.mem_thetaSpace i).1
+  have θ_add (i : ι) (l : V) (hl : l ∈ L) (z : V) :
+      θ (z + l) i = χ l * exp (B l z + B l l / 2) * θ z i := (h.mem_thetaSpace i).2 l hl z
+  refine
+    { isLinearSystem := by simp [IsLinearSystem.pi, LineBundle.pow, h.isLinearSystem]
+      isAppellHumbert := h.isAppellHumbert.nsmul m
+      mem_thetaSpace := fun i ↦ ⟨by fun_prop, ?_⟩
+      hasFieldCoords := ?_ }
+  · -- The rule under `L` of a product of `m` coordinates is the `m`-th power of the rule.
+    simp +contextual [θ_add, prod_mul_distrib, ← exp_nsmul, mul_div, mul_pow]
+  · -- The monomials are homogeneous coordinates of the point in the power of `N`.
+    simp +contextual [landsIn_iInf, LineBundle.pow, prod_eq_zero_iff, h.hasFieldCoords ..,
+      IsHomogCoords, prod_mul_distrib]
 
 lemma pull_translate {f a} (he : ∀ z, e (z + a) = e z ≫ f) : HasThetaCoords L e (N.pull f) B
   (fun l ↦ χ l * B.riemannPhase l a) fun z i ↦ B.thetaShift a (θ · i) z := ⟨h.1.pull f,
@@ -121,11 +158,50 @@ lemma exists_theta_of_isSection {w} (hw : (N.mul M.inv).IsSection w) (he : ∀ z
   HolomorphicAt e z) (hL : ∀ᵉ (l ∈ L) (z) (i), w i
   _ (e (z + l)) = w i _ (e z) := by grind [atGeneric]) : ∃ G ∈ (B + -B').thetaSpace (χ * χ'⁻¹), ∀ i
   a z, θ z i ≠ 0 → θ' z a ≠ 0 → w (i, a) _ (e z) = G z * θ' z a / θ z i := by
-  choose p hp using (exists_landsIn _ <| e ·)
-  use! fun z ↦ w (p z) _ (e z) * θ z (p z).1 / θ' z (p z).2, fun z ↦ (he z (hw.1 _)
-    (hp z)).elim fun a b ↦ ((b.differentiableAt.mul ((h.3 (p z).1).1 z)).mul (((h'.3 (p z).2).1
-    z).inv ?_)).congr_of_eventuallyEq (a.mono ?_) <;> cases_type* HasThetaCoords <;>
-    simp [thetaSpace, add_div, exp_add, exp_neg, neg_div, field] at * <;> grind
+  -- Put `G z = w q (e z) * θ z q.1 / θ' z q.2` for a chart `q` that contains `e z`. The cocycle
+  -- rule for `w` makes this independent of `q`, so `G` is holomorphic; its transformation rule
+  -- under `L` is the quotient of the rules for `θ` and `θ'`.
+  have h_landsIn_iff (q : ι × κ) (z : V) :
+      LandsIn (e z) ((N.mul M.inv).opens q) ↔ θ z q.1 ≠ 0 ∧ θ' z q.2 ≠ 0 := by
+    simp [(h.hasFieldCoords z q.1).left, (h'.hasFieldCoords z q.2).left]
+  obtain ⟨hw_regular, hw_cocycle⟩ := hw
+  choose p hp using fun z : V ↦ (N.mul M.inv).exists_landsIn (e z)
+  let G (z : V) : ℂ := w (p z) (CommRingCat.of ℂ) (e z) * θ z (p z).1 / θ' z (p z).2
+  have G_eq (q : ι × κ) (z : V) (hq : LandsIn (e z) ((N.mul M.inv).opens q)) :
+      G z = w q (CommRingCat.of ℂ) (e z) * θ z q.1 / θ' z q.2 := by
+    obtain ⟨θp_ne, θ'p_ne⟩ := (h_landsIn_iff (p z) z).mp (hp z)
+    obtain ⟨-, θ'q_ne⟩ := (h_landsIn_iff q z).mp hq
+    -- The transition function is `θ z q.1 / θ z (p z).1 * (θ' z (p z).2 / θ' z q.2)`.
+    simp [G, hw_cocycle (p z) q _ (e z) (hp z) hq,
+      (h.hasFieldCoords z (p z).1).right q.1 θp_ne.isUnit,
+      (h'.hasFieldCoords z q.2).right (p z).2 θ'q_ne.isUnit, field]
+  have θ_add (i : ι) (l : V) (hl : l ∈ L) (z : V) :
+      θ (z + l) i = χ l * exp (B l z + B l l / 2) * θ z i := (h.mem_thetaSpace i).2 l hl z
+  have θ'_add (a : κ) (l : V) (hl : l ∈ L) (z : V) :
+      θ' (z + l) a = χ' l * exp (B' l z + B' l l / 2) * θ' z a := (h'.mem_thetaSpace a).2 l hl z
+  refine ⟨G, ⟨fun z ↦ ?_, fun l hl z ↦ ?_⟩, fun i a z hi ha ↦ ?_⟩
+  · -- Near `z` the chart `p z` serves for all points.
+    obtain ⟨h_near, h_analytic⟩ := he z (hw_regular (p z)) (hp z)
+    obtain ⟨-, θ'p_ne⟩ := (h_landsIn_iff (p z) z).mp (hp z)
+    have h_diff : DifferentiableAt ℂ
+        (fun x : V ↦ w (p z) (CommRingCat.of ℂ) (e x) * θ x (p z).1 / θ' x (p z).2) z :=
+      (h_analytic.differentiableAt.mul ((h.mem_thetaSpace (p z).1).1 z)).mul
+        (((h'.mem_thetaSpace (p z).2).1 z).inv θ'p_ne)
+    exact h_diff.congr_of_eventuallyEq (h_near.mono (G_eq (p z)))
+  · -- The chart `p (z + l)` also contains `e z`, as `θ (z + l)` is a multiple of `θ z`.
+    have h_chart : LandsIn (e z) ((N.mul M.inv).opens (p (z + l))) := by
+      have h_ne : θ (z + l) (p (z + l)).1 ≠ 0 ∧ θ' (z + l) (p (z + l)).2 ≠ 0 :=
+        (h_landsIn_iff _ _).mp (hp (z + l))
+      rw [θ_add _ l hl, θ'_add _ l hl] at h_ne
+      exact (h_landsIn_iff _ z).mpr (h_ne.imp right_ne_zero_of_mul right_ne_zero_of_mul)
+    have h_factor : exp ((B + -B') l z + (B + -B') l l / 2) =
+        exp (B l z + B l l / 2) / exp (B' l z + B' l l / 2) := by
+      simp only [← exp_sub, _root_.add_apply, _root_.neg_apply]
+      ring_nf
+    rw [G_eq _ _ (hp (z + l)), G_eq _ z h_chart, hL l hl, θ_add _ l hl, θ'_add _ l hl, h_factor,
+      Pi.mul_apply, Pi.inv_apply]
+    ring
+  · simp [G_eq (i, a) z ((h_landsIn_iff (i, a) z).mpr ⟨hi, ha⟩), hi, ha]
 
 /-- Let N, M have theta coordinates θ, θ' of types (B, χ), (B', χ') for a full lattice L along a
 holomorphic L-periodic e, and w trivialise N ⊗ M⁻¹. Then Riemann forms agree, χ = χ' on L,

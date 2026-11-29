@@ -17,25 +17,65 @@ products along tight frames: translates, jets, integral values, relation to the 
 open Finset CMLattice Complex ComplexConjugate Fintype MeasureTheory MvPowerSeries NormedSpace
   NumberField Space WeilData
 
+open NumberField (InfinitePlace)
+
+private lemma Space.iteratedDeriv_integral_exp_mul_realVac {E n} [Field E] [CMType E]
+    [WeilData E] [Fintype n] {V : Space E n 1} (f : 𝒮 V) (L : (InfinitePlace E × n → ℂ) →L⋆[ℂ] ℂ)
+    (k : ℕ) :
+    iteratedDeriv k (fun t : ℂ ↦ ∫ w : InfinitePlace E × n → ℂ,
+        Complex.exp (t * L w) * (realVac w * f (realVec w)) ∂realMeasure (InfinitePlace E × n)) 0 =
+      ∫ w : InfinitePlace E × n → ℂ,
+        L w ^ k * (realVac w * f (realVec w)) ∂realMeasure (InfinitePlace E × n) := by
+  -- Expand the exponential under the integral to get a power series in `t`.
+  let g (w : InfinitePlace E × n → ℂ) : ℂ := realVac w * f (realVec w)
+  let I (t : ℂ) : ℂ := ∫ w, Complex.exp (t * L w) * g w ∂realMeasure (InfinitePlace E × n)
+  have h_sum (t : ℂ) : HasSum (fun j : ℕ ↦
+      ∫ w, (t * L w) ^ j / j.factorial * g w ∂realMeasure (InfinitePlace E × n)) (I t) := by
+    -- Dominated convergence: the bounds sum to a multiple of `exp (‖t‖ * ‖L‖ * ‖w‖) * ‖realVac w‖`.
+    refine hasSum_integral_of_dominated_convergence
+      (fun j w ↦ (‖t‖ * (‖L‖ * ‖w‖)) ^ j / j.factorial * (‖realVac w‖ * (‖V.θ‖ * ‖f‖)))
+      (by fun_prop [realVac]) (fun j ↦ .of_forall fun w ↦ ?_) ?_ ?_
+      (.of_forall fun w ↦ by
+        simpa only [Complex.exp_eq_exp_ℂ] using (expSeries_div_hasSum_exp (t * L w)).mul_right (g w))
+    · simp only [g, norm_mul, norm_div, norm_pow, Complex.norm_natCast]
+      grw [L.le_opNorm w, norm_apply_le]
+    · simp [Summable.mul_right, expSeries_div_summable]
+    · simpa [tsum_mul_right, exp_eq_tsum_div, Real.exp_eq_exp_ℝ, mul_assoc] using
+        (integrable_exp_mul_realVac (‖t‖ * ‖L‖)).mul_const (‖V.θ‖ * ‖f‖)
+  obtain ⟨r, hr⟩ : HasFPowerSeriesAt I (.ofScalars ℂ fun j : ℕ ↦
+      (∫ w, L w ^ j * g w ∂realMeasure (InfinitePlace E × n)) / j.factorial) 0 :=
+    hasFPowerSeriesAt_iff.2 <| .of_forall fun t ↦ by
+      simpa [integral_const_mul, mul_pow, mul_assoc, div_eq_inv_mul, mul_left_comm] using h_sum t
+  change iteratedDeriv k I 0 = ∫ w, L w ^ k * g w ∂realMeasure (InfinitePlace E × n)
+  simpa [iteratedDeriv, mul_div_cancel₀, k.factorial_ne_zero] using (hr.factorial_smul 1 k).symm
+
 /-- For V with all signs 1 and f in the finite part, the Taylor series at 0 of u ↦ Θ_f(u·a·v) is
 obtained from T_a f by substituting v_i·u for each variable z_i. -/
 lemma Space.taylor_line_eq_subst_jetSeries {E n} [Field E] [CMType E] [WeilData E] [Fintype n] {V :
   Space E n 1} {f} (hf : f ∈ V.finitePart) a v : taylorAtZero (entireTheta f <| a • · • v) =
   (V.jetSeries a f).subst (linearSeries fun _ ↦ v ·) := by
   ext k
-  let L := a • ∑ p, innerSLFlip ℂ (v p) ∘SL .proj p
-  rcases (hasFPowerSeriesAt_iff (p := .ofScalars ℂ _) (z₀ := 0).2
-    (.of_forall fun t ↦ by simpa [mul_pow, mul_assoc, div_eq_inv_mul, mul_left_comm] using
-    hasSum_integral_of_dominated_convergence (μ := realMeasure _) _ (by fun_prop [realVac]) (fun _ ↦
-    .of_forall (by simp; grw [L.le_opNorm ·, norm_apply_le])) (by simp [Summable.mul_right,
-    expSeries_div_summable]) (by simpa [tsum_mul_right, exp_eq_tsum_div, Real.exp_eq_exp_ℝ,
-    mul_assoc] using (integrable_exp_mul_realVac (_ * _)).mul_const _) (.of_forall fun w ↦
-    .mul_right
-    (realVac w * f (realVec w)) (expSeries_div_hasSum_exp (t * L w))))).choose_spec.factorial_smul 1
-    k, (jet_subst_linearSeries (.replicateCol _ v) (.X () ^ k) (V.jetSeries a f)).symm
-  simp_all [entireTheta_eq_integral, L, mul_sum, linSubst, MvPolynomial.X_pow_eq_monomial, ↓map_pow,
-    mul_assoc, ↓theta_integrated,
-    holCoord_eq, iteratedDeriv, mul_left_comm, exp_eq_exp_ℂ, linearSeries]
+  let L : (InfinitePlace E × n → ℂ) →L⋆[ℂ] ℂ := a • ∑ p, innerSLFlip ℂ (v p) ∘SL .proj p
+  have hL (w : InfinitePlace E × n → ℂ) : L w = a * ∑ p, v p * star (w p) := by
+    simp [L]
+  let g (w : InfinitePlace E × n → ℂ) : ℂ := realVac w * f (realVec w)
+  have h_line (t : ℂ) : entireTheta f (a • t • v) =
+      ∫ w, Complex.exp (t * L w) * g w ∂realMeasure (InfinitePlace E × n) := by
+    rw [entireTheta_eq_integral rfl (projReal_of_mem_finitePart hf)]
+    simp [hL, g, mul_sum, mul_assoc, mul_left_comm, Complex.exp_eq_exp_ℂ]
+  let T : PowerSeries ℂ := (V.jetSeries a f).subst fun p ↦ linearSeries fun _ ↦ v p
+  have h_jet : k.factorial * PowerSeries.coeff k T =
+      ∫ w, L w ^ k * g w ∂realMeasure (InfinitePlace E × n) := calc
+    _ = jet ℂ (.X () ^ k) T := by
+      simp [MvPolynomial.X_pow_eq_monomial, jet_monomial, PowerSeries.coeff]
+    _ = jet ℂ ((∑ p, v p • .X p) ^ k) (V.jetSeries a f) :=
+      (jet_subst_linearSeries (.replicateCol Unit v) _ _).trans (by simp [linSubst])
+    _ = ∫ w, L w ^ k * g w ∂realMeasure (InfinitePlace E × n) := by
+      -- The jet along a polynomial `Q` is `∫ Q (a • conj w) * g w`.
+      rw [jet_jetSeries_eq_theta, theta_integrated]
+      simp [hL, g, holCoord_eq, mul_sum, mul_assoc, mul_left_comm]
+  rw [taylorAtZero, PowerSeries.coeff_mk, funext h_line, iteratedDeriv_integral_exp_mul_realVac,
+    ← h_jet, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 k.factorial_ne_zero)]
 
 variable {P s} {E : Type} {n} [Fintype n] {ε} (V : Space (Parameters.E P s) n ε) [i : V.IsStd]
 

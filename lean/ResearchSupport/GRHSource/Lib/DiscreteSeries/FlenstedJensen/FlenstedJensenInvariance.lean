@@ -61,36 +61,25 @@ lemma HCParam.HasGap.isKDominant_lowestKType : IsKDominant ε (-l) l.lowestKType
   simp_all [-sum_add_distrib, two_mul_lowestKType, ← add_sub, ← sum_boole,
     ← sum_sub_distrib]; gcongr; lia
 
-/-- Let l be a parameter of some gap (hypothesis `hg`), a and b block diagonal for ε with a⁻¹g and
-b⁻¹g of positive definite hermitian part. Then Ξ(b, b⁻¹g) = Ξ(a, a⁻¹g), Ξ = `flenstedJensen` (for
-any matrix g). -/
-lemma flenstedJensen_eq_of_accretive {g a b} (ha : a ∈ blockDiagAlg ε) (h1 :
-  (a⁻¹ * g).IsAccretive) (hb : b ∈ blockDiagAlg ε) (h2 : (b⁻¹ * g).IsAccretive) :
-  l.flenstedJensen b (b⁻¹ * g) = l.flenstedJensen a (a⁻¹ * g) := by
-  have x s (F : Matrix n n ℂ → _ → ℂ) (h : ∀ k : maxCompactU ε, AnalyticAt ℂ F.uncurry (s,
-    k.1.1.1) := by fun_prop (disch := simp [*, maxCompactU.coe_inv])) : ∃ d, HasFDerivAt (∫ k,
-    F · k ∂haarK ε) (strongIntegral (haarK ε) (evalCLM ℂ) ∘L d) s ∧ ∀ k, HasFDerivAt (F · k.1)
-    (evalCLM ℂ k ∘L d) s := have ⟨_, ⟨_, h⟩, e⟩ := IsAnalyticFamily.of_analyticAt (by fun_prop) _ h
-    ⟨_, by constructor <;> intros <;> exact ((ContinuousLinearMap.hasFDerivAt _).comp _
-      h.hasFDerivAt).congr_of_eventuallyEq (e.mono (by simp_all [strongIntegral_eval]))⟩
-  obtain ⟨H, I, _, _, h1, h2⟩ := @IsAccretive.det_ne_zero_and_inv_mul (k := g), hg.neg.1,
+private lemma splittingDerivative_eq_sum {g : Matrix n n ℂ}
+    (a : (blockDiagAlg ε).toSubmodule) (X : Matrix n n ℂ)
+    (m : X ∈ (blockDiagAlg ε).toSubmodule) (h : (g⁻¹ * a.1).IsAccretive)
+    (d : Matrix n n ℂ →L[ℂ] C(maxCompactU ε, ℂ))
+    (D : n × n → Matrix n n ℂ →L[ℂ] C(maxCompactU ε, ℂ)) :
+    let Φ a y := weightMinors l.lowestKType (a * y) * weightMinors l.lowestKType y⁻¹ /
+      weightMinors (paramAddRho l) (y⁻¹ * (g⁻¹ * a) * y)
+    let P := fun (i, j) y ↦ Φ a.1 y * (entryLinearMap ℂ ℂ i j).toContinuousLinearMap
+      ((a.1 * y)⁻¹ * X * y)
+    let s : Finset (n × n) := {(i, j) | ε i = ε j ∧ l i < l j}
+    (∀ k : maxCompactU ε, HasFDerivAt (Φ · k.1.1.1) (evalCLM ℂ k ∘L d) a.1) →
+    (∀ p (k : maxCompactU ε), HasFDerivAt (fun x ↦ P p (k.1.1.1 * x))
+      (evalCLM ℂ k ∘L D p) 1) →
+    d X = ∑ p ∈ s, D p (single p.1 p.2 1) := by
+  intro Φ P s e E
+  obtain ⟨H, I, _, _⟩ := @IsAccretive.det_ne_zero_and_inv_mul (k := g), hg.neg.1,
     hg.isKDominant_lowestKType, (by simp_all [IsKDominant, hg.paramAddRho_lt_iff] :
-    IsKDominant ε (-l) (paramAddRho l)), h1.det_ne_zero_and_inv_mul, h2.det_ne_zero_and_inv_mul
-  let Φ a y := weightMinors l.lowestKType (a * y) * weightMinors l.lowestKType y⁻¹ / weightMinors
-    (paramAddRho l) (y⁻¹ * (g⁻¹ * a) * y)
-  simp [flenstedJensen, weightMinors_neg, *, ← maxCompactU.coe_inv, ← mul_assoc _ (_ * _)]; congr 1
-  refine (LipschitzOnWith.zero_iff _).1 ((convex_iff_forall_pos.2 fun _ x _ y _ _ a b _ ↦ by
-    simpa [IsAccretive, mul_add, add_add_add_comm] using! (x.smul a).add (y.smul b) :
-    Convex ℝ {a : blockDiagAlg ε |
-    (g⁻¹ * a).IsAccretive}).lipschitzOnWith_of_nnnorm_hasFDerivWithin_le (f' := 0) (fun a (h :
-    IsAccretive _) ↦ (x a.1 Φ).elim fun d ⟨f, e⟩ ↦ (f.comp_hasFDerivWithinAt a (blockDiagAlg
-    ε).toSubmodule.subtypeL.hasFDerivWithinAt).congr_fderiv ?_) (by simp)) ⟨_, hb⟩ h2.2 ⟨_, ha⟩ h1.2
-  ext ⟨X, m⟩; let s : Finset _ := {(i, j) | ε i = ε j ∧ l i < l j}
-  let P := fun (i, j) y ↦ Φ a y * (entryLinearMap ℂ ℂ i j).toContinuousLinearMap ((a * y)⁻¹ * X * y)
-  choose D G E using (x 1 fun x y ↦ P · (y * x))
-  simp; erw [(_ : d X = ∑ p ∈ s, D p (single p.1 p.2 1)), map_sum, sum_eq_zero fun p o ↦
-    fderiv_eq_on_blockDiagAlg (G p) 0 (fun _ h ↦ funext (integral_mul_right_eq_self
-    (μ := haarK ε) (P p ·) ⟨_, h ·⟩) ▸ deriv_const ..) (by simp; grind)]
+    IsKDominant ε (-l) (paramAddRho l))
+  have h_g := h.det_ne_zero_and_inv_mul.2.det_ne_zero_and_inv_mul.1
   ext k; simp; have y := mem_blockDiagAlg.1 (mul_mem (mul_mem (blockDiagAlg.inv_mem
     (mul_mem a.2 (mem_maxCompactU.1 k.2))) m) (mem_maxCompactU.1 k.2)); set Y := _ * X * _
   let c := LinearMap.mulLeftRight ℂ (a.1 * k, k⁻¹)
@@ -114,6 +103,39 @@ lemma flenstedJensen_eq_of_accretive {g a b} (ha : a ∈ blockDiagAlg ε) (h1 :
       IsBorelMatrix.diag_ne_zero I, *, field, IsKDominant.weightMinors_mul_borel (ε := ε) I])
       (by simp [c, ↓map_add, ↓map_smul]), y, lowestKType, mul_sub]
   nth_rw 3 [sum_comm]; simp [sum_ite, eq_comm, mul_left_comm (Y ..)]
+
+/-- Let l be a parameter of some gap (hypothesis `hg`), a and b block diagonal for ε with a⁻¹g and
+b⁻¹g of positive definite hermitian part. Then Ξ(b, b⁻¹g) = Ξ(a, a⁻¹g), Ξ = `flenstedJensen` (for
+any matrix g). -/
+lemma flenstedJensen_eq_of_accretive {g a b} (ha : a ∈ blockDiagAlg ε) (h1 :
+  (a⁻¹ * g).IsAccretive) (hb : b ∈ blockDiagAlg ε) (h2 : (b⁻¹ * g).IsAccretive) :
+  l.flenstedJensen b (b⁻¹ * g) = l.flenstedJensen a (a⁻¹ * g) := by
+  have x s (F : Matrix n n ℂ → _ → ℂ) (h : ∀ k : maxCompactU ε, AnalyticAt ℂ F.uncurry (s,
+    k.1.1.1) := by fun_prop (disch := simp [*, maxCompactU.coe_inv])) : ∃ d, HasFDerivAt (∫ k,
+    F · k ∂haarK ε) (strongIntegral (haarK ε) (evalCLM ℂ) ∘L d) s ∧ ∀ k, HasFDerivAt (F · k.1)
+    (evalCLM ℂ k ∘L d) s := have ⟨_, ⟨_, h⟩, e⟩ := IsAnalyticFamily.of_analyticAt (by fun_prop) _ h
+    ⟨_, by constructor <;> intros <;> exact ((ContinuousLinearMap.hasFDerivAt _).comp _
+      h.hasFDerivAt).congr_of_eventuallyEq (e.mono (by simp_all [strongIntegral_eval]))⟩
+  obtain ⟨H, I, _, _, h1, h2⟩ := @IsAccretive.det_ne_zero_and_inv_mul (k := g), hg.neg.1,
+    hg.isKDominant_lowestKType, (by simp_all [IsKDominant, hg.paramAddRho_lt_iff] :
+    IsKDominant ε (-l) (paramAddRho l)), h1.det_ne_zero_and_inv_mul, h2.det_ne_zero_and_inv_mul
+  let Φ a y := weightMinors l.lowestKType (a * y) * weightMinors l.lowestKType y⁻¹ / weightMinors
+    (paramAddRho l) (y⁻¹ * (g⁻¹ * a) * y)
+  simp [flenstedJensen, weightMinors_neg, *, ← maxCompactU.coe_inv, ← mul_assoc _ (_ * _)]
+  apply congrArg (fun z : ℂ ↦ z / l.lowestKType.kTypeNormSq)
+  refine (LipschitzOnWith.zero_iff _).1 ((convex_iff_forall_pos.2 fun _ x _ y _ _ a b _ ↦ by
+    simpa [IsAccretive, mul_add, add_add_add_comm] using! (x.smul a).add (y.smul b) :
+    Convex ℝ {a : blockDiagAlg ε |
+    (g⁻¹ * a).IsAccretive}).lipschitzOnWith_of_nnNorm_hasFDerivWithin_le (f' := 0) (fun a (h :
+    IsAccretive _) ↦ (x a.1 Φ).elim fun d ⟨f, e⟩ ↦ (f.comp_hasFDerivWithinAt a (blockDiagAlg
+    ε).toSubmodule.subtypeL.hasFDerivWithinAt).congr_fderiv ?_) (by simp)) ⟨_, hb⟩ h2.2 ⟨_, ha⟩ h1.2
+  ext ⟨X, m⟩; let s : Finset _ := {(i, j) | ε i = ε j ∧ l i < l j}
+  let P := fun (i, j) y ↦ Φ a y * (entryLinearMap ℂ ℂ i j).toContinuousLinearMap ((a * y)⁻¹ * X * y)
+  choose D G E using (x 1 fun x y ↦ P · (y * x))
+  simp; erw [(_ : d X = ∑ p ∈ s, D p (single p.1 p.2 1)), map_sum, sum_eq_zero fun p o ↦
+    fderiv_eq_on_blockDiagAlg (G p) 0 (fun _ h ↦ funext (integral_mul_right_eq_self
+    (μ := haarK ε) (P p ·) ⟨_, h ·⟩) ▸ deriv_const ..) (by simp; grind)]
+  exact splittingDerivative_eq_sum hg a X m h d D e E
 
 /-- Independence of the splitting: for a parameter l = 2λ of some gap, g in U(diag ε) and a
 block diagonal matrix a such that a⁻¹g has positive definite hermitian part, ψ_λ(g) is the

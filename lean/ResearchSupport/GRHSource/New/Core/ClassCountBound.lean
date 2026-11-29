@@ -24,10 +24,24 @@ lemma Space.card_classes_le {E} [Field E] [CMType E] {N}
     (G g * cond k (X g) 1) i j) (shortBasisConst E n N ^ 3).cast_nonneg (fun g _ (k, i, j)
     ↦ ⟨?_, fun _ ↦ ?_⟩) fun g' _ g _ e ↦ Quotient.out_equiv_out.1 (rel_iff.2 ?_))) (by simp; ring)
   simp [G, mul_assoc]
-  have b {B} := (U.gram_invariant g.out⁻¹ _ B ▸ ((l _).isInt_conjTranspose.mul .one).mul · i j)
-  obtain ⟨⟨⟩⟩ := k, b (l _), b (by simpa [A, mul_assoc, ↓val_inv] using IsIntMatrix.one.sub (o g
-    g)) <;> simp_all [mul_apply, ← algebraMap_mem_Ô]
-  obtain ⟨⟨⟩⟩ := k, Inhabited.mk i <;> simp_all [mul_apply, X, G] <;>
+  let M := (Y g).1.map (algebraMap E (𝔸f E))
+  have b {B : Matrix n n (𝔸f E)} (hB : IsIntMatrix (Ô E) (g.out⁻¹.1.1 * B)) :
+      (Mᴴ * B) i j ∈ Ô E := by
+    have hGram := U.gram_invariant g.out⁻¹ M B
+    rw [← Matrix.mul_one Mᴴ, ← hGram]
+    exact ((l g).isInt_conjTranspose.mul IsIntMatrix.one).mul hB i j
+  have hStar : ((Y g).1ᴴ).map (algebraMap E (𝔸f E)) =
+      ((Y g).1.map (algebraMap E (𝔸f E)))ᴴ := Filling.finAdeleMat_conjTranspose _
+  cases k
+  · apply algebraMap_mem_Ô.1
+    change (((Y g).1ᴴ * (Y g).1).map (algebraMap E (𝔸f E))) i j ∈ Ô E
+    rw [Matrix.map_mul, hStar]
+    exact b (B := M) (l g)
+  · apply algebraMap_mem_Ô.1
+    change (((Y g).1ᴴ * ((Y g).1 * X g)).map (algebraMap E (𝔸f E))) i j ∈ Ô E
+    rw [Matrix.map_mul, Matrix.map_mul, hStar]
+    exact b (B := M * (X g).map (algebraMap E (𝔸f E))) (by simpa [A, mul_assoc, ↓val_inv] using IsIntMatrix.one.sub (o g g))
+  obtain ⟨⟨⟩⟩ := k, Inhabited.mk i <;> simp_all [Matrix.mul_apply, X, G] <;>
   · repeat grw [norm_sum_le] <;> simp
     grw [hY, hY]; try grw [hr]
     simp; ring_nf; gcongr <;> norm_num [NeZero.one_le]

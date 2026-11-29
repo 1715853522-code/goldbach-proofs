@@ -48,7 +48,12 @@ lemma IsHomogSolution.aeval_eq_zero_of_transcendental [Algebra B L] [IsScalarTow
   refine sum_eq_zero fun n m ↦ h (homogeneousComponent_mem ..) ?_
   simp_rw [aeval_smul_of_isHomogeneous (homogeneousComponent_mem ..), aeval_algebraMap_apply,
     ← commutes, ← Polynomial.aeval_monomial, ← map_sum] at e
-  simpa [Polynomial.coeff_monomial, m] using congr($(transcendental_iff.1 T _ e).coeff n)
+  have hn := congrArg (fun P : Polynomial B ↦ P.coeff n) (transcendental_iff.1 T _ e)
+  rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single n] at hn
+  · simpa [Polynomial.coeff_monomial] using hn
+  · intro j _ hj
+    simp [Polynomial.coeff_monomial, hj, Ne.symm hj]
+  · exact fun hm ↦ (hm m).elim
 
 lemma IsHomogSolution.refl : IsHomogSolution k v v := by tauto
 
@@ -179,13 +184,27 @@ variable {k ι F} [Field k] {R} [Algebra R.1 k] {Y : Over (Spec R)} [Finite ι] 
 and some coordinate v_i is a unit. -/
 abbrev IsUnimodCoords := L.IsHomogCoords x.1.left v ∧ ∃ i, IsUnit (v i)
 
+private lemma pointsIn_map_landsIn (φ : A ⟶ B) (U : Y.left.Opens)
+    (hy : LandsIn x.1.left U) : LandsIn (PointsIn.map φ x).1.left U :=
+  by
+    exact LandsIn.comp hy ((specAlg k R).map φ).unop.left
+
 omit [Finite ι] in
 lemma IsUnimodCoords.exists_chart_coords (hK :
   IsField A) {d} [IsChartCovered d (algPointsOf k R Y)] : ∃ᵉ (c : EtaleChart d _)
-  (κ) (w), .map κ c.point = x ∧ IsUnimodCoords L c.point w := let := hK.toField
-  ((isOpenSub_of_landsIn (·.1.1) (by tauto) ⟨_, by tauto⟩ fun _ _ ↦
-    .rfl).exists_chart_le hK (L.exists_landsIn
-    _).choose_spec).imp fun a ⟨⟨_, E⟩, I⟩ ↦ ⟨_, _, E, hL.1.1.2 I, _, L.isUnit_transition I I⟩
+  (κ) (w), .map κ c.point = x ∧ IsUnimodCoords L c.point w := by
+  letI := hK.toField
+  obtain ⟨i, hi⟩ := L.exists_landsIn x.1.left
+  let U : Subfunctor (algPointsOf k R Y) :=
+    ⟨fun _ ↦ {y | LandsIn y.1.left (L.opens i)},
+      fun φ y hy ↦ pointsIn_map_landsIn y φ (L.opens i) hy⟩
+  have hopen : IsOpenSub U :=
+    isOpenSub_of_landsIn (·.1.1) (by intros; rfl) U (fun _ _ ↦ Iff.rfl)
+  obtain ⟨c, ⟨κ, hκ⟩, hc⟩ := hopen.exists_chart_le hK hi
+  change LandsIn c.point.1.left (L.opens i) at hc
+  refine ⟨c, κ.down, (fun j ↦ L.transition i j _ c.point.1.left), hκ, ?_, ?_⟩
+  · exact hL.1.1.2 hc
+  · exact ⟨i, L.isUnit_transition (i := i) (j := i) hc hc⟩
 
 variable {L x x' v} {ξ : PointsIn Y (of k F)} {g i} (hξ : IsUnimodCoords L ξ g)
 

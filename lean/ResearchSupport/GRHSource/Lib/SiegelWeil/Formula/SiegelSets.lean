@@ -48,12 +48,44 @@ lemma eq_zero_of_le_tsum_zeroTerm {E n m p} [Field E] [CMType E] {s t} [WeilData
     simp [heckePolyCoeff, w.q_eq_sqrt_sq, -mul_self_sqrt, sq, pow_add, ← div_div, ← div_pow, *,
       D.card_eq, mul_assoc, ← mul_sum, card_ResField] at this ⊢
     norm_cast at *
-    simp (disch := positivity) only [*, norm_of_nonneg, two_mul, add_right_comm,
-      prod_range_add, ← prod_mul_distrib, mul_comm _ ((range k).prod _), mul_assoc]
-    apply mul_lt_mul' (by congr!; ring) (prod_lt_prod_of_nonempty₀ _ (fun j _ ↦ by
-      linear_combination _ ^ (2 * j) * mul_add_mul_lt_mul_add_mul (pow_lt_pow_right₀ h k0)
-        (hk ▸ one_lt_pow₀ h hm.ne_bot)) ⟨0, by simpa using card_pos.trans_eq D.card_eq⟩)
-      <;> intros <;> positivity
+    simp (disch := positivity) only [norm_of_nonneg]
+    have hq : 0 < √w.q := zero_lt_one.trans h
+    have hp : 0 < card p := by simpa using card_pos.trans_eq D.card_eq
+    have hR : (√w.q * √w.q) ^ k * √w.q ^ (2 * card p) / √w.q ^ (2 * card p) / √w.q ^ k =
+        √w.q ^ k := by
+      rw [mul_div_assoc, div_self (pow_ne_zero _ hq.ne'), mul_one,
+        div_eq_iff (pow_ne_zero _ hq.ne')]
+      ring
+    rw [hR, this]
+    have pair (j : ℕ) : (1 + (√w.q * √w.q) ^ j * √w.q ^ k) *
+        (1 + (√w.q * √w.q) ^ (card p + j) * √w.q ^ k) <
+        (1 + (√w.q * √w.q) ^ j) * (1 + (√w.q * √w.q) ^ (card p + k + j)) := by
+      linear_combination (√w.q * √w.q) ^ j * mul_add_mul_lt_mul_add_mul
+        (pow_lt_pow_right₀ h k0) (one_lt_pow₀ h (by omega : 2 * card p + k ≠ 0))
+    have middle (j : ℕ) : (√w.q * √w.q) ^ j * √w.q ^ (2 * card p) =
+        (√w.q * √w.q) ^ (card p + j) := by ring
+    have step1 : (∏ j ∈ range k, (1 + (√w.q * √w.q) ^ j * √w.q ^ (2 * card p))) *
+        ∏ j ∈ range (2 * card p), (1 + (√w.q * √w.q) ^ j * √w.q ^ k) =
+        (∏ j ∈ range k, (1 + (√w.q * √w.q) ^ (card p + j))) *
+          ∏ j ∈ range (card p), (1 + (√w.q * √w.q) ^ j * √w.q ^ k) *
+            (1 + (√w.q * √w.q) ^ (card p + j) * √w.q ^ k) := by
+      simp only [middle]
+      rw [two_mul, prod_range_add, prod_mul_distrib]
+    have step2 : (∏ j ∈ range k, (1 + (√w.q * √w.q) ^ (card p + j))) *
+        ∏ j ∈ range (card p), (1 + (√w.q * √w.q) ^ j * √w.q ^ k) *
+          (1 + (√w.q * √w.q) ^ (card p + j) * √w.q ^ k) <
+        (∏ j ∈ range k, (1 + (√w.q * √w.q) ^ (card p + j))) *
+          ∏ j ∈ range (card p), (1 + (√w.q * √w.q) ^ j) *
+            (1 + (√w.q * √w.q) ^ (card p + k + j)) :=
+      mul_lt_mul_of_pos_left (prod_lt_prod_of_nonempty₀ (fun j _ ↦ by positivity)
+        (fun j _ ↦ pair j) ⟨0, mem_range.2 hp⟩) (by positivity)
+    have step3 : (∏ j ∈ range k, (1 + (√w.q * √w.q) ^ (card p + j))) *
+        ∏ j ∈ range (card p), (1 + (√w.q * √w.q) ^ j) *
+          (1 + (√w.q * √w.q) ^ (card p + k + j)) =
+        ∏ j ∈ range (2 * card p + k), (1 + (√w.q * √w.q) ^ j) := by
+      rw [show 2 * card p + k = card p + k + card p by ring, prod_range_add, prod_range_add,
+        prod_mul_distrib, mul_left_comm, mul_assoc]
+    exact lt_of_eq_of_lt step1 (lt_of_lt_of_eq step2 step3)
   simp [↓fun u ↦ (by rewrite [← Prod.mk_one_mul_mk_one, pairWeil_apply, G.onHom.map_mul,
     ← rep_apply_apply, ← projOn_vacElem (S := {w}), ← name_boxIndicator, show G.onHom (_, 1) =
     _ from onHom_fin .., ω_name_on, map_smul, map_smul, map_smul, ← mul_inv_cancel_left _ (G.onHom

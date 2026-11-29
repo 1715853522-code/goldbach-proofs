@@ -54,7 +54,13 @@ lemma not_thick_of_short_arc (h₁ : (g' * g₁⁻¹) (e (P.ζ _) ^ ℓ ^ a) =
   exact (@two_pow_le_of_pow_eq_one ℓ hp.1.one_lt (i * 2) _ (by lia) (by rw [Int.cast_natCast,
     pow_mul, ← A h₁ two_pow_dvd_N₁, ← map_div, D.three_term (2 * i) (2 * n) _ _ _ _ t'
     _ u _ t] <;> first | lia | simp [Units.ext_iff, pow_mul, A h, A h₁, o.pow] <;> ring)).not_gt
-    (by grw [natAbs_natCast, hk, hn, hL]; use D.nat_le_of_hasLogBound)
+    (by grw [natAbs_natCast, hk, hn, hL]; exact D.nat_le_of_hasLogBound (e := by
+      have h1 : (1000000000000 : ℝ) * P.c ≤ Real.log D.logB := by
+        have h := D.scale.1; rwa [show (1e12 : ℝ) = 1000000000000 by norm_num] at h
+      have key : Real.log D.logX₁ + 41 < D.logX := by
+        linarith [D.scale.2.1, D.scale.2.2.2.2, h1, (Data.c_ge (P := P)).1]
+      simp only [max_def]; split_ifs <;>
+        linarith [key, D.scale.2.1, h1, (Data.c_ge (P := P)).1]))
 
 omit h
 

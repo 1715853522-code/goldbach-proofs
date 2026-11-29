@@ -125,7 +125,9 @@ lemma Orbital.exists_laurent_orbital_integral [Nonempty n] (hg :
     A.isClosed_ker).2 fun r q ↦ (denseRange_torusEval.exists_dist_lt (h.comp (c 1)) q).elim fun p
     o ↦ ⟨Φ (Vc * (card W : ℝ)⁻¹ • p), by clear * - k z hν; simp_all [Φ, X, e], (dist_lt_iff q).2 (by
     erw [← bv ·, av, hh, dist_comm]; simp_rw [map_sum, ← torusEval_comp_perm,
-      AlgHom.map_smul_of_tower]; exact (convex_ball ..).sum_mem (by simp) (by simp) fun w _ ↦
+      AlgHom.map_smul_of_tower]; exact (convex_ball ..).sum_mem
+        (t := (univ : Finset W)) (w := fun _ : W => (card W : ℝ)⁻¹)
+        (by simp) (by simp) fun (w : W) _ ↦
       apply_comp_perm_of_conj_invariant _ w.2 hh ▸ mem_ball'.2 ((dist_lt_iff q).1 o _))⟩)
     (by simp [k]))))
   refine ⟨a.lift _ ℂ _ (alternant ε <| ·.1 + δ), by simp +contextual [IsWeylAntisymm,
@@ -168,10 +170,23 @@ lemma Orbital.orbital_eq_char_sub_offOrbitIntegral (hg : l.HasGap h) : ∃ σ, �
     show IsBorelMatrix (-l) bᴴ by simp_all [IsBorelMatrix, BlockTriangular], ↓← conj_mul']) ?_
   rw [← ((maxCompactU 1).subtype.measurePreserving (by fun_prop) (μ := haarK 1) (fun _ ↦ by
     simp [mem_maxCompactU]) (by simp)).hasLaw.integral_comp (integrable_of_compactSpace ?_).1] at O
-  erw [← integral_const_mul, ContinuousMap.coe_mk, congrArg (integral _) (funext fun y :
+  any_goals fun_prop (disch := simp (disch := simp [*]) [maxCompactU.coe_inv])
+  -- `erw [← integral_const_mul]` and `erw [integral_div]` are replaced by directed `have`s: with
+  -- implicit `L`/`f` metavariables they force instance search (`RCLike ?L`) and unfolding of
+  -- `flenstedJensen`, which exhausts the heartbeat budget.
+  have hcm (r : ℂ) (f : ↥(USign ε) → ℂ) (μ : Measure ↥(USign ε)) :
+      r * ∫ a, f a ∂μ = ∫ a, r * f a ∂μ := (integral_const_mul (μ := μ) r f).symm
+  rw [hcm]
+  erw [ContinuousMap.coe_mk]
+  erw [congrArg (integral _) (funext fun y :
     @maxCompactU n _ 1 ↦ (?_ : _ = l.compactForm.flenstedJensen (y⁻¹ * (signMatrix ε)⁻¹ * y)
-    (y⁻¹ * A * y))), integral_div, integral_integral
-    (integrable_of_compactSpace ?_), ← (((measurePreserving_mul_prod_inv ..).comp
+    (y⁻¹ * A * y)))]
+  unfold flenstedJensen
+  have hdv (r : ℂ) (f : ↥(@maxCompactU n _ 1) → ℂ) (μ : Measure ↥(@maxCompactU n _ 1)) :
+      ∫ a, f a / r ∂μ = (∫ a, f a ∂μ) / r := integral_div (μ := μ) r f
+  rw [hdv]
+  erw [integral_integral (integrable_of_compactSpace ?_),
+    ← (((measurePreserving_mul_prod_inv ..).comp
     Measure.measurePreserving_swap).fubini (integrable_of_compactSpace ?_)).2]
   any_goals fun_prop (disch := simp (disch := simp [*]) [maxCompactU.coe_inv])
   convert! (integral_skew_product (map_mul_right_eq_self _ ·.1) (integrable_of_compactSpace (ν :=
@@ -271,8 +286,31 @@ lemma Orbital.harish_chandra_degree_and_orbital {n : Type} [Fintype n] {ε} {l :
   have hκ a : l a + Fintype.card n - 1 = 2 * κ a := by
     simp [κ, o, lowerCount]; grind [two_mul_paramAddRho, twoRho, card_lt_add_card_gt_add_one g.1 a]
   have k s : (toHCParam s l).lowestKType + (toHCParam s l).lowerCount Eq =
-    κ - (-toHCParam s l).lowerCount Ne := by simp [κ, o, lowestKType, twoRho, lowerCount,
-    filter_and, filter_not, sdiff_inter_right_comm, funext_iff]; grind
+    κ - (-toHCParam s l).lowerCount Ne := by
+    change (toHCParam s l).lowestKType + (toHCParam s l).lowerCount Eq =
+      (paramAddRho l + (-l).compactForm.lowerCount Eq) - (-toHCParam s l).lowerCount Ne
+    funext a
+    have hs : (#{b | s a = s b ∧ l a < l b} : ℤ) + (#{b | s a ≠ s b ∧ l a < l b} : ℤ) =
+        #{b | l a < l b} := by
+      have c := Finset.card_sdiff_add_card_inter (univ.filter fun b : n => l a < l b)
+        (univ.filter fun b : n => s a = s b)
+      have c1 : ((univ.filter fun b : n => l a < l b) ∩ (univ.filter fun b : n => s a = s b)) =
+          univ.filter fun b : n => s a = s b ∧ l a < l b := by
+        ext b
+        simp only [Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact and_comm
+      have c2 : ((univ.filter fun b : n => l a < l b) \ (univ.filter fun b : n => s a = s b)) =
+          univ.filter fun b : n => s a ≠ s b ∧ l a < l b := by
+        ext b
+        simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]
+        constructor <;> intro h <;> exact ⟨h.2, h.1⟩
+      rw [c1, c2] at c
+      have c' : (#{b | s a = s b ∧ l a < l b} : ℕ) + #{b | s a ≠ s b ∧ l a < l b} =
+          #{b | l a < l b} := by rw [add_comm]; exact c
+      exact_mod_cast c'
+    simp only [lowestKType, lowerCount, twoRho, paramAddRho, toHCParam, HCParam.compactForm,
+      Pi.add_apply, Pi.sub_apply, Pi.one_apply, Pi.neg_apply, eq_self, true_and, neg_lt_neg_iff]
+    omega
   have vt : l.rootProd Eq * l.rootProd Ne =
     l.compactForm.rootProd Eq := by simp [rootProd, prod_filter, ← prod_mul_distrib]; grind
   obtain ⟨W, G, ⟨P, aP, eP, ht⟩, σ, s1, lk⟩ := by simpa [↓k, lowerCount, Pi.sub_def] using
@@ -281,8 +319,22 @@ lemma Orbital.harish_chandra_degree_and_orbital {n : Type} [Fintype n] {ε} {l :
     hg, orbital_eq_char_sub_offOrbitIntegral g; set N := 4 * Fintype.card n ^ 2
   set D := (-l).rootProd Ne; let δ := (-l).lowerCount Ne; let s : ℂ := (-1) ^ #(oppositePairs ε)
   have e : D = s • l.rootProd Ne := eq_of_torusEval_eq fun x ↦ by
-    simp [D, s, torusEval_rootProd_noncompact, g.1, g.neg.1, ← mul_assoc,
-      ← prod_neg]; left; congr! 1; grind [HasGap, oppositePairs]
+    simp [D, s, torusEval_rootProd_noncompact, g.1, g.neg.1, ← mul_assoc, ← prod_neg]; left
+    refine Finset.prod_congr rfl fun p hp ↦ ?_
+    have hε : ε p.1 ≠ ε p.2 := by
+      rcases Finset.mem_product.mp hp with ⟨h1, h2⟩
+      rw [Finset.mem_filter] at h1 h2
+      intro hh; rw [h1.2] at hh; exact h2.2 hh.symm
+    have hh : (0 : ℝ) < h := by
+      have : 0 < Fintype.card n := Fintype.card_pos
+      dsimp [h]; positivity
+    have hne : l p.1 ≠ l p.2 := by
+      intro hq; have := g.gap p.1 p.2 hε; simp [hq] at this; linarith
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have h2 : ¬ l p.2 < l p.1 := by omega
+      simp [hlt, h2]
+    · have h2 : ¬ l p.1 < l p.2 := by omega
+      simp [hgt, h2]
   let c := l.formalDegree * l.compactForm.lowestKType.kTypeNormSq * s / σ; let E ε :=
     D ^ N * alternant ε κ; let b := κ + N • δ
   have nn r [DecidableRel r] x γ (c : (l.compactForm.rootProd r * D ^ N).1 γ ≠ 0) :
@@ -326,9 +378,16 @@ lemma Orbital.harish_chandra_degree_and_orbital {n : Type} [Fintype n] {ε} {l :
       s, weyl_denominator g.signs_one.1 ▸ (torusEval_comp_eq_mul_iff
       _).2 (isWeylAntisymm_alternant _ rfl)] at a
     simp [dsKernel, integral_conj, mul_sum, ← mul_assoc, *, mul_left_comm _ (#_ : ℂ)]
-    simp [alternant, torusEval, mul_sum, ← sum_filter, mul_left_comm, sum_comm,
+    -- `sum_comm` in the simp set loops here (`maximum number of steps exceeded` / recursion
+    -- depth); a one-way specialised swap plus an explicit `Function.swap` unfold replaces it.
+    have hsc (s : Finset (Perm n)) (f : Perm n → Perm n → ℂ) :
+        (∑ x : Perm n, ∑ y ∈ s, f x y) = ∑ y ∈ s, ∑ x : Perm n, f x y := Finset.sum_comm
+    simp [alternant, torusEval, mul_sum, ← sum_filter, mul_left_comm, hsc,
       ← by simpa [det_apply', mul_sum] using (fun w ↦
       (det_transpose _).trans (det_permute' w⁻¹ (Matrix.of fun a b ↦ (x a).1 ^ κ (w b))))]
+    simp [Function.swap]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun _ _ ↦ by ring
   ext γ; by_contra z; have ⟨w, hw, u⟩ := by_cases (fun _ ↦ q2 γ <| by simp_all) (p2 γ)
   have y : (E 1).1 (γ ∘ w) = w.sign * (E ε).1 γ := .trans ?_ ((torusEval_comp_eq_mul_iff w).1
     (by simp [E, *, torusEval_rootProd_noncompact_comp g.1, (torusEval_comp_eq_mul_iff w).2,
