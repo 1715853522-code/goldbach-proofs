@@ -1,6 +1,7 @@
 """Persist checked reductions and their premises alongside a desk's lease ledger."""
 import hashlib
 import json
+import os
 import re
 import time
 
@@ -8,6 +9,11 @@ MAX_DEPTH = 8
 MAX_LIVE = 3
 CREDIT_POINTS = 1
 KINDS = ("prove", "cut", "refute")
+
+
+def cuts_enabled():
+    """New cuts are frozen unless the desk process sets GOLDBACH_CUTS_ENABLED=1."""
+    return os.environ.get("GOLDBACH_CUTS_ENABLED") == "1"
 GENERATED_ID = re.compile(r"L-([a-z]+(?:-[a-z]+)*)-cut-([0-9a-f]{24})")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cut_tasks (
@@ -38,6 +44,8 @@ def target(gap, module):
 
 
 def cut_reason(gap, live, depth=0):
+    if not cuts_enabled():
+        return "cuts_closed"
     if max(gap.get("depth", 0), depth) >= MAX_DEPTH:
         return "cut_depth_limit"
     if live >= MAX_LIVE:

@@ -1486,6 +1486,8 @@ class Desk:
         kind = body.get("kind", "prove")
         if kind not in reductions.KINDS:
             return error(400, "invalid_kind")
+        if kind == "cut" and not reductions.cuts_enabled():
+            return error(409, "cuts_closed")
         if "retry_pr" in body and not positive_id(body["retry_pr"], 9_999_999):
             return error(400, "invalid_pull_request")
         if "retry_head" in body and (not isinstance(body["retry_head"], str) or not HEAD.fullmatch(body["retry_head"])):

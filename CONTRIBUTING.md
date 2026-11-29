@@ -68,6 +68,8 @@ python tools/goldbach.py claim TASK_ID --kind refute
 
 Claim a task with either command above. For a cut, replace the sample premises with 2–4 closed propositions and prove that they imply the frozen parent. For a refutation, prove the negation of the frozen statement. Commit the single assigned file and submit confidentially via `submit`, tracking progress with `status`. The desk publishes checked premises, credits the contributors to each complete proof, and records which alternatives lost a premise to a verified refutation. Compare bilingual descriptions with the displayed Lean statements during review.
 
+新拆题已暂停：生产研究台未设置 `GOLDBACH_CUTS_ENABLED=1` 时不再发放拆题租约，冻结后到达的拆题裁决记为未采用，也不发布新子题。已发布的子题、已有拆法及组合核验照常进行。
+
 各研究台的开放任务都可拆分。根题计为第 0 层，沿依赖路径最多拆到第 8 层，每个父题最多保留 3 套有效拆法。通过权威 Lean 核验并且被研究台采用的每套拆法，给拆题者加 1 分。重复或未采用的拆法不计分。拆题积分和父题首解积分分别记账，拆法以后被证伪仍保留已发的拆题分。新子题从发布时开始累计积分，原题的证明和反驳共用一次首解积分。
 
 A new premise starts accruing points when it is published. A proof and a refutation share the original task’s first-resolution award. The cut record credits the contributor who proposed it.

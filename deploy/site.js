@@ -221,6 +221,7 @@ function cutEvidence(gap) {
   const zh = lang === 'zh';
   const block = element('div', undefined, 'detail-context');
   const reasons = {
+    cuts_closed: zh ? '已暂停新的拆题' : 'New cuts are paused',
     cut_depth_limit: zh ? '已到拆题深度上限' : 'Cut depth limit reached',
     cut_limit: zh ? '有效拆法数已达上限' : 'Live cut limit reached',
     claims_closed: closedClaimLabel(),
