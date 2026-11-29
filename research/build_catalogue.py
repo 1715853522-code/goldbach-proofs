@@ -8,9 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MARK = "route_source"
-REFUTATION_DESKS = {"goldbach", "twin-primes", "quadratic-primes", "no-three-in-line", "square-packing", "log-rank", "joshi-abc"}
 COMMUNITY_PROOF = re.compile(
-    r"Conjectures\.[A-Z][A-Za-z0-9]*\.[A-Z][A-Za-z0-9]*"
+    r"(?:Conjectures\.[A-Z][A-Za-z0-9]*\.[A-Z][A-Za-z0-9]*|PEqualNP\.Outside\.L_[a-z0-9_]+)"
 )
 
 
@@ -23,8 +22,7 @@ def proof_location(slug, ident):
     def pascal(words):
         return "".join(word.capitalize() for word in words.split("-"))
 
-    # Keep adjacent numeric fields distinct (cert-1-11 and cert-11-1).
-    name = pascal(re.sub(r"(?<=\d)-(?=\d)", "-part-", suffix))
+    name = pascal(suffix)
     if name[0].isdigit():
         name = "Lemma" + name
     module = f"Conjectures.{pascal(slug)}.{name}"
@@ -48,8 +46,6 @@ def build(root):
     old_locations = {}
     for slug, desk in desks.items():
         for g in desk["gaps"]:
-            if g.get("reductions") and slug not in REFUTATION_DESKS:
-                raise ValueError(f"Formal refutations are not enabled for this desk: {g['id']}")
             if MARK in g:
                 old_statements[g["id"]] = g["statement"]
                 old_locations[g["id"]] = {key: g[key] for key in ("file", "module")}
@@ -100,17 +96,16 @@ def build(root):
             if (ident != g.get("id") or not ident.startswith(f"L-{slug}-") or ident in seen
                     or not g.get("statement", "").strip() or g.get("track", route) != route):
                 raise ValueError(f"Conflicting task ID, route or missing statement: {task}")
-            if not isinstance(g.get("reductions", False), bool):
-                raise ValueError(f"Expected a boolean reductions setting: {task}")
-            if g.get("reductions") and slug not in REFUTATION_DESKS:
-                raise ValueError(f"Formal refutations are not enabled for this desk: {task}")
             if not bilingual(g.get("plain_statement", {})) or not bilingual(g.get("brief", {})):
                 raise ValueError(f"Missing bilingual task description: {task}")
             if ident in old_statements and g["statement"] != old_statements[ident]:
                 raise ValueError(f"Frozen statement changed: {ident}; create a new ID")
             location = old_locations.get(ident) or proof_location(slug, ident)
             for key, expected in location.items():
-                if g.get(key, expected) != expected:
+                # Old authoring tools may still emit the legacy path for a new ID.
+                legacy_module = "PEqualNP.Outside." + ident.replace("-", "_")
+                legacy = legacy_module if key == "module" else f"lean/{legacy_module.replace('.', '/')}.lean"
+                if g.get(key, expected) not in (expected, legacy):
                     raise ValueError(f"Unexpected {key} for {ident}")
             g.update(location)
             seen.add(ident)

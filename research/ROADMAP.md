@@ -6,34 +6,7 @@
 
 2026-11-27 · [中间命题提交稿：GRH 下每个偶数的 1+3 表示](checkpoint/2026-11-27-one-plus-three/proof.md)（提交者：千早爱音 / Visio-Vanitas）。以一步 Buchstab–Richert 加权筛切换连接 127 个有限区间与 $10^{600}$ 渐近射线，附零浮点区间证书与 Lean 4 条件归约；数值证书、Lean 证明及 6 条经典文献前提均待仓库独立核验与审定。[源码快照与复核指南](checkpoint/2026-11-27-one-plus-three/README.md)
 
-2026-11-28 · [中间命题提交稿：GRH 下全范围显式 1+1 例外集（$C = 16$）、短区间（$C_1 = 8$）与 Linnik 二幂偏移表示（$K = 18$）](checkpoint/2026-11-28-one-plus-one-grh/proof.md)（提交者：千早爱音 / Visio-Vanitas）。在 GRH + $E(4\cdot 10^{18})=0$ 下给出全体 $X\ge 4$ 的 $E(X)\le 16\sqrt{X}(\log X)^3$（v2 4-adic 壳层，较 v1 `12731` 压缩 795.7×）、短区间 $[X, X+8(\log X)^2]$（高区仅需 RH，较 v1 `6281` 压缩 785.1×，优于 Chirre–Hagen 2026 的 `123` 达 15.4×）及全范围 $K=18$ Linnik–Goldbach（较 v1 `22` 压缩 4 个二幂，$\forall N\ge 40$ 精确 18 个正指数幂 / $\forall N\ge 4$ 至多 18 个正指数幂，纯有效渐近 GRH 推进至 $K=6$，其中 $[40, 1.2089\cdot 10^{24}]$ 二进制桥梁已在 Lean `v4.36.0` 无条件证完），全部零浮点、零黑箱缓冲并经三内核 `comparator` 复核。[源码快照与复核指南](checkpoint/2026-11-28-one-plus-one-grh/README.md)
-
 对每个偶数 $n\ge4$，要证明存在素数 $p,q$ 使 $p+q=n$。取素数权 $w(p)=\log p$，非素数处令 $w=0$。定义 $R(n)=\sum_{p=0}^n w(p)w(n-p)$。每项非负，每个真正的素数对贡献严格正值，故目标精确地等价于 $R(n)>0$。这给出了所有分析任务共用的终点。[强哥德巴赫命题](strong-goldbach.lean)
-
-## 接手研究路线 / Where to contribute
-
-| 工作 | 证明完成后交出什么 |
-| --- | --- |
-| **核对显式输入。** 按同一模数、余类与前缀范围对照 BMOR 的小模数 \(\psi\) 界。 | 将常数交给已核验的分段 Abel 传递，用于固定主弧的相位误差预算。[BMOR 输入](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [误差传递](https://www.goldbach.tech/?lemma=L-goldbach-finite-major-phase-bmor-three-ranges) |
-| **削减实际余项。** 沿 B22 的加权逆元差比较全圆与宽弧，使用同一个目标 \(n\) 和同一批因子对。 | 已证归约把删除项控制在 \(O(n^{125/128})\)。后续可针对保留区域再找一个可独立估计的误差，沿用同一扣除式。[B22 归约](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) |
-| **攻逐点估计。** 在固定偶数上控制次弧实部的负贡献。 | 已证正主弧下界与合成定理可将这一估计转为充分大偶数的真素数对。负能量输入另可经已证计数桥给出例外数界。[逐点估计](https://www.goldbach.tech/?lemma=L-goldbach-arc-minor-saving) · [负能量输入](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-negative-energy) |
-
-**English.** Start by matching the small-modulus BMOR constant to the verified Abel transfer for the major-arc phase error. For an intermediate analytical contribution, the verified B22 reduction has an \(O(n^{125/128})\) error and exposes the remaining reciprocal sum minus the wide-arc term for the same factors. The pointwise frontier is a signed minor-arc estimate at each even target, which feeds the verified eventual-positivity transfer. The negative-energy input instead bounds the number of exceptional targets through the separate counting bridge. [BMOR input](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [B22 reduction](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) · [Exception counting bridge](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-counting-bridge)
-
-### 有限覆盖记录 / Finite coverage record
-
-快照日期 / Snapshot date **2026-11-29**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
-
-| 范围 / Range | 真素数对证据 / Prime-pair evidence |
-| --- | --- |
-| \([4,C]\) | 已发表的计算验证 / Published computational verification. [原论文 / Paper](https://sweet.ua.pt/tos/bib/4.12.html) |
-| \([C+2,C+128]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-8001](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-prime-block) |
-| \([C+130,C+32768]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-9002](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-32768) |
-| \([C+262146,C+524288]\) | 已核验的独立区块 / Accepted separate block. [F02](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-524288) |
-
-按本表，连续覆盖到 \(B=C+32768\)，下一处缺口是 \(C+32770\)。已核验的阈值桥要求同一个 \(B\) 两侧分别有有限正性和逐偶数的主、次弧不等式。以当前记录的 \(B\) 交接时，解析估计须从 \(C+32770\) 起覆盖所有偶数。另行追踪的 \(p+P_2\) 指素数加一个不小于 2 且按重数计至多有两个素因子的整数。FR-9018 仍是指定子域 \(D_*\) 的加权筛挑战，进度单列。 [阈值桥](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
-
-The listed continuous coverage ends at \(B=C+32768\), and the next gap in this record is \(C+32770\). To use this \(B\), the verified endpoint bridge needs the analytic bounds on every even integer starting at \(C+32770\), with finite positivity through \(B\). The separate \(p+P_2\) objective allows a cofactor of at least 2 with up to two prime factors counted with multiplicity. FR-9018 is an open weighted-sieve input on the restricted domain \(D_*\). [Endpoint bridge](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
 
 ## 平方根量级加数的短窗挑战 / Short windows with a square-root-sized prime
 
@@ -47,7 +20,7 @@ The challenge tasks keep one prime in the square-root band. They ask for a power
 
 第四章把已发表计算边界以外新取得的 16,320 对见证交给 Lean，并把旧轮筛的 14、47 因子上界推进到待核验的 10、33。局部模型、陈氏计数及其有限区间各自保留显式阈值。真素数覆盖只延伸到有见证的偶数，达到 $e^{e^{32.7}}$ 的 $p+P_2$ 和达到 $e^{e^{50}}$ 的双素数覆盖各有剩余计数。[RFC1](RFC1-小偶数上的Goldbach.md) · [有限覆盖第三批](problems/goldbach/routes/finite-rfc-third)
 
-两条裙边是 GRH 收件问题。LogTruSoul 在 #2829 提供了带 GRH 前提的两个原结论，沿用 DNZJSJ 在 #2486 的解析工作。生产 Jenkins 暂时关闭 GRH 核验。现行 guard 会将允许清单的全部模块列入构建，实测给旧题加入 `ResearchSupport.GRH` 会连同 Mathlib-only 提交一起阻断。待生产恢复 GRH 核验后，将该模块加入两个原 ID 的允许清单并同步受信基线，才能逐题取得权威回执。低模已有原 ID 提交在途。[裙边证明与署名](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2829) · [导入清单](../.github/scripts/outside-guard.mjs) · [核验入口](../deploy/jenkins/prepare_proof.py) · [原 ID 提交](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2843)
+两条裙边是 GRH 收件问题。LogTruSoul 在 #2829 提供了带 GRH 前提的两个原结论，沿用 DNZJSJ 在 #2486 的解析工作。生产 Jenkins 暂时关闭 GRH 核验。现行 guard 会将允许清单的全部模块列入构建，实测给旧题加入 `GRHCompact` 会连同 Mathlib-only 提交一起阻断。待生产恢复 GRH 核验后，将该模块加入两个原 ID 的允许清单并同步受信基线，才能逐题取得权威回执。低模已有原 ID 提交在途。[裙边证明与署名](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2829) · [导入清单](../.github/scripts/outside-guard.mjs) · [核验入口](../deploy/jenkins/prepare_proof.py) · [原 ID 提交](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2843)
 
 **English.** The factor-line tasks retain the actual arithmetic weights. The reflection tasks study dyadic layers at a fixed even integer, and the Farey tasks keep the target denominator line and inverse labels. Crossing from one-variable character estimates to signed fine-layer correlation still needs arithmetic cancellation. The finite branch supplies reproducible witnesses above the published computation and a stronger wheel for counting prime factors with multiplicity. Upper bounds for semiprime contamination and uniform finite-range coverage have their own acceptance conditions. The two skirt proofs await GRH intake. The current build list includes every module on the allowlist. Adding GRH while production verification is disabled would also block Mathlib-only submissions to those IDs.
 
@@ -136,7 +109,7 @@ The challenge tasks keep one prime in the square-root band. They ask for a power
 
 ## 研究顺序
 
-1. **先读三条已合并的基础引理。** [素数对提取](../lean/Conjectures/Goldbach/PrimeWeightExtraction.lean)把正卷积转成素数对；[对数权等价](../lean/Conjectures/Goldbach/LogCorrelationIff.lean)给出反方向；[圆法系数恒等式](../lean/Conjectures/Goldbach/CircleCoefficient.lean)把卷积写成指数和平方的第 $n$ 个系数。平方展开选中 $k+j=n$，而绝对值平方选中 $k-j=n$。接下来从[实时研究台](https://www.goldbach.tech/?lang=zh#roadmap)选未解决的任务，按[参与指南](../CONTRIBUTING.md)确认领取。
+1. **先读三条已合并的基础引理。** [素数对提取](../lean/PEqualNP/Outside/L_goldbach_prime_weight_extraction.lean)把正卷积转成素数对；[对数权等价](../lean/PEqualNP/Outside/L_goldbach_log_correlation_iff.lean)给出反方向；[圆法系数恒等式](../lean/PEqualNP/Outside/L_goldbach_circle_coefficient.lean)把卷积写成指数和平方的第 $n$ 个系数。平方展开选中 $k+j=n$，而绝对值平方选中 $k-j=n$。接下来从[实时研究台](https://www.goldbach.tech/?lang=zh#roadmap)选未解决的任务，按[参与指南](../CONTRIBUTING.md)确认领取。
 2. **把零点信息送至主弧。** 先做有限 ζ 零点和，再审查 Dirichlet GRH 下模 $q$ 的 Chebyshev 误差。提交时写明对哪些 $q,a,X$ 同时有效。和主弧公式对接时固定分母上限、弧宽、权函数及误差相加后的量级。若用冯·芒戈尔特权，要证明并扣掉真素数幂项。短区间论文可作条件估计的复现练习，其结论只保证区间内存在一个满足条件的整数。[算术级数中的显式估计](https://arxiv.org/abs/2003.01925v4) · [主弧公式](https://arxiv.org/abs/2607.27282v2) · [Chirre–Hagen 第 5 节](https://arxiv.org/html/2512.23534v1#S5)
 3. **集中攻逐点的加法相关。** 固定同一个偶数 $n$，用平滑截断 $u$ 和 $1-u$ 将上述系数分成主弧 $A_n$ 与次弧 $B_n$。接口任务先证 $\Re A_n>\lVert B_n\rVert$ 足以提取素数对。研究时也可直接给有符号的 $\Re B_n$ 下界。第一次交叉审查应列出主项下界和每项误差如何依赖 $n$。例如，对整个频率区间先取绝对值只剩 $\int |S_n|^2=\sum w(k)^2$，在对数素数权下为 $n\log n$ 量级，会丢掉抵消。另一条独立路线用反射平方差表示同一个卷积，随后需要对实际素数权给出严格余量。逐点正性和二倍区间内的线性下界均是开放攻关目标。
 4. **量化例外，审查剩余缺口。** 可并行复现条件例外数结果；$E(X)\ll_\varepsilon X^{1/2+\varepsilon}$ 允许无穷多个稀疏例外。二阶矩路线要再证明真实误差在每个待判定点邻域中的振荡和能量预算。若结果只对充分大 $n$ 成立，必须列出阈值，并为余下范围提供统一数学论证。本轮任务台只发一般性定理。[例外集预印本](https://arxiv.org/html/2610.15559v1)
@@ -152,7 +125,7 @@ The target is pointwise positivity of the convolution of the prime-supported log
 - **Finite-range work.** Verify local covers using prime witnesses or an explicit pointwise margin. Keep rough-factor bounds and the Chen threshold as separate milestones. The large-even branch can independently verify the four-scale, divisor-switching, and high-segment error estimates. A signed pointwise bound is still needed. [Finite-range proposal](RFC1-小偶数上的Goldbach.md)
 
 - **Read the upstream proof from the conclusion backwards.** Follow the nonvanishing theorem from Main through the reduction to primitive characters and reflection. Follow everyCharacter_of_row into the local-to-global and window inputs. Sutherland’s audit covers the published 4.33.1 project. Our conditional estimates expose their hypotheses until we can check the required dependencies under our own pinned toolchain. [Upstream statements](https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Statements.lean) · [Dependency closure](https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean#L973-L995) · [Independent audit](https://math.mit.edu/~drew/grh/)
-- **Read the three merged interface lemmas.** [Prime-pair extraction](../lean/Conjectures/Goldbach/PrimeWeightExtraction.lean) turns positive convolution into a prime pair. [Log-weight equivalence](../lean/Conjectures/Goldbach/LogCorrelationIff.lean) supplies the reverse implication. The [Fourier identity](../lean/Conjectures/Goldbach/CircleCoefficient.lean) identifies the coefficient for the sum of two primes. Arguments using von Mangoldt weights also need the proper-prime-power correction.
+- **Read the three merged interface lemmas.** [Prime-pair extraction](../lean/PEqualNP/Outside/L_goldbach_prime_weight_extraction.lean) turns positive convolution into a prime pair. [Log-weight equivalence](../lean/PEqualNP/Outside/L_goldbach_log_correlation_iff.lean) supplies the reverse implication. The [Fourier identity](../lean/PEqualNP/Outside/L_goldbach_circle_coefficient.lean) identifies the coefficient for the sum of two primes. Arguments using von Mangoldt weights also need the proper-prime-power correction.
 - **Work toward cancellation at each frequency.** A GRH estimate for primes in a progression can supply a major-arc input after the range of moduli and accumulated errors are justified. Split the coefficient at the same even integer into major and minor contributions. Prove a positive margin, or bound the real signed remainder directly. An absolute-value estimate over the full circle loses the cancellation. The alternative reflection and energy tasks expose different bounds on the same correlation. [Major-arc formula](https://arxiv.org/abs/2607.27282v2)
 - **Track every remaining quantifier.** A short-interval existence theorem and an exceptional-set bound each leave a pointwise gap. For an energy approach, bound oscillation of the actual correlation and its local energy. Record any threshold and the argument extending below it. Jenkins checks each submission against its own frozen statement. [Conditional short intervals](https://arxiv.org/html/2512.23534v1#S5) · [Exceptional-set estimates](https://arxiv.org/html/2610.15559v1)
 

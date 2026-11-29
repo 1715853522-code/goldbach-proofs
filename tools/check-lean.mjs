@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Lean checker used by the GitHub Actions workflows for community proofs.
+// THE CHECKER. Nothing else can mark a lemma checked or refuted.
 //
 //   node tools/check-lean.mjs <lean file> <statement file> [check|refute]
 //
@@ -9,7 +9,7 @@
 //   3. the theorem (named after its module, one lemma one file) rests on no `sorry` and on no
 //      axiom outside propext, Classical.choice, Quot.sound;
 //   4. the theorem is a proof of the recorded statement (of its negation for `refute`), where the
-//      statement is read against the pinned library and the definitions root (ResearchSupport.Defs)
+//      statement is read against the pinned library and the definitions root (PEqualNP.Defs)
 //      and nothing else of this project, whatever the file imports.
 // On acceptance it prints, before the last line, one line recorded with the result:
 //   MANIFEST {"rests_on":[{"module","sha256"}...],"defs":[{"module","sha256"}...]}
@@ -28,7 +28,7 @@
 // setting is inherited from the caller's environment.
 //
 // SEVERAL TREES. The checker itself, and its verifier, always run from THIS clone;
-// GOLDBACH_REPO_ROOT names the tree whose Lean files are being judged. So the author of a proof
+// PEQUALNP_REPO_ROOT names the tree whose Lean files are being judged. So the author of a proof
 // cannot change the checker it is judged by.
 //
 // A Lean file runs code while it compiles. Run this script on a file you do not trust only
@@ -41,10 +41,10 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CHECKER_VERSION = 'check-lean 3';   // 2026-11-22: stricter (one name, one meaning; fixed inputs; faults told apart from rejections)
-const DEFS_ROOT = 'ResearchSupport.Defs';
+const DEFS_ROOT = 'PEqualNP.Defs';
 const CHECKER_LEAN_DIR = join(dirname(dirname(fileURLToPath(import.meta.url))), 'lean');
-const LEAN_DIR = process.env.GOLDBACH_REPO_ROOT ? join(process.env.GOLDBACH_REPO_ROOT, 'lean') : CHECKER_LEAN_DIR;
-const LIBRARIES = ['Conjectures', 'CheckerSuite'];  // roots accepted by this Actions checker
+const LEAN_DIR = process.env.PEQUALNP_REPO_ROOT ? join(process.env.PEQUALNP_REPO_ROOT, 'lean') : CHECKER_LEAN_DIR;
+const LIBRARIES = ['PEqualNP', 'Conjectures', 'CheckerSuite'];            // the lean_lib roots in lean/lakefile.toml
 const BUILD_TIMEOUT_MS = 30 * 60 * 1000;
 const LOCK = join(LEAN_DIR, '.lake', 'check.lock');
 const LOCK_STALE_MS = 2 * BUILD_TIMEOUT_MS;
@@ -101,7 +101,7 @@ if (configNow) fault(`the build configuration of the judged tree (${TREE}) is no
 
 // The pinned library must already be there, prebuilt. The checker never compiles it.
 if (!existsSync(join(LEAN_DIR, '.lake', 'packages', 'mathlib', '.lake', 'build', 'lib', 'lean', 'Mathlib.olean'))) {
-  fault('the prebuilt Mathlib cache is missing. Run `lake exe cache get` in lean/ (see AGENTS.md).');
+  fault('the prebuilt Mathlib cache is missing. Run `lake exe cache get` in lean/ (RUNBOOK.md, section 2).');
 }
 
 // One build at a time in this directory.
@@ -131,10 +131,10 @@ const QUEUE = join(dirname(CHECKER_LEAN_DIR), 'tools', 'build.sh');
 const opts = (cwd, env) => ({ cwd, encoding: 'utf8', timeout: BUILD_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024, env });
 // The queue is entered through tools/bin/lake, never through `sh`.
 const SHIM = join(dirname(CHECKER_LEAN_DIR), 'tools', 'bin', 'lake');
-const { GOLDBACH_IN_QUEUE, ...queued } = lakeEnv;
+const { PEQUALNP_IN_QUEUE, ...queued } = lakeEnv;
 const lakeIn = (cwd, args) => spawnSync(SHIM, args, opts(cwd, queued));
 const lake = (args) => lakeIn(LEAN_DIR, args);
-const lakeNow = (args) => spawnSync(SHIM, args, opts(LEAN_DIR, { ...lakeEnv, GOLDBACH_IN_QUEUE: '1' }));
+const lakeNow = (args) => spawnSync(SHIM, args, opts(LEAN_DIR, { ...lakeEnv, PEQUALNP_IN_QUEUE: '1' }));
 const tail = (r, n = 30) => (r.stdout + r.stderr).trim().split('\n').slice(-n).join('\n');
 
 // The verifier is part of the checker: built from this repository, by the pinned toolchain.
@@ -151,8 +151,9 @@ if (build.error) fault(`the build could not run: ${build.error.message}`);
 if (build.status !== 0) {
   // "Does not compile" is a verdict on the file only when Lean reported an error in a project
   // source file. A build that failed any other way is a fault, and says nothing of the proof.
+  const migratedError = /^error: (?:\.\/)?Migrated\/lsernau\/grh-lean\/grh-compact\/GRHCompact(?:\/[A-Za-z0-9_/]+)?\.lean:/m;
   const inSource = new RegExp(`^error: (\\./)?(${LIBRARIES.join('|')})[/A-Za-z0-9_]*\\.lean:`, 'm');
-  if (build.status === null || !inSource.test(build.stdout + build.stderr)) fault(`the build failed for a reason that is not an error in a project file.\n${tail(build)}`);
+  if (build.status === null || !(inSource.test(build.stdout + build.stderr) || migratedError.test(build.stdout + build.stderr))) fault(`the build failed for a reason that is not an error in a project file.\n${tail(build)}`);
   out(tail(build));
   reject('does-not-compile', `${module} does not build in the pinned environment`);
 }
@@ -167,7 +168,7 @@ if (moved) fault(`${moved}. Nothing was judged.`);
 // 2 to 4. Read the compiled result.
 // The checker's own verifier binary, run with the judged tree's search path.
 // It reads the statement from a private copy of the bytes read at the start.
-const PRIVATE = mkdtempSync(join(tmpdir(), 'goldbach-check-'));
+const PRIVATE = mkdtempSync(join(tmpdir(), 'pequalnp-check-'));
 process.on('exit', () => { try { rmSync(PRIVATE, { recursive: true, force: true }); } catch { /* gone */ } });
 const statementCopy = join(PRIVATE, 'statement.lean');
 writeFileSync(statementCopy, statementBytes, { mode: 0o400 });
@@ -187,7 +188,9 @@ if (verify.status !== 0 || !last.startsWith('ACCEPTED')) { say(() => true); faul
 // Accepted. Hash the source of everything it rests on, then confirm nothing moved since the build.
 const listed = (tag) => (lines.find((l) => l.startsWith(`${tag} `)) ?? '').split(' ').slice(1).filter(Boolean);
 const hashed = (mods) => mods.sort().map((m) => {
-  const src = join(LEAN_DIR, ...m.split('.')) + '.lean';
+  const parts = m.split('.');
+  const sourceDir = parts[0] === 'GRHCompact' ? 'Migrated/lsernau/grh-lean/grh-compact' : '';
+  const src = join(LEAN_DIR, sourceDir, ...parts) + '.lean';
   if (!existsSync(src)) fault(`the source of ${m}, which the proof rests on, is not in the judged tree (${src}). Run it again on the finished files.`);
   return { module: m, sha256: sha256(readFileSync(src)) };
 });

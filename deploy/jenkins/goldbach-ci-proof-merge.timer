@@ -1,6 +1,5 @@
 [Unit]
 Description=Process officially accepted Goldbach proof merges
-Wants=goldbach-ci-proof-merge.path
 
 [Timer]
 OnBootSec=1min

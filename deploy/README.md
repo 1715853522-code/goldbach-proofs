@@ -44,10 +44,6 @@
 
 Nginx strips the /goldbach/ prefix on movan.tech and forwards to the HTTPS service on 127.0.0.1:8443. The upstream service reads its certificate through systemd credentials. Restart the service after its certificate renews or the APNIC file is refreshed. Nginx sets the visitor address used for language selection. Visitors can override it with ?lang=zh or ?lang=en.
 
-## 拆题开关
-
-新拆题默认冻结。Desk 读取环境变量 `GOLDBACH_CUTS_ENABLED`，未设为 `1` 时：`claim --kind cut` 返回 `cuts_closed`，任务详情的 `takes_cuts` 为 false 且 `cut_reason` 为 `cuts_closed`，冻结后送达的拆题裁决记为 surplus，不发布子题也不发拆题分。已发布的子题、已有 live 拆法和组合核验不受影响。要重新开放，在 `goldbach-web.service` 的 drop-in 中设置 `GOLDBACH_CUTS_ENABLED=1`，执行 `systemctl daemon-reload` 后重启 `goldbach-web`。
-
 ## Jenkins 生产 CI
 
 Jenkins 运行在 `114.55.113.128`。GitHub App 经 HTTPS 投递签名事件。Lean 验证使用固定版 Lean 与 Mathlib，接受最多 2 MiB 的单个证明文件。沙箱禁网且不挂载凭据，当前最多并行 4 路，每个 Lean 沙箱最多使用 8 个逻辑 CPU 和 16 GiB 内存。首发关闭 GRH 验证。
@@ -58,14 +54,11 @@ Jenkins 裁决字段包括 `lemma_id`、`head_sha`、`verdict`、`manifest`、`r
 
 服务端目录 /opt/goldbach-web，状态目录 /var/lib/goldbach-web。公网入口使用 nginx 的 HTTPS 443 端口。
 
-发布站点时，按上表将应用、页面、静态资源、两个任务清单和地区数据放入 `/opt/goldbach-web/`，再重启 `goldbach-web`。主域名的 `GET /api/catalogue-status` 和 movan.tech 的 `GET /goldbach/api/catalogue-status` 提供供工具使用的冻结命题哈希、验证状态及领取状态。网页使用 /api/overview 获取汇总，打开路线后分页读 /api/task-page，展开单题时读 /api/task。旧 /api/status 请求返回 410。
+发布站点时，按上表将应用、页面、静态资源、两个任务清单和地区数据放入 `/opt/goldbach-web/`，再重启 `goldbach-web`。主域名的 `GET /api/status` 和 movan.tech 的 `GET /goldbach/api/status` 都从命题清单和 SQLite 返回公开引理、最近的验证结果及累计统计。
 
-舰队定期读取全台状态时，运行 `python tools/goldbach.py catalogue-status --problem goldbach`。输出与完整目录接口相同。命令使用 gzip，并在用户缓存目录保存每个研究台的公开清单。自定义客户端可请求 `api/catalogue-status?view=compact`，保存响应中的 `manifest`（按顺序排列的任务 ID、是否为拆题、冻结命题 SHA-256 三元组）及 `manifest_sha256`。下次附带 `&known_manifest=<摘要>`，清单相同时响应省略三元组；不匹配时在同一响应内返回新清单。每次的 `proved` 是当前已验证条目在该清单中的从零起算下标，`desk.assignments` 是当前领取状态。只查看单题时使用 `api/task?lemma=ID`。
+讨论群浮窗的 `deploy/discussion.js`、`deploy/discussion-qr.png` 和 `deploy/wechat.svg` 也放在 `/opt/goldbach-web/`。换群码时同步更新 `server.py` 的 `DISCUSSION_EXPIRES`，按微信标注的北京时间有效期填写；到期后页面自动隐藏入口。
 
-
-讨论群浮窗的 `deploy/discussion.js`、`deploy/discussion-qr.png`（QQ 群）、`deploy/discussion-wechat-qr.png`（微信群）和 `deploy/wechat.svg` 也放在 `/opt/goldbach-web/`。换微信群码时同步更新 `server.py` 的 `DISCUSSION_EXPIRES`，按微信标注的北京时间有效期填写；到期后页面自动隐藏微信群入口，QQ 群入口保留。
-
-二次型素数研究台的 `/goldbach/problems/quadratic-primes/api/overview` 返回 `lpf_record`。其中 `baseline` 链接外部 1.323 论文及其有限证书，`verified` 是本站权威核验通过的最高指数，暂缺时为 null。登记新的挑战值时，请在 `research/problems.json` 使用新的任务 ID、十进制字符串 `lpf_exponent` 和 `deploy/landau.py` 的 `record_statement` 生成的固定命题。参与者可领取该任务并提交 Lean 证明。通过核验的运行与任务租约及命题哈希匹配后，访客即可在记录上打开对应的 GitHub Check。
+二次型素数研究台的 `/goldbach/problems/quadratic-primes/api/status` 返回 `lpf_record`。其中 `baseline` 链接外部 1.323 论文及其有限证书，`verified` 是本站权威核验通过的最高指数，暂缺时为 null。登记新的挑战值时，请在 `research/problems.json` 使用新的任务 ID、十进制字符串 `lpf_exponent` 和 `deploy/landau.py` 的 `record_statement` 生成的固定命题。参与者可领取该任务并提交 Lean 证明。通过核验的运行与任务租约及命题哈希匹配后，访客即可在记录上打开对应的 GitHub Check。
 
 多问题目录位于 `/goldbach/problems/`。将 `research/problems.json` 同样部署到 `/opt/goldbach-web`。新问题以 `/goldbach/problems/<slug>/` 为入口，拥有独立的状态接口、加入说明和 SQLite 数据库。哥德巴赫沿用 `gaps.json` 与 `verdicts.sqlite3`。新问题可用 `python tools/goldbach.py claim --problem <slug>` 领取；提交、续租和归还从租约读取问题编号。签名队列为每个问题保留一部分批次位置，空余位置继续处理等待中的任务。签名判定按任务归属路由，新增问题的判定须关联已授权的运行。
 

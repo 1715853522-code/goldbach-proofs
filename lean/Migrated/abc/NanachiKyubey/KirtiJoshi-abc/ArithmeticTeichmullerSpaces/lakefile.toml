@@ -1,0 +1,19 @@
+name = "ArithmeticTeichmullerSpaces"
+version = "0.1.0"
+fixedToolchain = true
+defaultTargets = ["ArithmeticTeichmullerSpaces"]
+
+[[require]]
+name = "tate-curves-theta"
+path = "../../../LANA-Project/tate-curves-theta"
+
+[[require]]
+name = "mathlib"
+path = "../../../.lean-packages/mathlib"
+
+[[lean_lib]]
+name = "ArithmeticTeichmullerSpaces"
+
+[[lean_exe]]
+name = "arithmeticteichmullerspaces"
+root = "Main"

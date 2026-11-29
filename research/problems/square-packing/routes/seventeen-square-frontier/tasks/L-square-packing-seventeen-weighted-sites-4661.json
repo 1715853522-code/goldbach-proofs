@@ -22,7 +22,7 @@
   "parallel": true,
   "challenge_only": false,
   "imports": [
-    "Conjectures.SquarePacking.RationalRotation",
+    "PEqualNP.Outside.L_square_packing_rational_rotation",
     "Conjectures.SquarePacking.SeventeenChargeCellTransfer"
   ]
 }

@@ -16,7 +16,7 @@
     "L-goldbach-reflected-divisor-unit-progression"
   ],
   "imports": [
-    "Conjectures.Goldbach.ReflectedDivisorUnitProgression"
+    "PEqualNP.Outside.L_goldbach_reflected_divisor_unit_progression"
   ],
   "track": "representations",
   "role": "lemma",

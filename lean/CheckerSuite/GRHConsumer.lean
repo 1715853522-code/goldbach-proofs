@@ -1,4 +1,4 @@
-import ResearchSupport.GRH
+import GRHCompact
 
 theorem CheckerSuite.GRHConsumer :
     RiemannHypothesis ∧ RiemannZetaZerosOnLine ∧ DirichletLNonvanishingRightOfHalf ∧

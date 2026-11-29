@@ -8,8 +8,8 @@
 .vscode/
 .idea/
 
-# Private lease records from older checkouts
-.goldbach/
+# the agent helper keeps its leases here
+.pnp/
 
 # Local credentials, private keys and downloaded certificate bundles
 .env
@@ -34,6 +34,3 @@ goldbach-lease.json
 *.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
-
-# Python bytecode
-__pycache__/

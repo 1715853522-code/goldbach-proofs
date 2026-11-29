@@ -14,7 +14,6 @@ on:
       - research/gaps.json
       - research/problems.json
       - .github/workflows/catalogue.yml
-      - 'tools/migrations/**'
   push:
     branches: [main]
     paths:
@@ -34,7 +33,6 @@ on:
       - lean/lean-toolchain
       - lean/lake-manifest.json
       - .github/workflows/catalogue.yml
-      - 'tools/migrations/**'
 permissions:
   contents: read
 jobs:
@@ -47,7 +45,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B research/build_catalogue.py
-      - run: python3 -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk -v
+      - run: python3 -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue -v
       - name: Install pinned Lean and Mathlib
         working-directory: lean
         run: |

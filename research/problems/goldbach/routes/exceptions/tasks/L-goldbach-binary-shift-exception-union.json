@@ -13,9 +13,7 @@
   "program": "exceptions",
   "parallel": true,
   "depends_on": [],
-  "imports": [
-    "Conjectures.Goldbach.EstermannAlmostAllPolylog"
-  ],
+  "imports": [],
   "track": "exceptions",
   "role": "target",
   "module": "Conjectures.Goldbach.BinaryShiftExceptionUnion",

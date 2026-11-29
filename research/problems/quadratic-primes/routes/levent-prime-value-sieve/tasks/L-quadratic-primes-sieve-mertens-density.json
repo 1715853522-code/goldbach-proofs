@@ -20,6 +20,6 @@
   ],
   "imports": [
     "Conjectures.QuadraticPrimes.SieveEulerCorrection",
-    "Conjectures.QuadraticPrimes.LeventRootCardSplitting"
+    "PEqualNP.Outside.L_quadratic_primes_levent_root_card_splitting"
   ]
 }

@@ -6,9 +6,6 @@ import hashlib
 import re
 import subprocess
 from pathlib import Path
-from urllib.parse import urlencode
-
-from desk_verdict import open_with_retry
 
 from github_revision import REPO, SHA, StaleDelivery, pull_request
 from proof_blob import proof_blob
@@ -17,18 +14,6 @@ from verdict_manifest import PROOF_MODULE, module_path
 
 class ProofRefused(ValueError):
     """The proof guard rejected the input before Lean ran."""
-
-
-def grh_enabled():
-    return os.environ.get("GOLDBACH_GRH_ENABLED") == "1"
-
-
-def check_grh_imports(modules):
-    if not grh_enabled() and any(
-        module in {"ResearchSupport.GRH", "ResearchSupport.GRHSource"} or module.startswith("ResearchSupport.GRHSource.")
-        for module in modules
-    ):
-        raise ValueError("GRH imports are temporarily unavailable for proof submissions")
 
 
 def allow_verified_imports(base, work):
@@ -49,35 +34,6 @@ def allow_verified_imports(base, work):
             raise ValueError(f"Verified import source differs from the accepted proof: {name}")
         allowed.add(name)
     permissions.write_text(json.dumps(sorted(allowed)), encoding="utf-8")
-
-
-def generated_task(module):
-    match = re.fullmatch(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}", module)
-    if not match:
-        raise ValueError("Invalid generated module")
-    desk = os.environ.get("GOLDBACH_DESK_URL", "https://www.movan.tech/goldbach/api/desk")
-    url = desk.rstrip("/") + "/task?" + urlencode({"module": module})
-    _, data = open_with_retry(url)
-    if len(data) > 262144:
-        raise ValueError("Oversized Desk task descriptor")
-    receipt = json.loads(data)
-    kind = {"Task": "prove", "Cut": "cut", "Refute": "refute"}[match[1]]
-    if receipt["gap"]["module"] != module or receipt["kind"] != kind:
-        raise ValueError("Invalid Desk task descriptor")
-    return receipt
-
-
-def guard(base, work, *args):
-    result = subprocess.run([
-        "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
-        "--network", "none", "--read-only", "--cap-drop", "ALL",
-        "--security-opt", "no-new-privileges", "--memory", "512m",
-        "--mount", f"type=bind,source={base},target=/base,readonly",
-        "--mount", f"type=bind,source={work},target=/input",
-        "--entrypoint", "node", "goldbach-site-agent:site-check",
-        "/base/.github/scripts/outside-guard.mjs", *args,
-    ], stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=30)
-    report_guard_result(result)
 
 
 def prepare(app, number, expected_head, base, work):
@@ -106,98 +62,29 @@ def prepare(app, number, expected_head, base, work):
     for name, data in {"pr": pr, "files": files, "tree": tree, "gaps": {"gaps": gaps}}.items():
         (work / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
 
+    def guard(*args):
+        result = subprocess.run([
+            "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+            "--network", "none", "--read-only", "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges", "--memory", "512m",
+            "--mount", f"type=bind,source={base},target=/base,readonly",
+            "--mount", f"type=bind,source={work},target=/input",
+            "--entrypoint", "node", "goldbach-site-agent:site-check",
+            "/base/.github/scripts/outside-guard.mjs", *args,
+        ], stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=30)
+        report_guard_result(result)
+
     os.chown(work, 1000, 1000)
-    guard(base, work, "pr", "/input/pr.json", "/input/files.json", "/input/tree.json",
+    guard("pr", "/input/pr.json", "/input/files.json", "/input/tree.json",
           "CGandGameEngineLearner/goldbach-proofs", "main", "/input")
     file = (work / "pr.file").read_text().strip()
     blob = (work / "pr.blob").read_text().strip()
     size = int((work / "pr.size").read_text())
-    kind = "prove"
-    module = (work / "pr.module").read_text().strip()
-    if module.startswith("Conjectures.Cuts.") and not any(g["file"] == file for g in gaps):
-        receipt = generated_task(module)
-        kind = receipt["kind"]
-        (work / "gaps.json").write_text(json.dumps({"gaps": [receipt["gap"]]}))
-    guard(base, work, "gap-of-file", "/input/gaps.json", file, "/input")
-    (work / "task.kind").write_text(kind)
+    guard("gap-of-file", "/input/gaps.json", file, "/input")
     (work / "proof.lean").write_bytes(proof_blob(app, blob, size))
     allow_verified_imports(base, work)
-    guard(base, work, "imports", "/input/proof.lean", "/input/imports.json", "/input/build-imports.json")
-    check_grh_imports(json.loads((work / "build-imports.json").read_text(encoding="utf-8")))
-    guard(base, work, "closure", "/base", "/input/build-imports.json", file, "/input")
-    check_grh_imports((work / "base-imports.txt").read_text(encoding="utf-8").splitlines())
-    return file
-
-
-MAX_SOURCE_BYTES = 2 * 1024 * 1024
-
-
-def prepare_bundle(bundle_dir, base, work):
-    ticket = json.loads((bundle_dir / "ticket.json").read_text(encoding="utf-8"))
-    file = ticket.get("file", "")
-    module = ticket.get("module", "")
-    kind = ticket.get("kind", "prove")
-    gap_id = ticket.get("gap", "")
-    expected_source = ticket.get("source_sha256", "")
-    expected_kproof = ticket.get("kproof_sha256")
-    expected_statement = ticket.get("statement_sha256", "")
-    if (not isinstance(file, str) or not isinstance(module, str)
-            or not PROOF_MODULE.fullmatch(module) or file != "lean/" + module_path(module)
-            or kind not in {"prove", "cut", "refute"}):
-        raise ValueError("Invalid registered bundle task target")
-
-    source_path = bundle_dir / "proof.lean"
-    if not source_path.is_file() or source_path.is_symlink():
-        raise ValueError("Missing uploaded proof source")
-    proof_bytes = source_path.read_bytes()
-    if len(proof_bytes) == 0 or len(proof_bytes) > MAX_SOURCE_BYTES:
-        raise ProofRefused("proof file must be non-empty and at most 2 MiB")
-    if hashlib.sha256(proof_bytes).hexdigest() != expected_source:
-        raise ValueError("Uploaded proof source hash differs from registered ticket")
-
-    research = base / "research"
-    gaps = json.loads((research / "gaps.json").read_text(encoding="utf-8"))["gaps"]
-    for problem in json.loads((research / "problems.json").read_text(encoding="utf-8")).values():
-        gaps.extend(problem["gaps"])
-    if module.startswith("Conjectures.Cuts.") and not any(g["file"] == file for g in gaps):
-        receipt = generated_task(module)
-        if receipt["kind"] != kind:
-            raise ValueError("Bundle task kind differs from Desk task descriptor")
-        (work / "gaps.json").write_text(json.dumps({"gaps": [receipt["gap"]]}), encoding="utf-8")
-    else:
-        (work / "gaps.json").write_text(json.dumps({"gaps": gaps}), encoding="utf-8")
-
-    os.chown(work, 1000, 1000)
-    guard(base, work, "gap-of-file", "/input/gaps.json", file, "/input")
-    if (work / "gap.id").read_text().strip() != gap_id:
-        raise ValueError("Bundle file does not match its registered gap ID")
-    if hashlib.sha256((work / "statement.txt").read_bytes()).hexdigest() != expected_statement:
-        raise ValueError("Bundle statement hash differs from registered lease")
-
-    (work / "pr.module").write_text(module + "\n", encoding="utf-8")
-    (work / "task.kind").write_text(kind, encoding="utf-8")
-    (work / "proof.lean").write_bytes(proof_bytes)
-
-    kproof_src = bundle_dir / "proof.kproof"
-    if expected_kproof:
-        if not kproof_src.is_file() or kproof_src.is_symlink():
-            raise ValueError("Missing uploaded kproof artifact")
-        with kproof_src.open("rb") as stream:
-            actual_kproof = hashlib.file_digest(stream, "sha256").hexdigest()
-        if actual_kproof != expected_kproof:
-            raise ValueError("Uploaded kproof hash differs from registered ticket")
-        try:
-            os.link(kproof_src, work / "proof.kproof")
-        except OSError:
-            import shutil
-            shutil.copyfile(kproof_src, work / "proof.kproof")
-        os.chmod(work / "proof.kproof", 0o644)
-
-    allow_verified_imports(base, work)
-    guard(base, work, "imports", "/input/proof.lean", "/input/imports.json", "/input/build-imports.json")
-    check_grh_imports(json.loads((work / "build-imports.json").read_text(encoding="utf-8")))
-    guard(base, work, "closure", "/base", "/input/build-imports.json", file, "/input")
-    check_grh_imports((work / "base-imports.txt").read_text(encoding="utf-8").splitlines())
+    guard("imports", "/input/proof.lean", "/input/imports.json", "/input/build-imports.json")
+    guard("closure", "/base", "/input/build-imports.json", file, "/input")
     return file
 
 

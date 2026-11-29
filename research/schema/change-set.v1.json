@@ -113,9 +113,6 @@
             "type": "string",
             "minLength": 1
           },
-          "reductions": {
-            "type": "boolean"
-          },
           "parallel": {
             "type": "boolean"
           },

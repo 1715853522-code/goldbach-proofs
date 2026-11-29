@@ -7,11 +7,11 @@ Sum over the inverse graph: `Σ_{a} Σ_{u : a*u ≡ 1 mod n} w u = Σ_{u coprime
 (the inverse map is a bijection of the reduced residue classes). Self-contained, Mathlib only.
 -/
 
-namespace Conjectures.Goldbach
+namespace PEqualNP.Outside
 
-end Conjectures.Goldbach
+end PEqualNP.Outside
 
-open Conjectures.Goldbach
+open PEqualNP.Outside
 
 theorem Conjectures.Goldbach.FareyInverseFullWeight :
     ∀ (n : ℕ) (w : ℕ → ℝ), 1 < n →

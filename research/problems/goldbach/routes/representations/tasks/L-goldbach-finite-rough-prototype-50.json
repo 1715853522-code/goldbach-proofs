@@ -18,7 +18,7 @@
     "L-goldbach-finite-rough-factor-power"
   ],
   "imports": [
-    "Conjectures.Goldbach.FiniteRoughFactorPower"
+    "PEqualNP.Outside.L_goldbach_finite_rough_factor_power"
   ],
   "track": "representations",
   "role": "lemma",

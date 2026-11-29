@@ -14,12 +14,12 @@
   "track": "exceptional-set-four-sevenths",
   "depends_on": [
     "L-goldbach-arc-major-floor",
-    "L-goldbach-exception-four-sevenths-negative-energy"
+    "L-goldbach-arc-minor-saving"
   ],
   "role": "lemma",
   "parallel": true,
   "challenge_only": false,
   "imports": [
-    "Conjectures.Goldbach.ArcMajorFloor"
+    "PEqualNP.Outside.L_goldbach_arc_major_floor"
   ]
 }

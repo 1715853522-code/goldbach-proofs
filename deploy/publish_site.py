@@ -21,7 +21,7 @@ HEALTH = ("https://www.goldbach.tech/health", "https://www.movan.tech/goldbach/h
 RUNTIME = re.compile(
     r"(?:[a-z][a-z0-9-]*\.(?:html|js|css|png|svg)|join(?:-zh)?\.txt|china-apnic\.txt|"
     r"model-aliases\.json|"
-    r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor)\.py)"
+    r"(?:server|desk|presence|landau|github_identity|zhihu_oauth|sponsors)\.py)"
 )
 
 
@@ -112,21 +112,19 @@ def jenkins_release(sha):
 
 def restart(expected):
     subprocess.run(["systemctl", "restart", "goldbach-web"], check=True, timeout=30)
-    last_error = "no health check attempted"
-    for _ in range(30):
+    for _ in range(10):
         try:
             for url in HEALTH:
                 with urlopen(url, timeout=4) as response:
                     health = json.load(response)
                 if health.get("status") != "ok" or health.get("site_revision") != expected:
-                    last_error = f"{url} returned {health!r}"
                     break
             else:
                 return
-        except (OSError, ValueError) as error:
-            last_error = f"{type(error).__name__}: {error}"
+        except (OSError, ValueError):
+            pass
         time.sleep(1)
-    raise RuntimeError(f"Public health did not confirm website revision {expected} ({last_error})")
+    raise RuntimeError(f"Public health did not confirm website revision {expected}")
 
 
 def blob(commit, name):

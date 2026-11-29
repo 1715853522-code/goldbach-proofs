@@ -16,7 +16,7 @@
     "L-goldbach-cluster-balanced-energy"
   ],
   "imports": [
-    "Conjectures.Goldbach.ClusterBalancedEnergy"
+    "PEqualNP.Outside.L_goldbach_cluster_balanced_energy"
   ],
   "track": "odd-character-interference",
   "role": "lemma",

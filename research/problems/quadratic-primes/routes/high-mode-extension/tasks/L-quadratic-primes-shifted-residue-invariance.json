@@ -17,6 +17,6 @@
     "L-quadratic-primes-residue-invariance"
   ],
   "imports": [
-    "Conjectures.QuadraticPrimes.ResidueInvariance"
+    "PEqualNP.Outside.L_quadratic_primes_residue_invariance"
   ]
 }
