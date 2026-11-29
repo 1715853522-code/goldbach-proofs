@@ -132,7 +132,7 @@ lemma exists_hasLargeSplit_of_pairs {P s p} [hp : Fact p.Prime] [PadicPlace p] (
     single_apply, ← add_assoc, mul_comm, by simpa [sum_filter, mul_comm] using A.2.2]
   have e := (g (.monomial β 1)).le
   simp [prod_fintype, ← add_choose_mul_factorial_mul_factorial, field, F, mul_add,
-    norm_natCast_eq_inv_pow_padicValNat, padicValNat_def,
+    norm_natCast_eq_inv_pow_multiplicity, padicValNat_def,
     ← cast_sum, rpow_neg, rpow_add, prod_pow_eq_pow_sum, ← degree_eq_sum, rpow_mul, *] at e le ⊢
   grw [norm_natCast_le_one, prod_const_one, one_mul] at e; grw [le, ← e]; linear_combination
   rintro ⟨σ, _, e⟩ z m ⟨Q, _, u, q, g⟩

@@ -76,7 +76,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
     ← sum_smul, mul_pow, ← expSubst_sum, by simpa using congr(($hj).1)]; ring
   have h6 := by simpa [mul_assoc, Θ] using (hΘ · · |>.mul r)
   choose f k l using katz_divisibility_limit P.cmCurve
-  have hC a := by simpa [norm_natCast_eq_inv_pow_padicValNat, ← rpow_natCast, ← rpow_mul, q,
+  have hC a := by simpa [norm_natCast_eq_inv_pow_multiplicity, ← rpow_natCast, ← rpow_mul, q,
     ← rpow_sum_of_pos] using ((h6 _ (subst_mem_multiPhiRing _ (k _) i) a).mono
     (by simp [μ, -map_mul, h]; grw [← norm_mul, ← l]) :)
   obtain ⟨α, hα, H⟩ : HasLargeSplit N 12 a (p ^ (-D.forcedPart p - ∑ x,
@@ -108,7 +108,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
       nonsplitWeight, sq,
       ← sum_mul, sum_prod_type, field, mul_self_sub_one, ← cast_sum] at h4 ⊢; linarith
     apply (G.mul (hC a)).mono
-    have v {x n} (h : n ≤ (b + a) x) := @padicValNat_factorial_mem_Icc p _ n (D.b₂ * 2) (by
+    have v {x n} (h : n ≤ (b + a) x) := @multiplicity_factorial_mem_Icc p _ n (D.b₂ * 2) (by
       grw [h, pow_mul, ← Nat.lt_pow_self hp1, ← @cast_le ℝ, (hm _).2]
       use D.le_of_hasLogBound)
     grw [(v le_rfl).2, ← (v le_add_self).1, ← (v (t _)).1] <;> simp [← rpow_add, ← cast_sum, ← z,
@@ -131,7 +131,7 @@ lemma Data.depth_indicator_jet {P} (D : Data P) (m : _ → ℕ) (hm : ∀ σ, D.
   simp [Q, N, intVacuum, prod_prod_type, rpow_add, rpow_sub, q, rpow_sum_of_pos,
     prod_eq_zero_iff] at Q0 E H t0 ⊢
   grw [hA, norm_natCast_le_one, ← H] at E
-  simp [field, *, norm_natCast_eq_inv_pow_padicValNat] at E ⊢; linarith
+  simp [field, *, norm_natCast_eq_inv_pow_multiplicity] at E ⊢; linarith
   simp [coeff_prod, coeff_rename, prod_univ_sum]
   rw [sum_comm' (t' := {α}) (s' := fun β ↦ {∑ b, .single b ((β b).mapDomain (·.1, b, ()))})] <;>
     simp [Finsupp.ext_iff, ite_and, Finsupp.mapDomain, Finsupp.sum_fintype, Finsupp.single_apply,

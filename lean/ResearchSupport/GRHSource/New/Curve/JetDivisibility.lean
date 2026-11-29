@@ -97,9 +97,9 @@ lemma norm_schurJet_le {p : ℕ} [Fact p.Prime] {Φ n n'} [Fintype Φ] [Fintype 
   apply norm_sum_le_of_forall_le_of_nonneg (by positivity)
   intros; set d : _ →₀ ℕ := Finset.sum ..
   have e : B = d.degree := by simp [d, B, mul_comm]
-  apply flip id (d.support.sum_le_sum fun x _ ↦ (padicValNat_factorial_mem_Icc
+  apply flip id (d.support.sum_le_sum fun x _ ↦ (multiplicity_factorial_mem_Icc
     ((d.le_degree x).trans_lt (p.lt_pow_succ_log_self this _))).1)
-  simp [norm_natCast_eq_inv_pow_padicValNat, smul_sum, smul_smul] at hV ⊢
+  simp [norm_natCast_eq_inv_pow_multiplicity, smul_sum, smul_smul] at hV ⊢
   grw +useKAbstract [hV e.ge, card_le_univ, card_prod, Fintype.card_sigma,
     sum_le_card_nsmul _ _ N (by simp)]
   simpa [*, m, d.degree_apply, ← sum_div, ← rpow_mul, ← rpow_add, this.pos, ← rpow_neg,

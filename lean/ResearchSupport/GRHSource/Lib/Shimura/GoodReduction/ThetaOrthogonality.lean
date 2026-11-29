@@ -40,6 +40,8 @@ inductive LatticeForm.IsSize : (torsionPoints L → ℝ≥0) → Prop
 
 abbrev LatticeForm.sizes : Set (torsionPoints L → ℝ≥0) := {φ | B.IsSize v φ}
 
+alias LatticeForm.sizes.of_mem_thetaSpace := LatticeForm.IsSize.of_mem_thetaSpace
+
 /-- Good reduction of V/L at v: for all polarisations B, C and twisted theta functions f, g of these
 degrees, the sup norm of fg is the product of the norms. -/
 def HasMultiplicativeNorm L := ∀ ⦃B C : @LatticeForm V _ L⦄ ⦃φ ψ⦄, φ ∈ B.sizes v → ψ ∈ C.sizes v →
@@ -85,7 +87,7 @@ lemma factorsThrough_mkQ_of_mem_sizes : φ ∈ B.sizes v → Function.FactorsThr
 
 lemma mul_shift_mem_sizes : φ ∈ B.sizes v → ψ ∈ B'.sizes v → ∀ w, (fun x ↦ φ x * ψ (x + w)) ∈ (B +
   B').sizes v | ⟨⟨a, p, n, _⟩, b⟩, ⟨⟨c, q, m, _⟩, d⟩,
-  ⟨w, r, o⟩ => by simpa [← c.sizeAt_thetaShift] using! LatticeForm.IsSize.of_mem_thetaSpace ⟨a.add
+  ⟨w, r, o⟩ => by simpa [← c.sizeAt_thetaShift] using! LatticeForm.sizes.of_mem_thetaSpace ⟨a.add
   (.shift w), by simp_all [pr_iff, add_pos], n * m * r, by aesop,
   fun l h ↦ by simpa [mul_pow, pow_mul, pow_right_comm _ n, ← exp_nsmul, *, mul_assoc] using
   (c.exp_riemannForm_pow_eq_one (nsmul_mem h (n * m)) o.2)⟩ (mul b (c.thetaShift_mem d w))
