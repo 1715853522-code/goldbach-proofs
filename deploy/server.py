@@ -148,6 +148,7 @@ ASSETS = {
     sponsors.STYLE: "text/css",
     sponsors.SCRIPT: "text/javascript",
     "/wechat.svg": "image/svg+xml",
+    "/afdian-logo.png": "image/png",
     "/discussion-qr.png": "image/png",
     "/discussion-wechat-qr.png": "image/png",
     "/discussion.js": "text/javascript",

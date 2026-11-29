@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import io
+import json
 import re
 import sqlite3
 import time
@@ -24,6 +25,9 @@ ORIGIN = "https://www.goldbach.tech"
 FILE_LIMIT = 4 * 1024 * 1024
 LIMIT = FILE_LIMIT + 16 * 1024
 AFDIAN_URL = "https://ifdian.net/a/lifesize"
+AFDIAN_LOGO = "/afdian-logo.png"
+ZHIHU_PROFILE_URL = re.compile(r"https://www\.zhihu\.com/people/[\w-]{1,120}")
+ZHIHU_AVATAR_URL = re.compile(r"https://(?:[a-zA-Z0-9-]+\.)*zhimg\.com/[^\s\\]{1,1900}")
 
 
 def setup(db):
@@ -43,6 +47,9 @@ def setup(db):
             db.execute("ALTER TABLE sponsor_logos ADD COLUMN website TEXT NOT NULL DEFAULT ''")
         if "display_position" not in columns:
             db.execute("ALTER TABLE sponsor_logos ADD COLUMN display_position INTEGER")
+        for column in ("owner_name", "owner_url", "owner_avatar"):
+            if column not in columns:
+                db.execute(f"ALTER TABLE sponsor_logos ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
 
 
 def bootstrap(db, profile, registered_profile, uid=None):
@@ -286,14 +293,50 @@ def upload_notice(status, lang, text):
                          f'<a href="{DESK}?lang={lang}">{back}</a></section>')
 
 
-def tip_card(lang):
-    """Afdian tip jar shown beside the logo submission form."""
+def tip_notice(lang):
+    """Afdian tip jar shown inside the submission form, just above the submit button."""
     heading = ("Tip the centre team to keep the site's servers running" if lang == "en"
                else "打赏中心组维护小站服务器")
-    pitch = ("Buy the working group a coffee — tip us on Afdian, thanks meow:" if lang == "en"
-             else "请干活组一杯咖啡，来爱发电打赏谢谢喵：")
-    return (f'<section class="card tip"><h2>{heading}</h2><p>{pitch}</p>'
-            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></section>')
+    pitch = ("Could you buy the centre team's night owls a Luckin coffee? Thanks, meow! (optional, goes toward server costs)" if lang == "en"
+             else "可以请请中心组熬夜的同学喝一杯瑞幸咖啡吗 谢谢喵！（非强制，用于服务器维护成本）")
+    return (f'<div class="tip"><img class="tip-logo" src="{AFDIAN_LOGO}" width="40" height="40" alt="爱发电" loading="lazy">'
+            f'<div><strong>{heading}</strong><p>{pitch}</p>'
+            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></div></div>')
+
+
+def session_profile(row):
+    """Zhihu identity carried by the current session row."""
+    try:
+        profile = json.loads(row["profile"] or "{}")
+    except (IndexError, KeyError, TypeError, ValueError):
+        return {"name": "", "profile_url": "", "avatar_url": ""}
+    if not isinstance(profile, dict):
+        return {"name": "", "profile_url": "", "avatar_url": ""}
+    return {key: profile[key] if isinstance(profile.get(key), str) else ""
+            for key in ("name", "profile_url", "avatar_url")}
+
+
+def submitter_line(db, owner, name, url, avatar, tr):
+    """Zhihu identity of the submitter, shown to reviewers; older rows fall back to stored attribution."""
+    if not name and not url:
+        try:
+            linked = db.execute("SELECT name,profile_url,avatar_url FROM links WHERE subject=?", (owner,)).fetchone()
+            if linked:
+                name, url, avatar = linked[0], linked[1], linked[2]
+            else:
+                session = db.execute("SELECT profile FROM sessions WHERE subject=? AND profile IS NOT NULL"
+                                     " ORDER BY expires DESC LIMIT 1", (owner,)).fetchone()
+                if session:
+                    stored = session_profile({"profile": session[0]})
+                    name, url, avatar = stored["name"], stored["profile_url"], stored["avatar_url"]
+        except sqlite3.Error:
+            pass
+    label = escape(name) if name else tr("知乎用户", "Zhihu user")
+    if url and ZHIHU_PROFILE_URL.fullmatch(url):
+        portrait = (f'<img class="submitter-avatar" src="{escape(avatar)}" width="20" height="20" alt="" referrerpolicy="no-referrer">'
+                    if avatar and ZHIHU_AVATAR_URL.fullmatch(avatar) else "")
+        label = f'<a href="{escape(url)}" target="_blank" rel="noopener noreferrer">{portrait}{label}</a>'
+    return f'<p class="hint submitter">{tr("提交人", "Submitted by")}：{label}（UID {escape(owner)}）</p>'
 
 
 def handle(method, path, params, headers, db, row, lang, redirect):
@@ -344,12 +387,14 @@ def handle(method, path, params, headers, db, row, lang, redirect):
             except (UnidentifiedImageError, OSError, ValueError, TypeError, SyntaxError):
                 return upload_notice(400, lang, tr("图片无法读取，请重新导出为 PNG、JPEG 或 WebP 后重试。", "Export the image again as PNG, JPEG or WebP and retry."))
             now = int(time.time())
+            profile = session_profile(row)
             db.execute("BEGIN IMMEDIATE")
             count = db.execute("SELECT count(*) FROM sponsor_logos WHERE owner=? AND (state='pending' OR submitted>?)",(uid,now-86400)).fetchone()[0]
             if count >= 3:
                 return msg(429, tr("待审或近一天的投稿已达三份。","Limit of three pending or recent submissions reached."))
-            db.execute("INSERT INTO sponsor_logos(owner,name,png,submitted,website) VALUES(?,?,?,?,?)",
-                       (uid, name, png, now, website))
+            db.execute("INSERT INTO sponsor_logos(owner,name,png,submitted,website,owner_name,owner_url,owner_avatar)"
+                       " VALUES(?,?,?,?,?,?,?,?)",
+                       (uid, name, png, now, website, profile["name"], profile["profile_url"], profile["avatar_url"]))
         elif path == DESK+"/review":
             if not admin:
                 return msg(403, tr("需要管理员权限。","Administrator access required."))
@@ -394,9 +439,10 @@ def handle(method, path, params, headers, db, row, lang, redirect):
             '<label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required></label>'
             f'<p class="hint">{tr("PNG、JPEG 或 WebP，最大 4 MiB、800 万像素，单边最多 4096 像素。仅上传获授权的标识，审核通过后公开。","PNG, JPEG or WebP, up to 4 MiB, 8 MP and 4096 px per side. Submit authorized artwork for public display after review.")}</p>'
             f'<p class="upload-feedback" role="alert" hidden></p>'
+            + tip_notice(lang) +
             f'<button class="primary">{tr("提交审核","Submit for review")}</button></form></section>')
     labels = {"pending":tr("待审核","Pending"),"approved":tr("已展示","Approved"),"rejected":tr("已拒绝","Rejected"),"withdrawn":tr("已撤下","Withdrawn")}
-    items = db.execute(f"""SELECT id,name,state,website FROM sponsor_logos WHERE owner=? OR ?
+    items = db.execute(f"""SELECT id,name,state,website,owner,owner_name,owner_url,owner_avatar FROM sponsor_logos WHERE owner=? OR ?
         ORDER BY (state='pending') DESC, CASE WHEN state='approved' THEN 0 ELSE 1 END, {DISPLAY_ORDER}""",
                        (uid,bool(admin))).fetchall()
     selected = params.get("view")
@@ -404,8 +450,8 @@ def handle(method, path, params, headers, db, row, lang, redirect):
     if selected not in filters:
         selected = "all"
     counts = {key: 0 for key in labels}
-    for _, _, state, _ in items:
-        counts[state] += 1
+    for item in items:
+        counts[item[2]] += 1
     counts["all"] = len(items)
     tabs = "".join(f'<a href="{DESK}?view={key}"{(" aria-current=page" if selected == key else "")}>'
                    f'{label} <span>{counts[key]}</span></a>' for key, label in filters.items())
@@ -413,7 +459,7 @@ def handle(method, path, params, headers, db, row, lang, redirect):
     queue = [f'<section class="card queue"><h2>{heading}</h2><nav class="filters" aria-label="{heading}">{tabs}</nav>']
     sorting = admin and selected == "approved" and counts["approved"] > 1
     if sorting:
-        original = ",".join(str(ident) for ident, _, state, _ in items if state == "approved")
+        original = ",".join(str(item[0]) for item in items if item[2] == "approved")
         queue.append(f'<form id="sponsor-order" method="post" action="{DESK}/order" hidden>{csrf}'
                      f'<input type="hidden" name="original" value="{original}">'
                      f'<input type="hidden" name="order" value="{original}">'
@@ -423,7 +469,7 @@ def handle(method, path, params, headers, db, row, lang, redirect):
     if not counts[selected]:
         queue.append(f'<p class="empty">{tr("暂无符合条件的投稿。","No submissions in this view.")}</p>')
     actions = {"approved":tr("通过","Approve"),"rejected":tr("拒绝","Reject"),"withdrawn":tr("撤下","Withdraw")}
-    for i, name, state, website in items:
+    for i, name, state, website, owner, owner_name, owner_url, owner_avatar in items:
         if selected not in ("all", state):
             continue
         queue.append(f'<article class="submission" data-sponsor-id="{i}">' if sorting else '<article class="submission">')
@@ -434,8 +480,9 @@ def handle(method, path, params, headers, db, row, lang, redirect):
         if state in ("pending","approved"):
             queue.append(f'<div class="preview"><img loading="lazy" src="{DESK}/preview/{i}" alt=""></div>')
         link = f'<p class="hint">{website_link(website, escape(website))}</p>' if website else ""
+        submitter = submitter_line(db, owner, owner_name, owner_url, owner_avatar, tr) if admin else ""
         queue.append(f'<div class="submission-info"><strong>{escape(name)}</strong>'
-                     f'<span class="status {state}">{labels[state]}</span>{link}</div>')
+                     f'<span class="status {state}">{labels[state]}</span>{link}{submitter}</div>')
         if admin and state in ("pending","approved"):
             buttons = ("approved","rejected") if state == "pending" else ("withdrawn",)
             queue.append(f'<form class="review" method="post" action="{DESK}/review">{csrf}'
@@ -453,4 +500,4 @@ def handle(method, path, params, headers, db, row, lang, redirect):
                f'<a href="/auth/zhihu?lang={lang}">{tr("贡献榜署名","Leaderboard attribution")}</a>'
                f'<form method="post" action="{DESK}/logout">{csrf}<button>{tr("退出登录","Sign out")}</button></form></section>')
     return settings_page(200, lang, tr("设置","Settings"),
-                         '<div class="layout">'+''.join(queue)+'<aside>'+upload+tip_card(lang)+account+'</aside></div>')
+                         '<div class="layout">'+''.join(queue)+'<aside>'+upload+account+'</aside></div>')

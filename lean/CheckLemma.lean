@@ -506,7 +506,8 @@ unsafe def internExpr (root : Expr) : StateM ExportState (Except String Nat) := 
       let lookupChild (child : Expr) : StateM ExportState Nat := do
         let c := stripTopMData child
         return ((← get).exprPtrs[ptrAddrUnsafe c]!).2
-      let mut nodeBuf := (← get).exprBuf
+      -- Take ownership so appending this node can reuse the accumulated bytes.
+      let mut nodeBuf ← modifyGet fun st => (st.exprBuf, { st with exprBuf := ByteArray.empty })
       match e with
       | .bvar k =>
         nodeBuf := putVarNat (putByte nodeBuf 0) k
