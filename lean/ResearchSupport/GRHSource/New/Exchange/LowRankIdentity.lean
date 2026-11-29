@@ -67,8 +67,15 @@ lemma thetaOnRealData_boxProd_eq_mul {E n b} {s t'} [Field E] [CMType E] [WeilDa
   (V'.sum W₁) α (α * β) (Space.boxProd homSigns_sum_target f F) (.fromRows c 0) (g, .sum (u, l))
   (realBoxProd (realSigns_comp_split homSigns_sum_target) φ v) =
   thetaOnRealData W₁ V' α β f c (g, u) φ * pairTheta W₁ W₁ α α (integrated _ v F) (g, l) := by
-  dsimp [thetaOnRealData]; erw [← boxProd_integrated, mul_comm, pairWeil_boxProd_target,
-    rho_boxProd, theta_boxProd_target, Heisenberg.Rep.rho_zero_apply] <;> bound
+  let f₁ := (W₁.hom V').integrated φ f
+  let f₂ := (W₁.hom W₁).integrated v F
+  have hact := pairWeil_boxProd_target (T := W₁) (V := V'.sum W₁) (V₁ := V') (V₂ := W₁)
+    (hs := signs_comp_refl) (a := α) (b := β) (b' := α) (g := G.sum (u, l)) (g₁ := u) (g₂ := l)
+    (H := by simp) (h := g) (f := f₁) (f' := f₂)
+  dsimp [thetaOnRealData]
+  erw [← boxProd_integrated, mul_comm α β, hact]
+  erw [rho_boxProd, theta_boxProd_target (T := W₁) (V := V'.sum W₁) (V₁ := V') (V₂ := W₁)
+    (hs := signs_comp_refl), Heisenberg.Rep.rho_zero_apply] <;> bound
 
 /-- Equal rank: if X has even rank and an adapted splitting along an isotropic line, and v is rapid,
 the theta integral for (X, X) with a tame character and finite datum χ⁻¹∘det is constant in g. -/
@@ -97,6 +104,13 @@ def StdExchange {t' r} (X : Space E m r) (V : Space E n s) (V' : Space E b t') �
   _ → ℝ) := IsRapidDatum v ∧ IsRapidDatum y ∧ ∃ C, ∀ 𝔠 : SplitTameChar E μ, ∃ c : ℂ, C * ‖c‖ ^ 2 =
   lValueProdInt 𝔠 (card n - card m / 2) * ℓ 𝔠 ∧ ∀ z, IsIntMatrix O z →
   thetaLarge X V 𝔠 v (stdRowDatum σ 𝔠.χ z) = c • thetaSmall X V' 𝔠 y (stdColDatum 𝔠.χ z)
+
+private lemma period_from_stage_integrals {R c large small largeIntegral smallIntegral : ℂ}
+    (hLarge : large = largeIntegral) (hSmall : small = smallIntegral)
+    (hStages : largeIntegral = R * (c * smallIntegral)) :
+    large = (R * c) * small :=
+  hLarge.trans (hStages.trans ((mul_assoc R c smallIntegral).symm.trans
+    (congrArg (fun x => (R * c) * x) hSmall.symm)))
 
 attribute [local simp] IsIntMatrix blockGL mem_integralBox
 
@@ -152,7 +166,11 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
     (g := γ).2 V'.isUnit_J).symm)).trans (by simp [Γ, sum_ratEmbed, -Subtype.exists])),
     D.centreCoeff_eq_integral_stabilizer i' (x₀ := 1) (by simp) (S := ⊥) (by simp [eq_comm])
   simp only [mul_one, conjTranspose_one, one_mul, quotMeasure_bot, Splitting.thetaTerm] at *
-  erw [J, mul_assoc R, ← H _ (by fun_prop) v I _ fun ⟨h, l⟩ ↦ ?_, ← H₂]; simp; rfl
+  refine Eq.trans ?_ (period_from_stage_integrals (R := R)
+    (c := κ * ε * 𝔠.ν.baseChange.1 a * l 𝔠) H₂ J ?_)
+  · simp; rfl
+  refine H _ ?_ v I _ (fun ⟨h, l⟩ ↦ ?_)
+  · fun_prop
   split_ifs with hl
   obtain ⟨⟨⟨p, q⟩, hc⟩, ⟨l, m⟩, hl⟩ := hc 𝔠 h, hl; use ((p.1, l), q.1, m)
   simp_rw [← integral_const_mul]; congr with y
@@ -179,7 +197,9 @@ lemma stdExchange_of_periods [IsBaseAdapted D₁] {σ' v v'} (l : _ → ℂ) (hn
     y.toUnitary.1.det = Unitary.toUnits y.det), ideleAbs_eq_one_of_mem_unitary, κ, N, B, G.mat,
     (ideleAbs_eq_prod_of_v_eq_one (mem_idelesUnitOff.1 o · id) : ideleAbs (finIdeleIncl x.det) = _)]
   field (disch := simp)
-  ext : 2 <;> simp; exact ((RingHom.snd ..).map_det B.1).trans congr(det $Matrix.map_mul)
+  ext : 2 <;> simp
+  exact congrArg Matrix.det (Matrix.map_mul (L := y⁻¹.toUnitary.1.1) (M := Y.1)
+    (f := RingHom.snd _ (𝔸f E)))
   on_goal 3 => rw [boxProd_name _ r.1 (Ψ := boxIndicator _ 𝔠.S) (hΨ' :=
     r.isSchwartzBruhat (stdColDatum_mem_schwartzBruhat _ .one)) rfl]
   rw [name_boxIndicator r.1, projOn_vacElem, ← projOn_vacElem, ← name_boxIndicator r'.1]
