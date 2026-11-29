@@ -29,7 +29,7 @@ class DeskTests(unittest.TestCase):
     def setUp(self):
         _RECOVER_FAILURES.clear()
         folder = self.enterContext(tempfile.TemporaryDirectory())
-        self.enterContext(patch.dict(os.environ, {"XDG_STATE_HOME": folder}))
+        self.enterContext(patch.dict(os.environ, {"XDG_STATE_HOME": folder, "GOLDBACH_CUTS_ENABLED": "1"}))
         self.db = Path(folder) / "verdicts.sqlite3"
         self.desk = Desk(self.db, GAPS, SECRET)
 
@@ -382,6 +382,34 @@ class DeskTests(unittest.TestCase):
         updated = [GAPS[0] | {"statement": "different statement"}, *GAPS[1:]]
         self.desk = Desk(self.db, updated, SECRET)
         self.assertEqual(self.request("authorize", self.authorization(), sign=True)[0], 409)
+
+    def test_new_cuts_are_frozen_unless_enabled(self):
+        with patch.dict(os.environ, {"GOLDBACH_CUTS_ENABLED": "0"}):
+            self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"], "kind": "cut"}),
+                             (409, {"error": "cuts_closed"}))
+            self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"], "kind": "cut",
+                                                    "token": secrets.token_urlsafe(32)}),
+                             (409, {"error": "cuts_closed"}))
+            with self.desk.transaction() as conn:
+                detail = next(self.desk.research_gaps(conn, GAPS[0]["id"]))
+            self.assertFalse(detail["takes_cuts"])
+            self.assertEqual(detail["cut_reason"], "cuts_closed")
+            # Proofs and refutations keep working while cuts are frozen.
+            self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"]})[0], 201)
+            self.assertEqual(self.request("claim", {"handle": "bob", "gap": GAPS[1]["id"], "kind": "refute"})[0], 201)
+
+    def test_frozen_cuts_record_late_verdicts_without_publishing_children(self):
+        from deploy import reductions
+        with patch.dict(os.environ, {"GOLDBACH_CUTS_ENABLED": "0"}):
+            lease = {"run_id": 7, "pr": 1, "head": "a" * 40, "finished_at": START,
+                     "target_module": "Conjectures.Cuts.Cut1"}
+            with self.desk.transaction(write=True) as conn:
+                reductions.register(conn, GAPS[0], lease, ["∀ n : ℕ, n = 0", "∀ n : ℕ, n + 0 = n"],
+                                    {gap["id"]: gap for gap in GAPS}, "goldbach", set(), set())
+                state, reason = conn.execute("SELECT state, reason FROM reductions WHERE run=7").fetchone()
+                children, = conn.execute("SELECT COUNT(*) FROM cut_tasks").fetchone()
+        self.assertEqual((state, reason), ("surplus", "cuts_closed"))
+        self.assertEqual(children, 0)
 
     def test_idempotent_claim_replays_lost_response_without_duplicate_lease(self):
         self.assertEqual(self.request("claim", {"handle": "alice", "token": "short"}),

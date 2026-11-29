@@ -32,6 +32,9 @@ A = "∀ n : ℕ, n = 0"
 B = "∀ n : ℕ, n + 0 = n"
 C = "∀ n : ℕ, n = n"
 
+# Cuts are frozen in production; this suite exercises the enabled behaviour end to end.
+os.environ["GOLDBACH_CUTS_ENABLED"] = "1"
+
 
 class CutFlow(DeskServerTestCase):
     def configure_catalogue(self, folder):
