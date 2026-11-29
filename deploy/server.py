@@ -775,13 +775,27 @@ def task_detail_cached(desk, gap_id):
     if gap is None:
         return None
     active, pending = desk_claim_counts(desk).get(gap_id, (0, 0))
-    return {
+    detail = {
         **board_task(desk, data, gap),
         **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
         "active_claims": active,
         "pending_verifications": pending,
         "dependents": meta["dependents"].get(gap_id, []),
     }
+    live_children = {
+        child for cut in gap.get("cuts", ()) if cut["status"] == "live"
+        for child in cut["children"]
+    }
+    by_id = meta["by_id"]
+    if live_children:
+        detail["cut_inputs"] = {
+            child: {
+                "proved": by_id[child]["proved"],
+                "plain_statement": by_id[child].get("plain_statement", {}),
+            }
+            for child in sorted(live_children & by_id.keys())
+        }
+    return detail
 
 
 ENDPOINT = "L-goldbach-binary-pointwise-positivity"

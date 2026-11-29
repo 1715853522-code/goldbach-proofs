@@ -163,7 +163,12 @@ class CutFlow(DeskServerTestCase):
             return {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
         board = gaps()
         left, right = [c["children"] for c in board[PARENT]["cuts"]]
-        self.assertEqual(self.request(f"/api/task?lemma={PARENT}")["cuts"], board[PARENT]["cuts"])
+        detail = self.request(f"/api/task?lemma={PARENT}")
+        self.assertEqual(detail["cuts"], board[PARENT]["cuts"])
+        self.assertEqual(detail["cut_inputs"], {
+            child_id: {"proved": False, "plain_statement": board[child_id]["plain_statement"]}
+            for child_id in set(left + right)
+        })
         child = left[0]
         self.assertEqual(self.request(f"/api/task?lemma={child}")["statement"], board[child]["statement"])
         delta = self.request("/api/task-page?focus=" + child)
@@ -195,6 +200,10 @@ class CutFlow(DeskServerTestCase):
         self.assertEqual([x["status"] for x in board[PARENT]["cuts"]], ["refuted", "live"])
         self.assertFalse(board[PARENT]["proved"])
         self.submit_task(b, "prove", "shared-proof", f": ({board[b]['statement']}) := by intro n; rfl")
+        detail = self.request(f"/api/task?lemma={PARENT}")
+        self.assertEqual({key: value["proved"] for key, value in detail["cut_inputs"].items()},
+                         {b: True, c: False})
+        self.assertFalse(detail["proved"])
         self.assertIsNone(self.request(DESK + "assembly-next", {}, signed=True)["plan"])
         self.submit_task(c, "prove", "last-proof", f": ({board[c]['statement']}) := by intro n; rfl")
         plan = self.request(DESK + "assembly-next", {}, signed=True)["plan"]
