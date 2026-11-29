@@ -14,7 +14,8 @@ class SiblingTests(unittest.TestCase):
         self.pub = Publication("L-proof", 31, "lean/Conjectures/T/A.lean", "b"*40, "c"*40)
         self.sibling = {"pr": 7, "head": "d"*40, "handle": "alice", "accepted": 0, "checking": 0}
         self.pr = {"state": "open", "draft": False, "changed_files": 1, "head": {"sha": "d"*40},
-                   "user": {"login": "Alice"}, "base": {"ref": "main", "repo": {"full_name": REPO[7:]}}}
+                   "user": {"login": "Alice"}, "base": {"ref": "main", "repo": {"full_name": REPO[7:]}},
+                   "updated_at": "2099-01-01T00:00:00Z"}
         self.files = [{"filename": self.pub.path, "status": "added", "sha": "a"*40}]
         self.main = {"type": "file", "sha": self.pub.blob}
         self.app = Mock()
@@ -41,6 +42,13 @@ class SiblingTests(unittest.TestCase):
                 body = posted[2]["body"]
                 self.assertIn(f"/blob/{self.pub.revision}/{self.pub.path}", body)
                 self.assertEqual(f"also accepted your proof at `{self.sibling['head'][:12]}`" in body, accepted)
+
+    def test_dormant_pull_request_is_closed_without_a_comment(self):
+        dormant = dict(self.pr, updated_at="2000-01-01T00:00:00Z")
+        result = self.run_case([self.pr, self.files, self.main, dormant, dormant, self.main, {}])
+        self.assertEqual(result, "closed")
+        writes = [c.args for c in self.app.request.call_args_list if c.args[0] != "GET"]
+        self.assertEqual(writes, [("PATCH", f"{REPO}/pulls/7", {"state": "closed"})])
 
     def test_content_only_match_requires_identical_bytes_on_recheck(self):
         self.app.request.side_effect = [self.pr, self.files]

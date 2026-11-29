@@ -5,6 +5,7 @@ import http.client
 import importlib.util
 import io
 import json
+import os
 import sqlite3
 import tempfile
 import time
@@ -187,12 +188,18 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             self.assertEqual(ctx2.exception.code, "invalid_kproof_magic")
 
     def test_fast_track_priority_and_adaptive_slow_cap_in_jenkins_dispatch(self):
-        # Verify dynamic slow-pool headroom schedule across fast_inflight = 0..13
-        expected_caps = {0: 9, 1: 8, 2: 7, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 2, 9: 2, 10: 2, 11: 2, 12: 1, 13: 0}
+        # Slow jobs fill every slot the fast lane is not using, up to the runner's slow limit.
+        expected_caps = {0: 9, 1: 9, 2: 9, 3: 9, 4: 9, 5: 8, 6: 7, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1, 13: 0}
         for fast_n, cap in expected_caps.items():
             self.assertEqual(jenkins_dispatch.slow_authoritative_cap(fast_n), cap)
+        # Fast jobs keep their reserved slots and only borrow slow slots that are idle.
+        for slow_n, cap in {0: 13, 4: 9, 9: 4, 10: 4, 13: 4}.items():
+            self.assertEqual(jenkins_dispatch.fast_authoritative_cap(slow_n), cap)
+        # Without the backlog override, pull request checks use the ordinary slow cap.
+        self.assertEqual(jenkins_dispatch.pr_backlog_cap(2, 0), 9)
+        self.assertEqual(jenkins_dispatch.pr_backlog_cap(6, 0), 7)
 
-        # Case 1: 2 fast + 2 private_slow + 6 legacy_pr -> 2 fast, 2 private_slow, 5 legacy_pr (7 slow total, 4 free headroom)
+        # Case 1: 2 fast + 2 private_slow + 6 legacy_pr -> all ten run (2 fast, 8 slow within the slow limit)
         db = sqlite3.connect(":memory:")
         event_jobs.initialize(db)
         jenkins_dispatch.initialize(db)
@@ -223,9 +230,9 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             "authoritative": "goldbach-formal-isolated",
             "authoritative-pr": "goldbach-formal-isolated",
         })
-        self.assertEqual(enqueued_order, [9, 10, 7, 8, 1, 2, 3, 4, 5])
+        self.assertEqual(enqueued_order, [9, 10, 7, 8, 1, 2, 3, 4, 5, 6])
 
-        # Case 2: Under heavy Fast-Track load (6 fast inflight), slow pool automatically shrinks to 3 slots
+        # Case 2: Under heavy Fast-Track load (6 fast inflight), the slow pool keeps the 7 free slots
         db2 = sqlite3.connect(":memory:")
         event_jobs.initialize(db2)
         jenkins_dispatch.initialize(db2)
@@ -252,7 +259,24 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             "authoritative": "goldbach-formal-isolated",
             "authoritative-pr": "goldbach-formal-isolated",
         })
-        self.assertEqual(enqueued_heavy, [11, 12, 13])
+        self.assertEqual(enqueued_heavy, [11, 12, 13, 14])
+
+    def test_pull_request_backlog_slots_only_widen_pull_request_checks(self):
+        import importlib
+        previous = os.environ.get("GOLDBACH_PR_BACKLOG_SLOTS")
+        os.environ["GOLDBACH_PR_BACKLOG_SLOTS"] = "2"
+        try:
+            widened = importlib.reload(jenkins_dispatch)
+            # Private bundles stay at the ordinary slow cap; pull requests get the two extra slots.
+            self.assertEqual(widened.slow_authoritative_cap(0), 9)
+            self.assertEqual(widened.pr_backlog_cap(0, 0), 11)
+            self.assertEqual(widened.pr_backlog_cap(6, 0), 9)
+        finally:
+            if previous is None:
+                os.environ.pop("GOLDBACH_PR_BACKLOG_SLOTS", None)
+            else:
+                os.environ["GOLDBACH_PR_BACKLOG_SLOTS"] = previous
+            importlib.reload(jenkins_dispatch)
 
     def test_two_stage_formal_judge_kproof_short_circuit_and_moderation(self):
         with tempfile.TemporaryDirectory() as folder:

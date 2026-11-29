@@ -3,10 +3,12 @@
 import argparse
 import json
 import logging
+import os
 import sqlite3
 import time
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
@@ -61,6 +63,26 @@ def published_on_main(app, publication):
     return entry.get("type") == "file" and entry.get("sha") == publication.blob
 
 
+COMMENT_WINDOW_DAYS = int(os.environ.get("GOLDBACH_SIBLING_COMMENT_DAYS", "14"))
+
+
+def comment_wanted(pr, now):
+    """Explain the closure only to participants who are still active on the pull request.
+
+    Dormant pull requests have nobody left to read the explanation, and commenting on
+    hundreds of them buries every participant's inbox. A missing or unreadable timestamp
+    keeps the comment, so an unexpected API shape never silences the explanation.
+    """
+    updated = pr.get("updated_at")
+    if not updated:
+        return True
+    try:
+        moment = datetime.fromisoformat(updated.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    return now - moment.timestamp() <= COMMENT_WINDOW_DAYS * 86400
+
+
 def comment_once(app, number, publication, head, *, accepted):
     marker = f"<!-- goldbach-superseded:{publication.run}:{head} -->"
     path = f"{REPO}/issues/{number}/comments"
@@ -107,9 +129,11 @@ def reconcile_one(app, publication, sibling, *, apply, require_identical=False):
         return "review: publication changed on main"
     if not apply:
         return "would close"
-    if not matches_pr(pull_request(app, number), sibling):
+    current = pull_request(app, number)
+    if not matches_pr(current, sibling):
         return "closed or changed"
-    comment_once(app, number, publication, sibling["head"], accepted=sibling["accepted"])
+    if comment_wanted(current, time.time()):
+        comment_once(app, number, publication, sibling["head"], accepted=sibling["accepted"])
     if not matches_pr(pull_request(app, number), sibling) or not published_on_main(app, publication):
         return "closed or changed"
     app.request("PATCH", f"{REPO}/pulls/{number}", {"state": "closed"})
