@@ -84,9 +84,9 @@ class CutFlow(DeskServerTestCase):
         verdict = dict(lemma_id=ident, run_id=i, run_attempt=1, head_sha=head, kind=kind,
                        module=gap["module"], manifest=manifest, verdict="REJECTED" if rejected else "ACCEPTED")
         self.request("/api/verdict", dict(verdict, head_sha="f" * 40), signed=True, expected=409)
-        def deliver():
+        def deliver(expected=200):
             with ThreadPoolExecutor(max_workers=2) as threads:
-                list(threads.map(lambda _: self.request("/api/verdict", verdict, signed=True), range(2)))
+                return list(threads.map(lambda _: self.request("/api/verdict", verdict, signed=True, expected=expected), range(2)))
         if defer:
             return deliver
         deliver()
@@ -231,6 +231,18 @@ class CutFlow(DeskServerTestCase):
         self.assertFalse(detail["proved"])
         self.assertEqual([(x["run_id"], x["points"]) for x in detail["cuts"]], [(12, 1)])
 
+    def test_opposite_verdict_requires_review_in_both_orders(self):
+        self.native = False
+        for gap, first, second in ((PARENT, "prove", "refute"), (OTHER, "refute", "prove")):
+            with self.subTest(first=first):
+                deliver = self.submit_task(gap, second, "pending", "", defer=True)
+                self.submit_task(gap, first, "winner", "")
+                for response in deliver(expected=409):
+                    self.assertEqual(response["error"], "opposing_result_requires_review")
+                detail = self.request("/api/task?lemma=" + gap)
+                self.assertEqual(detail["proved"], first == "prove")
+                self.assertEqual(bool(detail.get("refutation")), first == "refute")
+
     def test_catalogued_negative_proof_settles_original_and_blocks_dependent_cuts(self):
         self.native = False
         self.submit_task(PARENT, "cut", "split-original", [A, B])
@@ -276,9 +288,17 @@ class CutFlow(DeskServerTestCase):
             with self.subTest(desk=prefix):
                 ident = task["id"]
                 self.assertTrue(self.request(f"{prefix}/api/task?lemma={ident}")["takes_cuts"])
-                self.assertEqual(self.request(prefix + DESK + "claim", {
-                    "gap": ident, "kind": "refute", "handle": f"smoke-{index}",
-                }, expected=409)["error"], "refutations_disabled")
+                proof = self.request(prefix + DESK + "claim", {
+                    "gap": ident, "handle": f"prove-{index}",
+                }, expected=201)
+                refute = self.request(prefix + DESK + "claim", {
+                    "gap": ident, "kind": "refute", "handle": f"refute-{index}",
+                }, expected=201)
+                self.assertEqual(refute["gap"]["statement"], proof["gap"]["statement"])
+                self.assertEqual(refute["gap"]["points"], proof["gap"]["points"])
+                self.assertTrue(refute["gap"]["module"].startswith("Conjectures.Cuts.Refute"))
+                for lease in (proof, refute):
+                    self.request(prefix + DESK + "release", {"reason": "other"}, token=lease["lease"]["token"])
                 receipt = self.request(prefix + DESK + "claim", {
                     "gap": ident, "kind": "cut", "handle": f"smoke-{index}",
                 }, expected=201)

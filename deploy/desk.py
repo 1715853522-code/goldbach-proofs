@@ -1394,6 +1394,26 @@ class Desk:
               AND COALESCE(json_extract(CAST(body AS TEXT),'$.kind'),'prove')='prove'
             LIMIT 1""", keys).fetchone() is not None
 
+    def conflicts_with_accepted_result(self, conn, gap, kind):
+        # Separate registered negations share the original task's score and settlement.
+        contrary = self.contrary_gaps({gap})
+        positive = {gap} if kind == "prove" else contrary
+        negative = contrary if kind == "prove" else {gap}
+        for key in positive:
+            if conn.execute("""SELECT 1 FROM goldbach_leases WHERE gap=?
+                    AND kind='refute' AND verdict='ACCEPTED' LIMIT 1""", (key,)).fetchone():
+                return True
+        for key in negative:
+            if conn.execute("SELECT 1 FROM assembled_proofs WHERE gap=?", (key,)).fetchone():
+                return True
+            if conn.execute("""SELECT 1 FROM verdicts
+                    WHERE json_extract(CAST(body AS TEXT),'$.lemma_id')=?
+                      AND json_extract(CAST(body AS TEXT),'$.verdict')='ACCEPTED'
+                      AND COALESCE(json_extract(CAST(body AS TEXT),'$.kind'),'prove')='prove'
+                    LIMIT 1""", (key,)).fetchone():
+                return True
+        return False
+
     def resolved_gaps(self, conn):
         return self.resolution_group(self.proved_gaps(conn) | reductions.refutations(conn).keys())
 
@@ -1543,8 +1563,6 @@ class Desk:
                     return "claims_closed"
                 if kind == "cut":
                     return reductions.cut_reason(gap, live.get(gap_id, 0), cut_depths.get(gap_id, 0))
-                if kind == "refute" and gap.get("reductions") is not True:
-                    return "refutations_disabled"
                 return None
 
             if requested_gap is not None:

@@ -2078,6 +2078,12 @@ class Handler(BaseHTTPRequestHandler):
                              (json_extract(CAST(body AS TEXT),'$.lemma_id'))
                              WHERE json_extract(CAST(body AS TEXT),'$.verdict')='ACCEPTED'
                                AND COALESCE(json_extract(CAST(body AS TEXT),'$.kind'),'prove')='prove'""")
+                if (verdict == "ACCEPTED" and kind in {"prove", "refute"}
+                        and not conn.execute("SELECT 1 FROM verdicts WHERE run_id=? AND attempt=?",
+                                             (run_id, attempt)).fetchone()
+                        and desk.conflicts_with_accepted_result(conn, lemma, kind)):
+                    self.log_error("Conflicting accepted result requires maintainer review: %s run %s", lemma, run_id)
+                    return self.reply(409, b'{"error":"opposing_result_requires_review"}')
                 inserted = conn.execute("INSERT OR IGNORE INTO verdicts VALUES (?, ?, ?)", (run_id, attempt, stored_body))
                 if inserted.rowcount == 1:
                     desk.record_verdict(record, conn)
