@@ -115,6 +115,23 @@ def register(conn, parent, lease, children, gaps, slug, refuted, proved, descrip
     if parent["id"] in inactive_tasks(conn):
         reason = "cut_inactive"
     by_statement = {g["statement"]: g for g in gaps.values()}
+    # Keep the checked implication, but do not issue another numerical instance.
+    def numeric_pattern(statement):
+        tokens = re.findall(r"\w+|[^\w\s]", statement)
+        return tuple(None if t.isascii() and t.isdecimal() else t for t in tokens)
+
+    new_patterns = {numeric_pattern(s) for s in children if s not in by_statement}
+    new_patterns = {p for p in new_patterns if None in p}
+    if not reason and new_patterns:
+        seen = set()
+        for statement in dict.fromkeys([*children, *by_statement]):
+            pattern = numeric_pattern(statement)
+            if pattern in new_patterns:
+                if pattern in seen:
+                    reason = "numeric_instance_series"
+                    break
+                seen.add(pattern)
+
     forbidden = {key for key, in conn.execute("""
         WITH RECURSIVE ancestors(gap) AS (
           SELECT ? UNION SELECT r.parent FROM ancestors a
