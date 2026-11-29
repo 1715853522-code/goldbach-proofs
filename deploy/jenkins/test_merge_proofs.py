@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import os
 import sqlite3
@@ -7,10 +8,11 @@ import time
 import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import MagicMock, Mock, patch
 
-from github_app import RateLimited
-from merge_proofs import REPO, SkipMerge, drain, git_blob, main, merge, prune_snapshots
+from github_app import GitHubApp, RateLimited
+from merge_proofs import PreparedPR, PrivateProof, REPO, SkipMerge, drain, git_blob, main, merge, prune_snapshots
 
 
 class MergeProofTests(unittest.TestCase):
@@ -44,7 +46,8 @@ class MergeProofTests(unittest.TestCase):
         current_main = {"object": {"sha": "4" * 40}}
         app.request.side_effect = [[{"filename": self.file, "status": "added"}],
                                    current_main, current_main,
-                                   {"merged": True, "sha": self.merged}]
+                                   {"merged": True, "sha": self.merged},
+                                   {"sha": self.merged, "parents": [{"sha": current_main["object"]["sha"]}]}]
         # GitHub may still be computing mergeability. The SHA-bound merge endpoint
         # can decide after the worker has checked the files and dependency hashes.
         with patch("merge_proofs.pull_request", return_value=self.pr | {"mergeable": None}), \
@@ -54,9 +57,57 @@ class MergeProofTests(unittest.TestCase):
              patch("merge_proofs.proven_content", return_value=self.proof):
             self.assertEqual(merge(app, 55, self.head, self.record, self.base),
                              (self.merged, self.file, self.proof))
-        app.request.assert_called_with("PUT", REPO + "/pulls/55/merge",
+        app.request.assert_any_call("PUT", REPO + "/pulls/55/merge",
                                        {"sha": self.head, "merge_method": "squash"})
         tree.assert_called_once_with(app, current_main["object"]["sha"])
+
+    def test_pr_changed_after_preflight_is_not_merged(self):
+        prepared = PreparedPR(self.file, {}, self.proof, None)
+        app = Mock()
+        app.request.return_value = {"object": {"sha": self.main}}
+        with patch("merge_proofs.revision_tree", return_value={}), patch("merge_proofs.verify_dependency"), \
+             patch("merge_proofs.pull_request", return_value=self.pr | {"head": {"sha": self.merged}}), \
+             self.assertRaisesRegex(ValueError, "changed before its merge"):
+            merge(app, 55, self.head, self.record, self.base, prepared=prepared)
+        self.assertTrue(all(call.args[0] == "GET" for call in app.request.call_args_list))
+
+    def test_squash_on_an_unexpected_parent_rechecks_dependencies(self):
+        prepared = PreparedPR(self.file, {}, self.proof, None)
+        current = {"object": {"sha": self.main}}
+        app = Mock()
+        app.request.side_effect = [current, current, {"merged": True, "sha": self.merged},
+                                   {"sha": self.merged, "parents": [{"sha": self.head}]}]
+        def verify(tree, *args):
+            if "changed" in tree:
+                raise ValueError("changed pinned file")
+        with patch("merge_proofs.revision_tree", side_effect=[{}, {"changed": True}]) as trees, \
+             patch("merge_proofs.pull_request", return_value=self.pr), patch("merge_proofs.verify_dependency", verify), \
+             patch("merge_proofs.metadata", return_value={"sha": git_blob(self.proof)}), \
+             self.assertRaisesRegex(ValueError, "changed pinned"):
+            merge(app, 55, self.head, self.record, self.base, prepared=prepared)
+        self.assertEqual([call.args[1] for call in trees.call_args_list], [self.main, self.merged])
+
+    def test_mixed_batch_combines_independent_uploads_and_preserves_competing_pr_order(self):
+        store = self.base.parent
+        (store / "current").symlink_to(self.base)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        def upload(path):
+            return PrivateProof(path, {}, hashlib.sha256(self.proof).hexdigest(), self.proof, "alice",
+                                "alice@example.org", "Proof")
+        items = {1: upload("lean/A.lean"), 2: PreparedPR(self.file, {}, self.proof, None),
+                 3: upload("lean/C.lean"), 4: upload(self.file)}
+        jobs = [(n, 55 if n == 2 else 0, self.head, json.dumps(self.record | {"kind": "cut"}), 0) for n in items]
+        def publish(repo, app, tasks, base, dry_run):
+            return {n: (self.merged, item.path, item.content) for n, item in tasks}
+        with patch("merge_proofs.eligible", return_value=jobs), \
+             patch("merge_proofs.preflight", side_effect=lambda job, *args: items[job.id]), \
+             patch("merge_proofs.ProofGit"), patch("merge_proofs.private_batch", side_effect=publish) as batch, \
+             patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)), \
+             patch("merge_proofs.publish_source"), patch("merge_proofs.publish_main_check"):
+            drain(db, Mock(), store, 1)
+        self.assertEqual([n for n, _ in batch.call_args.args[2]], [1, 3])
+        self.assertEqual(db.execute("SELECT job_id FROM proof_merges ORDER BY job_id").fetchall(), [(1,), (2,), (3,)])
 
     def test_generated_modules_follow_the_official_kind_and_head(self):
         for kind, prefix in (("prove", "Task"), ("cut", "Cut"), ("refute", "Refute")):
@@ -66,7 +117,8 @@ class MergeProofTests(unittest.TestCase):
                 "rests_on": [{"module": module, "sha256": hashlib.sha256(self.proof).hexdigest()}], "defs": []})
             app = Mock()
             app.request.return_value = {"object": {"sha": self.main}}
-            with self.subTest(kind=kind), patch("merge_proofs.pull_request", return_value={
+            with self.subTest(kind=kind), patch("merge_proofs.verify_dependency"), patch(
+                    "merge_proofs.revision_tree", return_value={path: {"mode": "100644", "sha": git_blob(self.proof)}}), patch("merge_proofs.pull_request", return_value={
                     **self.pr, "merged": True, "merge_commit_sha": self.merged}), patch(
                     "merge_proofs.proven_content", return_value=self.proof) as content, patch(
                     "merge_proofs.metadata", return_value={"sha": git_blob(self.proof)}):
@@ -80,6 +132,7 @@ class MergeProofTests(unittest.TestCase):
         app.request.side_effect = [[{"filename": self.file, "status": "added"}],
                                    {"object": {"sha": "4" * 40}}]
         with patch("merge_proofs.pull_request", return_value=self.pr), \
+             patch("merge_proofs.proven_content", return_value=self.proof), \
              patch("merge_proofs.revision_tree", return_value={self.file: {}}), \
              self.assertRaisesRegex(SkipMerge, "already exists on main"):
             merge(app, 55, self.head, self.record, self.base)
@@ -117,6 +170,7 @@ class MergeProofTests(unittest.TestCase):
             db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
                        (number, json.dumps(self.record | {"verdict": verdict}), delivered))
             db.execute("INSERT INTO jenkins_dispatches VALUES (?, ?)", (number, result))
+        self.enterContext(patch("merge_proofs.prepare_pr"))
         store = MagicMock()
         (store / "current").resolve.return_value = self.base
         with patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)) as action, \
@@ -145,17 +199,33 @@ class MergeProofTests(unittest.TestCase):
             CREATE TABLE proof_merges (job_id INTEGER PRIMARY KEY, state, revision, attempts, retry_at);
         """)
         with db:
-            for job in range(1, 68):
+            for job in range(1, 20):
                 db.execute("INSERT INTO ci_jobs VALUES (?, ?, ?, 'authoritative')", (job, job, self.head))
                 db.execute("INSERT INTO desk_runs VALUES (?, ?)", (job, job))
                 db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'SUCCESS')", (job,))
                 db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
-                           (job, json.dumps(self.record | {"kind": "cut", "run_id": job}), job != 66))
-            db.execute("INSERT INTO proof_merges VALUES (67, 'retry', NULL, 1, ?)", (time.time() + 3600,))
+                           (job, json.dumps(self.record | {"kind": "cut", "run_id": job}), job != 18))
+            db.execute("INSERT INTO proof_merges VALUES (19, 'retry', NULL, 1, ?)", (time.time() + 3600,))
         app = self.enterContext(patch("merge_proofs.GitHubApp")).return_value
         app.app_request.return_value = {"permissions": {"contents": "write", "checks": "write"}}
         self.enterContext(patch("merge_proofs.sync_published_catalogue"))
         self.enterContext(patch("merge_proofs.publish_source"))
+        # All 16 workers must reach the real shared client's GET transport together.
+        client = GitHubApp("unused", parallel_reads=True)
+        client.token, client.expires_at = "test-token", time.time() + 3600
+        gate = Barrier(16, timeout=5)
+
+        def respond(request, timeout):
+            if int(request.full_url.rsplit("/", 1)[-1]) <= 16:
+                gate.wait()
+            return io.BytesIO(b"{}")
+
+        self.enterContext(patch("github_app.urlopen", side_effect=respond))
+        def prepare(app, number, *args):
+            client.request("GET", f"/pulls/{number}")
+            return Mock()
+
+        self.enterContext(patch("merge_proofs.prepare_pr", side_effect=prepare))
         merge_one = self.enterContext(patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)))
         registrar = Mock()
         self.enterContext(patch.dict(sys.modules, register_proof_imports=registrar))
@@ -163,24 +233,24 @@ class MergeProofTests(unittest.TestCase):
         self.enterContext(patch.object(sys, "argv", self.publisher_args(store)))
         marker = store / "next"
         main()
-        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 65)))
+        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 17)))
         self.assertTrue(marker.is_file())
         marker.unlink()
 
         def late_delivery(_):
             with db:
-                db.execute("UPDATE desk_outbox SET delivered=1 WHERE run=66")
+                db.execute("UPDATE desk_outbox SET delivered=1 WHERE run=18")
             return True
 
         registrar.pending_imports.side_effect = late_delivery
         main()
-        self.assertEqual(merge_one.call_count, 65)
+        self.assertEqual(merge_one.call_count, 17)
         self.assertTrue(marker.is_file())
         marker.unlink()
         main()
-        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 67)))
+        self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 19)))
         self.assertFalse(marker.exists())
-        self.assertEqual(db.execute("SELECT count(*) FROM proof_merges WHERE state='merged'").fetchone(), (66,))
+        self.assertEqual(db.execute("SELECT count(*) FROM proof_merges WHERE state='merged'").fetchone(), (18,))
 
     def test_rate_limit_defers_subsequent_timer_runs_until_github_allows_retry(self):
         store = self.base.parent

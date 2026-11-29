@@ -1,7 +1,6 @@
 """Merge registered, independently accepted one-file Lean proofs and publish their sources."""
 
 import argparse
-import base64
 import hashlib
 import json
 import logging
@@ -13,7 +12,9 @@ import subprocess
 import tarfile
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -23,12 +24,13 @@ from desk_verdict import report_published
 import proof_siblings
 from github_app import APP_ID, GitHubApp, INSTALLATION_ID, RateLimited
 from github_revision import REPO, SHA, pull_request
-from proof_blob import proof_blob
+from proof_blob import MAX_PROOF_BYTES, proof_blob
+from proof_git import MainMoved, ProofGit
 from verdict_manifest import MODULE, PROOF_MODULE, module_path
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
-BATCH = 64
+BATCH = 16
 CATALOGUES = ("research/gaps.json", "research/problems.json")
 DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
@@ -135,214 +137,215 @@ def resolve_record_target(record, base):
 def publish_main_check(app, commit_sha, record):
     name = "Goldbach CI / formal Lean verdict"
     external_id = f"main:authoritative:{commit_sha}:{record['run_id']}"
-    try:
-        query = urlencode({"check_name": name, "app_id": APP_ID, "per_page": 50})
-        found = app.request("GET", f"{REPO}/commits/{commit_sha}/check-runs?{query}")
-        for item in found.get("check_runs", ()):
+    if app.permissions.get("checks") != "write":
+        return None
+    page = 1
+    while True:
+        query = urlencode({"check_name": name, "app_id": APP_ID, "filter": "all", "per_page": 100, "page": page})
+        checks = app.request("GET", f"{REPO}/commits/{commit_sha}/check-runs?{query}")["check_runs"]
+        for item in checks:
             if (item.get("external_id") == external_id
                     and item.get("head_sha") == commit_sha
                     and (item.get("app") or {}).get("id") == APP_ID):
                 return item["id"]
-        created = app.request("POST", f"{REPO}/check-runs", {
-            "name": name,
-            "head_sha": commit_sha,
-            "external_id": external_id,
-            "status": "completed",
-            "conclusion": "success",
-            "output": {
-                "title": name,
-                "summary": f"Lean verdict for {record['lemma_id']}: ACCEPTED. Task desk run {record['run_id']}.",
-            },
-        })
-        return created.get("id")
-    except (HTTPError, URLError, TimeoutError, KeyError, ValueError) as exc:
-        logging.warning("Could not publish check-run on main commit %s: %s", commit_sha, exc)
-        return None
+        if len(checks) < 100:
+            break
+        page += 1
+    created = app.request("POST", f"{REPO}/check-runs", {
+        "name": name,
+        "head_sha": commit_sha,
+        "external_id": external_id,
+        "status": "completed",
+        "conclusion": "success",
+        "output": {
+            "title": name,
+            "summary": f"Lean verdict for {record['lemma_id']}: ACCEPTED. Task desk run {record['run_id']}.",
+        },
+    })
+    return created["id"]
 
 
 class MainView:
     """main's revision and tree, reused across the merges of one drain.
 
-    A merge only adds its own proof path, so the fetched tree stays valid for the next
-    merge; the paths this drain added are tracked here. Reading main's ref before each
-    merge still detects a foreign advance, and only then is the tree fetched again.
+    The next publication reloads the tree whenever main moves.
     """
 
     def __init__(self, app):
         self.app = app
         self.revision = None
         self.entries = None
-        self.added = {}
-
-    def load(self):
-        self.revision = self.app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
-        self.entries = dict(revision_tree(self.app, self.revision))
-        self.added = {}
 
     def resolve(self):
-        if (self.entries is None
-                or self.app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"] != self.revision):
-            self.load()
+        revision = self.app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
+        if revision != self.revision:
+            entries = revision_tree(self.app, revision)
+            self.revision, self.entries = revision, entries
         return self
 
-    def record(self, revision, path, content):
-        entry = {"type": "blob", "mode": "100644", "sha": git_blob(content), "size": len(content)}
-        self.revision = revision
-        self.added[path] = entry
-        self.entries[path] = entry
+
+@dataclass
+class PrivateProof:
+    path: str
+    hashes: dict
+    expected: str
+    content: bytes | None
+    author: str
+    email: str
+    message: str
 
 
-def merge_private(app, submission_id, record, base, submissions_dir, *, dry_run=False, view=None):
-    if record["verdict"] != "ACCEPTED" or record.get("head_sha") != submission_id:
+def prepare_private(head, record, base, submissions_dir):
+    if record["verdict"] != "ACCEPTED" or record.get("head_sha") != head or not SHA.fullmatch(head):
         raise SkipMerge("No official ACCEPTED verdict for this submission")
     path, module = resolve_record_target(record, base)
     hashes = manifest_hashes(record, module)
-    expected_sha256 = hashes.pop(module)
-
-    if view is None:
-        main_sha = app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
-        tree = revision_tree(app, main_sha)
-    else:
-        view.resolve()
-        main_sha, tree = view.revision, view.entries
-    if path in tree:
-        existing_entry = tree[path]
-        if existing_entry.get("type") == "blob" and existing_entry.get("mode") == "100644":
-            existing_bytes = proof_blob(app, existing_entry["sha"], existing_entry["size"])
-            if hashlib.sha256(existing_bytes).hexdigest() == expected_sha256:
-                commits = app.request("GET", f"{REPO}/commits?sha={main_sha}&path={path}&per_page=1")
-                commit_sha = commits[0]["sha"] if isinstance(commits, list) and commits else main_sha
-                return commit_sha, path, existing_bytes
-        raise SkipMerge("The registered proof path already exists on main")
-
+    expected = hashes.pop(module)
     if submissions_dir is None:
         raise ValueError("Missing submissions directory for private proof publication")
-    bundle_dir = Path(submissions_dir) / submission_id
-    source_file = bundle_dir / "proof.lean"
-    ticket_file = bundle_dir / "ticket.json"
-    if not source_file.is_file() or source_file.is_symlink() or not ticket_file.is_file():
-        raise SkipMerge("Private proof bundle is no longer present on disk")
-    content = source_file.read_bytes()
-    if hashlib.sha256(content).hexdigest() != expected_sha256:
-        raise SkipMerge("Private proof bytes on disk differ from the official verdict")
-    ticket = json.loads(ticket_file.read_text(encoding="utf-8"))
-    handle = ticket.get("handle", "contributor")
-    uid = ticket.get("github_uid")
+    folder = submissions_dir / head
+    source, ticket = folder / "proof.lean", folder / "ticket.json"
+    content = None
+    identity = {}
+    # A restart after publishing may see a bundle that has already been cleaned.
+    if source.is_file() and not source.is_symlink() and ticket.is_file():
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() == expected:
+            content = data
+            identity = json.loads(ticket.read_bytes())
+    author = identity.get("handle", "contributor")
+    if not isinstance(author, str) or not author.strip() or re.search(r"[\x00-\x1f<>]", author):
+        raise ValueError("Invalid contributor in private submission ticket")
+    uid = identity.get("github_uid")
+    email = f"{uid}+{author}@users.noreply.github.com" if uid else f"{author}@users.noreply.github.com"
+    message = f"Verify {record['lemma_id']} ({module})\n\nTask desk run: {record['run_id']}\nContributor: @{author}\n"
+    return PrivateProof(path, hashes, expected, content, author, email, message)
 
-    for name in TRUST_FILES:
-        verify_dependency(tree, base, "lean/" + name)
-    for name, digest in hashes.items():
-        verify_dependency(tree, base, "lean/" + module_path(name), digest)
-    if dry_run:
-        return None, path, content
 
-    blob = app.request("POST", f"{REPO}/git/blobs", {
-        "content": base64.b64encode(content).decode("ascii"),
-        "encoding": "base64",
-    })
-    if blob.get("sha") != git_blob(content):
-        raise ValueError("GitHub returned an unexpected blob SHA for verified proof")
+def dependency_paths(hashes):
+    return {**{"lean/" + name: None for name in TRUST_FILES},
+            **{"lean/" + module_path(name): digest for name, digest in hashes.items()}}
 
-    email = f"{uid}+{handle}@users.noreply.github.com" if uid else f"{handle}@users.noreply.github.com"
-    message = (
-        f"Verify {record['lemma_id']} ({module})\n\n"
-        f"Task desk run: {record['run_id']}\n"
-        f"Contributor: @{handle}"
-    )
 
-    committed_sha = None
-    for attempt in range(3):
-        if attempt > 0:
-            if view is None:
-                main_sha = app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
-                tree = revision_tree(app, main_sha)
-            else:
-                view.load()
-                main_sha, tree = view.revision, view.entries
-            if path in tree:
-                raise SkipMerge("The registered proof path already exists on main")
-            for name in TRUST_FILES:
-                verify_dependency(tree, base, "lean/" + name)
-            for name, digest in hashes.items():
-                verify_dependency(tree, base, "lean/" + module_path(name), digest)
-        base_commit = app.request("GET", f"{REPO}/git/commits/{main_sha}")
-        new_tree = app.request("POST", f"{REPO}/git/trees", {
-            "base_tree": base_commit["tree"]["sha"],
-            "tree": [{
-                "path": path,
-                "mode": "100644",
-                "type": "blob",
-                "sha": blob["sha"],
-            }],
-        })
-        commit = app.request("POST", f"{REPO}/git/commits", {
-            "message": message,
-            "tree": new_tree["sha"],
-            "parents": [main_sha],
-            "author": {"name": handle, "email": email},
-        })
+def build_private_batch(repo, app, work, base, dry_run):
+    """Only return provisional outcomes once Git has accepted the whole chain."""
+    parent = start = repo.fetch()
+    paths = {p.path for _, p in work}
+    for _, proof in work:
+        paths.update(dependency_paths(proof.hashes))
+    entries = repo.entries(start, paths)
+    staged = {}
+    results = {}
+    for job_id, proof in work:
+        path = proof.path
         try:
-            app.request("PATCH", f"{REPO}/git/refs/heads/main", {
-                "sha": commit["sha"],
-                "force": False,
-            })
-            committed_sha = commit["sha"]
-            break
-        except HTTPError as exc:
-            if exc.code == 422 and attempt < 2:
-                continue
-            raise
-    if not committed_sha or not SHA.fullmatch(committed_sha):
-        raise ValueError("Failed to advance main with verified proof commit")
-    if metadata(app, path, committed_sha)["sha"] != git_blob(content):
-        raise ValueError("GitHub commit on main did not preserve the verified source")
-    if view is not None:
-        view.record(committed_sha, path, content)
-    return committed_sha, path, content
+            for name, digest in dependency_paths(proof.hashes).items():
+                verify_dependency(entries, base, name, digest)
+            if path in staged:
+                revision, _, content = staged[path]
+                if hashlib.sha256(content).hexdigest() != proof.expected:
+                    raise SkipMerge("Another verified source already occupies the proof path")
+            elif path in entries:
+                entry = entries[path]
+                if entry["mode"] != "100644" or entry["type"] != "blob":
+                    raise SkipMerge("The registered proof path is not a plain file")
+                size = int(repo.git("cat-file", "-s", entry["sha"]).stdout)
+                if not 1 <= size <= MAX_PROOF_BYTES:
+                    raise SkipMerge("The existing file exceeds the accepted proof size")
+                content = repo.git("cat-file", "blob", entry["sha"]).stdout
+                if hashlib.sha256(content).hexdigest() != proof.expected:
+                    raise SkipMerge("The registered proof path already exists on main")
+                # The cache is shallow. Recover the original publication commit on replay.
+                commits = app.request("GET", f"{REPO}/commits?sha={start}&path={path}&per_page=1")
+                if not commits:
+                    raise ValueError("Could not identify the published proof commit")
+                revision = commits[0]["sha"]
+                if metadata(app, path, revision)["sha"] != entry["sha"]:
+                    raise ValueError("Could not identify the published proof commit")
+            else:
+                for parent_path in Path(path).parents:
+                    entry = entries.get(str(parent_path))
+                    if entry is not None and entry["type"] != "tree":
+                        raise SkipMerge("The proof path has a non-directory ancestor on main")
+                content = proof.content
+                if content is None:
+                    raise SkipMerge("Private bundle missing or different from the official verdict")
+                revision = None
+                if not dry_run:
+                    revision = repo.append(parent, path, content, git_blob(content), proof.message,
+                                           proof.author, proof.email)
+                    parent = revision
+                staged[path] = revision, path, content
+            results[job_id] = (revision, path, content)
+        except (SkipMerge, ValueError, HTTPError, URLError) as error:
+            results[job_id] = error
+    if parent != start:
+        repo.push(parent)
+    elif not dry_run and app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"] != start:
+        raise MainMoved("main advanced while reconciling existing proof paths")
+    return results
 
 
-def merge(app, number, head, record, base, *, dry_run=False, view=None):
+def private_batch(repo, app, work, base, dry_run):
+    for attempt in range(2):
+        try:
+            return build_private_batch(repo, app, work, base, dry_run)
+        except MainMoved:
+            if attempt:
+                raise
+
+
+@dataclass
+class PreparedPR:
+    path: str
+    hashes: dict
+    content: bytes
+    merged: str | None
+
+
+def prepare_pr(app, number, head, record, base):
     if record["verdict"] != "ACCEPTED" or record["head_sha"] != head:
         raise SkipMerge("No official ACCEPTED verdict for this revision")
     path, module = resolve_record_target(record, base)
     hashes = manifest_hashes(record, module)
+    expected = hashes.pop(module)
     pr = pull_request(app, number)
     if not current_head(pr, head):
         raise SkipMerge("The pull request head or target has changed")
-
     if pr["merged"]:
         commit = pr["merge_commit_sha"]
-        content = proven_content(app, path, commit, hashes[module])
-        # A manually merged proof may have been reverted. Import only sources still on main.
-        main = app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
-        if metadata(app, path, main)["sha"] != git_blob(content):
-            raise SkipMerge("The merged proof differs from main")
-        return commit, path, content
+        return PreparedPR(path, hashes, proven_content(app, path, commit, expected), commit)
     if pr["state"] != "open":
         raise SkipMerge("The pull request was closed")
-    if pr["draft"]:
-        raise ValueError("The pull request is a draft")
-
+    if pr["draft"] or pr["mergeable"] is False:
+        raise ValueError("The pull request is a draft or has a merge conflict")
     files = app.request("GET", f"{REPO}/pulls/{number}/files?per_page=2")
     if (pr["changed_files"] != 1 or len(files) != 1 or files[0]["filename"] != path
             or files[0]["status"] != "added"):
+        # The files endpoint follows the live PR. A changed head requires a fresh read.
+        if not current_head(pull_request(app, number), head):
+            raise ValueError("The pull request changed during preflight")
         raise SkipMerge("The pull request must add only the registered Lean file")
-    # GitHub can keep the PR's base SHA at the historical branch point.
-    if view is None:
-        base_revision = app.request("GET", f"{REPO}/git/ref/heads/main")["object"]["sha"]
-        tree = revision_tree(app, base_revision)
-    else:
-        view.resolve()
-        base_revision, tree = view.revision, view.entries
+    return PreparedPR(path, hashes, proven_content(app, path, head, expected), None)
+
+
+def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared=None):
+    prepared = prepared or prepare_pr(app, number, head, record, base)
+    path, content = prepared.path, prepared.content
+    view = (view or MainView(app)).resolve()
+    if prepared.merged:
+        entry = view.entries.get(path, {})
+        if entry.get("mode") != "100644" or entry.get("sha") != git_blob(content):
+            raise SkipMerge("The merged proof differs from main")
+        for name, digest in dependency_paths(prepared.hashes).items():
+            verify_dependency(view.entries, base, name, digest)
+        return prepared.merged, path, content
+    # PR metadata and proof bytes can be prefetched. Check mutable main at publication.
+    base_revision, tree = view.revision, view.entries
     if path in tree:
         raise SkipMerge("The registered proof path already exists on main")
-    if pr["mergeable"] is False:
-        raise ValueError("The pull request has a merge conflict")
-    content = proven_content(app, path, head, hashes.pop(module))
-    for name in TRUST_FILES:
-        verify_dependency(tree, base, "lean/" + name)
-    for name, digest in hashes.items():
-        verify_dependency(tree, base, "lean/" + module_path(name), digest)
+    for name, digest in dependency_paths(prepared.hashes).items():
+        verify_dependency(tree, base, name, digest)
     if dry_run:
         return None, path, content
 
@@ -357,9 +360,19 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None):
         raise ValueError("GitHub did not merge the exact verified revision")
     if metadata(app, path, result["sha"])["sha"] != git_blob(content):
         raise ValueError("GitHub merge did not preserve the verified source")
-    if view is not None:
-        view.record(result["sha"], path, content)
-    return result["sha"], path, content
+    revision = result["sha"]
+    commit = app.request("GET", f"{REPO}/git/commits/{revision}")
+    if commit["sha"] != revision:
+        raise ValueError("GitHub returned a different squash commit")
+    if [parent["sha"] for parent in commit["parents"]] == [base_revision]:
+        tree[path] = {"type": "blob", "mode": "100644", "sha": git_blob(content)}
+    else:
+        # GitHub may have picked up a concurrent push after our last main check.
+        tree = revision_tree(app, revision)
+        for name, digest in dependency_paths(prepared.hashes).items():
+            verify_dependency(tree, base, name, digest)
+    view.revision, view.entries = revision, tree
+    return revision, path, content
 
 
 @contextmanager
@@ -454,71 +467,111 @@ def eligible(db, first_job_id, limit=BATCH):
         ORDER BY j.id LIMIT ?""", (first_job_id, int(time.time()), limit)).fetchall()
 
 
+RETRY_ERRORS = (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError)
+
+
+@dataclass
+class Job:
+    id: int
+    pr: int
+    head: str
+    record: dict
+    attempts: int
+
+
+def preflight(job, app, base, submissions_dir):
+    try:
+        if job.pr:
+            return prepare_pr(app, job.pr, job.head, job.record, base)
+        return prepare_private(job.head, job.record, base, submissions_dir)
+    except RETRY_ERRORS as error:
+        return error
+
+
 def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, desk_url=None, desk_secret=None):
     if not dry_run:
         proof_siblings.initialize(db)
     db.execute("""CREATE TABLE IF NOT EXISTS proof_merges (
         job_id INTEGER PRIMARY KEY, state TEXT NOT NULL, revision TEXT,
         attempts INTEGER NOT NULL, retry_at INTEGER NOT NULL)""")
-    view = MainView(app)
-    for job_id, pr, head, payload, attempts in eligible(db, first_job_id):
-        revision, retry_at = None, 0
-        record = json.loads(payload)
+    jobs = [Job(job_id, pr, head, json.loads(payload), attempts)
+            for job_id, pr, head, payload, attempts in eligible(db, first_job_id)]
+    if not jobs:
+        return
+    base = (store / "current").resolve(strict=True)
+    with ThreadPoolExecutor(max_workers=BATCH) as pool:
+        futures = [pool.submit(preflight, job, app, base, submissions_dir) for job in jobs]
+        prepared = {job.id: future.result() for job, future in zip(jobs, futures)}
+
+    # Only move uploads ahead of unrelated PRs. At a colliding path or a dependency
+    # on an earlier PR, finish this prefix and pick up the rest in the next batch.
+    pr_paths = set()
+    uploads = []
+    for index, job in enumerate(jobs):
+        item = prepared[job.id]
+        if isinstance(item, PreparedPR):
+            pr_paths.add(item.path)
+        elif isinstance(item, PrivateProof):
+            if item.path in pr_paths or pr_paths.intersection(dependency_paths(item.hashes)):
+                jobs = jobs[:index]
+                break
+            uploads.append((job.id, item))
+    if uploads:
         try:
+            with tempfile.TemporaryDirectory(prefix="proof-index-") as temp:
+                cache = (Path(temp) if dry_run else store) / ".publication.git"
+                repo = ProofGit(cache, Path(temp) / "index", app)
+                prepared.update(private_batch(repo, app, uploads, base, dry_run))
+        except RETRY_ERRORS as error:
+            # A push may have succeeded even if the response was lost. Keep all bundles.
+            prepared.update((job_id, error) for job_id, _ in uploads)
+
+    view = MainView(app)
+    for job in jobs:
+        revision, retry_at = None, 0
+        try:
+            result = prepared[job.id]
+            if isinstance(result, Exception):
+                raise result
             base = (store / "current").resolve(strict=True)
-            if pr == 0:
-                revision, path, content = merge_private(
-                    app, head, record, base, submissions_dir, dry_run=dry_run, view=view,
-                )
-                if dry_run:
-                    print(f"Submission {head} verified for publish: {path}", flush=True)
-                    continue
-                publish_source(store, base, revision, path, content)
-                check_id = publish_main_check(app, revision, record)
+            if job.pr:
+                result = merge(app, job.pr, job.head, job.record, base, dry_run=dry_run, view=view, prepared=result)
+            revision, path, content = result
+            if dry_run:
+                print(f"Verified {job.pr or job.head} for publication: {path}", flush=True)
+                continue
+            publish_source(store, base, revision, path, content)
+            if not job.pr:
+                check_id = publish_main_check(app, revision, job.record)
                 if desk_url and desk_secret:
-                    report_published(
-                        desk_url,
-                        desk_secret,
-                        run_id=record["run_id"],
-                        gap=record["lemma_id"],
-                        commit_sha=revision,
-                        check_id=check_id,
-                    )
-                if submissions_dir is not None:
-                    shutil.rmtree(Path(submissions_dir) / head, ignore_errors=True)
-                state = "merged"
-                logging.info("Private submission %s proof source published at %s", head, revision)
-            else:
-                revision, path, content = merge(app, pr, head, record, base, dry_run=dry_run, view=view)
-                if dry_run:
-                    print(f"PR {pr} verified for merge: {path}", flush=True)
-                    continue
-                publish_source(store, base, revision, path, content)
-                state = "merged"
-                logging.info("PR %s proof source published from %s", pr, revision)
+                    report_published(desk_url, desk_secret, run_id=job.record["run_id"],
+                                     gap=job.record["lemma_id"], commit_sha=revision, check_id=check_id)
+            state = "merged"
+            logging.info("%s %s proof source published at %s",
+                         "PR" if job.pr else "Private submission", job.pr or job.head, revision)
         except SkipMerge as error:
             state = "skipped"
-            if pr == 0 and submissions_dir is not None and not dry_run:
-                shutil.rmtree(Path(submissions_dir) / head, ignore_errors=True)
-            logging.info("Submission %s: %s", pr or head, error)
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError, subprocess.SubprocessError) as error:
+            logging.info("Submission %s: %s", job.pr or job.head, error)
+        except RETRY_ERRORS as error:
             state = "retry"
-            retry_at = int(time.time()) + min(3600, 60 * 2 ** min(6, attempts))
+            retry_at = int(time.time()) + min(3600, 60 * 2 ** min(6, job.attempts))
             reason = f"HTTP {error.code}" if isinstance(error, HTTPError) else str(error)
-            logging.warning("Submission %s: %s", pr or head, reason)
+            logging.warning("Submission %s: %s", job.pr or job.head, reason)
         if not dry_run:
             with db:
-                db.execute("""INSERT OR REPLACE INTO proof_merges VALUES (?,?,?,?,?)""",
-                           (job_id, state, revision, attempts + 1, retry_at))
-                if state == "merged" and record.get("kind", "prove") == "prove":
-                    proof_siblings.enqueue(db, job_id, proof_siblings.Publication(
-                        record["lemma_id"], record["run_id"], path, git_blob(content), revision))
+                db.execute("INSERT OR REPLACE INTO proof_merges VALUES (?,?,?,?,?)",
+                           (job.id, state, revision, job.attempts + 1, retry_at))
+                if state == "merged" and job.record.get("kind", "prove") == "prove":
+                    proof_siblings.enqueue(db, job.id, proof_siblings.Publication(
+                        job.record["lemma_id"], job.record["run_id"], path, git_blob(content), revision))
+            if not job.pr and state in ("merged", "skipped") and submissions_dir and SHA.fullmatch(job.head):
+                shutil.rmtree(submissions_dir / job.head, ignore_errors=True)
 
 
 SNAPSHOT_NAME = re.compile(r"^[0-9a-f]{40}-stage-[A-Za-z0-9_-]+$")
 
 
-def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_delete=BATCH + 1, now=None):
+def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_delete=25, now=None):
     current_link = store / "current"
     if not current_link.exists():
         return 0
@@ -553,7 +606,7 @@ def prune_snapshots(store, *, keep_recent=32, min_age_seconds=3 * 3600, max_dele
 
 def run_batch(args):
     permissions = {"contents": "read", "pull_requests": "read"} if args.dry_run else CONTENTS_WRITE
-    app = GitHubApp(args.private_key, permissions=permissions, request_interval=0.35)
+    app = GitHubApp(args.private_key, permissions=permissions, request_interval=0.35, parallel_reads=True)
     if not args.dry_run:
         installation = app.app_request("GET", f"/app/installations/{INSTALLATION_ID}")
         if installation["permissions"].get("contents") != "write":
@@ -562,7 +615,7 @@ def run_batch(args):
         if installation["permissions"].get("checks") != "write":
             app = GitHubApp(args.private_key, permissions={
                 "contents": "write", "pull_requests": "read",
-            }, request_interval=0.35)
+            }, request_interval=0.35, parallel_reads=True)
     submissions_dir = Path(os.environ.get(
         "GOLDBACH_SUBMISSIONS_DIR",
         str(args.database.resolve().with_name("submissions")),
@@ -618,7 +671,14 @@ def main():
         if cooldown.exists() and cooldown.stat().st_mtime > time.time():
             return
     try:
-        more = run_batch(args)
+        if args.dry_run:
+            more = run_batch(args)
+        else:
+            # Manual invocations and timer runs share the same Git cache, SQLite and current link.
+            import fcntl
+            with (args.store / ".publication.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                more = run_batch(args)
     except RateLimited as error:
         logging.info("GitHub requested a cooldown until %s", error.retry_at)
         if schedule_dir:

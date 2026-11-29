@@ -24,14 +24,14 @@ systemctl enable --now goldbach-catalogue.timer
 
 自动合并服务从 Jenkins 的正式 ACCEPTED 记录和已送达裁决中读取候选，使用 GitHub App 的 Contents 写权限精确匹配 PR head 后 squash 合并。该服务把已核验的 Lean 源文件加入下一份受信快照，原子切换 `/opt/goldbach-ci/proof-bases/current`，然后重试下一批。初始化时把已核对的受信基线放入该目录，再将 current 指向它，设置 Jenkins 的 `GOLDBACH_TRUSTED_BASE` 解析该链接。维护者发布新任务目录时暂停合并服务，更新同一个链接，使用的基线须包含已出版的证明。保留旧快照直至所有引用该快照的任务退出。通过 `goldbach-ci-proof-merge.timer` 控制自动合并，日志写入对应 systemd 服务。新增导入权限仍由研究目录维护者在任务的 `imports` 字段里配置。
 
-证明发布每批最多处理 64 条，仍逐条更新。每批结束时工作器重新查队列，写好公开索引后，有可发布的任务就立即启动下一批。队列清空或只剩等待重试的任务时，定时器在约一分钟后再检查。遇到 GitHub 限流时，工作器等到 GitHub 指定的时间后再访问 API。
+证明发布每批最多取 16 条，网站投稿和 GitHub PR 共用 16 个预检名额。网站投稿在本地按作者分别生成单文件提交，整批用一次普通 Git 推送更新 main。若其他人先推送，发布器重新获取 main 并核对依赖。普通 PR 并行读取文件并比对正式裁决，最终逐个核对 head 和 main 后 squash 合并。遇到与更早 PR 同路径或依赖该 PR 的投稿，下一批再处理。每批结束时工作器重新查队列，写好公开索引后，有可发布的任务就立即启动下一批。队列清空或只剩等待重试的任务时，定时器在约一分钟后再检查。遇到 GitHub 限流时，工作器等到 GitHub 指定的时间后再访问 API。
 
-升级发布器时，SSH 到 CI 服务器，在已审核版本的仓库目录下执行下列命令。先比对线上脚本，确认需要保留的本地配置。停止定时器会同时暂停后续批次，当前批次可以正常结束。
+升级发布器时，SSH 到 CI 服务器，在已审核版本的仓库目录下执行下列命令。先比对线上脚本，确认需要保留的本地配置。停止定时器会同时暂停后续批次，当前批次可以正常结束。服务器需已安装 Git，首次运行会在受信快照目录下创建独立的裸仓库缓存 `/opt/goldbach-ci/proof-bases/.publication.git`。推送使用现有 GitHub App 的 Contents 写权限。
 
 ```sh
 systemctl stop goldbach-ci-proof-merge.timer
 while systemctl show -p ActiveState --value goldbach-ci-proof-merge.service | grep -Eq '^(activating|active|deactivating)$'; do sleep 2; done
-install -m 0644 deploy/jenkins/merge_proofs.py /opt/goldbach-ci/controller/merge_proofs.py
+install -m 0644 deploy/jenkins/merge_proofs.py deploy/jenkins/proof_git.py deploy/jenkins/github_app.py /opt/goldbach-ci/controller/
 install -m 0644 deploy/jenkins/goldbach-ci-proof-merge.service deploy/jenkins/goldbach-ci-proof-merge.timer deploy/jenkins/goldbach-ci-proof-merge.path /etc/systemd/system/
 systemctl daemon-reload
 systemctl start goldbach-ci-proof-merge.timer

@@ -7,6 +7,7 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
 import tempfile
 import time
 import unittest
@@ -444,11 +445,9 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             store.mkdir(exist_ok=True)
             (store / "current").symlink_to(base)
 
-            trust_blobs = {}
             for name in merge_proofs.TRUST_FILES:
                 data = f"pinned-{name}\n".encode()
                 (base / "lean" / name).write_bytes(data)
-                trust_blobs[f"lean/{name}"] = merge_proofs.git_blob(data)
 
             (base / "research/gaps.json").write_text(json.dumps({"gaps": [{
                 "id": "L-goldbach-demo",
@@ -464,7 +463,6 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             bdir.mkdir(parents=True)
             proof_content = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
             proof_sha256 = hashlib.sha256(proof_content).hexdigest()
-            proof_git_blob = merge_proofs.git_blob(proof_content)
             (bdir / "proof.lean").write_bytes(proof_content)
             (bdir / "ticket.json").write_text(json.dumps({
                 "handle": "alice", "github_uid": 88888, "submission_id": sub_id,
@@ -493,60 +491,54 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 db.execute("INSERT INTO desk_outbox VALUES (9001, 1, ?, 1)", (json.dumps(record),))
                 db.execute("INSERT INTO jenkins_dispatches VALUES (10, 'goldbach-formal-isolated', 1, 1, 'SUCCESS')")
 
-            main_sha = "e" * 40
-            base_tree_sha = "b" * 40
-            new_tree_sha = "c" * 40
-            committed_sha = "f" * 40
-            commits_created = []
+            remote = root / "remote.git"
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", remote], check=True)
 
-            def fake_api(method, path, body=None):
-                if method == "GET" and path.endswith("/git/ref/heads/main"):
-                    return {"object": {"sha": main_sha}}
-                if method == "GET" and path.endswith(f"/git/commits/{main_sha}"):
-                    return {"sha": main_sha, "tree": {"sha": base_tree_sha}}
-                if method == "GET" and path.endswith(f"/git/trees/{base_tree_sha}?recursive=1"):
-                    return {
-                        "sha": base_tree_sha,
-                        "truncated": False,
-                        "tree": [
-                            {"path": p, "type": "blob", "mode": "100644", "sha": s}
-                            for p, s in trust_blobs.items()
-                        ],
-                    }
-                if method == "POST" and path.endswith("/git/blobs"):
-                    return {"sha": proof_git_blob}
-                if method == "POST" and path.endswith("/git/trees"):
-                    return {"sha": new_tree_sha}
-                if method == "POST" and path.endswith("/git/commits"):
-                    commits_created.append(body)
-                    return {"sha": committed_sha}
-                if method == "PATCH" and path.endswith("/git/refs/heads/main"):
-                    self.assertEqual(body, {"sha": committed_sha, "force": False})
-                    return {"object": {"sha": committed_sha}}
-                if method == "GET" and f"/contents/lean/Conjectures/Goldbach/Demo.lean?ref={committed_sha}" in path:
-                    return {"type": "file", "path": "lean/Conjectures/Goldbach/Demo.lean", "sha": proof_git_blob}
-                if method == "GET" and "/check-runs?" in path:
-                    return {"check_runs": []}
-                if method == "POST" and path.endswith("/check-runs"):
+            def git(*args):
+                return subprocess.check_output(["git", "--git-dir", remote, "--work-tree", base,
+                                                "-c", "user.name=Fixture", "-c", "user.email=test@example.org", *args])
+
+            git("add", "lean", "research")
+            git("commit", "-qm", "baseline")
+            path = "lean/Conjectures/Goldbach/Demo.lean"
+            checks = {}
+
+            def fake_api(method, uri, body=None):
+                if method == "GET" and "/check-runs?" in uri:
+                    return {"check_runs": list(checks.values())}
+                if method == "POST" and uri.endswith("/check-runs"):
+                    checks[body["external_id"]] = {**body, "id": 777001, "app": {"id": merge_proofs.APP_ID}}
                     return {"id": 777001}
-                raise AssertionError(f"Unexpected GitHub API call: {method} {path}")
+                if method == "GET" and uri.endswith("/git/ref/heads/main"):
+                    return {"object": {"sha": git("rev-parse", "main").decode().strip()}}
+                if method == "GET" and "/commits?sha=" in uri:
+                    return [{"sha": git("log", "-1", "--format=%H", "main", "--", path).decode().strip()}]
+                if method == "GET" and "/contents/" in uri:
+                    return {"type": "file", "path": path, "sha": git("rev-parse", "main:" + path).decode().strip()}
+                raise AssertionError(f"Unexpected GitHub API call: {method} {uri}")
 
             app = MagicMock()
             app.request.side_effect = fake_api
-            with patch("merge_proofs.report_published") as rep_pub:
-                merge_proofs.drain(
-                    db, app, store, 1,
-                    submissions_dir=submissions,
-                    desk_url="https://desk.example",
-                    desk_secret=SECRET,
-                )
-
-            self.assertEqual(len(commits_created), 1)
-            self.assertEqual(
-                commits_created[0]["author"],
-                {"name": "alice", "email": "88888+alice@users.noreply.github.com"},
-            )
-            rep_pub.assert_called_once_with(
+            app.permissions = {"checks": "write"}
+            with patch.object(merge_proofs.ProofGit, "url", remote.as_uri()), patch(
+                    "merge_proofs.report_published", side_effect=[TimeoutError("Desk unavailable"), None]) as receipts:
+                def publish():
+                    merge_proofs.drain(db, app, store, 1, submissions_dir=submissions,
+                                       desk_url="https://desk.example", desk_secret=SECRET)
+                publish()
+                self.assertTrue(bdir.is_dir())
+                self.assertEqual(db.execute("SELECT state FROM proof_merges").fetchone(), ("retry",))
+                committed_sha = git("rev-parse", "main").decode().strip()
+                db.execute("UPDATE proof_merges SET retry_at=0")
+                publish()
+            self.assertEqual(git("rev-parse", "main").decode().strip(), committed_sha)
+            self.assertEqual(git("rev-list", "--count", "main").strip(), b"2")
+            self.assertEqual(git("show", "main:" + path), proof_content)
+            self.assertEqual(git("log", "-1", "--format=%an <%ae>", "main").decode().strip(),
+                             "alice <88888+alice@users.noreply.github.com>")
+            self.assertEqual(len(checks), 1)
+            self.assertEqual(receipts.call_count, 2)
+            receipts.assert_called_with(
                 "https://desk.example",
                 SECRET,
                 run_id=9001,
