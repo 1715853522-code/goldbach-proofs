@@ -4208,7 +4208,7 @@ private theorem uniformAP (h b : ℕ) :
       by linarith only [main, ec, er]
     _ = _ := by ring
 
-theorem PEqualNP.Outside.L_goldbach_coset_logrange_ap :
+theorem Conjectures.Goldbach.CosetLograngeAP :
     let F := fun n q r : ℕ => (Finset.range (n+1)).filter (fun k => k % q=r); let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0; let A := fun n q r : ℕ => ∑ k ∈ F n q r, w k; ∀ h b : ℕ, ∃ C : ℝ, 0<C ∧ ∃ X : ℕ, ∀ n≥X, ∀ q : ℕ, 0<q → (q:ℝ) ≤ (Real.log (n:ℝ))^h → ∀ r<q, r.Coprime q → |A n q r - (n:ℝ)/(q.totient:ℝ)| ≤ C*(n:ℝ)/(Real.log (n:ℝ))^b := by
   intro F w A h b
   obtain ⟨C,hC,he⟩ := uniformAP h b
@@ -4219,7 +4219,7 @@ theorem PEqualNP.Outside.L_goldbach_coset_logrange_ap :
 /-!
 Classical Chen (1973) switched-semiprime upper bound (K = 8).
 Uses Selberg upper sieve, large sieve (from Conjectures.Goldbach.AnalyticLargeSieve),
-and Siegel-Walfisz (from PEqualNP.Outside.L_goldbach_coset_logrange_ap).
+and Siegel-Walfisz (from Conjectures.Goldbach.CosetLograngeAP).
 -/
 
 namespace ChenG3SwitchedUpper
