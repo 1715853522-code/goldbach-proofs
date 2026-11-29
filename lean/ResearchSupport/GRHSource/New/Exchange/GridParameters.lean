@@ -158,7 +158,10 @@ lemma paramsCorrespond_grid d z o i j {c l i' j'} (e : (c, l, i', j') = bif d th
   (negIf d (D.gridParam z o i' j')) (D.gridSigns z o i j) (D.gridSigns z o i' j') := fun τ ↦ by
   refine ⟨?_, .neg ?_, ?_, ?_⟩
   iterate 2 exact .mono (d.rec id .neg (D.hasGap_gridParam τ _ _ _ _ (by lia))) (by
-    grw [card_gridIndex_le, card_gridIndex_le] <;> first | lia | use D.le_of_hasLogBound)
+    grw [card_gridIndex_le, card_gridIndex_le] <;> first | lia | use D.le_of_hasLogBound (e := by
+      have hscale := D.scale.1
+      rw [show (1e12 : ℝ) = 1000000000000 by norm_num] at hscale
+      simp <;> linarith only [D.scale.2.1, hscale, (c_ge (P := P)).1]))
   all_goals cases d <;> cases e <;> simp_rw [reindex_equiv D.gridBlockEquiv.symm] <;> use Sum.rec
               (Sum.rec (.inl ⟨.inl <| .inl ·, ?_⟩) fun (l, y) ↦ (em _).imp (⟨.inl <| .inr
     ⟨⟨l, ·⟩, y⟩, ?_⟩) ?_) (fun (l, y) ↦ (em _).imp (⟨.inr ⟨⟨l, ·⟩, y⟩, ?_⟩) ?_) <;> push_cast
