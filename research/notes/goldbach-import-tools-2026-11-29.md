@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录四个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录六个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -11,8 +11,10 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.MinorMarginToGoldbach` | 单点证书：主弧下界 + 高高项超过显式预算 ⇒ 该 `n` 是两素数之和 | `MinorBilinearSupport`, `ArcCoefficientSum`, `LogCorrelationIff`（3 个） |
 | `Conjectures.Goldbach.MajorUpperToGoldbach` | 主弧上界 ⇒ 充分大偶数都是两素数之和 | `ArcMajorFloor`, `LogCorrelationIff`（2 个） |
 | `Conjectures.Goldbach.FullGoldbachFromMinor` | 有限核验 + 主弧下界 + 带符号次弧下界 ⇒ 全体偶数 | `ArcMajorFloor`, `EffectiveArcEndpointBridge`, `LogCorrelationIff`（3 个） |
+| `Conjectures.Goldbach.WeightArcSplit` | 任意权的主次弧分解与逐点等价 | `CircleCoefficient`（1 个） |
+| `Conjectures.Goldbach.RepresentationWeightBridge` | 表示个数与对数权卷积的显式夹逼 | 无（仅 Mathlib） |
 
-四个模块的社区依赖闭包都远小于平台上限 16。
+六个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -96,7 +98,32 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `∀ B, …` 在逻辑上等价于结论的有限部分，因此它的作用是把两条研究线（有限核验、次弧估计）
 接到同一个接口上，而不是独立地减弱结论。
 
-## 5. 如何核验与使用
+## 5. `WeightArcSplit`：任意权的主次弧分解
+
+已核验的 `MinorSavingIffMajorUpper` 只对素数对数权 `w` 陈述。本模块对**任意权** `u : ℕ → ℝ` 给出：
+
+* `majorU n u + minorU n u = conv u u n`（复数等式）；
+* 实部版本 `(majorU n u).re + (minorU n u).re = conv u u n`；
+* 逐点等价 `-(e·n) ≤ (minorU n u).re ↔ (majorU n u).re ≤ conv u u n + e·n`。
+
+用途：把截断权（例如 `MinorBilinearSupport_aux.rest K`）或 von Mangoldt 权的带符号次弧下界
+直接改写成主弧上界，这是 `BulkSignedFloor` 一类任务的可复用中间步骤。
+`_aux` 命名空间：`E`、`S`、`Q`、`arcs`、`fU`、`majorU`、`minorU`、`conv`、`measurable_arcs`、
+`continuous_fU`、`indicator_integral_split`、`coefficient`、`major_add_minor`、`re_major_add_minor`、`per_n`。
+
+## 6. `RepresentationWeightBridge`：表示个数与对数权的显式夹逼
+
+对偶数 `n ≥ 6`，记 `reps n` 为有序素数对 `(p, n−p)`（`p ≤ n`）的个数，则
+
+* `(log 3)² · (reps n).card ≤ conv w w n`；
+* `conv w w n ≤ (log n)² · (reps n).card`；
+* `0 < conv w w n ↔ 0 < (reps n).card`。
+
+用途：有限核验或筛法得到的**表示个数**下界可以直接转成圆法使用的对数权卷积下界（反之亦然）。
+`_aux` 命名空间：`w`、`conv`、`reps`、`w_nonneg`、`conv_eq_sum_reps`、`reps_mem_bounds`、
+`log_three_sq_mul_card_le`、`conv_le_log_sq_mul_card`、`card_pos_iff`。本模块只依赖 Mathlib。
+
+## 7. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -106,9 +133,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 6. 状态
+## 8. 状态
 
-四个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+六个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -116,7 +143,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Four importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Six importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -131,6 +158,13 @@ Four importable tool modules derived from verified modules only (Lean `v4.36.0`,
 4. **`FullGoldbachFromMinor`** — last-mile assembly: a finite check up to `B`, the major-arc floor
    above `B` and a signed minor-arc floor above `B` give a prime pair for every even `n ≥ 4`;
    `eventual_form` in the `_aux` namespace combines the verified floor with the open minor-arc saving.
+5. **`WeightArcSplit`** — major/minor decomposition for an arbitrary weight `u`: `major + minor = conv`
+   (complex and real-part forms) and the pointwise equivalence between a signed minor lower bound and
+   a major-arc upper bound; the general-weight version of `MinorSavingIffMajorUpper`.
+6. **`RepresentationWeightBridge`** — for even `n ≥ 6`, `(log 3)^2 * #reps n ≤ conv w w n ≤
+   (log n)^2 * #reps n` and `0 < conv w w n ↔ 0 < #reps n`, where `#reps n` counts ordered prime
+   pairs; converts counting results into lower bounds for the logarithmically weighted convolution.
+   Depends on Mathlib only.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
