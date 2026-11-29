@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录十三个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录十六个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -20,8 +20,11 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.ConvolutionAlgebra` | 卷积的加、减、数乘、零元与支撑截断代数 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.PhasePeriodicity` | 相位 `E` 与指数和 `S` 的周期、共轭与范数恒等式 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.PrimeWeightBasics` | 素数对数权与自卷积的基础事实 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.MajorArcResidueSplit` | 指数和按模 `q` 的剩余类拆分（主弧分析第一步） | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.LogPowerLittleO` | 对数幂与分数幂的显式比较；`n^a (log n)^m = o(n)`（`a < 1`） | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.BudgetLittleO` | 截断预算在 `K+1 ≤ n^(1/3)` 时是 `o(n)`（把逐点判据变成 eventual 结论） | 9 个 |
 
-十三个模块的社区依赖闭包都远小于平台上限 16。
+十六个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -204,7 +207,41 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `conv_le_sum_sq`。只依赖 Mathlib。注意它只给出「有素数对 ⇒ 卷积正」这一平凡方向和消失判据，
 反向（卷积正 ⇒ 素数对）由已核验的 `LogCorrelationIff` 提供。
 
-## 14. 如何核验与使用
+## 14. `MajorArcResidueSplit`：指数和按剩余类拆分
+
+主弧分析的第一步：定义 `Sres n q r u β = ∑_{k ≤ n, k ≡ r [q]} u k · E(kβ)`，并证明
+
+* `S n u (a/q + β) = ∑_{r < q} E(r·a/q) · Sres n q r u β`（`S_shift`，需要 `1 ≤ q`）；
+* `∑_{r < q} Sres n q r u β = S n u β`（`Sres_sum`，剩余类分割）；
+* `‖Sres n q r u β‖ ≤ ∑_{k ≡ r [q]} |u k|`（`norm_Sres_le`，无需 `q ≥ 1`）；
+* 周期性的正确形式：`r < q` 时 `Sres n q r = Sres n q (r mod q)`，`q ≤ r` 时 `Sres n q r = 0`
+  （`Sres_eq_ite`）。注意「对所有 `r` 都等于 `Sres n q (r mod q)`」是**假的**（`r ≥ q` 时左侧为空和）。
+
+只依赖 Mathlib。
+
+## 15. `LogPowerLittleO`：对数幂与分数幂
+
+* `log x ≤ x^δ / δ`（`1 ≤ x`，`δ > 0`；Mathlib 已有更强的 `Real.log_le_rpow_div`，只需 `0 ≤ x`）；
+* `x^a (log x)^m ≤ x^(a + mδ) / δ^m`；
+* `a < 1` 时 `∀ ε > 0, ∃ N, ∀ n ≥ N, n^a (log n)^m ≤ ε·n`（任意实 `a < 1`、任意 `m`）；
+* 自然指数版本 `p < q` 时 `n^(p/q) (log n)^m = o(n)`。
+
+阈值 `N` 是存在性的（由 `n^(−r) → 0` 得到），不给出闭式。只依赖 Mathlib。
+
+## 16. `BudgetLittleO`：截断预算是 `o(n)`
+
+对 `HighWeightMajorUpperFromFull` 的三个预算函数，证明
+
+```
+∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ K, (K+1) ≤ n^(1/3) → budgetMaj n K + budgetConv n K + budgetMin n K ≤ ε·n
+```
+
+证明路线：`Nat.log 2 (n+2) ≤ 4 log n`（`Real.natLog_le_logb` + `Real.log_two_gt_d9`）⇒ `Q n ≤ 16 log² n`；
+四项平方根用 `Real.sqrt_le_iff` 控制；总预算 `≤ 5129 · n^(2/3) · (log n)^6`；再用 `δ = 1/42` 与
+`tendsto_rpow_neg_atTop` 得 `o(n)`。截断条件 `K+1 ≤ n^(1/3)` 是本质的（`K` 与 `n` 同阶时主弧预算不小于 `n`）。
+社区依赖 9 个（含 `HighWeightMajorUpperFromFull` 的全部依赖）。
+
+## 17. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -214,9 +251,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 15. 状态
+## 18. 状态
 
-十三个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+十六个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -224,7 +261,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Thirteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Sixteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -270,6 +307,13 @@ Thirteen importable tool modules derived from verified modules only (Lean `v4.36
 13. **`PrimeWeightBasics`** — support, positivity and logarithmic bounds for the prime weight, non-
     negativity and single-term bounds for its self-convolution, positivity from a prime pair and the
     vanishing criterion. Mathlib only.
+14. **`MajorArcResidueSplit`** — the first step of major-arc analysis: `S n u (a/q + β)` split over
+    residue classes `Sres n q r u β`, the partition identity `∑_{r<q} Sres = S`, an ℓ¹ bound for each
+    class, and the correct periodicity statement (`Sres_eq_ite`). Mathlib only.
+15. **`LogPowerLittleO`** — `log x ≤ x^δ / δ`, `x^a (log x)^m ≤ x^(a+mδ) / δ^m`, and
+    `n^a (log n)^m = o(n)` for every real `a < 1`. Mathlib only.
+16. **`BudgetLittleO`** — the three explicit budgets of tool 10 are `o(n)` whenever
+    `K + 1 ≤ n^(1/3)`, so the per-target criteria become eventual statements.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
