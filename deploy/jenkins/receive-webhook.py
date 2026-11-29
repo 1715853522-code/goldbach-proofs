@@ -1,6 +1,7 @@
 """Receive signed GitHub App events and private proof bundles for the Jenkins dispatcher."""
 
 import base64
+import errno
 import gzip
 import hashlib
 import hmac
@@ -406,8 +407,10 @@ class Receiver(BaseHTTPRequestHandler):
             if not final_dir.exists():
                 try:
                     stage_dir.rename(final_dir)
-                except FileExistsError:
-                    pass
+                except OSError as exc:
+                    # A concurrent retry may have promoted its nonempty directory.
+                    if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                        raise
         except BundleError as exc:
             self.respond_json(exc.status, {"error": exc.code})
             return
