@@ -96,6 +96,37 @@ lemma mem_unitaryLevel_iff {u} (h : ↑u⁻¹ ∈ integralOff T) : x ∈ unitary
 lemma mem_latStabilizer_iff : x ∈ S.latStabilizer ↔ S.IsIntegralOff T x ∧ S.toPlaces T x ∈
   unitaryLevel O 1 _ := by simp [latStabilizer, ← unitaryLevel_one, mem_unitaryLevel_iff (T := T)]
 
+private lemma placesHaarLeftInvariant [WeilData E]
+    (hK : MeasurableSet (unitaryLevel O 1 (S.latMiddle (LocProd T)).splitGram :
+      Set (U (S.latMiddle (LocProd T)).splitGram))) :
+    (Measure.haar : Measure (U (S.latMiddle (LocProd T)).splitGram)).inv.IsMulLeftInvariant := by
+  obtain ⟨k, hk, hkJ⟩ :
+      ∃ k ∈ intGL 𝔰.BesselIndex (Ô E), k.valᴴ * (S.latMiddle (𝔸f E)).splitGram * k.val = 1 :=
+    exists_orthonormal_Ô (E := E) S.isUnimodular_latMiddle.splitGram
+  let c : Gf E 𝔰.BesselIndex ≃* S.GFin := U.conj k hkJ
+  have hc : Continuous c := .subtype_mk (by fun_prop) _
+  have hp : Continuous (S.toPlaces T) := U.continuous_map
+  let π := (S.toPlaces T).comp c.toMonoidHom
+  let X : Set (Gf E 𝔰.BesselIndex) := {g | S.IsIntegralOff T (c g)}
+  have hX : IsOpen X := (isOpen_intGL (isOpen_integralOff T)).preimage_val.preimage hc
+  have hlift : ∀ y, ∃ g, (∀ x, (g * x ∈ X ↔ x ∈ X) ∧ (x * g ∈ X ↔ x ∈ X)) ∧ π g = y := by
+    intro y
+    obtain ⟨x,hx,hoff,-⟩ := exists_toPlaces_eq (S := S) (T := T) y
+    exact ⟨c.symm x, by simp [X,π,IsIntegralOff,mul_mem_cancel_left,mul_mem_cancel_right,hx,hoff]⟩
+  have hset : π ⁻¹' unitaryLevel O 1 (S.latMiddle (LocProd T)).splitGram ∩ X =
+      (Kf E 𝔰.BesselIndex : Set (Gf E 𝔰.BesselIndex)) := by
+    ext g
+    change S.toPlaces T (c g) ∈ unitaryLevel O 1 (S.latMiddle (LocProd T)).splitGram ∧
+      S.IsIntegralOff T (c g) ↔ g ∈ Kf E 𝔰.BesselIndex
+    rw [and_comm, ← mem_latStabilizer_iff]
+    have hn : ∀ n : GL 𝔰.BesselIndex (𝔸f E),
+        n ∈ intGL 𝔰.BesselIndex (Ô E) ↔ k * n * k⁻¹ ∈ intGL 𝔰.BesselIndex (Ô E) :=
+      Subgroup.le_normalizer hk
+    exact (hn g.1).symm
+  have hmain := (map_restrict_haar_eq volume Measure.haar π (hp.comp hc).measurable
+    hX.measurableSet hlift hK hset).2
+  simpa only [volume_Kf, one_smul] using hmain
+
 /-- For every conjugation-stable finite set T of finite places of E, the product ∏_{w∈T} E_w
 carries the structure of a finite place with character `Filling.charOnPlaces` and a standard level
 of modulus g, as in `Filling.IsFillingLevel`. -/
@@ -105,7 +136,7 @@ lemma exists_isFillingLevel [WeilData E]
   obtain ⟨y, a, τ, b, e, s, t⟩ := IsAdelic.exists_skew_unit (A := LocProd T)
   let B := {b : skewAdjoint (LocProd T) | b.1 ∈ O}
   let ν := Measure.addHaarMeasure ⟨⟨B, isCompact_O.preimage_val isClosed_skewAdjoint⟩, 0,
-    isOpen_O.preimage_val.interior_eq.ge O.zero_mem⟩
+    isOpen_O.preimage_val.interior_eq.ge (by simp)⟩
   let := TraceOne.mk τ t
   have sp := (map_restrict_addHaar_eq (ν.prod ν) volume (.mk' (fun p ↦ τ * y * p.1.1 + p.2.1) (by
     simp; grind)) (by measurability) .univ (fun x ↦ ⟨(skewPart (-y * x), skewPart (star τ * x)), by
@@ -139,20 +170,13 @@ lemma exists_isFillingLevel [WeilData E]
       continuous_one, ?_, ?_, ?_, (lintegral_mono ?_).trans ((lintegral_indicator_one_le _).trans_eq
       volume_O)⟩ <;> simp_all [integrable_indicator_iff, isCompact_O.measurableSet, Pi.one_def,
       Pi.le_def, Measure.real_def, volume_O, ← integral_indicator, indicator_apply,
-      AddChar.map_add_eq_mul, add_mul, apply_ite ofReal, apply_ite enorm] <;> grind
+      AddChar.map_add_eq_mul, add_mul, apply_ite ofReal, apply_ite eNorm] <;> grind
       [IsStarStable.star_mem, star_star]⟩) ⟨b, neg_mem a, a, rfl, n⟩ d (congrFun rfl)
-  have ⟨k, l, h⟩ := exists_orthonormal_Ô (E := E) S.isUnimodular_latMiddle.splitGram
-  let c := U.conj k h; have t : Continuous c := .subtype_mk (by fun_prop) _
   refine ⟨P, .imp (fun F h ↦ .mk (toIsStdLevel :=
     ⟨h.1, ⟨by grw [idealZeta_locProd_le, idealZeta_intAdeles_pow_le _ S.degree_le], by simp; lia⟩,
     Measure.haar.inv, { toIsMulLeftInvariant := ?_ }, inferInstance⟩) rfl h.2)
     (P.exists_isLatticeLevel (by simp) (by simp [gIdele_val]) (by simp; omega))⟩
-  simpa using (map_restrict_haar_eq (Z := Gf ..) volume _ ((S.toPlaces T).comp c.toMonoidHom)
-    ((U.continuous_map : Continuous (S.toPlaces T)).comp t).measurable
-    ((isOpen_intGL (isOpen_integralOff T)).preimage_val.preimage t ).measurableSet
-    (exists_toPlaces_eq · |>.elim fun g h ↦ ⟨c.symm g, by simp [mul_mem_cancel_left,
-    mul_mem_cancel_right, h]⟩) P.measurableSet_unitaryLevel (C := Kf E 𝔰.BesselIndex)
-    (Set.ext fun g ↦ (and_comm.trans mem_latStabilizer_iff.symm).trans (le_normalizer l _).symm)).2
+  exact placesHaarLeftInvariant (S := S) (T := T) P.measurableSet_unitaryLevel
 
 attribute [local simp] classBasis coe_termPosition besselLatticeBasis frameGram entrywise
   toBesselH in
@@ -262,7 +286,7 @@ lemma IsFillingLevel.card_reducedImage_mul {B μ} [SFinite μ] (a : ∀ᵐ z ∂
   refine .trans ?_ ((measure_iUnion (fun s t n ↦ disjoint_left.2 fun z u v ↦ n (by
     ext1; simpa [← b, hF.reduction_eq_iff] using mul_mem (inv_mem u.out) v)) fun s ↦
     measurable_mul_const (S.toPlaces T (k s)) (P.measurableSet_unitaryLevel (g := F.g))).symm.trans
-    (measure_congr (a.mono fun | _, ⟨x, a, rfl, o⟩ => propext (mem_iUnion.trans ⟨fun ⟨s, n⟩ ↦
+    (measure_congr (a.mono fun | _, ⟨x, a, rfl, o⟩ => (mem_iUnion.trans ⟨fun ⟨s, n⟩ ↦
     (mul_mem_cancel_right (mem_latStabilizer_iff.1 (k s).2).2).1 (P.unitaryLevel_le_unitaryLevel_one
     n), fun n ↦ ⟨_, by simpa using (hF.reduction_eq_iff ..).1 (b ⟨_,
     ⟨x, mem_latStabilizer_iff.2 ⟨o, n⟩⟩⁻¹, inv_mem a, rfl⟩).symm⟩⟩))))
@@ -342,7 +366,7 @@ lemma IsFillingLevel.correlation_smul_eq_cosetAmplitude [S.IsAdmissible] [Side] 
     tsum_congr (g := (∫ w, g · w ∂F.groupMeasure.prod volume)) fun x ↦ by
     rw [integral_indicator ((measurable_const_mul _ P.measurableSet_unitaryLevel).prod .univ),
       ← Measure.restrict_prod_eq_prod_univ, integral_fun_snd (h x <| _ * ·),
-      integral_mul_left_eq_self]; split <;> simp [h, Q, amplitude, δ, Measure.real, *]]
+      integral_mul_left_eq_self]; split <;> simp [h, Q, amplitude, δ, Measure.real, Set.univ_inter, Level.congGroup, measure_preimage_mul, *]]
   congr 1 with i; rw [tsum_integral_apply fun x ↦ .indicator (by unfold h; split <;> fun_prop)
     ((measurable_const_mul _ P.measurableSet_unitaryLevel).prod .univ)]
   · simp [besselCorrelation]; rw [← integral_mul_right_eq_self _ a.out.1, ← integral_prod_mul]
@@ -367,10 +391,16 @@ lemma IsFillingLevel.correlation_smul_eq_cosetAmplitude [S.IsAdmissible] [Side] 
         inv_eq_conj]; simp]
     by_cases r = 0; simp [*]
     simp_all [↓tsum_toReal_smul_of_tsum_eq_one, r, Level.IntermediateGroup.besselVector, mul_assoc]
-  grw [← mul_lt_top ((amplitudeAbs_lt_top_and_cut_le univ c _).1 c').2
-    (hF.groupMeasure_ne_top P.unitaryLevel_le_unitaryLevel_one).lt_top, tsum_subtype,
-    ← tsum_comp_le_tsum_of_injective fun _ _ e ↦ (big_cell_unique u e).2, ← ENNReal.tsum_mul_right]
+  have hδ : Injective δ := fun x y e ↦ (big_cell_unique u e).2
+  grw [← mul_lt_top ((amplitudeAbs_lt_top_and_cut_le univ c (S.reduction k)).1 c').2
+    (hF.groupMeasure_ne_top (S := unitaryLevel P.R F.g (S.latMiddle (LocProd T)).splitGram)
+      P.unitaryLevel_le_unitaryLevel_one).lt_top, tsum_subtype,
+    ← tsum_comp_le_tsum_of_injective (f := δ) hδ, ← ENNReal.tsum_mul_right]
   gcongr with x; simp [enorm_indicator_eq_indicator_enorm]
   grw [lintegral_indicator_le, ← Measure.prod_restrict, lintegral_prod_le]
   simp [lintegral_mul_left_eq_self (‖h x ·‖ₑ)]
-  unfold h; split_ifs with q; grw [enorm_toReal_smul_le, indicator_of_mem q.2, amplitudeAbs]; simp
+  unfold h; split_ifs with q
+  · have hq : δ x ∈ univ ∩ S.termsOver c (S.reduction k) c' := ⟨mem_univ _, q.2⟩
+    grw [enorm_toReal_smul_le, indicator_of_mem hq, amplitudeAbs]
+    simp [Set.univ_inter, measure_preimage_mul]
+  · simp
