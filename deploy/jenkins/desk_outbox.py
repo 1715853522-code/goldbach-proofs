@@ -109,11 +109,12 @@ def enqueue_runner_failures(db, since, *, now=None):
         seen_revisions.add((pr, sha))
         desk_run_id(db, job_id)
     row_params = (since, cutoff) if have_active else (since,)
+    # Private bundles use PR 0. Their registered run identifies the submission at the desk.
     rows = db.execute(f"""
         SELECT j.pr, j.sha, r.run_id FROM ci_jobs j
         JOIN desk_runs r ON r.job_id=j.id
         JOIN jenkins_dispatches d ON d.job_id=j.id
-        WHERE j.kind='authoritative' AND j.pr>0 AND r.run_id>=?
+        WHERE j.kind='authoritative' AND j.pr>=0 AND r.run_id>=?
           AND d.result IN ('FAILURE', 'ABORTED', 'CANCELLED', 'UNSTABLE', 'NOT_BUILT')
           AND NOT EXISTS (SELECT 1 FROM desk_outbox o WHERE o.run=r.run_id AND o.attempt=1)
           {refused}

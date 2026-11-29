@@ -172,7 +172,14 @@ class ZhihuOAuth:
             db.row_factory = sqlite3.Row
             row = db.execute("SELECT * FROM sessions WHERE sid=? AND expires>?", (sid, int(time.time()))).fetchone()
             if row:
-                lang = row["lang"]
+                if params.get("lang") in ("zh", "en"):
+                    # An explicit language in the URL wins, and is remembered for the sign-in round trip.
+                    if method == "GET" and row["lang"] != lang:
+                        db.execute("UPDATE sessions SET lang=? WHERE sid=?", (lang, sid))
+                        db.commit()
+                        row = db.execute("SELECT * FROM sessions WHERE sid=?", (sid,)).fetchone()
+                else:
+                    lang = row["lang"]
             def err(status, zh, en):
                 return page(status, en if lang == "en" else zh, f'<a href="{BASE}?lang={lang}">返回 / Return</a>', lang)
             if path == sponsors.DESK or path.startswith(sponsors.DESK + "/"):

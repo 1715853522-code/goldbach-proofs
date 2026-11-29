@@ -247,6 +247,15 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertEqual(self.request("POST",desk+"/logout",{"csrf":token},admin)[0],303)
         self.assertNotIn("设置",self.app.account_link({"Host":"www.goldbach.tech","Cookie":admin},"zh"))
 
+    def test_explicit_language_parameter_wins_over_session_language(self):
+        import sponsors
+        user, _ = self.login()
+        self.assertIn("提交单位 Logo", self.request("GET", sponsors.DESK, {}, user)[2].decode())
+        self.assertIn("Submit a logo", self.request("GET", sponsors.DESK, {"lang": "en"}, user)[2].decode())
+        self.assertIn("Submit a logo", self.request("GET", sponsors.DESK, {}, user)[2].decode())
+        self.assertIn("提交单位 Logo", self.request("GET", sponsors.DESK, {"lang": "zh"}, user)[2].decode())
+        self.assertIn("提交单位 Logo", self.request("GET", sponsors.DESK, {}, user)[2].decode())
+
     def test_unrelated_session_missing_or_wrong_state_do_not_exchange(self):
         cookie, state = self.start()
         other, _ = self.page()

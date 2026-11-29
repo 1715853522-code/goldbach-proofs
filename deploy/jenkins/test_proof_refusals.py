@@ -12,7 +12,7 @@ from build_checks import enqueue_formal_checks, refusal_summary
 from check_outbox import database
 from desk_verdict import DeskRefused, precheck, signed_request
 from formal_proof import judge
-from desk_outbox import clear_active_job, drain, enqueue_runner_failures, initialize, mark_active_job
+from desk_outbox import clear_active_job, drain, enqueue, enqueue_runner_failures, initialize, mark_active_job
 from prepare_proof import ProofRefused, generated_task, guard, report_guard_result
 from site_runner import ActiveProofRegistry, check_proof, run_with_keepalive
 from verify_proof import ProofCancelled, ProofRejected, verifier_manifest
@@ -47,6 +47,37 @@ class ProofRefusalTests(unittest.TestCase):
             self.assertEqual(check["conclusion"], "failure")
             self.assertIn("before issuing a Lean verdict", check["summary"])
             outbox.close()
+
+    def test_reconcile_failed_private_bundle_after_runner_exits(self):
+        with sqlite3.connect(":memory:") as jobs:
+            jobs.executescript("""
+                CREATE TABLE ci_jobs (id INTEGER PRIMARY KEY, kind, sha, pr, trigger);
+                CREATE TABLE desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
+                CREATE TABLE jenkins_dispatches (job_id INTEGER PRIMARY KEY, result);
+                INSERT INTO desk_runs VALUES (1, 501), (2, 502);
+                INSERT INTO jenkins_dispatches VALUES (1, 'FAILURE'), (2, 'FAILURE'), (3, 'FAILURE');
+            """)
+            for job_id, lane in ((1, "fast"), (2, "slow"), (3, "fast")):
+                head = f"{job_id:040x}"
+                jobs.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?)",
+                             (job_id, head, f"bundle:{lane}:{head}"))
+            initialize(jobs)
+            rejected = {"run_id": 502, "run_attempt": 1, "head_sha": f"{2:040x}", "verdict": "REJECTED"}
+            enqueue(jobs, rejected)
+
+            mark_active_job(jobs, 1, now=1_000)
+            enqueue_runner_failures(jobs, 500, now=1_050)
+            self.assertEqual(jobs.execute("SELECT run FROM desk_outbox").fetchall(), [(502,)])
+
+            clear_active_job(jobs, 1)
+            enqueue_runner_failures(jobs, 500, now=1_060)
+            enqueue_runner_failures(jobs, 500, now=1_070)
+            records = [json.loads(row[0]) for row in jobs.execute("SELECT payload FROM desk_outbox ORDER BY run")]
+            self.assertEqual(records, [
+                {"pr": 0, "head_sha": f"{1:040x}", "run_id": 501, "run_attempt": 1, "verdict": "ERROR"},
+                rejected,
+            ])
+            self.assertEqual(jobs.execute("SELECT job_id FROM desk_runs ORDER BY job_id").fetchall(), [(1,), (2,)])
 
     def test_modulo_refusal_suggests_explicit_arithmetic_only(self):
         self.assertIn("Nat.mod p 30", refusal_summary('line 64: "p%" is not allowed in a proof file'))

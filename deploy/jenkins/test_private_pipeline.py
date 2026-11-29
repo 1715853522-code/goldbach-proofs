@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+import http.client
 import importlib.util
 import io
 import json
@@ -8,8 +9,10 @@ import sqlite3
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from http.server import ThreadingHTTPServer
 from pathlib import Path
-from threading import BoundedSemaphore
+from threading import Barrier, BoundedSemaphore, Thread
 from unittest.mock import MagicMock, patch
 
 import event_jobs
@@ -37,6 +40,69 @@ def make_upload_ticket(secret, payload):
 
 
 class PrivateSubmissionPipelineTests(unittest.TestCase):
+    def test_concurrent_upload_retries_accept_long_tickets_and_enqueue_once(self):
+        from deploy.desk import sign_upload_ticket
+
+        lean_bytes = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
+        ticket_data = {
+            "v": 1,
+            "submission_id": "b" * 40,
+            "source_sha256": hashlib.sha256(lean_bytes).hexdigest(),
+            "statement": "∀ n : ℕ, " * 900 + "True",
+            "expires_at": int(time.time()) + 600,
+        }
+        tickets = (make_upload_ticket(SECRET, ticket_data), sign_upload_ticket(SECRET, ticket_data))
+        self.assertGreater(len(tickets[0]), 4096)
+        self.assertLess(len(tickets[1]), 4096)
+        bundle = receive_webhook.pack_submission_bundle(lean_bytes)
+        with tempfile.TemporaryDirectory() as folder:
+            server = ThreadingHTTPServer(("127.0.0.1", 0), receive_webhook.Receiver)
+            server.desk_secret = SECRET
+            server.submissions_dir = Path(folder) / "submissions"
+            server.database = str(Path(folder) / "queue.sqlite3")
+            with sqlite3.connect(server.database) as db:
+                event_jobs.initialize(db)
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            destination = server.submissions_dir / ticket_data["submission_id"]
+            barrier = Barrier(2, timeout=10)
+            rename = Path.rename
+
+            def concurrent_rename(stage, target):
+                if target == destination:
+                    # Both requests have observed that the destination is absent.
+                    barrier.wait()
+                return rename(stage, target)
+
+            def upload(ticket):
+                conn = http.client.HTTPConnection(*server.server_address, timeout=15)
+                try:
+                    conn.request("PUT", "/submissions/upload", bundle,
+                                 {"X-Goldbach-Upload-Ticket": ticket})
+                    response = conn.getresponse()
+                    return response.status, json.loads(response.read())
+                finally:
+                    conn.close()
+
+            try:
+                with patch.object(Path, "rename", concurrent_rename):
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        responses = list(pool.map(upload, tickets))
+                for status, body in responses:
+                    self.assertEqual(status, 202)
+                    self.assertTrue(body["accepted"])
+                    self.assertEqual(body["submission_id"], ticket_data["submission_id"])
+                self.assertEqual((destination / "proof.lean").read_bytes(), lean_bytes)
+                self.assertEqual(json.loads((destination / "ticket.json").read_text(encoding="utf-8")), ticket_data)
+                self.assertEqual(list(server.submissions_dir.glob(".stage-*")), [])
+                with sqlite3.connect(server.database) as db:
+                    jobs = db.execute("SELECT kind, sha, trigger FROM ci_jobs").fetchall()
+                self.assertEqual(jobs, [("authoritative", "b" * 40, "bundle:slow:" + "b" * 40)])
+            finally:
+                server.shutdown()
+                worker.join()
+                server.server_close()
+
     def test_streaming_bundle_pack_and_unpack_validates_hashes_and_magic(self):
         lean_bytes = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
         kproof_bytes = b"KPRF\x01\x00\x01\x02\x03" * 2048

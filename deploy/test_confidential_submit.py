@@ -385,7 +385,7 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             ROOT,
         )
 
-    def test_try_export_local_kproof_recognizes_lake_package_mathlib_cache(self):
+    def test_try_export_local_kproof_builds_definitions_with_cached_checker(self):
         with tempfile.TemporaryDirectory() as folder:
             repo_root = Path(folder)
             lean_dir = repo_root / "lean"
@@ -398,8 +398,15 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             checklemma_bin.parent.mkdir(parents=True)
             checklemma_bin.write_bytes(b"bin")
             out_path = repo_root / "proof.kproof"
+            defs_olean = lean_dir / ".lake/build/lib/lean/ResearchSupport/Defs.olean"
 
             def fake_run(cmd, **kwargs):
+                if cmd[:2] == ["lake", "build"] and "ResearchSupport.Defs" in cmd[2:]:
+                    defs_olean.parent.mkdir(parents=True, exist_ok=True)
+                    defs_olean.write_bytes(b"olean")
+                if cmd[:3] == ["lake", "env", str(checklemma_bin)] and not defs_olean.is_file():
+                    return subprocess.CompletedProcess(cmd, 3,
+                        stdout="checker fault: unknown module prefix 'ResearchSupport'\n", stderr="")
                 if "--export-kproof" in cmd:
                     Path(cmd[-1]).write_bytes(b"KPRF\x01ok")
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
