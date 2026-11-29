@@ -1,0 +1,11 @@
+.lake/
+build/
+archive/
+scratch/
+*.olean
+*.ilean
+*.ir
+*.c
+*.private
+*.trace
+*.hash
