@@ -157,7 +157,11 @@ lemma exists_siegel_set : ∃ Ω, IsCompact Ω ∧ ∀ g, ∃ γ, ∃ x : p → 
   choose t ht using fun i ↦ le.dest (le_neg.1 (not_lt.1 (y.det_ne_zero <| det_eq_zero_of_row_eq_zero
     i fun j ↦ k i (-x i) · (mem_biUnion m ⟨_, ⟨j, rfl⟩, (_, _), ⟨hκ, z⟩, by
     simp [move, mat.eq_1 g, radicalElt_inv] at ha hy ⊢
-    erw [← ha, ← S.ratMap_mul_toAdele S, hy]; simp [← Matrix.mul_assoc]⟩))))
+    erw [← ha, ← S.ratMap_mul_toAdele S]
+    have key : (S.ratEmbed δ)⁻¹.mat * (S.ratMap S ↑↑a * (S.x⁻¹.1 * P.k.map toAdele)) =
+        kAdelic P * (y : Matrix p p E).map toAdele := hy
+    rw [key]
+    simp [← Matrix.mul_assoc]⟩))))
   exact ⟨δ, t, _, ⟨(_, _), ⟨dyadicDiag_inv_mem t, hκ⟩, rfl⟩, by
     simp [← inl_apply, ← ht, ← Pi.mul_def]⟩
 
