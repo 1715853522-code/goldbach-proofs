@@ -14690,7 +14690,7 @@
       "track": "exceptional-set-four-sevenths",
       "depends_on": [
         "L-goldbach-arc-major-floor",
-        "L-goldbach-arc-minor-saving"
+        "L-goldbach-exception-four-sevenths-negative-energy"
       ],
       "role": "lemma",
       "parallel": true,
@@ -25507,8 +25507,8 @@
         "en": "Major-arc gain and minor-arc cancellation"
       },
       "description": {
-        "zh": "两条攻关任务采用同一套弧宽、权和阈值定义。两项估计若都成立，可得到充分大偶数的结论，阈值以下仍需另证。",
-        "en": "Both research targets use the same arcs and weights. Together they would cover sufficiently large evens. Values below the resulting threshold require a separate proof."
+        "zh": "这条主线沿用同一套素数对数权和弧宽。主弧正线性下界 L-goldbach-arc-major-floor 与合成定理 L-goldbach-arc-budget-transfer 已核验。渐近部分还需 L-goldbach-arc-minor-saving 的逐偶数单侧下界。全范围的交接见 L-goldbach-effective-arc-endpoint-bridge。",
+        "en": "This route uses the same prime log weights and arc widths throughout. The positive linear major-arc floor L-goldbach-arc-major-floor and the transfer L-goldbach-arc-budget-transfer are verified. The eventual result still needs the one-sided bound at each even target in L-goldbach-arc-minor-saving. For the full range, see L-goldbach-effective-arc-endpoint-bridge."
       },
       "feeds": []
     },
@@ -25699,8 +25699,8 @@
         "en": "Frontier 2: Ten-cell dyadic Type-II × Type-II bilinear conjecture matrix"
       },
       "description": {
-        "zh": "在深次弧上先无条件完成 L² Parseval 换权并消去所有初段与 Type-I 交叉项，将未知核心压缩为四段 Type-II 二分带交织出的十个双线性元胞，精准分离可攻克角格点与真正的奇偶性核心 (n^(1/3), n^(2/3)]。",
-        "en": "Unconditionally swap to Λ and eliminate all Type-I terms on deep minor arcs, compressing the open core to 10 dyadic Type-II × Type-II cells that isolate the parity core (n^(1/3), n^(2/3)]."
+        "zh": "十格 Type-II 双线性估计给出深次弧输入。可从已核验的 B22 归约 L-goldbach-type2-fixed-target-reciprocal-error 入手。它以 O(n^(125/128)) 的误差把原项缩到远素因子对的加权逆元和与同一批因子对的宽弧积分之差。当前各格的裁决请见题目列表。",
+        "en": "Ten Type-II bilinear estimates supply the deep minor-arc input. The verified B22 reduction L-goldbach-type2-fixed-target-reciprocal-error isolates a weighted reciprocal sum over distant prime-factor pairs minus the wide-arc integral over the same pairs, with error O(n^(125/128)). See the tasks below for the current verdicts on individual cells."
       },
       "feeds": [
         "frontier-medium-arc-scales",
@@ -25837,8 +25837,8 @@
         "zh": "显式截断与哥德巴赫终点"
       },
       "description": {
-        "en": "Make the arc-disjointness cutoff numerical, join consecutive finite certificates, and connect finite positivity to major- and minor-arc bounds at a common threshold.",
-        "zh": "给出保证弧不相交的数值阈值，拼接连续区间的有限证书，并在同一阈值处衔接有限范围的正性与主弧、次弧估计。"
+        "zh": "有限覆盖记录（2026-11-29）。令 C=4·10¹⁸。已发表计算覆盖从 4 到 C 的偶数，两条 Lean 证书将这段连续覆盖接到 C+32768。本记录的下一处缺口是 C+32770。L-goldbach-effective-arc-endpoint-bridge 要求解析端覆盖某个已连续覆盖的显式分界 B 之后的所有偶数。p+P₂ 的进展另在路线文档记载。",
+        "en": "Finite coverage record (2026-11-29). Let C=4·10¹⁸. Published computation covers the evens from 4 through C, and two Lean certificates extend this continuous coverage to C+32768. The next gap in this record is C+32770. L-goldbach-effective-arc-endpoint-bridge requires analytic bounds for every even integer above a common explicit cutoff B with continuous coverage through B. The roadmap records p+P₂ separately."
       },
       "feeds": [
         "arc-budget"
@@ -25868,8 +25868,8 @@
         "en": "An unconditional 4/7 Goldbach exceptional-set bound"
       },
       "description": {
-        "zh": "在同一例外集口径下，把 Pintz–Althöfer 公开预印本的 7/12 指数降至 4/7。",
-        "en": "Improve the exponent 7/12 in Pintz–Althöfer v1 to 4/7 on the same set without zero-free hypotheses."
+        "zh": "这条路线的产出是每个二倍区间内的例外个数上界。已核验的 L-goldbach-exception-four-sevenths-counting-bridge 用主弧下界和负能量估计得到 O(X^(4/7+ε)) 个例外。当前分析输入是 L-goldbach-exception-four-sevenths-negative-energy。排除剩余例外需要另一个逐点论证。",
+        "en": "This route bounds the number of exceptions in each dyadic interval. The verified L-goldbach-exception-four-sevenths-counting-bridge uses the major-arc floor and negative energy to give O(X^(4/7+ε)) exceptions. The analytical input is L-goldbach-exception-four-sevenths-negative-energy. Eliminating the remaining exceptions would require a pointwise argument."
       },
       "feeds": [
         "arc-budget"
