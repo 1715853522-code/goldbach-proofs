@@ -261,6 +261,51 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
         })
         self.assertEqual(enqueued_heavy, [11, 12, 13, 14])
 
+    def test_reconcile_resubmits_an_unconfirmed_enqueue_then_releases_the_slot(self):
+        def claimed_row(claimed_at=None):
+            db = sqlite3.connect(":memory:")
+            self.addCleanup(db.close)
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            submission = "a" * 40
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                           (1, submission, f"bundle:fast:{submission}", "upload:1"))
+                db.execute("""INSERT INTO jenkins_dispatches
+                              VALUES (?, 'goldbach-formal-isolated', NULL, NULL, NULL)""", (1,))
+                if claimed_at is not None:
+                    db.execute("INSERT INTO jenkins_dispatch_attempts VALUES (?, ?, 0)", (1, claimed_at))
+            client = MagicMock()
+            client.get.return_value = {"items": [], "builds": []}
+            client.job_path.return_value = "/job/goldbach-formal-isolated"
+            return db, client
+
+        # A row claimed before attempt tracking existed is old enough to resubmit at once, and a
+        # confirmed resubmission records the queue item.
+        db, client = claimed_row()
+        client.enqueue.return_value = 4242
+        jenkins_dispatch.reconcile(db, client, now=1_000_000)
+        self.assertEqual(db.execute("SELECT queue_id FROM jenkins_dispatches WHERE job_id=1").fetchone(),
+                         (4242,))
+
+        # A fresh claim waits for the grace period before Jenkins is asked again.
+        claimed = 1_000_000
+        db, client = claimed_row(claimed_at=claimed)
+        jenkins_dispatch.reconcile(db, client, now=claimed + 60)
+        client.enqueue.assert_not_called()
+
+        # Two resubmissions that stay unconfirmed release the slot instead of holding it forever.
+        db, client = claimed_row(claimed_at=claimed)
+        client.enqueue.side_effect = TimeoutError()
+        for step in (1, 2):
+            jenkins_dispatch.reconcile(db, client, now=claimed + 10_000 * step)
+        self.assertEqual(db.execute("SELECT attempts FROM jenkins_dispatch_attempts WHERE job_id=1").fetchone(),
+                         (2,))
+        self.assertIsNone(db.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone()[0])
+        jenkins_dispatch.reconcile(db, client, now=claimed + 30_000)
+        self.assertEqual(db.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone(),
+                         (jenkins_dispatch.UNCONFIRMED,))
+
     def test_pull_request_backlog_slots_only_widen_pull_request_checks(self):
         import importlib
         previous = os.environ.get("GOLDBACH_PR_BACKLOG_SLOTS")

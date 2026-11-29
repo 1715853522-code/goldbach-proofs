@@ -28,8 +28,10 @@ from verdict_manifest import MODULE, PROOF_MODULE, module_path
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
-BATCH = 16
+BATCH = 48
 CATALOGUES = ("research/gaps.json", "research/problems.json")
+# Every batch reserves a fixed share per lane, so no lane can starve the others.
+LANES = (("cut", 2), ("fast", 1), ("rest", 1))
 DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
 
@@ -442,16 +444,50 @@ def sync_published_catalogue(app, store):
     logging.info("Published Jenkins catalogue from %s", revision)
 
 
-def eligible(db, first_job_id):
-    return db.execute("""SELECT j.id,j.pr,j.sha,o.payload,coalesce(m.attempts,0)
+_ELIGIBLE = """SELECT j.id,j.pr,j.sha,o.payload,coalesce(m.attempts,0)
         FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
         JOIN desk_outbox o ON o.run=r.run_id AND o.attempt=1
         JOIN jenkins_dispatches d ON d.job_id=j.id AND d.result='SUCCESS'
         LEFT JOIN proof_merges m ON m.job_id=j.id
         WHERE j.kind='authoritative' AND j.pr>=0 AND j.id>=? AND o.delivered=1
           AND json_extract(o.payload,'$.verdict')='ACCEPTED'
-          AND (m.job_id IS NULL OR (m.state='retry' AND m.retry_at<=?))
-        ORDER BY j.id LIMIT ?""", (first_job_id, int(time.time()), BATCH)).fetchall()
+          AND (m.job_id IS NULL OR (m.state='retry' AND m.retry_at<=?))"""
+
+# Cut verdicts publish the premises the assembly runner waits for, so they lead a batch.
+_LANE = """CASE WHEN json_extract(o.payload,'$.kind')='cut' THEN 'cut'
+                    WHEN j.pr=0 AND j.trigger LIKE 'bundle:fast:%' THEN 'fast'
+                    ELSE 'rest' END"""
+
+
+def lane_shares(limit):
+    total = sum(weight for _, weight in LANES)
+    shares = {lane: limit * weight // total for lane, weight in LANES}
+    shares["rest"] += limit - sum(shares.values())
+    return shares
+
+
+def eligible(db, first_job_id, *, now=None, limit=BATCH):
+    """Oldest first inside each lane, with a fixed share of every batch reserved per lane.
+
+    A cut verdict publishes the premise modules that the deferred assembly runner needs, and a
+    Fast-Track bundle keeps the priority it already has in dispatch, so both take their share of
+    a batch instead of queueing behind every older job. Whatever share a lane cannot fill goes to
+    the oldest remaining job, so an empty lane never costs throughput.
+    """
+    now = int(time.time()) if now is None else now
+    shares = lane_shares(limit)
+    rows = []
+    for lane in ("cut", "fast", "rest"):
+        if shares[lane] <= 0:
+            continue
+        rows.extend(db.execute(_ELIGIBLE + f" AND {_LANE}=? ORDER BY j.id LIMIT ?",
+                               (first_job_id, now, lane, shares[lane])).fetchall())
+    if len(rows) < limit:
+        picked = [row[0] for row in rows]
+        marks = ",".join("?" * len(picked))
+        spare = _ELIGIBLE + (f" AND j.id NOT IN ({marks})" if picked else "") + " ORDER BY j.id LIMIT ?"
+        rows.extend(db.execute(spare, (first_job_id, now, *picked, limit - len(rows))).fetchall())
+    return rows
 
 
 def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, desk_url=None, desk_secret=None):

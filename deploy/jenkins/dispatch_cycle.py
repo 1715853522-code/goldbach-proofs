@@ -2,16 +2,30 @@
 
 import argparse
 import json
+import logging
 import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
+from urllib.error import URLError
 
 import jenkins_dispatch
 from github_app import GitHubApp, RateLimited
 from jenkins_client import Jenkins
 from route_deliveries import process
 from site_inputs import prepare_main_site
+
+
+def jenkins_step(name, action):
+    """Run one Jenkins phase without letting a controller hiccup end the cycle.
+
+    A claimed row survives an interrupted phase: reconcile recovers it on the next run, so the
+    remaining phases still get to dispatch and collect instead of waiting for the next timer.
+    """
+    try:
+        action()
+    except (URLError, TimeoutError, OSError) as error:
+        logging.warning("Jenkins %s step failed (%s); the next cycle resumes", name, type(error).__name__)
 
 
 def cycle(db, github, jenkins, jobs, *, site_input_root=None, first_job_id=1,
@@ -29,7 +43,11 @@ def cycle(db, github, jenkins, jobs, *, site_input_root=None, first_job_id=1,
                 db.execute("""INSERT INTO github_dispatch_cooldown VALUES (1,?)
                               ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)""",
                            (error.retry_at,))
-    jenkins_dispatch.reconcile(db, jenkins)
+    try:
+        jenkins_dispatch.reconcile(db, jenkins)
+    except ValueError as error:
+        # An ambiguous queue item needs an operator, but it must not block dispatch and collect.
+        logging.error("Jenkins reconciliation needs attention: %s", error)
 
     def prepare(job_id, kind, sha, pr, name):
         if kind == "authoritative":
@@ -43,8 +61,9 @@ def cycle(db, github, jenkins, jobs, *, site_input_root=None, first_job_id=1,
             prepare_main_site(github, job_id, sha, pr, site_input_root)
         return True
 
-    jenkins_dispatch.dispatch(db, jenkins, jobs, prepare, first_job_id=first_job_id)
-    jenkins_dispatch.collect(db, jenkins)
+    jenkins_step("dispatch", lambda: jenkins_dispatch.dispatch(db, jenkins, jobs, prepare,
+                                                              first_job_id=first_job_id))
+    jenkins_step("collect", lambda: jenkins_dispatch.collect(db, jenkins))
 
 
 def main():

@@ -2,13 +2,27 @@
 
 import logging
 import os
+import time
 from urllib.error import HTTPError, URLError
+
+
+# An enqueue that timed out can leave a claimed row that Jenkins never accepted. It holds an
+# in-flight slot until it is resolved, so reconcile submits it again once the grace period passed.
+RECONCILE_GRACE_SECONDS = 10 * 60
+MAX_REQUEUE_ATTEMPTS = 2
+# A terminal marker that no verdict path consumes, so an unresolved row stops holding a slot
+# without reporting a Lean result the runner never produced.
+UNCONFIRMED = "UNCONFIRMED"
 
 
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatches (
         job_id INTEGER PRIMARY KEY, jenkins_job TEXT NOT NULL,
         queue_id INTEGER, build_number INTEGER, result TEXT
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_attempts (
+        job_id INTEGER PRIMARY KEY, claimed_at INTEGER NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0
     )""")
 
 
@@ -85,6 +99,9 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1):
                 "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job) VALUES (?,?)",
                 (job_id, name),
             ).rowcount
+            if claimed:
+                db.execute("INSERT OR IGNORE INTO jenkins_dispatch_attempts (job_id,claimed_at) VALUES (?,?)",
+                           (job_id, int(time.time())))
         if not claimed:
             continue
         if is_fast_auth:
@@ -149,10 +166,14 @@ def collect(db, client):
                            (result["result"], job_id))
 
 
-def reconcile(db, client):
-    rows = db.execute("""SELECT d.job_id,d.jenkins_job,j.sha,j.pr,j.trigger
+def reconcile(db, client, *, now=None):
+    """Recover claimed rows whose enqueue was never confirmed by Jenkins."""
+    now = int(time.time()) if now is None else now
+    rows = db.execute("""SELECT d.job_id,d.jenkins_job,j.sha,j.pr,j.trigger,
+                                a.claimed_at,coalesce(a.attempts,0)
                          FROM jenkins_dispatches d JOIN ci_jobs j ON j.id=d.job_id
-                         WHERE d.queue_id IS NULL ORDER BY d.job_id""").fetchall()
+                         LEFT JOIN jenkins_dispatch_attempts a ON a.job_id=d.job_id
+                         WHERE d.queue_id IS NULL AND d.result IS NULL ORDER BY d.job_id""").fetchall()
     if not rows:
         return
     queued = client.get("/queue/api/json?tree=items[id,task[name],actions[parameters[name,value]]]")["items"]
@@ -163,7 +184,7 @@ def reconcile(db, client):
                   for param in action.get("parameters", ())}
         return all(params.get(key) == value for key, value in expected.items())
 
-    for job_id, name, sha, pr, trigger in rows:
+    for job_id, name, sha, pr, trigger, claimed_at, attempts in rows:
         expected = {"CI_JOB_ID": str(job_id), "CI_HEAD": sha, "CI_PR": str(pr), "CI_TRIGGER": trigger}
         queues = {item["id"] for item in queued
                   if item.get("task", {}).get("name") == name and matches(item, expected)}
@@ -175,3 +196,30 @@ def reconcile(db, client):
             with db:
                 db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=? AND queue_id IS NULL",
                            (queues.pop(), job_id))
+            continue
+        # Jenkins holds neither a queue item nor a build for these parameters, so the enqueue
+        # never landed. Rows claimed before attempt tracking existed count as old enough.
+        if claimed_at is not None and now - claimed_at < RECONCILE_GRACE_SECONDS:
+            continue
+        if attempts >= MAX_REQUEUE_ATTEMPTS:
+            logging.error("Jenkins job %s was never accepted after %s attempts; releasing its slot",
+                          job_id, attempts)
+            with db:
+                db.execute("UPDATE jenkins_dispatches SET result=? WHERE job_id=? AND queue_id IS NULL",
+                           (UNCONFIRMED, job_id))
+            continue
+        with db:
+            db.execute("""INSERT INTO jenkins_dispatch_attempts (job_id,claimed_at,attempts) VALUES (?,?,1)
+                          ON CONFLICT(job_id) DO UPDATE SET claimed_at=excluded.claimed_at,
+                                                             attempts=attempts+1""",
+                       (job_id, now))
+        try:
+            queue = client.enqueue(name, {"CI_JOB_ID": job_id, "CI_HEAD": sha,
+                                          "CI_PR": pr, "CI_TRIGGER": trigger})
+        except (HTTPError, URLError, TimeoutError, RuntimeError) as error:
+            logging.warning("Jenkins re-enqueue for job %s failed (%s)", job_id, type(error).__name__)
+            continue
+        logging.warning("Re-enqueued unconfirmed Jenkins job %s as queue item %s", job_id, queue)
+        with db:
+            db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=? AND queue_id IS NULL",
+                       (queue, job_id))

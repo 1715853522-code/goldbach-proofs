@@ -3,7 +3,7 @@ Description=Process officially accepted Goldbach proof merges
 
 [Timer]
 OnBootSec=1min
-OnUnitInactiveSec=1min
+OnUnitInactiveSec=15s
 
 [Install]
 WantedBy=timers.target

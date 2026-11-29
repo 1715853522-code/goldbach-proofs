@@ -13,6 +13,9 @@ from prepare_proof import guard
 from verdict_manifest import PROOF_MODULE, module_path
 from verify_proof import verify
 
+# Consecutive failures back off from 30 seconds up to this ceiling before trying again.
+MAX_BACKOFF_SECONDS = 300
+
 
 def prepare_assembly(plan, base, work):
     key = hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -54,6 +57,7 @@ def assemble(plan, base, work, toolchain, ownership_check):
 
 def poll(slots, base, root, url, secret_file):
     cursor = ["", 0]
+    failures = 0
     while True:
         delay = 30
         try:
@@ -66,6 +70,11 @@ def poll(slots, base, root, url, secret_file):
                     result = assemble(plan, base.resolve(strict=True), Path(temporary),
                                       root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh")
                 signed_post(url + "/assembly-complete", secret, json.dumps(result).encode(), {"status": "stored"})
-        except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.SubprocessError):
-            logging.exception("Deferred cut assembly at %s", cursor)
+            failures = 0
+        except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+            # A certified module that has not reached the current base yet is expected while the
+            # merge queue is behind. Report one line and back off instead of a traceback per attempt.
+            failures += 1
+            logging.warning("Deferred cut assembly at %s: %s: %s", cursor, type(error).__name__, error)
+            delay = min(MAX_BACKOFF_SECONDS, 30 * 2 ** min(failures - 1, 4))
         time.sleep(delay)

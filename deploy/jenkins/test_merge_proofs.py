@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest.mock import MagicMock, Mock, patch
 
-from merge_proofs import REPO, SkipMerge, drain, git_blob, merge, prune_snapshots
+from merge_proofs import REPO, SkipMerge, drain, eligible, git_blob, lane_shares, merge, prune_snapshots
 
 
 class MergeProofTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class MergeProofTests(unittest.TestCase):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.executescript("""
-            CREATE TABLE ci_jobs (id, pr, sha, kind);
+            CREATE TABLE ci_jobs (id, pr, sha, kind, trigger);
             CREATE TABLE desk_runs (job_id, run_id);
             CREATE TABLE desk_outbox (run, attempt, payload, delivered);
             CREATE TABLE jenkins_dispatches (job_id, result);
@@ -108,7 +108,8 @@ class MergeProofTests(unittest.TestCase):
             (4, "authoritative", "REJECTED", 1, "FAILURE"),
             (5, "authoritative", "ACCEPTED", 1, "ABORTED"),
         ):
-            db.execute("INSERT INTO ci_jobs VALUES (?, ?, ?, ?)", (number, number + 50, self.head, kind))
+            db.execute("INSERT INTO ci_jobs VALUES (?, ?, ?, ?, ?)",
+                       (number, number + 50, self.head, kind, f"check:{number}"))
             db.execute("INSERT INTO desk_runs VALUES (?, ?)", (number, number))
             db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
                        (number, json.dumps(self.record | {"verdict": verdict}), delivered))
@@ -123,6 +124,43 @@ class MergeProofTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue").fetchall(), [(1,)])
         self.assertEqual(action.call_args.args[1], 51)
         publish.assert_called_once_with(store, self.base, self.merged, self.file, self.proof)
+
+    def _eligible_db(self, lanes):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE ci_jobs (id, pr, sha, kind, trigger);
+            CREATE TABLE desk_runs (job_id, run_id);
+            CREATE TABLE desk_outbox (run, attempt, payload, delivered);
+            CREATE TABLE jenkins_dispatches (job_id, result);
+            CREATE TABLE proof_merges (job_id, state, attempts, retry_at);
+        """)
+        number = 0
+        for lane, count in lanes:
+            for _ in range(count):
+                number += 1
+                trigger = {"fast": f"bundle:fast:{number:040x}",
+                           "slow": f"bundle:slow:{number:040x}"}.get(lane, f"check:{number}")
+                payload = self.record | {"kind": "cut" if lane == "cut" else "prove"}
+                db.execute("INSERT INTO ci_jobs VALUES (?, 0, ?, 'authoritative', ?)",
+                           (number, self.head, trigger))
+                db.execute("INSERT INTO desk_runs VALUES (?, ?)", (number, number))
+                db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, 1)", (number, json.dumps(payload)))
+                db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'SUCCESS')", (number,))
+        return db
+
+    def test_batch_reserves_a_share_per_lane(self):
+        self.assertEqual(lane_shares(48), {"cut": 24, "fast": 12, "rest": 12})
+        db = self._eligible_db((("rest", 10), ("fast", 10), ("cut", 10)))
+        # Half the batch goes to the oldest cuts, a quarter to Fast-Track, the rest to the oldest
+        # remaining job, so a cut premise never waits behind every older proof.
+        rows = eligible(db, 1, now=1, limit=8)
+        self.assertEqual([row[0] for row in rows], [21, 22, 23, 24, 11, 12, 1, 2])
+
+    def test_unused_lane_share_goes_to_the_oldest_job(self):
+        db = self._eligible_db((("rest", 10), ("fast", 10)))
+        rows = eligible(db, 1, now=1, limit=4)
+        self.assertEqual([row[0] for row in rows], [11, 1, 2, 3])
 
     def test_prune_snapshots_preserves_current_recent_and_young_directories(self):
         store = Path(self.enterContext(TemporaryDirectory()))
