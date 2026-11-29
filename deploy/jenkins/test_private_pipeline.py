@@ -525,12 +525,25 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 def publish():
                     merge_proofs.drain(db, app, store, 1, submissions_dir=submissions,
                                        desk_url="https://desk.example", desk_secret=SECRET)
-                publish()
+                with patch("merge_proofs.os.replace", side_effect=OSError("switch interrupted")):
+                    publish()
+                self.assertEqual((store / "current").resolve(), base)
+                self.assertFalse(any(store.glob("*-stage-*")))
+                self.assertEqual(checks, {})
+                receipts.assert_not_called()
                 self.assertTrue(bdir.is_dir())
                 self.assertEqual(db.execute("SELECT state FROM proof_merges").fetchone(), ("retry",))
+                self.assertEqual(db.execute("SELECT count(*) FROM proof_sibling_queue").fetchone(), (0,))
                 committed_sha = git("rev-parse", "main").decode().strip()
                 db.execute("UPDATE proof_merges SET retry_at=0")
+                publish()  # Switch succeeds, but the first Desk receipt times out.
+                active = (store / "current").resolve()
+                self.assertEqual((active / path).read_bytes(), proof_content)
+                self.assertEqual(db.execute("SELECT state FROM proof_merges").fetchone(), ("retry",))
+                self.assertTrue(bdir.is_dir())
+                db.execute("UPDATE proof_merges SET retry_at=0")
                 publish()
+                self.assertEqual((store / "current").resolve(), active)
             self.assertEqual(git("rev-parse", "main").decode().strip(), committed_sha)
             self.assertEqual(git("rev-list", "--count", "main").strip(), b"2")
             self.assertEqual(git("show", "main:" + path), proof_content)

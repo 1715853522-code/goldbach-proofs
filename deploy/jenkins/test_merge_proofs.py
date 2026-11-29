@@ -9,10 +9,11 @@ import unittest
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from threading import Barrier
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import Mock, patch
 
 from github_app import GitHubApp, RateLimited
-from merge_proofs import PreparedPR, PrivateProof, REPO, SkipMerge, drain, git_blob, main, merge, prune_snapshots
+from merge_proofs import (PreparedPR, PrivateProof, ProofSnapshot, REPO, TRUST_FILES, SkipMerge, drain, git_blob, main,
+                          merge, prune_snapshots, snapshot_for, verify_dependency)
 
 
 class MergeProofTests(unittest.TestCase):
@@ -95,8 +96,8 @@ class MergeProofTests(unittest.TestCase):
         def upload(path):
             return PrivateProof(path, {}, hashlib.sha256(self.proof).hexdigest(), self.proof, "alice",
                                 "alice@example.org", "Proof")
-        items = {1: upload("lean/A.lean"), 2: PreparedPR(self.file, {}, self.proof, None),
-                 3: upload("lean/C.lean"), 4: upload(self.file)}
+        items = {1: upload("lean/Conjectures/Goldbach/A.lean"), 2: PreparedPR(self.file, {}, self.proof, None),
+                 3: upload("lean/Conjectures/Goldbach/C.lean"), 4: upload(self.file)}
         jobs = [(n, 55 if n == 2 else 0, self.head, json.dumps(self.record | {"kind": "cut"}), 0) for n in items]
         def publish(repo, app, tasks, base, dry_run):
             return {n: (self.merged, item.path, item.content) for n, item in tasks}
@@ -104,10 +105,122 @@ class MergeProofTests(unittest.TestCase):
              patch("merge_proofs.preflight", side_effect=lambda job, *args: items[job.id]), \
              patch("merge_proofs.ProofGit"), patch("merge_proofs.private_batch", side_effect=publish) as batch, \
              patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)), \
-             patch("merge_proofs.publish_source"), patch("merge_proofs.publish_main_check"):
+             patch("merge_proofs.publish_main_check"):
             drain(db, Mock(), store, 1)
         self.assertEqual([n for n, _ in batch.call_args.args[2]], [1, 3])
         self.assertEqual(db.execute("SELECT job_id FROM proof_merges ORDER BY job_id").fetchall(), [(1,), (2,), (3,)])
+
+    def test_sixteen_proofs_switch_once_and_a_replay_reuses_the_snapshot(self):
+        store = self.base.parent
+        current = store / "current"
+        current.symlink_to(self.base)
+        old_index = {"Conjectures.Goldbach.Old": "0" * 64}
+        (self.base / "verified-imports.json").write_text(json.dumps(old_index))
+        (self.base / "PROOF_MERGE_REVISION").write_text(self.main)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        rows = [(n, n, self.head, json.dumps(self.record | {"run_id": n}), 0) for n in range(1, 17)]
+        def proof(n):
+            return f"{n:040x}", f"lean/Conjectures/Goldbach/Test{n}.lean", f"-- proof {n}\n".encode()
+
+        def accept(app, number, head, record, base, *, additions, **kwargs):
+            self.assertEqual(current.resolve(), self.base)
+            self.assertEqual(db.execute("SELECT count(*) FROM proof_merges").fetchone(), (0,))
+            if number > 1:
+                _, path, content = proof(number - 1)
+                self.assertFalse((base / path).exists())
+                entry = {"type": "blob", "mode": "100644", "sha": git_blob(content)}
+                verify_dependency({path: entry}, base, path, hashlib.sha256(content).hexdigest(), additions)
+            return proof(number)
+
+        with patch("merge_proofs.eligible", return_value=rows), patch("merge_proofs.prepare_pr"), \
+             patch("merge_proofs.merge", side_effect=accept) as action, \
+             patch("merge_proofs.snapshot_for", wraps=snapshot_for) as copies, \
+             patch("merge_proofs.os.replace", wraps=os.replace) as switches:
+            drain(db, Mock(), store, 1)
+            active = current.resolve()
+            action.side_effect = lambda app, n, *args, **kwargs: proof(n)
+            drain(db, Mock(), store, 1)
+            copies.assert_called_once_with(store, self.base, proof(16)[0])
+            switches.assert_called_once()
+            self.assertEqual(current.resolve(), active)
+        index = json.loads((active / "verified-imports.json").read_bytes())
+        self.assertEqual(len(index), 17)
+        for n in range(1, 17):
+            revision, path, content = proof(n)
+            self.assertEqual((active / path).read_bytes(), content)
+            self.assertEqual(index[f"Conjectures.Goldbach.Test{n}"], hashlib.sha256(content).hexdigest())
+            self.assertEqual(db.execute("SELECT state,revision FROM proof_merges WHERE job_id=?", (n,)).fetchone(),
+                             ("merged", revision))
+        self.assertEqual((active / "PROOF_MERGE_REVISION").read_text().strip(), proof(16)[0])
+        self.assertEqual(json.loads((self.base / "verified-imports.json").read_bytes()), old_index)
+        self.assertEqual((self.base / "PROOF_MERGE_REVISION").read_text(), self.main)
+        self.assertEqual(db.execute("SELECT count(*) FROM proof_sibling_queue").fetchone(), (16,))
+
+    def test_pr_dependency_from_pending_snapshot_must_match_trusted_digest_and_git(self):
+        dependency = "Conjectures.Goldbach.Earlier"
+        path = "lean/Conjectures/Goldbach/Earlier.lean"
+        content = b"-- earlier verified proof"
+        digest = hashlib.sha256(content).hexdigest()
+        prepared = PreparedPR(self.file, {dependency: digest}, self.proof, None)
+        tree = {}
+        for name in TRUST_FILES:
+            pinned = self.base / "lean" / name
+            pinned.parent.mkdir(exist_ok=True)
+            pinned.write_bytes(b"pinned")
+            tree["lean/" + name] = {"type": "blob", "mode": "100644", "sha": git_blob(b"pinned")}
+        app = Mock()
+        app.request.return_value = {"object": {"sha": self.main}}
+        tree[path] = {"type": "blob", "mode": "100644", "sha": git_blob(content)}
+        with patch("merge_proofs.revision_tree", return_value=tree):
+            result = merge(app, 1, self.head, self.record, self.base, prepared=prepared, dry_run=True,
+                           additions={path: content})
+            self.assertEqual(result, (None, self.file, self.proof))
+            with self.assertRaisesRegex(ValueError, "changed in the Jenkins baseline"):
+                merge(app, 1, self.head, self.record, self.base, prepared=prepared,
+                      additions={path: b"wrong"})
+            tree[path]["sha"] = self.head
+            with self.assertRaisesRegex(ValueError, "changed on main"):
+                merge(app, 1, self.head, self.record, self.base, prepared=prepared, additions={path: content})
+        self.assertFalse((self.base / path).exists())
+        self.assertTrue(all(call.args[0] == "GET" for call in app.request.call_args_list))
+
+    def test_mixed_outcomes_and_rate_limit_publish_only_the_successful_prefix(self):
+        store = self.base.parent
+        (store / "current").symlink_to(self.base)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        jobs = [(n, n, self.head, json.dumps(self.record | {"run_id": n}), 0) for n in range(1, 7)]
+        first = self.merged, self.file, self.proof
+        second = self.head, self.file.replace("Test.", "Second."), b"second"
+        actions = [first, SkipMerge("closed PR"), (self.main, self.file, b"conflicts"), second,
+                   RateLimited(int(time.time()) + 60)]
+        with patch("merge_proofs.eligible", return_value=jobs), patch("merge_proofs.prepare_pr"), \
+             patch("merge_proofs.merge", side_effect=actions), patch("merge_proofs.snapshot_for", wraps=snapshot_for) as copies:
+            with self.assertRaises(RateLimited):
+                drain(db, Mock(), store, 1)
+            copies.assert_called_once()
+        active = (store / "current").resolve()
+        self.assertEqual((active / self.file).read_bytes(), self.proof)
+        self.assertEqual((active / second[1]).read_bytes(), second[2])
+        self.assertEqual(db.execute("SELECT job_id,state FROM proof_merges ORDER BY job_id").fetchall(),
+                         [(1, "merged"), (2, "skipped"), (3, "retry"), (4, "merged")])
+        self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue ORDER BY job_id").fetchall(), [(1,), (4,)])
+
+    def test_index_only_repair_reuses_source_inode(self):
+        store = self.base.parent
+        (store / "current").symlink_to(self.base)
+        source = self.base / self.file
+        source.parent.mkdir(parents=True)
+        source.write_bytes(self.proof)
+        batch = ProofSnapshot(self.base)
+        batch.add(self.merged, self.file, self.proof)
+        batch.publish(store)
+        current = (store / "current").resolve()
+        self.assertTrue((current / self.file).samefile(source))
+        self.assertEqual(json.loads((current / "verified-imports.json").read_bytes()),
+                         {self.module: hashlib.sha256(self.proof).hexdigest()})
+        self.assertFalse((self.base / "verified-imports.json").exists())
 
     def test_generated_modules_follow_the_official_kind_and_head(self):
         for kind, prefix in (("prove", "Task"), ("cut", "Cut"), ("refute", "Refute")):
@@ -171,16 +284,16 @@ class MergeProofTests(unittest.TestCase):
                        (number, json.dumps(self.record | {"verdict": verdict}), delivered))
             db.execute("INSERT INTO jenkins_dispatches VALUES (?, ?)", (number, result))
         self.enterContext(patch("merge_proofs.prepare_pr"))
-        store = MagicMock()
-        (store / "current").resolve.return_value = self.base
+        store = self.base.parent
+        (store / "current").symlink_to(self.base)
         with patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)) as action, \
-             patch("merge_proofs.publish_source") as publish:
+             patch("merge_proofs.snapshot_for", wraps=snapshot_for) as publish:
             drain(db, Mock(), store, 1)
             drain(db, Mock(), store, 1)
         self.assertEqual(action.call_count, 1)
         self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue").fetchall(), [(1,)])
         self.assertEqual(action.call_args.args[1], 51)
-        publish.assert_called_once_with(store, self.base, self.merged, self.file, self.proof)
+        publish.assert_called_once_with(store, self.base, self.merged)
 
     def publisher_args(self, store):
         return ["merge_proofs.py", "--database", str(store / "queue.db"), "--store", str(store),
@@ -209,7 +322,6 @@ class MergeProofTests(unittest.TestCase):
         app = self.enterContext(patch("merge_proofs.GitHubApp")).return_value
         app.app_request.return_value = {"permissions": {"contents": "write", "checks": "write"}}
         self.enterContext(patch("merge_proofs.sync_published_catalogue"))
-        self.enterContext(patch("merge_proofs.publish_source"))
         # All 16 workers must reach the real shared client's GET transport together.
         client = GitHubApp("unused", parallel_reads=True)
         client.token, client.expires_at = "test-token", time.time() + 3600

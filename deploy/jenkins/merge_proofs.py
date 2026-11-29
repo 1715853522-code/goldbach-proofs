@@ -77,8 +77,12 @@ def revision_tree(app, revision):
     return {entry["path"]: entry for entry in tree["tree"]}
 
 
-def verify_dependency(tree, base, path, expected=None):
-    content = (base / path).read_bytes()
+def verify_dependency(tree, base, path, expected=None, additions=None):
+    # A later PR can depend on a proof accepted earlier in this unpublished batch.
+    if additions is not None and path in additions:
+        content = additions[path]
+    else:
+        content = (base / path).read_bytes()
     if expected is not None and hashlib.sha256(content).hexdigest() != expected:
         raise ValueError(f"Verified dependency changed in the Jenkins baseline: {path}")
     entry = tree.get(path, {})
@@ -329,7 +333,7 @@ def prepare_pr(app, number, head, record, base):
     return PreparedPR(path, hashes, proven_content(app, path, head, expected), None)
 
 
-def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared=None):
+def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared=None, additions=None):
     prepared = prepared or prepare_pr(app, number, head, record, base)
     path, content = prepared.path, prepared.content
     view = (view or MainView(app)).resolve()
@@ -338,14 +342,14 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
         if entry.get("mode") != "100644" or entry.get("sha") != git_blob(content):
             raise SkipMerge("The merged proof differs from main")
         for name, digest in dependency_paths(prepared.hashes).items():
-            verify_dependency(view.entries, base, name, digest)
+            verify_dependency(view.entries, base, name, digest, additions)
         return prepared.merged, path, content
     # PR metadata and proof bytes can be prefetched. Check mutable main at publication.
     base_revision, tree = view.revision, view.entries
     if path in tree:
         raise SkipMerge("The registered proof path already exists on main")
     for name, digest in dependency_paths(prepared.hashes).items():
-        verify_dependency(tree, base, name, digest)
+        verify_dependency(tree, base, name, digest, additions)
     if dry_run:
         return None, path, content
 
@@ -370,7 +374,7 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
         # GitHub may have picked up a concurrent push after our last main check.
         tree = revision_tree(app, revision)
         for name, digest in dependency_paths(prepared.hashes).items():
-            verify_dependency(tree, base, name, digest)
+            verify_dependency(tree, base, name, digest, additions)
     view.revision, view.entries = revision, tree
     return revision, path, content
 
@@ -382,37 +386,71 @@ def snapshot_for(store, base, revision):
         subprocess.run(["cp", "-al", base, snapshot], check=True, timeout=90)
         yield snapshot
         target = store / f"{revision}-{Path(folder).name}"
-        snapshot.rename(target)
         link = Path(folder) / "current"
         link.symlink_to(target)
-        os.replace(link, store / "current")
+        snapshot.rename(target)
+        try:
+            os.replace(link, store / "current")
+        except OSError:
+            # Let TemporaryDirectory reclaim the unpublished copy if switching failed.
+            target.rename(snapshot)
+            raise
 
 
-def publish_source(store, base, revision, path, content):
-    previous = base / path
-    module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
-    if not PROOF_MODULE.fullmatch(module) or path != "lean/" + module_path(module):
-        raise ValueError("Invalid verified module path")
-    registry = base / "verified-imports.json"
-    verified = json.loads(registry.read_bytes()) if registry.exists() else {}
-    digest = hashlib.sha256(content).hexdigest()
-    exists = previous.is_file() and not previous.is_symlink() and previous.read_bytes() == content
-    if exists and verified.get(module) == digest:
-        return
-    if previous.exists() and not exists:
-        raise ValueError("Refusing to overwrite an existing trusted proof")
-    with snapshot_for(store, base, revision) as snapshot:
+class ProofSnapshot:
+    """Collect verified changes for a single atomic switch of the trusted baseline."""
+
+    def __init__(self, base):
+        self.base = base
+        self.additions = {}
+        self.verified = None
+        self.revision = None
+
+    def add(self, revision, path, content):
+        if not SHA.fullmatch(revision or ""):
+            raise ValueError("Expected the exact published Git revision")
+        module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
+        if not PROOF_MODULE.fullmatch(module) or path != "lean/" + module_path(module):
+            raise ValueError("Invalid verified module path")
+        if path in self.additions:
+            if self.additions[path] != content:
+                raise ValueError("Conflicting verified sources for the same path")
+            return
+        for parent in Path(path).parents:
+            directory = self.base / parent
+            if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+                raise ValueError("Invalid parent directory for trusted proof")
+        previous = self.base / path
+        exists = previous.exists()
+        if previous.is_symlink() or (exists and (not previous.is_file() or previous.read_bytes() != content)):
+            raise ValueError("Refusing to overwrite an existing trusted proof")
+        if self.verified is None:
+            registry = self.base / "verified-imports.json"
+            self.verified = json.loads(registry.read_bytes()) if registry.exists() else {}
+        digest = hashlib.sha256(content).hexdigest()
+        if exists and self.verified.get(module) == digest:
+            return
         if not exists:
-            (snapshot / path).parent.mkdir(parents=True, exist_ok=True)
-            (snapshot / path).write_bytes(content)
-        verified[module] = digest
-        index = snapshot / "verified-imports.json"
-        index.unlink(missing_ok=True)
-        index.write_text(json.dumps(verified, sort_keys=True, indent=2) + "\n", encoding="ascii")
-        # The copied files are hard-linked. Replace any marker before writing.
-        marker = snapshot / "PROOF_MERGE_REVISION"
-        marker.unlink(missing_ok=True)
-        marker.write_text(revision + "\n", encoding="ascii")
+            self.additions[path] = content
+        self.verified[module] = digest
+        self.revision = revision
+
+    def publish(self, store):
+        if self.revision is None:
+            return
+        with snapshot_for(store, self.base, self.revision) as snapshot:
+            for path, content in self.additions.items():
+                target = snapshot / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as source:
+                    source.write(content)
+            # Copied files are hard-linked to the active baseline. Replace both inodes.
+            index = snapshot / "verified-imports.json"
+            index.unlink(missing_ok=True)
+            index.write_text(json.dumps(self.verified, sort_keys=True, indent=2) + "\n", encoding="ascii")
+            marker = snapshot / "PROOF_MERGE_REVISION"
+            marker.unlink(missing_ok=True)
+            marker.write_text(self.revision + "\n", encoding="ascii")
 
 
 def sync_published_catalogue(app, store):
@@ -527,45 +565,83 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
             prepared.update((job_id, error) for job_id, _ in uploads)
 
     view = MainView(app)
+    snapshot = ProofSnapshot(base)
+    ready = []
+    cooldown = None
     for job in jobs:
-        revision, retry_at = None, 0
+        revision = None
         try:
             result = prepared[job.id]
             if isinstance(result, Exception):
                 raise result
-            base = (store / "current").resolve(strict=True)
             if job.pr:
-                result = merge(app, job.pr, job.head, job.record, base, dry_run=dry_run, view=view, prepared=result)
+                result = merge(app, job.pr, job.head, job.record, base, dry_run=dry_run, view=view, prepared=result,
+                               additions=snapshot.additions)
             revision, path, content = result
             if dry_run:
                 print(f"Verified {job.pr or job.head} for publication: {path}", flush=True)
                 continue
-            publish_source(store, base, revision, path, content)
-            if not job.pr:
+            snapshot.add(revision, path, content)
+            ready.append((job, result))
+        except RateLimited as error:
+            cooldown = error
+            break
+        except RETRY_ERRORS as error:
+            if not dry_run:
+                record_result(db, job, submissions_dir, revision, error=error)
+
+    # No successful receipt, sibling cleanup or bundle removal precedes the switch.
+    try:
+        snapshot.publish(store)
+    except RETRY_ERRORS as error:
+        for job, (revision, _, _) in ready:
+            record_result(db, job, submissions_dir, revision, error=error)
+        if cooldown:
+            raise cooldown
+        return
+
+    for job, (revision, path, content) in ready:
+        if not job.pr:
+            if cooldown:
+                continue  # Recover the published commit and finish the receipt after the cooldown.
+            try:
                 check_id = publish_main_check(app, revision, job.record)
                 if desk_url and desk_secret:
                     report_published(desk_url, desk_secret, run_id=job.record["run_id"],
                                      gap=job.record["lemma_id"], commit_sha=revision, check_id=check_id)
-            state = "merged"
-            logging.info("%s %s proof source published at %s",
-                         "PR" if job.pr else "Private submission", job.pr or job.head, revision)
-        except SkipMerge as error:
-            state = "skipped"
-            logging.info("Submission %s: %s", job.pr or job.head, error)
-        except RETRY_ERRORS as error:
-            state = "retry"
-            retry_at = int(time.time()) + min(3600, 60 * 2 ** min(6, job.attempts))
-            reason = f"HTTP {error.code}" if isinstance(error, HTTPError) else str(error)
-            logging.warning("Submission %s: %s", job.pr or job.head, reason)
-        if not dry_run:
-            with db:
-                db.execute("INSERT OR REPLACE INTO proof_merges VALUES (?,?,?,?,?)",
-                           (job.id, state, revision, job.attempts + 1, retry_at))
-                if state == "merged" and job.record.get("kind", "prove") == "prove":
-                    proof_siblings.enqueue(db, job.id, proof_siblings.Publication(
-                        job.record["lemma_id"], job.record["run_id"], path, git_blob(content), revision))
-            if not job.pr and state in ("merged", "skipped") and submissions_dir and SHA.fullmatch(job.head):
-                shutil.rmtree(submissions_dir / job.head, ignore_errors=True)
+            except RateLimited as error:
+                cooldown = error
+                continue
+            except RETRY_ERRORS as error:
+                record_result(db, job, submissions_dir, revision, error=error)
+                continue
+        record_result(db, job, submissions_dir, revision, path, content)
+    if cooldown:
+        raise cooldown
+
+
+def record_result(db, job, submissions_dir, revision, path=None, content=None, *, error=None):
+    retry_at = 0
+    if error is None:
+        state = "merged"
+        logging.info("%s %s proof source published at %s",
+                     "PR" if job.pr else "Private submission", job.pr or job.head, revision)
+    elif isinstance(error, SkipMerge):
+        state = "skipped"
+        logging.info("Submission %s: %s", job.pr or job.head, error)
+    else:
+        state = "retry"
+        retry_at = int(time.time()) + min(3600, 60 * 2 ** min(6, job.attempts))
+        reason = f"HTTP {error.code}" if isinstance(error, HTTPError) else str(error)
+        logging.warning("Submission %s: %s", job.pr or job.head, reason)
+    with db:
+        db.execute("INSERT OR REPLACE INTO proof_merges VALUES (?,?,?,?,?)",
+                   (job.id, state, revision, job.attempts + 1, retry_at))
+        if state == "merged" and job.record.get("kind", "prove") == "prove":
+            proof_siblings.enqueue(db, job.id, proof_siblings.Publication(
+                job.record["lemma_id"], job.record["run_id"], path, git_blob(content), revision))
+    if not job.pr and state in ("merged", "skipped") and submissions_dir and SHA.fullmatch(job.head):
+        shutil.rmtree(submissions_dir / job.head, ignore_errors=True)
 
 
 SNAPSHOT_NAME = re.compile(r"^[0-9a-f]{40}-stage-[A-Za-z0-9_-]+$")
