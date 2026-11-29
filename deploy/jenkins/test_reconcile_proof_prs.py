@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+from datetime import datetime, timedelta, timezone
 import os
 import sqlite3
 import sys
@@ -45,7 +46,9 @@ class BackfillTests(unittest.TestCase):
         self.file_sha = self.blob
         self.pr = {"number": 11, "head": {"sha": self.head}, "state": "open", "draft": False,
                    "base": {"ref": "main", "repo": {"full_name": backfill.REPO[7:]}},
-                   "user": {"login": "Alice"}, "changed_files": 1}
+                   "user": {"login": "Alice"}, "changed_files": 1,
+                   "updated_at": (datetime.now(timezone.utc) - timedelta(days=1))
+                   .isoformat().replace("+00:00", "Z")}
         self.app = Mock()
         self.app.request.side_effect = self.github
 
