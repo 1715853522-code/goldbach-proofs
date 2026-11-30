@@ -9,7 +9,6 @@ import re
 import shutil
 import sqlite3
 import subprocess
-import tarfile
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -33,6 +32,7 @@ CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
 BATCH = 16
 CATALOGUES = ("research/gaps.json", "research/problems.json")
+CATALOGUE_MIRROR = ".catalogue.git"
 DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
 
@@ -469,6 +469,30 @@ class ProofSnapshot:
             marker.write_text(self.revision + "\n", encoding="ascii")
 
 
+def catalogue_sources(store, revision):
+    """Read the pinned Lean inputs and catalogue files of a revision from a blobless git mirror.
+
+    The repository archive carries the Migrated snapshot and costs about a gigabyte per
+    revision, which regularly exceeds the time limit on the relay. A blobless mirror fetches
+    the commit and then only the blobs this check reads.
+    """
+    mirror = store / CATALOGUE_MIRROR
+    if not (mirror / "HEAD").exists():
+        subprocess.run(["git", "init", "--quiet", "--bare", str(mirror)], check=True, timeout=60)
+        for key, value in (("remote.origin.url", ProofGit.url),
+                           ("remote.origin.promisor", "true"),
+                           ("remote.origin.partialclonefilter", "blob:none")):
+            subprocess.run(["git", "-C", str(mirror), "config", key, value], check=True, timeout=60)
+    subprocess.run(["git", "-C", str(mirror), "fetch", "--quiet", "--depth=1", "--filter=blob:none",
+                    "origin", revision], check=True, timeout=600)
+    sources = {}
+    for path in ["lean/" + name for name in TRUST_FILES] + list(CATALOGUES):
+        result = subprocess.run(["git", "-C", str(mirror), "cat-file", "blob", f"{revision}:{path}"],
+                                check=True, capture_output=True, timeout=600)
+        sources[path] = result.stdout
+    return sources
+
+
 def sync_published_catalogue(app, store):
     with urlopen(DESK_HEALTH, timeout=10) as response:
         health = json.loads(response.read(4096))
@@ -487,26 +511,20 @@ def sync_published_catalogue(app, store):
                and check["head_sha"] == revision and check["conclusion"] == "success"
                and check["app"]["id"] == APP_ID for check in checks["check_runs"]):
         raise ValueError("The published catalogue has no successful release check for its exact commit")
-    with tempfile.TemporaryDirectory(prefix="catalogue-", dir=store) as folder:
-        stage = Path(folder)
-        # The archive download of the whole repository takes minutes on a cold cache.
-        subprocess.run(["bash", ROOT / "controller/prepare-site-revision.sh", revision, stage,
-                        ROOT / "site-replay/check-site.sh"], check=True, timeout=600)
-        with tarfile.open(stage / "source.tar") as archive, snapshot_for(store, base, revision) as snapshot:
-            for name in TRUST_FILES:
-                with archive.extractfile("lean/" + name) as upstream:
-                    if upstream.read() != (base / "lean" / name).read_bytes():
-                        raise ValueError(f"The published catalogue requires a new Lean baseline: {name}")
-            for name in CATALOGUES:
-                with archive.extractfile(name) as source:
-                    document = source.read(20 * 1024 * 1024)
-                json.loads(document)
-                destination = snapshot / name
-                destination.unlink()
-                destination.write_bytes(document)
-            marker = snapshot / "CATALOGUE_REVISION"
-            marker.unlink(missing_ok=True)
-            marker.write_text(revision + "\n", encoding="ascii")
+    sources = catalogue_sources(store, revision)
+    with snapshot_for(store, base, revision) as snapshot:
+        for name in TRUST_FILES:
+            if sources["lean/" + name] != (base / "lean" / name).read_bytes():
+                raise ValueError(f"The published catalogue requires a new Lean baseline: {name}")
+        for name in CATALOGUES:
+            document = sources[name][:20 * 1024 * 1024]
+            json.loads(document)
+            destination = snapshot / name
+            destination.unlink()
+            destination.write_bytes(document)
+        marker = snapshot / "CATALOGUE_REVISION"
+        marker.unlink(missing_ok=True)
+        marker.write_text(revision + "\n", encoding="ascii")
     logging.info("Published Jenkins catalogue from %s", revision)
 
 
