@@ -97,6 +97,79 @@ CUT_CLAIMS_EXPLICIT = frozenset({
 })
 
 
+# Twin-prime cut IDs reviewed on 2026-11-30. Verified refutations use the lease ledger.
+TWIN_PRIME_CUT_CLAIMS_CLOSED = frozenset({
+    "L-twin-primes-cut-029dc6c701f6202cc93d64bc",
+    "L-twin-primes-cut-03e91720abde4cbd18afb59d",
+    "L-twin-primes-cut-082c3fd5d3c1653f53361b47",
+    "L-twin-primes-cut-0ac19a29b59357ccca6b39a9",
+    "L-twin-primes-cut-0db1316bfc5bd95d8e6ea19d",
+    "L-twin-primes-cut-1301d59a2338d845e7539b4f",
+    "L-twin-primes-cut-17b54f94162a053bfed54f96",
+    "L-twin-primes-cut-2b5a8c39956bd7392fecdf97",
+    "L-twin-primes-cut-32ca7cf14122961f17ddcc2c",
+    "L-twin-primes-cut-354576e93b5236036019b93d",
+    "L-twin-primes-cut-3a842ed87750a79c502724ed",
+    "L-twin-primes-cut-4063accfc766c0ba8313da20",
+    "L-twin-primes-cut-4781decae42fc1bb3d8a1347",
+    "L-twin-primes-cut-479593ccd0bc3c6220f38bf8",
+    "L-twin-primes-cut-490742402118018b9e1263c4",
+    "L-twin-primes-cut-4a881f58d04032da6e615119",
+    "L-twin-primes-cut-533a836737983dd3a3f13944",
+    "L-twin-primes-cut-5822ea69d13f4e788663f848",
+    "L-twin-primes-cut-5b97f5cb6a779574aff79a0d",
+    "L-twin-primes-cut-5c5792a29777c38bb6cb6312",
+    "L-twin-primes-cut-5f2dc39f2f9b3fcf3ca8223c",
+    "L-twin-primes-cut-6dd78dd34f5b47932c6f95e8",
+    "L-twin-primes-cut-6f59ff9d4cc40e3684142534",
+    "L-twin-primes-cut-7125c6531b4d364492991c27",
+    "L-twin-primes-cut-726d6ddd6d89b7dced2f331e",
+    "L-twin-primes-cut-783605e9a69454bea51bd14d",
+    "L-twin-primes-cut-7be44c68a133958f2679816c",
+    "L-twin-primes-cut-7bf17ea9d111457e15273ea5",
+    "L-twin-primes-cut-7cea2ea625643c0fbab91df7",
+    "L-twin-primes-cut-7df6488493d0cbde5cd8f7d8",
+    "L-twin-primes-cut-8f988f864aba235b65311837",
+    "L-twin-primes-cut-9b7b0df0b283f626411c346a",
+    "L-twin-primes-cut-9c9db9c2630a4c5cfe91d0a4",
+    "L-twin-primes-cut-a089fe838304757829129362",
+    "L-twin-primes-cut-a30dd9f4e458bcb344cc867c",
+    "L-twin-primes-cut-a699accda629cb2ad4cb8c42",
+    "L-twin-primes-cut-a902f1ab4cf028bbda164aaa",
+    "L-twin-primes-cut-a96389a36c2089912ecb0d4a",
+    "L-twin-primes-cut-ac088432ed2e1081fb555fa5",
+    "L-twin-primes-cut-ad34825ee8aed303a7339e2d",
+    "L-twin-primes-cut-ba7e312e469cd7df49728a03",
+    "L-twin-primes-cut-bcd60bdfd03f9447ea5be6ee",
+    "L-twin-primes-cut-bee021ebe889b4e86d33bd75",
+    "L-twin-primes-cut-c28283b50da35ad955b86276",
+    "L-twin-primes-cut-c4d970ad7e3b3e3682eb6127",
+    "L-twin-primes-cut-c4f900e803b1ac4face86c85",
+    "L-twin-primes-cut-ca49beb934da90f56c9fbdbc",
+    "L-twin-primes-cut-ca7069c2d15a8469ca14dd11",
+    "L-twin-primes-cut-ccb5f428e47d60f09711f5ce",
+    "L-twin-primes-cut-d1c8bdcbbc23318d2fa140a6",
+    "L-twin-primes-cut-d4d6b97fff3c03f212875fd6",
+    "L-twin-primes-cut-d504bad253604ae5722abd38",
+    "L-twin-primes-cut-d62442813665a200ab833730",
+    "L-twin-primes-cut-ddab647a7e2aa9860a513fa1",
+    "L-twin-primes-cut-e9c2ec4ffccbf0815ac96f25",
+    "L-twin-primes-cut-eab152a8e7bb4b1e20729adb",
+    "L-twin-primes-cut-eba5f837e6410094a92ad1bd",
+    "L-twin-primes-cut-ec0fcc8e596b82a953459c43",
+    "L-twin-primes-cut-ee49891a8c82ba48c17ab308",
+    "L-twin-primes-cut-eedddc81d2d4dd82433344e1",
+    "L-twin-primes-cut-f3a8b1d518207677f28758c3",
+    "L-twin-primes-cut-f499154bfd96a23e21965c56",
+    "L-twin-primes-cut-fef8f2b2d5faa98f1c4da89b",
+    "L-twin-primes-cut-ff1a560653b66e80da5ba4f4",
+})
+TWIN_PRIME_CUT_CLAIMS_EXPLICIT = frozenset({
+    "L-twin-primes-cut-3567d85768c92b3b8658392f",
+    "L-twin-primes-cut-37f3e636d2e8eeb1ebf7d2d4",
+    "L-twin-primes-cut-3d694079f6ca95a5f8df60d0",
+})
+
 def cuts_enabled():
     """New cuts are frozen unless the desk process sets GOLDBACH_CUTS_ENABLED=1."""
     return os.environ.get("GOLDBACH_CUTS_ENABLED") == "1"
@@ -180,9 +253,9 @@ def cut_descriptor(data):
     if (gap["id"] == "L-goldbach-cut-2227bc30cdcedfaeb5f95979"
             and gap.get("imports") == ["PEqualNP.Outside.L_goldbach_skirt_paired_annulus_kernel"]):
         gap["imports"] = ["Conjectures.Goldbach.SkirtPairedAnnulusKernel"]
-    if gap["id"] in CUT_CLAIMS_CLOSED:
+    if gap["id"] in CUT_CLAIMS_CLOSED or gap["id"] in TWIN_PRIME_CUT_CLAIMS_CLOSED:
         gap["claims_closed"] = True
-    elif gap["id"] in CUT_CLAIMS_EXPLICIT:
+    elif gap["id"] in CUT_CLAIMS_EXPLICIT or gap["id"] in TWIN_PRIME_CUT_CLAIMS_EXPLICIT:
         gap["challenge_only"] = True
     return gap
 

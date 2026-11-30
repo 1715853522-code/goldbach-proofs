@@ -25,5 +25,6 @@
     "Conjectures.TwinPrimes.SemiprimeCancellation",
     "Conjectures.TwinPrimes.DivisorNearSquareRootStrip"
   ],
-  "challenge_only": true
+  "challenge_only": true,
+  "claims_closed": true
 }

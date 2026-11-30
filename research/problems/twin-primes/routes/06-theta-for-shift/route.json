@@ -5,7 +5,7 @@
     "en": "Theta lift for a prescribed shift"
   },
   "description": {
-    "zh": "先在有限系数序列与局部掩码上固定 n↦n+2，再研究同一模型两支测试的混合项。",
-    "en": "Fix the shift n↦n+2 on finite coefficient sequences and local masks, then study the mixed term of two prescribed tests in one model."
+    "zh": "用同一组自守测试比较严格窄窗素数权及其差二平移。先核对 Gram 矩阵、有限处数据和 Rallis 公因子，再估计两支范数相减后留下的带符号项。指定能量的正性并回孪生素数终点。",
+    "en": "Compare the prime weights in the fixed window with their shift by two using one automorphic model. Check the Gram matrix, local data and common Rallis factor, then bound the signed term in the difference of norms. Send positivity of the prescribed energy to the twin-prime endpoint."
   }
 }

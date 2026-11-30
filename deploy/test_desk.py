@@ -201,6 +201,46 @@ class DeskTests(unittest.TestCase):
         self.record(102, closed, "ACCEPTED")
         self.assertEqual(self.desk.progress()[:2], (1, 4))
 
+    def test_twin_primes_challenges_and_closed_generated_claims(self):
+        parent = {"id": "L-twin-primes-endpoint", "statement": "True", "challenge_only": True}
+        closed = "L-twin-primes-cut-eab152a8e7bb4b1e20729adb"
+        challenge = "L-twin-primes-cut-3567d85768c92b3b8658392f"
+        self.desk = Desk(self.db, [parent], SECRET, slug="twin-primes")
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("INSERT INTO reductions VALUES (1, ?, ?, 'live', NULL)",
+                         (parent["id"], "Conjectures.Cuts.TestParent"))
+            for pos, (gap_id, statement) in enumerate(((closed, "True"), (challenge, "1 = 1"))):
+                module = "Conjectures.Cuts.Task" + gap_id.removeprefix("L-twin-primes-cut-")
+                gap = reductions.target({"id": gap_id, "statement": statement}, module)
+                conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (gap_id, json.dumps(gap)))
+                conn.execute("INSERT INTO cut_premises VALUES (1, ?, ?)", (pos, gap_id))
+                conn.execute("INSERT INTO goldbach_task_openings VALUES (?, ?)", (gap_id, START))
+
+        old_claim = {"handle": "alice", "candidates": [closed]}
+        with patch.object(reductions, "TWIN_PRIME_CUT_CLAIMS_CLOSED", frozenset()):
+            code, receipt = self.request("claim", old_claim)
+        self.assertEqual(code, 201, receipt)
+        self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
+                         (409, {"error": "claims_closed"}))
+        for selection in ({}, {"candidates": [parent["id"], closed, challenge]}):
+            self.assertEqual(self.request("claim", {"handle": "bob", **selection}),
+                             (409, {"error": "no_available_gap"}))
+        for handle, gap_id in (("bob", challenge), ("carol", parent["id"])):
+            code, explicit = self.request("claim", {"handle": handle, "gap": gap_id})
+            self.assertEqual(code, 201, explicit)
+            self.assertIs(explicit["gap"]["challenge_only"], True)
+
+        token = receipt["lease"]["token"]
+        code, replay = self.request("claim", {**old_claim, "token": token})
+        self.assertEqual(code, 201, replay)
+        self.assertEqual(replay["lease"], receipt["lease"])
+        self.assertEqual(self.request("beat", {}, token=token)[0], 200)
+        self.assertEqual(self.submit(token)[0], 200)
+        gap = receipt["gap"]
+        auth = self.authorization(gap=closed, module=gap["module"],
+                                  statement_sha256=reductions.digest(gap["statement"]))
+        self.assertEqual(self.request("authorize", auth, sign=True), (200, {"authorized": True}))
+
     def request(self, path, body, *, token=None, sign=False, now=START, ip="2001:db8::1"):
         content = json.dumps(body, separators=(",", ":")).encode()
         headers = {}

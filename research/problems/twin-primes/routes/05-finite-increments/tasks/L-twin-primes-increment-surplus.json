@@ -23,5 +23,6 @@
     "Conjectures.TwinPrimes.SecondDifference",
     "Conjectures.TwinPrimes.GapOneSum"
   ],
-  "challenge_only": true
+  "challenge_only": true,
+  "claims_closed": true
 }

@@ -1608,8 +1608,13 @@ class Desk:
             candidates = ((key for key, gap in gaps.items() if not gap.get("challenge_only") and not unavailable(key))
                           if requested_gap is None else (requested_gap,))
             if shortlist is not None:
-                candidates = (g for g in set(shortlist)
-                              if g in gaps and g not in reductions.CUT_CLAIMS_EXPLICIT and not unavailable(g))
+                candidates = (
+                    g for g in set(shortlist)
+                    if g in gaps
+                    and g not in reductions.CUT_CLAIMS_EXPLICIT
+                    and not (self.slug == "twin-primes" and gaps[g].get("challenge_only"))
+                    and not unavailable(g)
+                )
             if fleet is None and owned:
                 candidates = (gap for gap in candidates if gap != owned[0]["gap"])
             program_load = Counter(gaps[row["gap"]].get("program", "foundation")

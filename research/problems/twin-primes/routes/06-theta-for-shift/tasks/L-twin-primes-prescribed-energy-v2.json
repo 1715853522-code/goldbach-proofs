@@ -33,5 +33,6 @@
     "Conjectures.TwinPrimes.PrimeWheelProgressionBudget",
     "Conjectures.TwinPrimes.WheelMarginalCounterexample"
   ],
-  "challenge_only": true
+  "challenge_only": true,
+  "claims_closed": true
 }
