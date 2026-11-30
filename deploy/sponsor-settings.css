@@ -32,7 +32,6 @@ h2 { font-size: 1.1rem; margin-bottom: 1rem; }
 .upload button { margin-top: 1rem; }
 .upload-feedback { margin-top: .8rem; padding: .65rem; border-radius: .4rem; background: #f6e0dd; color: #842e2b; }
 .tip { display: flex; gap: .75rem; align-items: flex-start; margin-top: 1rem; padding: .75rem .85rem; border: 1px solid #b68a4d; border-radius: .5rem; background: #fdf5e3; }
-.tip-logo { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; }
 .tip strong { display: block; margin-bottom: .15rem; }
 .tip p + p { margin-top: .3rem; }
 .tip a { font-weight: 650; overflow-wrap: anywhere; }

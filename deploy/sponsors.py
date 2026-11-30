@@ -24,8 +24,8 @@ DISPLAY_ORDER = "display_position IS NULL, display_position, id"
 ORIGIN = "https://www.goldbach.tech"
 FILE_LIMIT = 4 * 1024 * 1024
 LIMIT = FILE_LIMIT + 16 * 1024
-AFDIAN_URL = "https://ifdian.net/a/lifesize"
-AFDIAN_LOGO = "/afdian-logo.png"
+BILIBILI_URL = ("https://www.bilibili.com/video/BV1wW1QzmE9x/"
+                "?spm_id_from=333.1387.upload.video_card.click&vd_source=d19f9eb8487289d500442719091db657")
 ZHIHU_PROFILE_URL = re.compile(r"https://www\.zhihu\.com/people/[\w-]{1,120}")
 ZHIHU_AVATAR_URL = re.compile(r"https://(?:[a-zA-Z0-9-]+\.)*zhimg\.com/[^\s\\]{1,1900}")
 
@@ -320,16 +320,14 @@ def upload_notice(status, lang, text):
 
 
 def tip_notice(lang):
-    """Afdian tip jar shown inside the submission form, just above the submit button."""
-    heading = ("Support on Afdian" if lang == "en"
-               else "爱发电赞助")
+    """Bilibili charge jar shown inside the submission form, just above the submit button."""
+    heading = ("Support on Bilibili" if lang == "en"
+               else "B站 UP 充电")
     pitch = ("Could you buy the night-shift server maintainers a Luckin coffee? Thanks, meow! (Please add your organization name when sponsoring — review speed +10)" if lang == "en"
              else "可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）")
-    action = "Go to Afdian" if lang == "en" else "前往赞助"
-    return (f'<div class="tip"><img class="tip-logo" src="{AFDIAN_LOGO}" width="40" height="40" alt="爱发电" loading="lazy">'
-            f'<div><strong>{heading}</strong><p>{pitch}</p>'
-            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p>'
-            f'<p><a class="tip-button" href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{action}</a></p></div></div>')
+    action = "Charge the maintainer on Bilibili" if lang == "en" else "前去给站长 UP 主充电"
+    return (f'<div class="tip"><div><strong>{heading}</strong><p>{pitch}</p>'
+            f'<p><a class="tip-button" href="{BILIBILI_URL}" target="_blank" rel="noopener noreferrer">{action}</a></p></div></div>')
 
 
 def session_profile(row):
