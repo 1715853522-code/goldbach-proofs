@@ -13,7 +13,9 @@ result and decides four things:
    compiled file without the kernel's agreement is refused here, and so is a project
    declaration that carries a name the pinned library or the definitions root already uses
    (but for a second copy of one of their theorems, same statement, which is left out: see
-   `sameTheorem`).
+   `sameTheorem`). The GRH modules (`Lib`, `New`, `Main`, `Statements`, built from
+   lean/Migrated/lsernau/grh-lean/grh_show_term) are project modules here: a proof that imports
+   them has every constant they contribute sent to the kernel again, like a community proof.
 2. THEOREM. The module declares a theorem whose name is the module's name.
 3. AXIOMS. The theorem's transitive axioms, walked over the re-checked constants (not read from
    any cache the file could write), are inside the allowlist. `sorry` is the axiom `sorryAx`,
@@ -51,7 +53,8 @@ namespace ResearchChecker
 def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Roots of the libraries this project owns (lean/lakefile.toml). Everything else is a pinned dependency. -/
-def projectRoots : List Name := [`ResearchSupport, `Conjectures, `CheckerSuite]
+def projectRoots : List Name :=
+  [`ResearchSupport, `Conjectures, `CheckerSuite, `Lib, `New, `Main, `Statements]
 
 def isProject (m : Name) : Bool := projectRoots.contains m.getRoot
 
