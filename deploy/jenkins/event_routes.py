@@ -10,7 +10,7 @@ CATALOGUE_PR = {
     "research/problems.json", ".github/workflows/catalogue.yml",
 }
 GRH_PATHS = {
-    "lean/Migrated/lsernau/grh-lean/grh-compact/GRHCompact.lean", "lean/CheckLemma.lean", "lean/lean-toolchain",
+    "lean/Migrated/lsernau/grh-lean/grh-compact_show_term/GRHCompact.lean", "lean/CheckLemma.lean", "lean/lean-toolchain",
     "deploy/jenkins/check-grh.sh", ".github/workflows/grh.yml",
 }
 PROOF_PATH = re.compile(
@@ -40,7 +40,7 @@ def route(event, body, paths=(), *, grh_enabled=True):
         ):
             jobs.append("advisory")
         if grh_enabled and (paths is None or any(path in GRH_PATHS or path.startswith((
-            "lean/Migrated/lsernau/grh-lean/grh-compact/GRHCompact/", "lean/CheckerSuite/GRHConsumer", "lean/lake",
+            "lean/Migrated/lsernau/grh-lean/grh-compact_show_term/GRHCompact/", "lean/CheckerSuite/GRHConsumer", "lean/lake",
         )) for path in paths)):
             jobs.append("grh")
     elif event == "push":

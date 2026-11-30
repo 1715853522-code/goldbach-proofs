@@ -10,7 +10,7 @@ PROOF_MODULE = re.compile(r"(?:PEqualNP\.Outside\.L_[a-z0-9_]+|Conjectures\.[A-Z
 def module_path(module):
     path = module.replace(".", "/") + ".lean"
     if module.split(".")[0] == "GRHCompact":
-        return "Migrated/lsernau/grh-lean/grh-compact/" + path
+        return "Migrated/lsernau/grh-lean/grh-compact_show_term/" + path
     return path
 
 

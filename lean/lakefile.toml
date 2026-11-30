@@ -28,7 +28,7 @@ supportInterpreter = true
 # GRH source uses the elaboration options of the upstream proof.
 [[lean_lib]]
 name = "GRHCompact"
-srcDir = "Migrated/lsernau/grh-lean/grh-compact"
+srcDir = "Migrated/lsernau/grh-lean/grh-compact_show_term"
 roots = ["GRHCompact"]
 moreLeanArgs = ["--tstack=400000"]
 

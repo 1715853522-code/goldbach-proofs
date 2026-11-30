@@ -264,7 +264,7 @@ const main = () => {
     // A module's file in the base tree: a plain file (not a link), at most 2 MiB, else null.
     const read = (m) => {
       const parts = m.split('.');
-      const sourceDir = parts[0] === 'GRHCompact' ? 'Migrated/lsernau/grh-lean/grh-compact' : '';
+      const sourceDir = parts[0] === 'GRHCompact' ? 'Migrated/lsernau/grh-lean/grh-compact_show_term' : '';
       const p = join(baseDir, 'lean', sourceDir, ...parts) + '.lean';
       let st; try { st = lstatSync(p); } catch { return null; }
       if (!st.isFile() || st.size > MAX_BYTES) return null;

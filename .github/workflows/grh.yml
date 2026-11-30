@@ -4,8 +4,8 @@ on:
     branches: [ci/grh-compact]
   pull_request:
     paths:
-      - 'lean/Migrated/lsernau/grh-lean/grh-compact/GRHCompact.lean'
-      - 'lean/Migrated/lsernau/grh-lean/grh-compact/GRHCompact/**'
+      - 'lean/Migrated/lsernau/grh-lean/grh-compact_show_term/GRHCompact.lean'
+      - 'lean/Migrated/lsernau/grh-lean/grh-compact_show_term/GRHCompact/**'
       - 'lean/CheckerSuite/GRHConsumer*'
       - 'lean/CheckLemma.lean'
       - 'lean/lake*'

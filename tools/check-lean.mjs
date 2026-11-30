@@ -151,7 +151,7 @@ if (build.error) fault(`the build could not run: ${build.error.message}`);
 if (build.status !== 0) {
   // "Does not compile" is a verdict on the file only when Lean reported an error in a project
   // source file. A build that failed any other way is a fault, and says nothing of the proof.
-  const migratedError = /^error: (?:\.\/)?Migrated\/lsernau\/grh-lean\/grh-compact\/GRHCompact(?:\/[A-Za-z0-9_/]+)?\.lean:/m;
+  const migratedError = /^error: (?:\.\/)?Migrated\/lsernau\/grh-lean\/grh-compact_show_term\/GRHCompact(?:\/[A-Za-z0-9_/]+)?\.lean:/m;
   const inSource = new RegExp(`^error: (\\./)?(${LIBRARIES.join('|')})[/A-Za-z0-9_]*\\.lean:`, 'm');
   if (build.status === null || !(inSource.test(build.stdout + build.stderr) || migratedError.test(build.stdout + build.stderr))) fault(`the build failed for a reason that is not an error in a project file.\n${tail(build)}`);
   out(tail(build));
@@ -189,7 +189,7 @@ if (verify.status !== 0 || !last.startsWith('ACCEPTED')) { say(() => true); faul
 const listed = (tag) => (lines.find((l) => l.startsWith(`${tag} `)) ?? '').split(' ').slice(1).filter(Boolean);
 const hashed = (mods) => mods.sort().map((m) => {
   const parts = m.split('.');
-  const sourceDir = parts[0] === 'GRHCompact' ? 'Migrated/lsernau/grh-lean/grh-compact' : '';
+  const sourceDir = parts[0] === 'GRHCompact' ? 'Migrated/lsernau/grh-lean/grh-compact_show_term' : '';
   const src = join(LEAN_DIR, sourceDir, ...parts) + '.lean';
   if (!existsSync(src)) fault(`the source of ${m}, which the proof rests on, is not in the judged tree (${src}). Run it again on the finished files.`);
   return { module: m, sha256: sha256(readFileSync(src)) };
