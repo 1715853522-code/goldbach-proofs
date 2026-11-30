@@ -636,7 +636,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                  patch.object(verify_proof.subprocess, "run", side_effect=fake_run), \
                  patch("shutil.os.rename", side_effect=cross_device_rename):
                 os.environ.pop("GOLDBACH_LEAN_DEP_CACHE", None)
-                staged = worker._prepare_dep_kproofs([mod], work, project, toolchain, root / "own.sh", req_dir)
+                staged = worker.prepare_dependencies([mod], work, project, toolchain, root / "own.sh", req_dir)
 
             self.assertEqual(staged, ["/stage/req-1/dep_0.kproof"])
             kp_file = req_dir / "dep_0.kproof"
