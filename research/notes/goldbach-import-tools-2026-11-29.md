@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录二十二个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录二十三个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -29,8 +29,10 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.RamanujanSumBounds` | Ramanujan 和的除数和形式、`‖c_q(k)‖ ≤ (q,k)`、非平方自由商时为零、互素乘法性与素数幂显式值 | 1 个 |
 | `Conjectures.Goldbach.HarmonicBounds` | 调和和的显式夹逼、平方和与伸缩和、二进区间和 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.ResidueDiagonalSplit` | 局部模型的对角/非对角拆分与各自上界 | 1 个 |
+| `Conjectures.Goldbach.ResidueASumRamanujan` | 对约化分子求和：相位变成 Ramanujan 和 `cR q (r+s)` | 2 个 |
+| `Conjectures.Goldbach.MajorArcTotalExpansion` | 主弧积分 = 各弧上剩余类展开的显式有限和（裁剪版精确等式 + 未裁剪版边界项 + 范数上界） | 6 个 |
 
-二十二个模块的社区依赖闭包都远小于平台上限 16。
+二十三个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -310,7 +312,29 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 （范数界不受影响，复值等式指的是模型）；② 这里只做了三角不等式，非对角项**没有证明抵消**——
 真正的节省需要对 `r` 的正交性或双线性估计，本模块不提供。
 
-## 23. 如何核验与使用
+## 23. `ResidueASumRamanujan`：对约化分子求和
+
+主弧模型的 "a-和" 步骤：`pairTerm` 的相位合并 `E(r a/q)E(s a/q) = E((r+s)a/q)`；对 `a ∈ (ℤ/q)^*` 求和后
+
+* `aSum n q u β = ∑_{r,s<q} cR q (r+s)·(Sres_r β·Sres_s β·E(−nβ))`（`2 ≤ q`），并可拆成对角 `cR q (2r)` 与非对角 `s ≠ r`；
+* 上界 `‖aSum‖ ≤ φ(q)·(∑_r ‖Sres_r β‖)²`，更一般的 `norm_aSum_le_of`（任给 `‖cR q k‖ ≤ C`）；
+* 桥接 `∑_{a ∈ red} S n u (a/q+β)²·E(−nβ) = aSum`；`q = 1` 的主弧由 `aSum_one` 单独处理（`cR 1 k = 2` 的退化）。
+
+社区依赖 2 个。
+
+## 24. `MajorArcTotalExpansion`：整条主弧的显式展开
+
+把第 18 条（弧分解）与第 19 条（单弧剩余类模型）合成：在 `1 ≤ n`、`2·Q(n)² < n` 下
+
+* `majorU n u = ∑_{q ≤ Q} ∑_{a ∈ redRange q} ∫_{arcLo1−a/q}^{arcHi1−a/q} E(−n a/q)·∑_{r,s<q} E(r a/q)E(s a/q)·(Sres_r β Sres_s β E(−nβ)) dβ`；
+* 未裁剪版等于 `majorU n u` 加两个边界积分，且 `‖未裁剪 − majorU‖ ≤ 2Q/n·(Σ|u|)²`；
+* 范数上界：`‖majorU n u‖ ≤ ∑_{q,a} (2Q/(qn))·(Σ|u|)²`，以及按类质量 `classMass` 的版本与裁剪长度的锐版本
+  `norm_majorU_le_clipped`；粗界 `‖majorU n u‖ ≤ 4Q²/n·(Σ|u|)²`。
+
+注意：按类质量的界在总量上并不比 `Σ|u|` 的界更锐（`∑_{r,s} M_r M_s = (Σ|u|)²`），它只是保留了类结构；
+真正更锐的是用精确裁剪长度的版本。社区依赖 6 个。
+
+## 25. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -320,9 +344,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 24. 状态
+## 26. 状态
 
-二十二个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+二十三个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -330,7 +354,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Twenty-two importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Twenty-three importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -402,6 +426,12 @@ Twenty-two importable tool modules derived from verified modules only (Lean `v4.
 22. **`ResidueDiagonalSplit`** — diagonal/off-diagonal split of the local model with bounds; the
     module isolates the off-diagonal pairs but proves no cancellation, and `pairSum` carries only
     `E(−nβ)` (the true integrand has the extra factor `E(−n a/q)`).
+23. **`ResidueASumRamanujan`** — summing the local model over the reduced numerators turns the
+    phases into Ramanujan sums: `aSum = ∑_{r,s} cR q (r+s) Sres_r Sres_s E(−nβ)` for `2 ≤ q`, with
+    the totient bound and the `q = 1` case handled separately.
+24. **`MajorArcTotalExpansion`** — the whole major-arc integral as an explicit finite sum of the
+    per-arc residue expansions (clipped form), the unclipped identity with the two boundary
+    integrals, and norm bounds including the sharp clipped-length version.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
