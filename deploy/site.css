@@ -1653,15 +1653,16 @@ body:not([data-problem]) .hero .open-status { vertical-align: middle; }
   overflow: hidden;
   position: relative;
 }
-.discussion-code img {
-  display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated;
+/* The tile holds an inline SVG drawn by discussion.js; the img is the no-JavaScript fallback. */
+.discussion-code img, .discussion-code svg {
+  display: block; width: 100%; height: 100%; object-fit: contain;
 }
-/* The QQ invite code is a vector graphic: rasterise it at the tile size instead of scaling pixels. */
-.discussion-code img[src*=".svg"] { image-rendering: auto; }
-.core-qr img {
+.core-qr img, .core-qr svg {
   display: block; width: 100%; height: 100%;
-  object-fit: contain; padding: 5px; background: #fff; image-rendering: pixelated;
+  object-fit: contain; padding: 5px; background: #fff;
 }
+/* The core-team form URL needs a dense symbol: keep it large enough to scan. */
+.core-qr { min-width: 112px; }
 
 /* Community QR tiles: the data-dashboard rail near the top and the closing band above the footer. */
 .desk-rail { min-width: 0; display: grid; grid-auto-rows: 1fr; background: #fbf9f2; }
@@ -1675,7 +1676,8 @@ body:not([data-problem]) .hero .open-status { vertical-align: middle; }
   gap: 1rem;
   padding: 1rem clamp(1rem, 1.2vw, 1.5rem);
 }
-.desk-rail .community-qr { width: clamp(88px, 5.6vw, 128px); }
+/* The codes carry the invite: the rail gives them most of its width. */
+.desk-rail .community-qr { width: clamp(144px, 11vw, 208px); }
 
 .community-band {
   display: grid;
@@ -1698,8 +1700,9 @@ body:not([data-problem]) .hero .open-status { vertical-align: middle; }
 .community-band-cell { min-width: 0; padding: 1rem 1.25rem; }
 .community-band-cell + .community-band-cell { border-left: 1px solid #e6e3d8; }
 .community-band-cell.band-stats { display: flex; flex-direction: column; justify-content: center; }
-.community-band-cell.band-qr { display: flex; align-items: center; justify-content: space-between; gap: .9rem; }
-.community-band .community-qr { width: 84px; }
+.community-band-cell.band-qr { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; gap: .7rem; }
+.community-band-cell.band-qr .community-copy { flex: 0 1 auto; justify-items: center; }
+.community-band .community-qr { width: clamp(144px, 11vw, 180px); }
 @media print { .desk-rail, .hero-community, .community-band, .presence-inline { display: none; } }
 
 /* Self-reported model and harness contribution boards. */
@@ -2033,7 +2036,7 @@ main > .sponsor-wall { width: 100%; }
 /* Data dashboard: metrics and live brief on the left, live stats + community rail on the right. */
 .desk-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(21rem, 28vw, 31.5rem);
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 33vw, 38rem);
   grid-template-areas: "metrics rail" "brief rail";
   grid-template-rows: auto 1fr;
   background: var(--sheet);
@@ -2315,7 +2318,7 @@ main > .sponsor-wall { width: 100%; }
   .desk-rail .community-item[open] .community-summary i::after { content: "▴"; }
   .desk-rail .community-item-body { padding: .2rem .9rem .95rem; }
   .desk-rail .community-title { display: none; }
-  .desk-rail .community-qr { width: 128px; }
+  .desk-rail .community-qr { width: 144px; }
 
   .desk-rail-stats { grid-column: 1 / -1; padding: .7rem .85rem; }
   .community-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2335,7 +2338,7 @@ main > .sponsor-wall { width: 100%; }
   .community-band-cell.band-qr .community-title { justify-content: center; font-size: .84rem; }
   .community-band-cell.band-qr .community-copy p { font-size: .74rem; }
   .community-band-cell.band-qr .community-copy small { display: none; }
-  .community-band .community-qr { width: 112px; }
+  .community-band .community-qr { width: 144px; }
   /* Three QR tiles on a phone: one row per tile instead of two cramped columns. */
   .community-band:has(.band-qr:nth-child(4)) { grid-template-columns: minmax(0, 1fr); }
   .community-band:has(.band-qr:nth-child(4)) .band-qr {
