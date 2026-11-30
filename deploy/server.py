@@ -25,6 +25,7 @@ import reductions
 from landau import BASELINE, exponent_record
 from presence import SitePresence
 from zhihu_oauth import BASE as ZHIHU_PATH, ZhihuOAuth
+import qr
 import sponsors
 
 SPONSOR_UPLOAD_SLOT = BoundedSemaphore(1)
@@ -140,17 +141,48 @@ def refresh_presence_counts():
 Thread(target=refresh_presence_counts, name="presence-counts", daemon=True).start()
 
 
+# Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
+WECHAT_GROUP_URL = "https://c.weixin.com/g/M2xKdhuKxXCTUDjX"
+QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
+CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
+                      "?share_link_type=qrcode&ccm_open_type=form_qrcode")
+QR_CODES = {
+    "/discussion-wechat-qr.svg": (WECHAT_GROUP_URL, "wechat"),
+    "/discussion-qr.svg": (QQ_GROUP_URL, "qq"),
+    "/core-team-signup.svg": (CORE_TEAM_FORM_URL, "plain"),
+}
+
+
+@lru_cache(maxsize=None)
+def qr_asset(path):
+    url, style = QR_CODES[path]
+    return qr.svg(url, style=style).encode("utf-8")
+
+
+@lru_cache(maxsize=None)
+def qr_matrix(path):
+    return qr.matrix_payload(QR_CODES[path][0])
+
+
+def qr_tile(path, css_class, alt, prefix):
+    """Invite tile drawn by the browser from the packed matrix; the SVG endpoint is the fallback."""
+    matrix, size = qr_matrix(path)
+    return (f'<div class="community-qr {css_class}" role="img" aria-label="{alt}"'
+            f' data-qr="{matrix}" data-qr-size="{size}" data-qr-style="{QR_CODES[path][1]}">'
+            f'<noscript><img src="{prefix}{path[1:]}" alt="{alt}"></noscript></div>')
+
+
 ASSETS = {
     "/stage-results.html": "text/html",
     "/stage-results.png": "image/png",
     "/agent-icons.svg": "image/svg+xml",
-    "/core-team-signup.png": "image/png",
     sponsors.STYLE: "text/css",
     sponsors.SCRIPT: "text/javascript",
     "/wechat.svg": "image/svg+xml",
     "/afdian-logo.png": "image/png",
-    "/discussion-qr.png": "image/png",
-    "/discussion-wechat-qr.png": "image/png",
+    "/discussion-qr.svg": "image/svg+xml",
+    "/discussion-wechat-qr.svg": "image/svg+xml",
+    "/core-team-signup.svg": "image/svg+xml",
     "/discussion.js": "text/javascript",
     "/presence.js": "text/javascript",
     "/goldbach-icon.svg": "image/svg+xml",
@@ -174,12 +206,9 @@ ASSET_VERSIONS = {
         "presence.js",
         "discussion.js",
         "goldbach-icon.svg",
-        "core-team-signup.png",
-        "discussion-qr.png",
-        "discussion-wechat-qr.png",
         "wechat.svg",
     )
-}
+} | {path[1:]: hashlib.sha256(qr_asset(path)).hexdigest()[:8] for path in QR_CODES}
 
 
 def version_assets(page, prefix=""):
@@ -203,8 +232,8 @@ def qq_discussion_copy(lang):
         "short": "扫码进 QQ 群" if zh else "Join the QQ group",
         "label": "扫码进 QQ 群" if zh else "Join the QQ group",
         "name": "知乎 AI4S 讨论组（哥德巴赫猜想）" if zh else "Zhihu AI4S Goldbach discussion group",
-        "number": "QQ群号 540437853" if zh else "QQ group number 540437853",
-        "alt": "QQ 群 540437853 加群二维码" if zh else "QR code to join QQ group 540437853",
+        "number": "QQ群号 702562546" if zh else "QQ group number 702562546",
+        "alt": "QQ 群 702562546 加群二维码" if zh else "QR code to join QQ group 702562546",
     }
 
 
@@ -288,7 +317,7 @@ def hero_community_card(lang, prefix):
             f'<div class="community-item-body"><div class="community-copy">'
             f'<strong class="community-title"><img class="wechat-mark" src="{prefix}wechat.svg" width="22" height="22" alt="">{wechat["label"]}</strong>'
             f'<p>{wechat["name"]}</p><small>{wechat["validity"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-wechat-qr.png" alt="{wechat["alt"]}" width="444" height="444"></div>'
+            f'{qr_tile("/discussion-wechat-qr.svg", "discussion-code", wechat["alt"], prefix)}'
             f'</div></details>'
         )
     if qq:
@@ -299,7 +328,7 @@ def hero_community_card(lang, prefix):
             f'<div class="community-item-body"><div class="community-copy">'
             f'<strong class="community-title">{qq["label"]}</strong>'
             f'<p>{qq["name"]}</p><small>{qq["number"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.png" alt="{qq["alt"]}" width="228" height="228"></div>'
+            f'{qr_tile("/discussion-qr.svg", "discussion-code", qq["alt"], prefix)}'
             f'</div></details>'
         )
     items.append(
@@ -309,7 +338,7 @@ def hero_community_card(lang, prefix):
         f'<div class="community-item-body"><div class="community-copy">'
         f'<strong class="community-title"><span class="core-mark" aria-hidden="true">✦</span>{core["title"]}</strong>'
         f'<p>{core["short_desc"]}</p><small>{core["caption"]}</small></div>'
-        f'<div class="community-qr core-qr"><img loading="lazy" src="{prefix}core-team-signup.png" width="176" height="176" alt="{core["caption"]}"></div>'
+        f'{qr_tile("/core-team-signup.svg", "core-qr", core["caption"], prefix)}'
         f'</div></details>'
     )
     label = "研究台统计与社区交流" if zh else "Research desk stats and community"
@@ -327,7 +356,7 @@ def site_dock(lang, prefix, *, inline=False):
             f'<div class="community-band-cell band-qr">'
             f'<div class="community-copy"><strong class="community-title"><img class="wechat-mark" src="{prefix}wechat.svg" width="22" height="22" alt="">{wechat["label"]}</strong>'
             f'<p>{wechat["name"]}</p><small>{wechat["validity"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-wechat-qr.png" alt="{wechat["alt"]}" width="444" height="444"></div>'
+            f'{qr_tile("/discussion-wechat-qr.svg", "discussion-code", wechat["alt"], prefix)}'
             f'</div>'
         )
     if qq:
@@ -335,14 +364,14 @@ def site_dock(lang, prefix, *, inline=False):
             f'<div class="community-band-cell band-qr">'
             f'<div class="community-copy"><strong class="community-title">{qq["label"]}</strong>'
             f'<p>{qq["name"]}</p><small>{qq["number"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.png" alt="{qq["alt"]}" width="228" height="228"></div>'
+            f'{qr_tile("/discussion-qr.svg", "discussion-code", qq["alt"], prefix)}'
             f'</div>'
         )
     cells.append(
         f'<div class="community-band-cell band-qr">'
         f'<div class="community-copy"><strong class="community-title"><span class="core-mark" aria-hidden="true">✦</span>{core["title"]}</strong>'
         f'<p>{core["short_desc"]}</p><small>{core["intro"]}</small></div>'
-        f'<div class="community-qr core-qr"><img loading="lazy" src="{prefix}core-team-signup.png" width="176" height="176" alt="{core["caption"]}"></div>'
+        f'{qr_tile("/core-team-signup.svg", "core-qr", core["caption"], prefix)}'
         f'</div>'
     )
     label = "研究台动态与社区交流" if zh else "Research desk stats and community"
@@ -1813,10 +1842,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/platform-logo.svg":
             path = "/goldbach-icon.svg"
         if path in ASSETS:
-            asset = ROOT / path[1:]
-            if not asset.is_file():
-                return self.reply(404, b'{}')
-            content = asset.read_bytes()
+            if path in QR_CODES:
+                content = qr_asset(path)
+            else:
+                asset = ROOT / path[1:]
+                if not asset.is_file():
+                    return self.reply(404, b'{}')
+                content = asset.read_bytes()
             if slug != "goldbach" and path in {"/join.txt", "/join-zh.txt"}:
                 lang = "zh" if path.endswith("-zh.txt") else "en"
                 title = PROBLEMS[slug]["title"][lang]
