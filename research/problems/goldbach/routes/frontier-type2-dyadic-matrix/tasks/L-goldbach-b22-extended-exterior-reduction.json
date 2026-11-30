@@ -16,5 +16,8 @@
     "L-goldbach-type2-moving-diagonal-moment"
   ],
   "role": "lemma",
-  "track": "frontier-type2-dyadic-matrix"
+  "track": "frontier-type2-dyadic-matrix",
+  "imports": [
+    "Conjectures.Goldbach.Type2MovingDiagonalMoment"
+  ]
 }
