@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from lean_dep_cache import OUTSIDE_IMPORT
-from verdict_manifest import module_path
+from verdict_manifest import GRH_MODULE, module_path
 
 
 def file_digest(path):
@@ -66,7 +66,7 @@ def _valid_record(store, key):
     return None
 
 
-def _get_record(store, key, build):
+def _get_record(store, key, build, *, wait=False):
     import fcntl
 
     record = _valid_record(store, key)
@@ -76,7 +76,7 @@ def _get_record(store, key, build):
         # Another job can be certifying this same dependency for minutes. Let this job
         # take the existing full-replay path instead of waiting in a verifier slot.
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lock, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return None
         record = _valid_record(store, key)
@@ -104,14 +104,45 @@ def _get_record(store, key, build):
             return record
 
 
-def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds):
-    """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
-    deadline = time.monotonic() + seconds
+def replay_domain(project, toolchain, version):
     checker = project / ".lake/build/bin/checklemma"
     runtime = toolchain / "lib/lean/libleanshared.so"
-    domain = hashlib.sha256(b"goldbach-kernel-import-v1\0" + installation_digest(checker)
-                            + installation_digest(runtime) + os.fsencode(toolchain.resolve())
-                            + snapshot_generation(project.parent).encode()).digest()
+    return hashlib.sha256(version + b"\0" + installation_digest(checker)
+                          + installation_digest(runtime) + os.fsencode(toolchain.resolve())
+                          + snapshot_generation(project.parent).encode()).digest()
+
+
+def prepare_grh(store, staging, project, toolchain, modules, context, certify, *, wait=False):
+    """Certify the guarded pinned GRH closure together in one isolated kernel replay."""
+    names = sorted({name for name in modules if GRH_MODULE.fullmatch(name)})
+    if not names:
+        return False
+    store.mkdir(mode=0o700, exist_ok=True)
+    staging.mkdir(mode=0o755)
+    manifest = ("\n".join(names) + "\n").encode("ascii")
+    (staging / "grh-modules").write_bytes(manifest)
+    # context covers the .olean bytes from base-imports, as well as the locked dependencies.
+    key = hashlib.sha256(replay_domain(project, toolchain, b"grh-v1") + context + manifest).hexdigest()
+    record = _get_record(store, key, certify, wait=wait)
+    if record is None:
+        return False
+    os.link(record, staging / "grh.kernel")
+    return True
+
+
+def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
+    """Bind the independent replay to the exact ordered controller-exported artifacts."""
+    store.mkdir(mode=0o700, exist_ok=True)
+    key = hashlib.sha256(replay_domain(project, toolchain, b"kproof-deps-v1"))
+    for path in paths:
+        key.update(file_digest(path))
+    return _get_record(store, key.hexdigest(), certify, wait=wait)
+
+
+def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *, wait=False):
+    """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
+    deadline = time.monotonic() + seconds
+    domain = replay_domain(project, toolchain, b"goldbach-kernel-import-v1")
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755)
     keys, closures = {}, {}
@@ -141,7 +172,7 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, sourc
                 os.link(staging / artifact, view / artifact)
             return certify(name, view, output, remaining)
 
-        record = _get_record(store, h.hexdigest(), build)
+        record = _get_record(store, h.hexdigest(), build, wait=wait)
         if record is None:
             logging.info("Kernel import unavailable, using full replay: %s", name)
             return False

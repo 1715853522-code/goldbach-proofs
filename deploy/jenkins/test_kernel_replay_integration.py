@@ -1,20 +1,24 @@
 """Optional Linux/runsc integration test against a built, pinned judge project."""
 
+import hashlib
 import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from verdict_manifest import module_path
-from verify_proof import ProofRejected, verify
+from lean_dep_cache import context, key
+from verdict_manifest import module_path, trusted_source
+from verify_proof import IMAGE, PROOF_CPUS, KProofWorker, ProofRejected, verify
+from warm_proof_cache import warm
 
 
 @unittest.skipUnless(os.environ.get("GOLDBACH_REPLAY_TEST_BASE"), "needs the isolated Lean judge")
 class KernelReplayIntegrationTests(unittest.TestCase):
-    def test_cached_and_full_decisions(self):
+    def setUp(self):
         base = Path(os.environ["GOLDBACH_REPLAY_TEST_BASE"])
         toolchain = Path(os.environ["GOLDBACH_REPLAY_TEST_TOOLCHAIN"])
         checker = Path(os.environ.get("GOLDBACH_REPLAY_TEST_CHECKER", base / ".lake/build/bin/checklemma"))
@@ -34,6 +38,11 @@ class KernelReplayIntegrationTests(unittest.TestCase):
         cache = root / "cache"
         cache.mkdir()
         self.enterContext(patch.dict(os.environ, GOLDBACH_LEAN_DEP_CACHE=str(cache)))
+        self.root, self.project, self.cache = root, project, cache
+        self.toolchain, self.ownership, self.base = toolchain, ownership, base
+
+    def test_cached_and_full_decisions(self):
+        project, root, ownership, toolchain = self.project, self.root, self.ownership, self.toolchain
 
         base_mod, middle, leaf = ["Conjectures.Demo." + x for x in ["Base", "Middle", "Parent"]]
         sources = {base_mod: "import Mathlib\ninductive DemoColor where | red | green\n"
@@ -70,3 +79,100 @@ class KernelReplayIntegrationTests(unittest.TestCase):
                     self.assertIsInstance(cached, dict)
                 else:
                     self.assertTrue(cached.startswith(expected), cached)
+
+    def test_grh_closure(self):
+        leaf = "Conjectures.Demo.Grh"
+        imports = ["Lib.Base", "Lib.Speed"]
+        for mod in imports:
+            source = trusted_source(self.base, mod)
+            dest = trusted_source(self.project, mod)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, dest)
+            relative = Path(".lake/build/lib/lean", module_path(mod)).with_suffix(".olean")
+            (self.project / relative).parent.mkdir(parents=True, exist_ok=True)
+            os.link(self.base / relative, self.project / relative)
+
+        def judge(mode, actual, statement):
+            work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+            for name, data in {"base-imports.txt": "\n".join(imports), "outside-build-order.txt": "",
+                               "pr.module": leaf, "statement.txt": statement,
+                               "proof.lean": f"import {actual}\ntheorem {leaf} : True := trivial\n"}.items():
+                (work / name).write_text(data)
+            with patch.dict(os.environ, GOLDBACH_KERNEL_REPLAY=mode):
+                try:
+                    return verify("lean/" + module_path(leaf), work, self.project, self.toolchain, self.ownership)
+                except ProofRejected as error:
+                    return str(error)
+
+        with self.assertLogs(level="INFO") as log:
+            warm = judge("on", "Lib.Base", "True")
+        self.assertTrue(any("Kernel replay reused 2 imports" in msg for msg in log.output), log.output)
+        self.assertEqual(warm, judge("off", "Lib.Base", "True"))
+        self.assertTrue(judge("on", "Lib.Base", "False").startswith("REJECTED (statement)"))
+        # An allowed-but-unused module may never enlarge the actual leaf environment.
+        self.assertEqual(judge("on", "Lib.Speed", "True"), judge("off", "Lib.Speed", "True"))
+
+    def test_prewarmer_builds_once_without_a_submission(self):
+        base = self.project.parent
+        guard = Path(__file__).resolve().parents[2] / ".github/scripts/outside-guard.mjs"
+        (base / ".github/scripts").mkdir(parents=True)
+        shutil.copyfile(guard, base / ".github/scripts/outside-guard.mjs")
+        dep = "Conjectures.Demo.Preheated"
+        source = self.project / module_path(dep)
+        source.parent.mkdir(parents=True)
+        source.write_text(f"import Mathlib\ntheorem {dep} : True := trivial\n")
+        verified = {dep: hashlib.sha256(source.read_bytes()).hexdigest()}
+        for i in range(2):
+            work = self.root / str(i)
+            work.mkdir()
+            with patch("verify_proof.subprocess.run", wraps=subprocess.run) as calls:
+                warm(base, verified, (dep,), work, self.toolchain, self.ownership)
+            commands = [call.args[0] for call in calls.call_args_list]
+            for flag in ("--certify-import", "--export-kproof", "--certify-kproof-deps"):
+                self.assertEqual(any(flag in cmd for cmd in commands), i == 0, flag)
+        self.assertEqual(len(list((self.cache / "kernel-v1").glob("*.receipt"))), 2)
+        leaf = "Conjectures.Demo.Consumer"
+        work = self.root / "submission"
+        work.mkdir()
+        for name, value in {"pr.module": leaf, "statement.txt": "True", "outside-build-order.txt": dep,
+                            "base-imports.txt": "", "proof.lean": f"import {dep}\ntheorem {leaf} : True := {dep}\n"}.items():
+            (work / name).write_text(value)
+        with self.assertLogs(level="INFO") as log:
+            manifest = verify("lean/" + module_path(leaf), work, self.project, self.toolchain, self.ownership)
+        self.assertEqual([row["module"] for row in manifest["rests_on"]], [dep, leaf])
+        self.assertTrue(any("1 hits, 0 builds" in line for line in log.output), log.output)
+
+    def test_kproof_dependency_cache(self):
+        dep, leaf = "Conjectures.Demo.Dependency", "Conjectures.Demo.Leaf"
+        dep_src = self.project / module_path(dep)
+        dep_src.parent.mkdir(parents=True)
+        dep_src.write_text(f"import Mathlib\ntheorem {dep} : True := trivial\n")
+        files = {"pr.module": leaf, "statement.txt": "True", "base-imports.txt": "",
+                 "outside-build-order.txt": dep, "proof.lean": f"import {dep}\ntheorem {leaf} : True := {dep}\n"}
+        file = "lean/" + module_path(leaf)
+
+        def request():
+            work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+            for name, value in files.items():
+                (work / name).write_text(value)
+            return work
+
+        work = request()
+        expected = verify(file, work, self.project, self.toolchain, self.ownership)
+        ctx = context(self.project, work, f"goldbach-olean-v2:{IMAGE}:{PROOF_CPUS}".encode())
+        leaf_key = key(ctx, leaf, (work / "proof.lean").read_bytes(), {dep: key(ctx, dep, dep_src.read_bytes(), {})})
+        worker = KProofWorker(self.root / "stage")
+        self.addCleanup(worker.close)
+        for mode, statement in [("off", "True"), ("on", "True"), ("on", "True"), ("on", "False")]:
+            item = request()
+            (item / "statement.txt").write_text(statement)
+            shutil.copyfile(self.cache / (leaf_key + ".kproof"), item / "proof.kproof")
+            start = time.monotonic()
+            with patch.dict(os.environ, GOLDBACH_KERNEL_REPLAY=mode), self.assertLogs(level="INFO") as log:
+                if statement == "False":
+                    with self.assertRaisesRegex(ProofRejected, r"REJECTED \(statement\)"):
+                        worker.verify_kproof(file, item, self.project, self.toolchain, self.ownership)
+                else:
+                    self.assertEqual(expected, worker.verify_kproof(file, item, self.project, self.toolchain, self.ownership))
+            self.assertEqual(any("KProof replay reused 1 dependencies" in msg for msg in log.output), mode == "on")
+            print(f"KProof integration {mode} {statement} {time.monotonic() - start:.1f}s", flush=True)

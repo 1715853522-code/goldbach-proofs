@@ -9,12 +9,12 @@ import shutil
 import subprocess
 import tempfile
 import time
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
 
-from kernel_replay_cache import prepare_imports
+from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
@@ -127,6 +127,23 @@ def replay_signature(result):
     records = [line.partition("; kernel re-checked ")[0] for line in lines
                if line.startswith(("MODULES ", "DEFS ", "CHILD", "ACCEPTED (", "REJECTED ("))]
     return result.returncode, records
+
+
+def stage_source_replay(store, staging, work, project, toolchain, compiled, dependencies, keys, context, lim, certify,
+                        *, wait=False):
+    if grh_reached(work):
+        names = (work / "base-imports.txt").read_text().splitlines()
+        if prepare_grh(store, staging, project, toolchain, names, context,
+                       lambda out: certify(staging, out, lim.kernel_seconds, "--certify-grh"), wait=wait):
+            return "--check-with-grh", sum(bool(GRH_MODULE.fullmatch(n)) for n in names)
+    else:
+        def certify_import(name, inputs, output, seconds):
+            return certify(inputs, output, seconds, "--certify-import", name)
+
+        if prepare_imports(store, staging, project, toolchain, compiled, dependencies, keys,
+                           certify_import, lim.dependency_seconds, wait=wait):
+            return "--check-with-imports", len(dependencies)
+    return None, 0
 
 
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
@@ -244,27 +261,30 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     checker = "/project/.lake/build/bin/checklemma"
     entry = ["--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10"]
 
-    def certify(name, inputs, output, seconds):
+    def certify(inputs, output, seconds, *args):
         result = run_sandbox([
             "--mount", f"type=bind,source={inputs},target=/replay-in,readonly",
             "--mount", f"type=bind,source={output},target=/replay-out",
-            *entry, str(seconds), checker, "--certify-import", name,
+            *entry, str(seconds), checker, *args,
         ], capture=True)
         if result.returncode:
-            logging.info("Could not certify %s (exit %d)", name, result.returncode)
+            logging.info("Could not certify %s (exit %d): %s", args, result.returncode,
+                         (result.stdout or "").strip().split("\n")[-1][:300])
         return result.returncode == 0
 
     with ExitStack() as cleanup:
         cached_args = []
         mounts = []
         replay_mode = os.environ.get("GOLDBACH_KERNEL_REPLAY", "on")
-        if cache and dependencies and replay_mode in {"on", "shadow"} and not grh_reached(work):
+        grh = grh_reached(work)
+        if cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
             try:
                 staging = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=cache))) / "imports"
-                if prepare_imports(cache / "kernel-v1", staging, project, toolchain, compiled,
-                                   dependencies, keys, certify, lim.dependency_seconds):
+                option, count = stage_source_replay(cache / "kernel-v1", staging, work, project, toolchain,
+                                                    compiled, dependencies, keys, context, lim, certify)
+                if option:
                     mounts = ["--mount", f"type=bind,source={staging},target=/replay-in,readonly"]
-                    cached_args = ["--check-with-imports"]
+                    cached_args = [option]
             except (OSError, ValueError, KeyError) as err:
                 logging.warning("Cannot prepare kernel cache; using full replay: %s", err)
         leaf_artifact.parent.mkdir(parents=True, exist_ok=True)
@@ -288,7 +308,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                           f"full={time.monotonic() - started:.1f}s", flush=True)
             else:
                 logging.info("Kernel replay reused %d imports of %s in %.1fs",
-                             len(dependencies), module, cached_seconds)
+                             count, module, cached_seconds)
 
     def read_source(name):
         return trusted_source(project, name).read_bytes()
@@ -368,6 +388,12 @@ class KProofWorker:
                 proc.wait(timeout=3)
             except subprocess.TimeoutExpired:
                 proc.kill()
+                proc.wait(timeout=3)
+            finally:
+                for stream in (proc.stdin, proc.stdout, proc.stderr):
+                    if stream:
+                        with suppress(BrokenPipeError):
+                            stream.close()
         if name:
             subprocess.run(
                 ["docker", "rm", "-f", name],
@@ -402,7 +428,10 @@ class KProofWorker:
     def _ensure_started_locked(self, project, toolchain, memory="16g", cpus=PROOF_CPUS):
         checklemma = project / ".lake/build/bin/checklemma"
         stat = checklemma.stat()
-        key = (str(toolchain), stat.st_ino, stat.st_mtime_ns, stat.st_size)
+        # Proof-only snapshots share the pinned context. A new checker, dependencies or
+        # resource class requires a fresh daemon, even when the binary is hard-linked.
+        key = (str(toolchain), stat.st_ino, stat.st_mtime_ns, stat.st_size,
+               snapshot_generation(project.parent), memory, cpus)
         now = time.monotonic()
         if (self._proc is not None and self._proc.poll() is None
                 and self._project_key == key and self._requests < KPROOF_MAX_REUSE
@@ -445,8 +474,9 @@ class KProofWorker:
         self._started_at = time.monotonic()
         self._stdout_buf = buf
 
-    def _prepare_dep_kproofs(self, dependencies, work, project, toolchain, ownership_check, req_dir):
-        if not dependencies:
+    @staticmethod
+    def prepare_dependencies(dependencies, work, project, toolchain, ownership_check, req_dir, *, warm=False):
+        if not dependencies and not warm:
             return []
         lim = limits(work)
         lean_path = subprocess.check_output(
@@ -484,6 +514,7 @@ class KProofWorker:
         context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
         keys = {}
         staged_deps = []
+        missing_exports = []
         for idx, name in enumerate(dependencies):
             source = module_path(name)
             content = (project / source).read_bytes()
@@ -525,12 +556,72 @@ class KProofWorker:
                 build_kproof()
             else:
                 keys[name] = cache_key(context, name, content, keys)
-                compile_cached(
-                    cache, name, keys[name], olean_dest, build_olean,
-                    kproof_artifact=kproof_dest, build_kproof=build_kproof,
-                )
+                try:
+                    compile_cached(
+                        cache, name, keys[name], olean_dest, build_olean,
+                        kproof_artifact=kproof_dest, build_kproof=build_kproof,
+                    )
+                except subprocess.CalledProcessError:
+                    if not warm or not olean_dest.is_file():
+                        raise
+                    # An unsupported KProof export must not prevent source replay from
+                    # using the separately compiled and ownership-checked .olean.
+                    missing_exports.append(name)
+                    continue
                 os.chmod(kproof_dest, 0o644)
             staged_deps.append(f"/stage/{req_dir.name}/{kproof_dest.name}")
+        if warm:
+            def certify_source(inputs, output, seconds, *args):
+                return subprocess.run([
+                    *flags, "--mount", f"type=bind,source={inputs},target=/replay-in,readonly",
+                    "--mount", f"type=bind,source={output},target=/replay-out",
+                    "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(seconds),
+                    "/project/.lake/build/bin/checklemma", *args,
+                ]).returncode == 0
+
+            option, _ = stage_source_replay(cache / "kernel-v1", work / "imports", work, project,
+                                           toolchain, compiled, dependencies, keys, context, lim, certify_source,
+                                           wait=True)
+            source_ready = bool(option)
+            if missing_exports:
+                raise RuntimeError("KProof export unavailable: " + ", ".join(missing_exports))
+        if cache and staged_deps and (warm or os.environ.get("GOLDBACH_KERNEL_REPLAY", "on") == "on"):
+            def certify(output, paths):
+                # req_dir contains only the guarded exports at this point; the leaf is staged later.
+                result = subprocess.run([
+                    *flags, "--mount", f"type=bind,source={req_dir},target=/deps,readonly",
+                    "--mount", f"type=bind,source={output},target=/replay-out",
+                    "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.dependency_seconds),
+                    "/project/.lake/build/bin/checklemma", "--certify-kproof-deps",
+                    *("/deps/" + Path(path).name for path in paths),
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if result.returncode:
+                    logging.info("KProof dependency certification exited %d; using full replay", result.returncode)
+                return result.returncode == 0
+
+            def certify_bundle(paths):
+                return prepare_kproof(cache / "kernel-v1", project, toolchain,
+                                      [req_dir / Path(p).name for p in paths],
+                                      lambda output: certify(output, paths), wait=warm)
+
+            try:
+                record = certify_bundle(staged_deps)
+                if warm:
+                    # For a registered module the prefix is its own ordered dependency bundle.
+                    parents_ready = len(staged_deps) == 1 or certify_bundle(staged_deps[:-1])
+                    if not record or not parents_ready:
+                        raise RuntimeError("KProof dependency cache unavailable")
+                elif record:
+                    # /run and the persistent store may be on different filesystems.
+                    shutil.copyfile(record, req_dir / "deps.kernel")
+                    os.chmod(req_dir / "deps.kernel", 0o444)
+            except (OSError, ValueError) as err:
+                if warm:
+                    raise
+                (req_dir / "deps.kernel").unlink(missing_ok=True)
+                logging.warning("Cannot prepare KProof dependency cache: %s", err)
+        if warm and not source_ready:
+            raise RuntimeError("source replay cache unavailable")
         return staged_deps
 
     def verify_kproof(self, file, work, project, toolchain, ownership_check):
@@ -553,7 +644,7 @@ class KProofWorker:
         req_dir = Path(tempfile.mkdtemp(prefix="req-", dir=stage_root))
         os.chmod(req_dir, 0o755)
         try:
-            dep_container_paths = self._prepare_dep_kproofs(
+            dep_container_paths = self.prepare_dependencies(
                 dependencies, work, project, toolchain, ownership_check, req_dir,
             )
             stmt_stage = req_dir / "statement.txt"
@@ -566,13 +657,16 @@ class KProofWorker:
                 shutil.copyfile(leaf_kproof, leaf_stage)
             os.chmod(leaf_stage, 0o644)
 
-            req_line = "\t".join([
+            fields = [
                 module,
                 f"/stage/{req_dir.name}/statement.txt",
                 kind,
                 f"/stage/{req_dir.name}/leaf.kproof",
                 ",".join(dep_container_paths),
-            ]) + "\n"
+            ]
+            if (req_dir / "deps.kernel").is_file():
+                fields.append(f"/stage/{req_dir.name}/deps.kernel")
+            req_line = "\t".join(fields) + "\n"
 
             with self._lock:
                 self._ensure_started_locked(project, toolchain, lim.memory, lim.cpus)
@@ -594,7 +688,7 @@ class KProofWorker:
                         raise RuntimeError(f"Malformed kproof result footer: {footer!r}")
                 except TimeoutError:
                     self._stop_locked()
-                    raise ProofRejected("REJECTED (timeout): fast kernel replay exceeded the 30-second limit") from None
+                    raise ProofRejected(f"REJECTED (timeout): fast kernel replay exceeded the {lim.kproof_seconds}-second limit") from None
                 except BaseException:
                     self._stop_locked()
                     raise
@@ -604,6 +698,8 @@ class KProofWorker:
             shutil.rmtree(req_dir, ignore_errors=True)
 
         stdout_text = ("\n".join(out_lines) + "\n") if out_lines else ""
+        if "KPROOF_DEPS_REUSED" in out_lines:
+            logging.info("KProof replay reused %d dependencies of %s", len(dependencies), module)
 
         def check_rc():
             if code != 0:
