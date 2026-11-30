@@ -14724,7 +14724,8 @@
       "parallel": true,
       "challenge_only": false,
       "imports": [
-        "Conjectures.Goldbach.FrontierUncondDeepSecondMoment"
+        "Conjectures.Goldbach.FrontierUncondDeepSecondMoment",
+        "Conjectures.Goldbach.WideSignedUnconditional"
       ],
       "file": "lean/Conjectures/Goldbach/ExceptionFourSeventhsNegativeEnergy.lean",
       "module": "Conjectures.Goldbach.ExceptionFourSeventhsNegativeEnergy",
@@ -18775,8 +18776,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough786432",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough786432.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough786432",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19394,8 +19395,8 @@
         "Conjectures.Goldbach.Rfc11Top316SixRepairs",
         "Conjectures.Goldbach.Rfc11DescendingTail"
       ],
-      "module": "Conjectures.Goldbach.Rfc11Top316TailThrough32768",
       "file": "lean/Conjectures/Goldbach/Rfc11Top316TailThrough32768.lean",
+      "module": "Conjectures.Goldbach.Rfc11Top316TailThrough32768",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19775,12 +19776,12 @@
       ],
       "role": "lemma",
       "track": "frontier-type2-dyadic-matrix",
-      "file": "lean/Conjectures/Goldbach/B22ExtendedExteriorReduction.lean",
-      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
-      "route_source": "frontier-type2-dyadic-matrix",
       "imports": [
         "Conjectures.Goldbach.Type2MovingDiagonalMoment"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/B22ExtendedExteriorReduction.lean",
+      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
+      "route_source": "frontier-type2-dyadic-matrix"
     },
     {
       "id": "L-goldbach-frontier-type2-b1-b1-bilinear-expansion",
@@ -25323,8 +25324,8 @@
         "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals"
       ],
       "challenge_only": true,
-      "module": "Conjectures.Goldbach.RefinedChenCount17693",
       "file": "lean/Conjectures/Goldbach/RefinedChenCount17693.lean",
+      "module": "Conjectures.Goldbach.RefinedChenCount17693",
       "track": "weak-chen-bounds",
       "route_source": "weak-chen-bounds"
     },
