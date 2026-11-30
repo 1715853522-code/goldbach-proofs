@@ -2,13 +2,27 @@
 
 import hashlib
 import re
+from pathlib import Path
 
-MODULE = re.compile(r"(?:ResearchSupport|Conjectures)(?:\.[A-Za-z][A-Za-z0-9_]*)+")
+MODULE = re.compile(
+    r"(?:ResearchSupport|Conjectures)(?:\.[A-Za-z][A-Za-z0-9_]*)+"
+    r"|(?:Lib|New)(?:\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements"
+)
 PROOF_MODULE = re.compile(r"Conjectures\.[A-Z][A-Za-z0-9]*\.[A-Z][A-Za-z0-9]*")
+# The completed GRH adaptation is built as modules of the pinned package from this directory
+# (lean/lakefile.toml). The compact edition and Challenge.lean are not modules of the package.
+GRH_SRC = "Migrated/lsernau/grh-lean/grh_show_term/src"
+GRH_MODULE = re.compile(r"(?:Lib|New)(?:\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements")
 
 
 def module_path(module):
     return module.replace(".", "/") + ".lean"
+
+
+def trusted_source(project, module):
+    """The source file of a trusted module inside the prepared project."""
+    root = Path(project) / GRH_SRC if GRH_MODULE.fullmatch(module) else Path(project)
+    return root / module_path(module)
 
 
 def build_manifest(output, module, proof, read_trusted_source, kind="check"):

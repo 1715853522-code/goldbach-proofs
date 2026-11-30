@@ -31,6 +31,16 @@ name = "GRHCompact"
 roots = ["ResearchSupport.GRHSource"]
 moreLeanArgs = ["--tstack=400000"]
 
+# The completed GRH adaptation (Migrated/lsernau/grh-lean/grh_show_term), built as modules of
+# this package so a judged proof can import Main, Statements, Lib.* and New.*, and the trusted
+# baseline carries their oleans. The compact edition is not built and cannot be imported.
+[[lean_lib]]
+name = "GRH"
+srcDir = "Migrated/lsernau/grh-lean/grh_show_term/src"
+globs = ["Lib.+", "New.+"]
+roots = ["Main", "Statements"]
+moreLeanArgs = ["--tstack=400000"]
+
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false

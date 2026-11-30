@@ -13,7 +13,7 @@ from threading import Lock
 from types import SimpleNamespace
 
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
-from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path
+from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 4
 DEPENDENCY_COMPILE_SECONDS = 15 * 60
@@ -192,7 +192,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     ], capture=True)
 
     def read_source(name):
-        return project.joinpath(*name.split(".")).with_suffix(".lean").read_bytes()
+        return trusted_source(project, name).read_bytes()
 
     proof_bytes = (proof / leaf).read_bytes()
     manifest = verifier_manifest(verification, module, proof_bytes, read_source, kind)
@@ -511,7 +511,7 @@ class KProofWorker:
         result = SimpleNamespace(returncode=code, stdout=stdout_text, check_returncode=check_rc)
 
         def read_source(name):
-            return project.joinpath(*name.split(".")).with_suffix(".lean").read_bytes()
+            return trusted_source(project, name).read_bytes()
 
         proof_bytes = (work / "proof.lean").read_bytes()
         return verifier_manifest(result, module, proof_bytes, read_source, kind)
