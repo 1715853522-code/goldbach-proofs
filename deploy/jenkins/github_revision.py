@@ -25,6 +25,10 @@ def changed_paths(app, event, payload):
         if before["state"] != "open" or before["head"]["sha"] != expected:
             raise StaleDelivery("Pull request has moved")
         count = before["changed_files"]
+        if count == 0:
+            # GitHub recomputes a pull request's diff asynchronously and reports 0 right after a
+            # push; an empty list would silently skip every path check, so treat it as unknown.
+            return None
         if count > 3000:
             return None
         files = []

@@ -91,6 +91,10 @@ def prepare(app, number, expected_head, base, work):
     if pr["head"]["sha"] != expected_head or pr["state"] != "open":
         raise StaleDelivery("PR is no longer open at the queued revision")
     if pr["changed_files"] != 1:
+        # GitHub recomputes a pull request's diff asynchronously and can report a transient
+        # count right after a push; read it once more before refusing the submission.
+        pr = pull_request(app, number)
+    if pr["changed_files"] != 1:
         raise ValueError("Proof PR must change exactly one file")
     files = app.request("GET", f"{REPO}/pulls/{number}/files?per_page=2")
     commit = app.request("GET", f"{REPO}/git/commits/{expected_head}")
