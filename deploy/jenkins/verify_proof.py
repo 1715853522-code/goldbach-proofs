@@ -13,13 +13,25 @@ from threading import Lock
 from types import SimpleNamespace
 
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
-from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
+from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 4
 DEPENDENCY_COMPILE_SECONDS = 15 * 60
 SUBMISSION_COMPILE_SECONDS = 30 * 60
 KERNEL_VERIFY_SECONDS = 20 * 60
 KPROOF_CHECK_SECONDS = 30
+KPROOF_EXPORT_SECONDS = 120
+# A proof that rests on the GRH modules loads their whole development (803 modules) and has
+# every constant they contribute sent to the kernel again on top of the whole pinned library.
+# Measured on the isolated runner: the replay alone takes about 25 minutes and 9 GiB on one
+# core, so such a proof gets more cores, more memory and longer limits for every step.
+GRH_PROOF_CPUS = 16
+GRH_MEMORY = "48g"
+GRH_DEPENDENCY_COMPILE_SECONDS = 30 * 60
+GRH_SUBMISSION_COMPILE_SECONDS = 60 * 60
+GRH_KERNEL_VERIFY_SECONDS = 75 * 60
+GRH_KPROOF_CHECK_SECONDS = 600
+GRH_KPROOF_EXPORT_SECONDS = 600
 KPROOF_MAX_REUSE = 100
 KPROOF_LARGE_RECYCLE_BYTES = 16 * 1024 * 1024
 KPROOF_MAX_AGE_SECONDS = 30 * 60
@@ -48,11 +60,11 @@ class ProofCancelled(RuntimeError):
     """An in-flight proof check was cancelled because a newer revision superseded it."""
 
 
-def verifier_manifest(result, module, proof, read_source, kind="check"):
+def verifier_manifest(result, module, proof, read_source, kind="check", *, seconds=KERNEL_VERIFY_SECONDS, memory="16g"):
     if result.returncode == 124:
-        raise ProofRejected("REJECTED (timeout): kernel verification exceeded the 20-minute time limit")
+        raise ProofRejected(f"REJECTED (timeout): kernel verification exceeded the {seconds // 60}-minute time limit")
     if result.returncode == 137:
-        raise ProofRejected("REJECTED (memory): kernel verification exceeded the 16 GiB memory or time limit")
+        raise ProofRejected(f"REJECTED (memory): kernel verification exceeded the {memory} memory or time limit")
     lines = (result.stdout or "").splitlines()
     if result.returncode == 1 and lines and re.match(r"^REJECTED \([a-z-]+\): ", lines[-1]):
         raise ProofRejected(lines[-1])
@@ -78,9 +90,37 @@ def mode_for(work):
     return {"prove": "check", "cut": "reduce", "refute": "refute"}[task_kind]
 
 
+def grh_reached(work):
+    """Whether the guarded closure reaches the GRH modules, whose kernel replay is long."""
+    try:
+        names = (work / "base-imports.txt").read_text().splitlines()
+    except OSError:
+        # A prepared proof always has the closure; a unit test may exercise the sandbox alone.
+        return False
+    return any(GRH_MODULE.fullmatch(name) for name in names)
+
+
+def limits(work):
+    """The sandbox limits for this proof; a proof that rests on the GRH modules gets more."""
+    if grh_reached(work):
+        return SimpleNamespace(cpus=GRH_PROOF_CPUS, memory=GRH_MEMORY,
+                               dependency_seconds=GRH_DEPENDENCY_COMPILE_SECONDS,
+                               submission_seconds=GRH_SUBMISSION_COMPILE_SECONDS,
+                               kernel_seconds=GRH_KERNEL_VERIFY_SECONDS,
+                               kproof_seconds=GRH_KPROOF_CHECK_SECONDS,
+                               export_seconds=GRH_KPROOF_EXPORT_SECONDS)
+    return SimpleNamespace(cpus=PROOF_CPUS, memory="16g",
+                           dependency_seconds=DEPENDENCY_COMPILE_SECONDS,
+                           submission_seconds=SUBMISSION_COMPILE_SECONDS,
+                           kernel_seconds=KERNEL_VERIFY_SECONDS,
+                           kproof_seconds=KPROOF_CHECK_SECONDS,
+                           export_seconds=KPROOF_EXPORT_SECONDS)
+
+
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
     kind = mode_for(work)
     check_cache(project, work)
+    lim = limits(work)
     dependencies = (work / "outside-build-order.txt").read_text().splitlines()
     if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
         raise ValueError("Invalid outside dependency module")
@@ -107,7 +147,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges", "--pids-limit", "128",
-        "--memory", "16g", "--memory-swap", "16g", "--cpus", str(PROOF_CPUS),
+        "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
         "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
         "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
@@ -149,13 +189,13 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         result = run_sandbox([
             "--mount", f"type=bind,source={out},target=/output",
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(seconds),
-            "/toolchain/bin/lean", f"--threads={PROOF_CPUS}", "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
+            "/toolchain/bin/lean", f"--threads={lim.cpus}", "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
         ], capture=submission)
         if submission:
             if result.returncode == 124:
-                raise ProofRejected("REJECTED (timeout): Lean compilation exceeded the 30-minute time limit")
+                raise ProofRejected(f"REJECTED (timeout): Lean compilation exceeded the {seconds // 60}-minute time limit")
             if result.returncode == 137:
-                raise ProofRejected("REJECTED (memory): Lean compilation exceeded the 16 GiB memory or time limit")
+                raise ProofRejected(f"REJECTED (memory): Lean compilation exceeded the {lim.memory} memory or time limit")
             if result.returncode == 1 and re.search(
                     rf"^/input/{re.escape(source)}:[0-9]+:[0-9]+: error(?:\[[^]]+\])?:",
                     result.stdout or "", re.MULTILINE):
@@ -170,7 +210,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
     cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
     cache = Path(cache_dir) if cache_dir else None
-    context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{PROOF_CPUS}".encode()) if cache else None
+    context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
     keys = {}
     for name in dependencies:
         source = module_path(name)
@@ -178,16 +218,16 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         (proof / source).parent.mkdir(parents=True, exist_ok=True)
         (proof / source).write_bytes(content)
         if cache is None:
-            compile_module(source, DEPENDENCY_COMPILE_SECONDS)
+            compile_module(source, lim.dependency_seconds)
             continue
         keys[name] = cache_key(context, name, content, keys)
         artifact = compiled / Path(source).with_suffix(".olean")
         artifact.parent.mkdir(parents=True, exist_ok=True)
         compile_cached(cache, name, keys[name], artifact,
-                       lambda: compile_module(source, DEPENDENCY_COMPILE_SECONDS))
-    compile_module(leaf, SUBMISSION_COMPILE_SECONDS, submission=True)
+                       lambda: compile_module(source, lim.dependency_seconds))
+    compile_module(leaf, lim.submission_seconds, submission=True)
     verification = run_sandbox([
-        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(KERNEL_VERIFY_SECONDS),
+        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.kernel_seconds),
         "/project/.lake/build/bin/checklemma", module, "/input/statement.txt", kind,
     ], capture=True)
 
@@ -195,7 +235,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         return trusted_source(project, name).read_bytes()
 
     proof_bytes = (proof / leaf).read_bytes()
-    manifest = verifier_manifest(verification, module, proof_bytes, read_source, kind)
+    manifest = verifier_manifest(verification, module, proof_bytes, read_source, kind,
+                                 seconds=lim.kernel_seconds, memory=lim.memory)
     if (cache is not None and kind == "check"
             and not module.startswith("Conjectures.Cuts.Assembly")
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
@@ -204,7 +245,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         if leaf_artifact.is_file():
             export = run_sandbox([
                 "--mount", f"type=bind,source={out},target=/output",
-                "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", "120",
+                "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.export_seconds),
                 "/project/.lake/build/bin/checklemma", "--export-kproof", module, f"/output/{leaf_kproof.name}",
             ], capture=True)
             kproof_ready = None
@@ -300,7 +341,7 @@ class KProofWorker:
         del buf[:idx + 1]
         return line
 
-    def _ensure_started_locked(self, project, toolchain):
+    def _ensure_started_locked(self, project, toolchain, memory="16g", cpus=PROOF_CPUS):
         checklemma = project / ".lake/build/bin/checklemma"
         stat = checklemma.stat()
         key = (str(toolchain), stat.st_ino, stat.st_mtime_ns, stat.st_size)
@@ -319,7 +360,7 @@ class KProofWorker:
             "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runsc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
-            "--memory", "16g", "--memory-swap", "16g", "--cpus", str(PROOF_CPUS),
+            "--memory", memory, "--memory-swap", memory, "--cpus", str(cpus),
             "--ulimit", "core=0:0", "--log-driver", "none",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=128m",
             "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
@@ -349,6 +390,7 @@ class KProofWorker:
     def _prepare_dep_kproofs(self, dependencies, work, project, toolchain, ownership_check, req_dir):
         if not dependencies:
             return []
+        lim = limits(work)
         lean_path = subprocess.check_output(
             [str(toolchain / "bin/lake"), "env", "printenv", "LEAN_PATH"],
             cwd=project, text=True, timeout=30,
@@ -365,7 +407,7 @@ class KProofWorker:
             "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
-            "--memory", "16g", "--memory-swap", "16g", "--cpus", str(PROOF_CPUS),
+            "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
             "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
             "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
@@ -381,7 +423,7 @@ class KProofWorker:
 
         cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
         cache = Path(cache_dir) if cache_dir else None
-        context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{PROOF_CPUS}".encode()) if cache else None
+        context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
         keys = {}
         staged_deps = []
         for idx, name in enumerate(dependencies):
@@ -397,8 +439,8 @@ class KProofWorker:
                 art_name = Path(src).with_suffix(".olean").name
                 subprocess.run([
                     *flags, "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10",
-                    str(DEPENDENCY_COMPILE_SECONDS),
-                    "/toolchain/bin/lean", f"--threads={PROOF_CPUS}", "--root=/input",
+                    str(lim.dependency_seconds),
+                    "/toolchain/bin/lean", f"--threads={lim.cpus}", "--root=/input",
                     "-o", f"/output/{art_name}", f"/input/{src}",
                 ], check=True)
                 subprocess.run([
@@ -409,7 +451,7 @@ class KProofWorker:
             def build_kproof(mod_name=name, kp_dest=kproof_dest):
                 kp_name = kp_dest.name
                 subprocess.run([
-                    *flags, "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", "120",
+                    *flags, "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.export_seconds),
                     "/project/.lake/build/bin/checklemma", "--export-kproof", mod_name, f"/output/{kp_name}",
                 ], check=True)
                 subprocess.run([
@@ -436,6 +478,7 @@ class KProofWorker:
     def verify_kproof(self, file, work, project, toolchain, ownership_check):
         kind = mode_for(work)
         check_cache(project, work)
+        lim = limits(work)
         dependencies = (work / "outside-build-order.txt").read_text().splitlines()
         if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
             raise ValueError("Invalid outside dependency module")
@@ -474,14 +517,14 @@ class KProofWorker:
             ]) + "\n"
 
             with self._lock:
-                self._ensure_started_locked(project, toolchain)
+                self._ensure_started_locked(project, toolchain, lim.memory, lim.cpus)
                 proc = self._proc
                 buf = self._stdout_buf
                 self._requests += 1
                 try:
                     proc.stdin.write(req_line.encode("utf-8"))
                     proc.stdin.flush()
-                    deadline = time.monotonic() + KPROOF_CHECK_SECONDS
+                    deadline = time.monotonic() + lim.kproof_seconds
                     header = self._read_line(proc.stdout.fileno(), buf, deadline)
                     match = re.fullmatch(r"BEGIN_RESULT ([0-9]+) ([0-9]+)", header.strip())
                     if not match:
@@ -514,4 +557,5 @@ class KProofWorker:
             return trusted_source(project, name).read_bytes()
 
         proof_bytes = (work / "proof.lean").read_bytes()
-        return verifier_manifest(result, module, proof_bytes, read_source, kind)
+        return verifier_manifest(result, module, proof_bytes, read_source, kind,
+                                 seconds=lim.kproof_seconds, memory=lim.memory)
