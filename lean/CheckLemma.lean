@@ -932,6 +932,17 @@ unsafe def loadStmtContext : IO (Except (UInt32 × Array String) StmtContext) :=
 @[extern "lean_environment_add"]
 private unsafe opaque addCertified (env : Kernel.Environment) (c : ConstantInfo) : Kernel.Environment
 
+-- These names become individual filenames in the controller's read-only certificate view.
+-- Match PROOF_MODULE on Name components before doing any cache or artifact I/O.
+private def cacheableModule : Name → Bool
+  | .str (.str (.str .anonymous "Conjectures") group) leaf =>
+    let upper := fun (c : Char) => 'A' ≤ c && c ≤ 'Z'
+    let valid := fun (s : String) => match s.toList with
+      | [] => false
+      | c :: cs => upper c && cs.all (fun x => upper x || ('a' ≤ x && x ≤ 'z') || ('0' ≤ x && x ≤ '9'))
+    valid group && valid leaf
+  | _ => false
+
 -- The controller binds each certificate to the SHA-256 of this exact .olean. Referencing
 -- the original compacted region keeps large proof terms shared across both environments.
 private def artifactRegion (full : Environment) (m : Name) : IO CompactedRegion := do
@@ -948,7 +959,7 @@ private unsafe def restoreDependencies (ctx : StmtContext) (full : Environment) 
   let mut base := ctx.libEnv
   for m in modules do
     if m == target then continue
-    unless m.getRoot == `Conjectures do throw <| IO.userError "unsupported cached dependency"
+    unless cacheableModule m do throw <| IO.userError "unsupported cached dependency"
     let (constants, _) ← CompactedRegion.read (α := Array ConstantInfo)
       (dir / (m.toString ++ ".kernel")) #[← artifactRegion full m]
     for c in constants do
@@ -1095,7 +1106,7 @@ unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePat
     return extra
   if let some dir := cacheDir then
     -- Cross-module duplicates keep the stock replay's ordering and collision policy.
-    if !overlapping && projectModules.contains mod then
+    if !overlapping && cacheableModule mod && projectModules.contains mod then
       try
         let base ← restoreDependencies ctx full projectModules mod dir
         if leafConsts.toList.any (fun (n, _) => (base.find? n).isSome) then
