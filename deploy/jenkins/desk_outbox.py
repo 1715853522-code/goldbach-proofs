@@ -90,13 +90,13 @@ def enqueue_runner_failures(db, since, *, now=None):
     unstarted = db.execute(f"""
         SELECT j.id, j.pr, j.sha FROM ci_jobs j
         JOIN jenkins_dispatches d ON d.job_id=j.id
-        WHERE j.kind='authoritative' AND j.pr>0 AND j.id>=?
+        WHERE j.kind='authoritative' AND j.pr>=0 AND j.id>=?
           AND d.result IN ('FAILURE', 'ABORTED', 'CANCELLED', 'UNSTABLE', 'NOT_BUILT')
           AND NOT EXISTS (SELECT 1 FROM desk_runs r WHERE r.job_id=j.id)
-          AND NOT EXISTS (
+          AND (j.pr=0 OR NOT EXISTS (
               SELECT 1 FROM ci_jobs j2 JOIN desk_runs r2 ON r2.job_id=j2.id
               WHERE j2.kind='authoritative' AND j2.pr=j.pr AND j2.sha=j.sha
-          )
+          ))
           {refused}
           {not_active}
           {not_revision_active}
@@ -104,6 +104,9 @@ def enqueue_runner_failures(db, since, *, now=None):
     """, unstarted_params).fetchall()
     seen_revisions = set()
     for job_id, pr, sha in unstarted:
+        if pr == 0:
+            desk_run_id(db, job_id)
+            continue
         if (pr, sha) in seen_revisions:
             continue
         seen_revisions.add((pr, sha))

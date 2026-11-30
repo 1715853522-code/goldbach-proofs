@@ -67,7 +67,9 @@ class ProofRefusalTests(unittest.TestCase):
 
             mark_active_job(jobs, 1, now=1_000)
             enqueue_runner_failures(jobs, 500, now=1_050)
-            self.assertEqual(jobs.execute("SELECT run FROM desk_outbox").fetchall(), [(502,)])
+            initial = [json.loads(row[0]) for row in jobs.execute("SELECT payload FROM desk_outbox ORDER BY run")]
+            self.assertEqual([record["verdict"] for record in initial], ["REJECTED", "ERROR"])
+            self.assertEqual(initial[1]["head_sha"], f"{3:040x}")
 
             clear_active_job(jobs, 1)
             enqueue_runner_failures(jobs, 500, now=1_060)
@@ -76,8 +78,9 @@ class ProofRefusalTests(unittest.TestCase):
             self.assertEqual(records, [
                 {"pr": 0, "head_sha": f"{1:040x}", "run_id": 501, "run_attempt": 1, "verdict": "ERROR"},
                 rejected,
+                {"pr": 0, "head_sha": f"{3:040x}", "run_id": initial[1]["run_id"], "run_attempt": 1, "verdict": "ERROR"},
             ])
-            self.assertEqual(jobs.execute("SELECT job_id FROM desk_runs ORDER BY job_id").fetchall(), [(1,), (2,)])
+            self.assertEqual(jobs.execute("SELECT job_id FROM desk_runs ORDER BY job_id").fetchall(), [(1,), (2,), (3,)])
 
     def test_modulo_refusal_suggests_explicit_arithmetic_only(self):
         self.assertIn("Nat.mod p 30", refusal_summary('line 64: "p%" is not allowed in a proof file'))
@@ -137,6 +140,33 @@ class ProofRefusalTests(unittest.TestCase):
             self.assertEqual(check["conclusion"], "failure")
             self.assertIn("before issuing a Lean verdict", check["summary"])
             outbox.close()
+
+    def test_reconcile_pre_runner_private_bundle_failure_without_desk_run(self):
+        with sqlite3.connect(":memory:") as jobs:
+            jobs.executescript("""
+                CREATE TABLE ci_jobs (id INTEGER PRIMARY KEY, kind, sha, pr, trigger);
+                CREATE TABLE desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
+                CREATE TABLE jenkins_dispatches (job_id INTEGER PRIMARY KEY, result);
+                INSERT INTO ci_jobs VALUES
+                    (1, 'authoritative', '1111111111111111111111111111111111111111', 10, '1'),
+                    (2, 'authoritative', '2222222222222222222222222222222222222222', 11, '2'),
+                    (3, 'authoritative', '3333333333333333333333333333333333333333', 0, 'bundle:fast');
+                INSERT INTO desk_runs VALUES (2, 50);
+                INSERT INTO jenkins_dispatches VALUES
+                    (1, 'FAILURE'), (2, 'SUCCESS'), (3, 'FAILURE');
+            """)
+            initialize(jobs)
+            enqueue_runner_failures(jobs, 100, now=1_000)
+            run = jobs.execute("SELECT run_id FROM desk_runs WHERE job_id=3").fetchone()
+            self.assertIsNotNone(run)
+            row = jobs.execute("SELECT payload FROM desk_outbox WHERE run=?", run).fetchone()
+            self.assertEqual(json.loads(row[0]), {
+                "pr": 0,
+                "head_sha": "3" * 40,
+                "run_id": run[0],
+                "run_attempt": 1,
+                "verdict": "ERROR",
+            })
 
     def test_refusal_is_published_without_issuing_a_lean_verdict(self):
         with tempfile.TemporaryDirectory() as directory:
