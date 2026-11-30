@@ -168,3 +168,27 @@ test('allows the GRH source modules for a task that opts in', () => {
   assert.deepEqual(checkImports(internal, ['ResearchSupport.GRH']), ['ResearchSupport.GRHSource.Main']);
   assert.throws(() => checkImports(internal, []), /ResearchSupport\.GRHSource\.Main is not allowed/);
 });
+
+// The completed GRH adaptation: importable without the gap listing it, resolvable under the
+// Migrated snapshot, and the compact edition and the comparator file stay out.
+import { join } from 'node:path';
+import { GRH_MODULE_RE, GRH_SRC, sourcePath } from './outside-guard.mjs';
+test('the GRH modules are importable without being listed; the compact edition is not', () => {
+  const ok = Buffer.from('import Main\nimport Lib.Analytic.DirichletTheta\nimport New.Main\nimport Statements\n' + thm);
+  assert.deepEqual(checkImports(ok, []), ['Main', 'Lib.Analytic.DirichletTheta', 'New.Main', 'Statements']);
+  for (const name of ['GRHCompact', 'GRHCompact.New.Main', 'Challenge', 'Lib', 'New', 'Migrated.Main', 'Main.Extra']) {
+    assert.throws(() => checkImports(Buffer.from(`import ${name}\n` + thm), []), /is not allowed/);
+  }
+});
+test('GRH modules resolve under the Migrated snapshot, other modules under lean/', () => {
+  assert.equal(sourcePath('/base', 'Main'), join('/base', 'lean', GRH_SRC, 'Main.lean'));
+  assert.equal(sourcePath('/base', 'Lib.Analytic.DirichletTheta'), join('/base', 'lean', GRH_SRC, 'Lib', 'Analytic', 'DirichletTheta.lean'));
+  assert.equal(sourcePath('/base', 'ResearchSupport.Defs'), join('/base', 'lean', 'ResearchSupport', 'Defs.lean'));
+  assert.equal(GRH_MODULE_RE.test('Main'), true);
+  assert.equal(GRH_MODULE_RE.test('Lib'), false);
+  assert.equal(GRH_MODULE_RE.test('Challenge'), false);
+});
+test('closure: GRH modules are base modules, never outside-written', () => {
+  assert.deepEqual(closure(['Main'], { Main: 'import New.Main\n', 'New.Main': 'import Lib.Analytic.DirichletTheta\n', 'Lib.Analytic.DirichletTheta': 'import Mathlib\n' }),
+    { outside: [], base: ['Lib.Analytic.DirichletTheta', 'Main', 'New.Main'] });
+});

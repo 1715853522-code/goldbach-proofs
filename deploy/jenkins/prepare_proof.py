@@ -12,7 +12,7 @@ from desk_verdict import open_with_retry
 
 from github_revision import REPO, SHA, StaleDelivery, pull_request
 from proof_blob import proof_blob
-from verdict_manifest import PROOF_MODULE, module_path
+from verdict_manifest import GRH_MODULE, PROOF_MODULE, module_path
 
 
 class ProofRefused(ValueError):
@@ -24,11 +24,15 @@ def grh_enabled():
 
 
 def check_grh_imports(modules):
-    if not grh_enabled() and any(
-        module in {"ResearchSupport.GRH", "ResearchSupport.GRHSource"} or module.startswith("ResearchSupport.GRHSource.")
+    if grh_enabled():
+        return
+    if any(
+        module in {"ResearchSupport.GRH", "ResearchSupport.GRHSource"}
+        or module.startswith("ResearchSupport.GRHSource.")
+        or GRH_MODULE.fullmatch(module)
         for module in modules
     ):
-        raise ValueError("GRH imports are temporarily unavailable for proof submissions")
+        raise ValueError("GRH imports are unavailable for proof submissions")
 
 
 def allow_verified_imports(base, work):
