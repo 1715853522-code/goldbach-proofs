@@ -156,6 +156,16 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertEqual(self.request("POST",desk+"/upload",upload,user,origin="https://invalid.example")[0],403)
         self.assertEqual(self.request("POST",desk+"/upload",upload,user)[0],303)
         self.assertIsNone(sponsors.public_logo(self.app.db,1))
+        status, preview_headers, preview = self.request("GET",desk+"/preview/1",{},user)
+        self.assertEqual(status,200)
+        self.assertTrue(preview.startswith(b"\x89PNG"))
+        self.assertEqual(preview_headers["Content-Type"],"image/png")
+        self.assertIn("private",preview_headers.get("Cache-Control",""))
+        etag = preview_headers["ETag"]
+        again = self.app.handle("GET",desk+"/preview/1",{},
+                                {"Host":"www.goldbach.tech","Cookie":user,"If-None-Match":etag})
+        self.assertEqual(again[0],304)
+        self.assertEqual(again[2],b"")
         self.assertNotIn("example.org", sponsors.wall(self.app.db,"zh",""))
         decision = {"csrf":csrf,"id":"1","decision":"approved"}
         self.assertEqual(self.request("POST",desk+"/review",decision,user)[0],403)

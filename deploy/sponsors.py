@@ -122,6 +122,32 @@ def logo_png(raw):
 _PUBLIC_LOGO_CACHE = OrderedDict()
 _PUBLIC_LOGO_LOCK = Lock()
 _PUBLIC_LOGO_LIMIT = 256
+_PREVIEW_CACHE = OrderedDict()
+_PREVIEW_LOCK = Lock()
+_PREVIEW_LIMIT = 512
+PREVIEW_SIZE = (160, 106)
+
+
+def render_preview(raw):
+    """Small cached thumbnail for the review list, about twice the 5rem x 3.3rem preview box."""
+    key = hashlib.sha256(raw).digest()
+    with _PREVIEW_LOCK:
+        cached = _PREVIEW_CACHE.get(key)
+        if cached is not None:
+            _PREVIEW_CACHE.move_to_end(key)
+            return cached
+    with Image.open(io.BytesIO(raw)) as im:
+        im = im.convert("RGBA")
+        im.thumbnail(PREVIEW_SIZE, Image.Resampling.LANCZOS)
+        im.info.clear()
+        out = io.BytesIO()
+        im.save(out, format="PNG", optimize=True)
+        data = out.getvalue()
+    with _PREVIEW_LOCK:
+        _PREVIEW_CACHE[key] = data
+        while len(_PREVIEW_CACHE) > _PREVIEW_LIMIT:
+            _PREVIEW_CACHE.popitem(last=False)
+    return data
 
 
 def render_public_logo(raw, *, webp=False, hd=False):
@@ -316,21 +342,38 @@ def session_profile(row):
             for key in ("name", "profile_url", "avatar_url")}
 
 
-def submitter_line(db, owner, name, url, avatar, tr):
-    """Zhihu identity of the submitter, shown to reviewers; older rows fall back to stored attribution."""
-    if not name and not url:
+def submitter_profiles(db, owners):
+    """Batch lookup of stored Zhihu identities for submitters that predate the stored columns."""
+    found = {}
+    owners = [owner for owner in owners if owner]
+    for start in range(0, len(owners), 400):
+        batch = owners[start:start + 400]
+        marks = ",".join("?" * len(batch))
         try:
-            linked = db.execute("SELECT name,profile_url,avatar_url FROM links WHERE subject=?", (owner,)).fetchone()
-            if linked:
-                name, url, avatar = linked[0], linked[1], linked[2]
-            else:
-                session = db.execute("SELECT profile FROM sessions WHERE subject=? AND profile IS NOT NULL"
-                                     " ORDER BY expires DESC LIMIT 1", (owner,)).fetchone()
-                if session:
-                    stored = session_profile({"profile": session[0]})
-                    name, url, avatar = stored["name"], stored["profile_url"], stored["avatar_url"]
+            for subject, name, url, avatar in db.execute(
+                    f"SELECT subject,name,profile_url,avatar_url FROM links WHERE subject IN ({marks})", batch):
+                found[subject] = (name, url, avatar)
+            rest = [owner for owner in batch if owner not in found]
+            if rest:
+                marks = ",".join("?" * len(rest))
+                latest = {}
+                for subject, expires, profile in db.execute(
+                        f"SELECT subject,expires,profile FROM sessions WHERE subject IN ({marks})"
+                        " AND profile IS NOT NULL", rest):
+                    if subject not in latest or expires > latest[subject][0]:
+                        latest[subject] = (expires, profile)
+                for subject, (_, profile) in latest.items():
+                    stored = session_profile({"profile": profile})
+                    found[subject] = (stored["name"], stored["profile_url"], stored["avatar_url"])
         except sqlite3.Error:
             pass
+    return found
+
+
+def submitter_line(owner, name, url, avatar, tr, fallback=("", "", "")):
+    """Zhihu identity of the submitter, shown to reviewers; older rows use the batched fallback."""
+    if not name and not url:
+        name, url, avatar = fallback
     label = escape(name) if name else tr("知乎用户", "Zhihu user")
     if url and ZHIHU_PROFILE_URL.fullmatch(url):
         portrait = (f'<img class="submitter-avatar" src="{escape(avatar)}" width="20" height="20" alt="" referrerpolicy="no-referrer">'
@@ -428,7 +471,14 @@ def handle(method, path, params, headers, db, row, lang, redirect):
     if preview:
         image = db.execute("SELECT png FROM sponsor_logos WHERE id=? AND (owner=? OR ?) AND png IS NOT NULL",
                            (preview[1],uid,bool(admin))).fetchone()
-        return (200,{"Content-Type":"image/png"},image[0]) if image else msg(404,"404")
+        if not image:
+            return msg(404,"404")
+        body = render_preview(image[0])
+        etag = '"' + hashlib.sha256(body).hexdigest()[:32] + '"'
+        cached = {"Content-Type": "image/png", "ETag": etag, "Cache-Control": "private, max-age=300"}
+        if headers.get("If-None-Match", "").strip() == etag:
+            return (304, cached, b"")
+        return (200, cached, body)
     if path != DESK:
         return msg(404, "404")
     upload = (f'<section class="card upload"><h2>{tr("提交单位 Logo","Submit a logo")}</h2>'
@@ -445,6 +495,8 @@ def handle(method, path, params, headers, db, row, lang, redirect):
     items = db.execute(f"""SELECT id,name,state,website,owner,owner_name,owner_url,owner_avatar FROM sponsor_logos WHERE owner=? OR ?
         ORDER BY (state='pending') DESC, CASE WHEN state='approved' THEN 0 ELSE 1 END, {DISPLAY_ORDER}""",
                        (uid,bool(admin))).fetchall()
+    profiles = (submitter_profiles(db, {item[4] for item in items if not item[5] and not item[6]})
+                if admin else {})
     selected = params.get("view")
     filters = {"all": tr("全部","All"), **labels}
     if selected not in filters:
@@ -478,9 +530,10 @@ def handle(method, path, params, headers, db, row, lang, redirect):
                          f'<button type="button" data-move="-1" aria-label="{tr("上移","Move up")} {escape(name)}">↑</button>'
                          f'<button type="button" data-move="1" aria-label="{tr("下移","Move down")} {escape(name)}">↓</button></div>')
         if state in ("pending","approved"):
-            queue.append(f'<div class="preview"><img loading="lazy" src="{DESK}/preview/{i}" alt=""></div>')
+            queue.append(f'<div class="preview"><img loading="lazy" decoding="async" width="80" height="53" src="{DESK}/preview/{i}" alt=""></div>')
         link = f'<p class="hint">{website_link(website, escape(website))}</p>' if website else ""
-        submitter = submitter_line(db, owner, owner_name, owner_url, owner_avatar, tr) if admin else ""
+        submitter = (submitter_line(owner, owner_name, owner_url, owner_avatar, tr, profiles.get(owner, ("", "", "")))
+                     if admin else "")
         queue.append(f'<div class="submission-info"><strong>{escape(name)}</strong>'
                      f'<span class="status {state}">{labels[state]}</span>{link}{submitter}</div>')
         if admin and state in ("pending","approved"):
