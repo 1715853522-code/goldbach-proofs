@@ -1,11 +1,11 @@
 {
   "id": "03-local-generation",
   "title": {
-    "zh": "29 进生成与反例族",
-    "en": "29-adic generation and counterfamilies"
+    "zh": "局部 Θ 生成与反例族",
+    "en": "Local theta generation and counterfamilies"
   },
   "description": {
-    "zh": "检验 π¹⁴=29 的模 π⁴ 计算，并测试提高 Tate 重数后所需的新方向。",
-    "en": "Test the jets for π¹⁴=29 modulo π⁴ and count missing directions as Tate multiplicity increases."
+    "zh": "从 29 进浅层生成出发，比较 29 进十四次分歧与 337 进七次分歧模型中三个实际 Θ 见证的张成格及任意三个见证的覆盖上限。",
+    "en": "Start with shallow 29-adic generation. Compare the lattice of three theta witnesses and the bound for any three witnesses in the 29-adic degree-14 and 337-adic degree-7 ramified models."
   }
 }
