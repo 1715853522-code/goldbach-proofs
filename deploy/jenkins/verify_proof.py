@@ -15,9 +15,10 @@ from types import SimpleNamespace
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
-PROOF_CPUS = 4
-DEPENDENCY_COMPILE_SECONDS = 15 * 60
-SUBMISSION_COMPILE_SECONDS = 30 * 60
+PROOF_CPUS = 6
+DEPENDENCY_COMPILE_SECONDS = 30 * 60
+# The longest compile the judging machine allows: one hour for the submitted file.
+SUBMISSION_COMPILE_SECONDS = 60 * 60
 KERNEL_VERIFY_SECONDS = 20 * 60
 KPROOF_CHECK_SECONDS = 30
 KPROOF_EXPORT_SECONDS = 120
