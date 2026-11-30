@@ -295,10 +295,10 @@ def upload_notice(status, lang, text):
 
 def tip_notice(lang):
     """Afdian tip jar shown inside the submission form, just above the submit button."""
-    heading = ("Tip the centre team to keep the site's servers running" if lang == "en"
-               else "打赏中心组维护小站服务器")
-    pitch = ("Could you buy the centre team's night owls a Luckin coffee? Thanks, meow!" if lang == "en"
-             else "可以请请中心组熬夜的同学喝一杯瑞幸咖啡吗 谢谢喵！")
+    heading = ("Support on Afdian" if lang == "en"
+               else "爱发电赞助")
+    pitch = ("Could you buy the night-shift server maintainers a Luckin coffee? Thanks, meow! (Please add your organization name when sponsoring — review speed +10)" if lang == "en"
+             else "可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）")
     return (f'<div class="tip"><img class="tip-logo" src="{AFDIAN_LOGO}" width="40" height="40" alt="爱发电" loading="lazy">'
             f'<div><strong>{heading}</strong><p>{pitch}</p>'
             f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></div></div>')
