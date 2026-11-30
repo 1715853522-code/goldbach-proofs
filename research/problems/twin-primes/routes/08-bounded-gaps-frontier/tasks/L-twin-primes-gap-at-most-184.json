@@ -1,0 +1,19 @@
+{
+  "id": "L-twin-primes-gap-at-most-184",
+  "statement": "∀ B : ℕ, ∃ p q : ℕ, B < p ∧ p < q ∧ q ≤ p + 184 ∧ p.Prime ∧ q.Prime",
+  "plain_statement": {
+    "zh": "无条件给出无穷多次至多 184 的连续素数间隙",
+    "en": "Prove infinitely many consecutive prime gaps at most 184 unconditionally"
+  },
+  "brief": {
+    "zh": "待证。对标 PrimeGaps186 对应的 186 公开声明。原 40 元组中只有 (0,186) 超过 184。同一预筛类和 Selberg 平方权下，从原加权一阶矩扣去这对端点的贡献，目标上界为普通平方主项的 10⁻⁵。区间内取下一枚素数即可兑现连续间隙。",
+    "en": "Open. Compare with the public bound of 186 underlying PrimeGaps186. The pair (0,186) is the only pair in its tuple exceeding 184. Bound this pair’s contribution for the same presieved residue and squared Selberg weight by 10⁻⁵ of the ordinary square main term. Then take the next prime inside the interval."
+  },
+  "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "challenge_only": true
+}

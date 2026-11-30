@@ -6892,6 +6892,29 @@
         "route_source": "07-levent-gap-two"
       },
       {
+        "id": "L-twin-primes-admissible-39-two-primes",
+        "statement": "∀ H : Finset ℕ, H.card = 39 →\n  (∀ p : ℕ, p.Prime → ∃ r : ℕ, r < p ∧ ∀ h ∈ H, h % p ≠ r) →\n  ∀ B : ℕ, ∃ n : ℕ, B < n ∧\n    ∃ a ∈ H, ∃ b ∈ H, a < b ∧ (n + a).Prime ∧ (n + b).Prime",
+        "plain_statement": {
+          "zh": "无条件证明每个可容许 39 元组有无穷多个含两枚素数的平移",
+          "en": "Prove unconditional two-prime translates for every admissible 39-tuple"
+        },
+        "brief": {
+          "zh": "待证。删点即可恢复 OpenAI 定理 1.1 对应的 DHL[40,2]。从 PrimeGaps186 显式元组删去 186 得直径 182。先用 39 维普通平方和 38 维边际重算变分式。在现有 ρ 下，扣除真实支撑损失后的变分比须超过 3.8095397733…。复用单素数余项，将相同剖面接进 39 维算术证明。",
+          "en": "Open. Removing an element recovers DHL[40,2], the statement corresponding to OpenAI Theorem 1.1. Removing 186 from its explicit tuple gives diameter 182. Recompute the variation with a 39-dimensional square and 38-dimensional marginals. At the existing ρ, the ratio after support losses must exceed 3.8095397733…. Use the same profile in the 39-dimensional arithmetic argument."
+        },
+        "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "challenge_only": true,
+        "module": "Conjectures.TwinPrimes.Admissible39TwoPrimes",
+        "file": "lean/Conjectures/TwinPrimes/Admissible39TwoPrimes.lean",
+        "track": "08-bounded-gaps-frontier",
+        "route_source": "08-bounded-gaps-frontier"
+      },
+      {
         "id": "L-twin-primes-admissible-triple-unconditional",
         "statement": "∀ H : Finset ℕ, H.card = 3 → (∀ p : ℕ, p.Prime → ∃ r : ℕ, r < p ∧ ∀ h ∈ H, h % p ≠ r) → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ ∃ a ∈ H, ∃ b ∈ H, a < b ∧ Nat.Prime (n+a) ∧ Nat.Prime (n+b)",
         "plain_statement": {
@@ -6915,6 +6938,29 @@
         "imports": []
       },
       {
+        "id": "L-twin-primes-gap-at-most-184",
+        "statement": "∀ B : ℕ, ∃ p q : ℕ, B < p ∧ p < q ∧ q ≤ p + 184 ∧ p.Prime ∧ q.Prime",
+        "plain_statement": {
+          "zh": "无条件给出无穷多次至多 184 的连续素数间隙",
+          "en": "Prove infinitely many consecutive prime gaps at most 184 unconditionally"
+        },
+        "brief": {
+          "zh": "待证。对标 PrimeGaps186 对应的 186 公开声明。原 40 元组中只有 (0,186) 超过 184。同一预筛类和 Selberg 平方权下，从原加权一阶矩扣去这对端点的贡献，目标上界为普通平方主项的 10⁻⁵。区间内取下一枚素数即可兑现连续间隙。",
+          "en": "Open. Compare with the public bound of 186 underlying PrimeGaps186. The pair (0,186) is the only pair in its tuple exceeding 184. Bound this pair’s contribution for the same presieved residue and squared Selberg weight by 10⁻⁵ of the ordinary square main term. Then take the next prime inside the interval."
+        },
+        "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "challenge_only": true,
+        "module": "Conjectures.TwinPrimes.GapAtMost184",
+        "file": "lean/Conjectures/TwinPrimes/GapAtMost184.lean",
+        "track": "08-bounded-gaps-frontier",
+        "route_source": "08-bounded-gaps-frontier"
+      },
+      {
         "id": "L-twin-primes-gap-at-most-four",
         "statement": "∀ B : ℕ, ∃ p q : ℕ, B < p ∧ p < q ∧ q ≤ p + 4 ∧ p.Prime ∧ q.Prime",
         "plain_statement": {
@@ -6936,6 +6982,62 @@
         "track": "08-bounded-gaps-frontier",
         "route_source": "08-bounded-gaps-frontier",
         "imports": []
+      },
+      {
+        "id": "L-twin-primes-balanced-switch-band-0568",
+        "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (((((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n    let r := rq.1; let q := rq.2;\n    r.Prime ∧ q.Prime ∧ r < q ∧ (r * q - 2).Prime ∧\n      X < 2 * (r * q) ∧ r * q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49).card : ℝ)\n    ≤ ((71 : ℝ) / 125 + ε) * M X / 2)",
+        "plain_statement": {
+          "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
+          "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2"
+        },
+        "brief": {
+          "zh": "待证。只计 X/2<rq≤X、X^(9/20)≤r≤X^(49/100) 且 rq-2 为素数的有序对。第 3.5 节的已知水平预算约为 0.606536 M(X)/2。可对实际上筛权在 X^0.57 水平做色散估计，也可证明同一集合的直接上界。用 0.568 替换这一带的旧预算后，Li II 普通计数留下超过 0.001 M(X) 的 (1-1.700) 候选。",
+          "en": "Open. Count ordered pairs in the stated product and factor bands with rq-2 prime. The bound from the existing switch level is about 0.606536 M(X)/2. Seek a dispersion bound at level X^0.57 for the actual upper sieve weights or a direct bound for the same pairs. Using 0.568 for this band leaves more than 0.001 M(X) candidates at exponent 0.700 after the Li II count."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [
+          "L-twin-primes-cofactor-two-linear-sieve"
+        ],
+        "imports": [
+          "Conjectures.TwinPrimes.CofactorTwoLinearSieve"
+        ],
+        "challenge_only": true,
+        "module": "Conjectures.TwinPrimes.BalancedSwitchBand0568",
+        "file": "lean/Conjectures/TwinPrimes/BalancedSwitchBand0568.lean",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-refined-chen-count-1715218",
+        "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (9 : ℝ) / 250 * M X < (((Finset.range (X + 1)).filter fun p =>\n    p.Prime ∧ ∃ r q : ℕ, (r = 1 ∨ r.Prime) ∧ q.Prime ∧\n      p + 2 = r * q ∧ r^500000 ≤ q^357609).card : ℝ)",
+        "plain_statement": {
+          "zh": "保留 0.036 M(X) 的差二下界，将较小素因子的指数降至 0.715218",
+          "en": "Keep the gap-two lower bound 0.036 M(X) at factor exponent 0.715218"
+        },
+        "brief": {
+          "zh": "待证。Li–Liu 的差二结果在指数 0.75 给同一个系数。用 Li II 定理 1.3 的普通计数 1.2759 M，对移位 p+2 做实际半素数分割。按二进窗口核对切换和平方根端带，再求和到全前缀。目标损失小于 1.2399 M。平方项计入坏集，r=1 保留。",
+          "en": "Open. Li–Liu give the same coefficient at exponent 0.75. Start with the ordinary count 1.2759 M from Li II Theorem 1.3 and partition the actual p+2 semiprimes. Bound the switch and square-root end band on dyadic intervals, then sum to the full prefix. The loss must be below 1.2399 M. Include squares in the removed candidates and keep r=1."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [
+          "L-twin-primes-cofactor-two-linear-sieve",
+          "L-twin-primes-prime-square-minus-two-upper-sieve"
+        ],
+        "imports": [
+          "Conjectures.TwinPrimes.CofactorTwoLinearSieve",
+          "Conjectures.TwinPrimes.PrimeSquareMinusTwoUpperSieve"
+        ],
+        "challenge_only": true,
+        "module": "Conjectures.TwinPrimes.RefinedChenCount1715218",
+        "file": "lean/Conjectures/TwinPrimes/RefinedChenCount1715218.lean",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
       }
     ],
     "roadmap": [
@@ -7555,17 +7657,29 @@
       {
         "en": [
           "Bounded prime gap frontier",
-          "Narrow the gap between bounded prime gaps and the twin-prime target. Seek unconditional admissible triples or reduce infinite recurrence to gaps 2 and 4. The endpoint still requires gap 2."
+          "Start from the original tuple of diameter 186. Bound the weighted endpoint pair to reach 184, or use a 39-dimensional sieve to reach 182. This route also contains the gap-two-or-four and admissible-triple challenges."
         ],
         "zh": [
           "有界素数间隔前沿",
-          "缩小孪生素数与已知有界间隔之间的差距。推进任意可容许三元组的无条件结论，或把无穷复现间隔压到 2、4。固定差二仍由总目标验证。"
+          "从直径 186 的原元组出发，控制加权端点对得到 184，或用 39 维筛权推进 182。原差 2、4 与可容许三元组挑战也在此路线。"
         ],
         "tasks": [
+          {
+            "id": "L-twin-primes-admissible-39-two-primes",
+            "zh": "无条件证明每个可容许 39 元组有无穷多个含两枚素数的平移",
+            "en": "Prove unconditional two-prime translates for every admissible 39-tuple",
+            "route_source": "08-bounded-gaps-frontier"
+          },
           {
             "id": "L-twin-primes-admissible-triple-unconditional",
             "zh": "任意可容许三元组的无穷多平移含两个素数",
             "en": "Prove the admissible-triple two-prime theorem unconditionally",
+            "route_source": "08-bounded-gaps-frontier"
+          },
+          {
+            "id": "L-twin-primes-gap-at-most-184",
+            "zh": "无条件给出无穷多次至多 184 的连续素数间隙",
+            "en": "Prove infinitely many consecutive prime gaps at most 184 unconditionally",
             "route_source": "08-bounded-gaps-frontier"
           },
           {
@@ -7576,6 +7690,31 @@
           }
         ],
         "route_source": "08-bounded-gaps-frontier"
+      },
+      {
+        "en": [
+          "Refined Chen counts at gap two",
+          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700."
+        ],
+        "zh": [
+          "差二的细化陈氏计数",
+          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。"
+        ],
+        "tasks": [
+          {
+            "id": "L-twin-primes-balanced-switch-band-0568",
+            "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
+            "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-refined-chen-count-1715218",
+            "zh": "保留 0.036 M(X) 的差二下界，将较小素因子的指数降至 0.715218",
+            "en": "Keep the gap-two lower bound 0.036 M(X) at factor exponent 0.715218",
+            "route_source": "09-almost-prime-twins"
+          }
+        ],
+        "route_source": "09-almost-prime-twins"
       }
     ]
   },

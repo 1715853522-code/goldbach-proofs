@@ -5,7 +5,7 @@
     "en": "Bounded prime gap frontier"
   },
   "description": {
-    "zh": "缩小孪生素数与已知有界间隔之间的差距。推进任意可容许三元组的无条件结论，或把无穷复现间隔压到 2、4。固定差二仍由总目标验证。",
-    "en": "Narrow the gap between bounded prime gaps and the twin-prime target. Seek unconditional admissible triples or reduce infinite recurrence to gaps 2 and 4. The endpoint still requires gap 2."
+    "zh": "从直径 186 的原元组出发，控制加权端点对得到 184，或用 39 维筛权推进 182。原差 2、4 与可容许三元组挑战也在此路线。",
+    "en": "Start from the original tuple of diameter 186. Bound the weighted endpoint pair to reach 184, or use a 39-dimensional sieve to reach 182. This route also contains the gap-two-or-four and admissible-triple challenges."
   }
 }

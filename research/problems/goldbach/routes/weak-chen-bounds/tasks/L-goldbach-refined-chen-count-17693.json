@@ -1,0 +1,27 @@
+{
+  "id": "L-goldbach-refined-chen-count-17693",
+  "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet Θ : ℕ → ℝ := fun N =>\n  C₂ * (∏ ℓ ∈ N.primeFactors.filter (2 < ·), ((ℓ : ℝ) - 1) / ((ℓ : ℝ) - 2)) *\n    (N : ℝ) / (Real.log (N : ℝ))^2;\n∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n  Θ N / 2000 ≤ (((Finset.range (N + 1)).filter fun p =>\n    p.Prime ∧ ∃ r q : ℕ, (r = 1 ∨ r.Prime) ∧ q.Prime ∧\n      p + r * q = N ∧ r^10000 ≤ q^7693).card : ℝ)",
+  "plain_statement": {
+    "zh": "无条件验证 (1+1.7693) 的表示计数至少为 0.0005 Θ(N)",
+    "en": "Prove the unconditional (1+1.7693) count is at least 0.0005 Θ(N)"
+  },
+  "brief": {
+    "zh": "待证。对每个充分大偶数，按素数 p 计数，允许 r=1。Θ 采用一半二元奇异级数。Li–Liu 的同类界用指数 0.9、系数 0.0004。Li II 定理 1.1 给无条件普通计数 1.9728 Θ。对同一批坏半素数复用 Wu 的分割，按小乘积、盒和平方根端带支付损失。用 Lichtman 命题 5.2 核对移动余类 N、实际良可分上筛权和真实卷积，目标总损失低于 1.97226 Θ。最后可把更小的同一候选集交给奇偶检测。",
+    "en": "Open. Count primes p for every sufficiently large even N. Allow r=1. Θ uses half the binary singular series. Li–Liu use exponent 0.9 and coefficient 0.0004 for this count. Li II Theorem 1.1 gives an ordinary count of 1.9728 Θ. Use Wu’s exact partition and bound small products, boxes and the square-root end band. Apply Lichtman Proposition 5.2 to the moving residue N and the actual well-factorable sieve weights. The total loss target is below 1.97226 Θ. The smaller candidate set can then enter parity detection."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-chen-g3-switched-upper",
+    "L-goldbach-finite-chen-unweighted-count-partition",
+    "L-goldbach-switching-sieve-edge-integrals"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.ChenG3SwitchedUpper",
+    "Conjectures.Goldbach.FiniteChenUnweightedCountPartition",
+    "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals"
+  ],
+  "challenge_only": true
+}

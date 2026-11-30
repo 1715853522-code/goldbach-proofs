@@ -1,0 +1,14 @@
+{
+  "id": "weak-chen-bounds",
+  "title": {
+    "zh": "细化陈氏表示的计数下界",
+    "en": "Lower bounds for refined Chen representations"
+  },
+  "description": {
+    "zh": "从全窗陈氏计数扣除平衡半素数。优先复用 Wu 的分割和奇异级数，对切换的实际卷积补齐 Lichtman 的加权分布，再把缩小后的候选集交给奇偶检测。",
+    "en": "Start from the full-window Chen count and remove balanced semiprimes. Use Wu’s partition and singular series. Apply Lichtman’s weighted distribution to the switched convolution, then pass the smaller set to parity detection."
+  },
+  "feeds": [
+    "representations"
+  ]
+}

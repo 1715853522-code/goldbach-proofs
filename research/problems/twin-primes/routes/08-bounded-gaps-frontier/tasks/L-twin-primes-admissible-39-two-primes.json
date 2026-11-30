@@ -1,0 +1,19 @@
+{
+  "id": "L-twin-primes-admissible-39-two-primes",
+  "statement": "∀ H : Finset ℕ, H.card = 39 →\n  (∀ p : ℕ, p.Prime → ∃ r : ℕ, r < p ∧ ∀ h ∈ H, h % p ≠ r) →\n  ∀ B : ℕ, ∃ n : ℕ, B < n ∧\n    ∃ a ∈ H, ∃ b ∈ H, a < b ∧ (n + a).Prime ∧ (n + b).Prime",
+  "plain_statement": {
+    "zh": "无条件证明每个可容许 39 元组有无穷多个含两枚素数的平移",
+    "en": "Prove unconditional two-prime translates for every admissible 39-tuple"
+  },
+  "brief": {
+    "zh": "待证。删点即可恢复 OpenAI 定理 1.1 对应的 DHL[40,2]。从 PrimeGaps186 显式元组删去 186 得直径 182。先用 39 维普通平方和 38 维边际重算变分式。在现有 ρ 下，扣除真实支撑损失后的变分比须超过 3.8095397733…。复用单素数余项，将相同剖面接进 39 维算术证明。",
+    "en": "Open. Removing an element recovers DHL[40,2], the statement corresponding to OpenAI Theorem 1.1. Removing 186 from its explicit tuple gives diameter 182. Recompute the variation with a 39-dimensional square and 38-dimensional marginals. At the existing ρ, the ratio after support losses must exceed 3.8095397733…. Use the same profile in the 39-dimensional arithmetic argument."
+  },
+  "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "challenge_only": true
+}

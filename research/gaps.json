@@ -18755,6 +18755,32 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-finite-post-boundary-through-786432",
+      "statement": "∀ n : ℕ, 4 * 10^18 + 524290 ≤ n → n < 4 * 10^18 + 786434 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+      "plain_statement": {
+        "zh": "在 C+524290 至 C+786432 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+        "en": "Verify Goldbach for the 131,072 even numbers at offsets 524290 to 786432 above 4·10¹⁸"
+      },
+      "brief": {
+        "zh": "待验收。沿已证 F02 的 68 个左锚取 n=(C-s)+(n-C+s)。四个新偏移为 39221、14649、8759、651。回放小素数位图，并给四个新锚素性证明。该块接 F02 的右端。连续覆盖到这里还需要参考 PR #3706 的 114,688 个中间见证。",
+        "en": "Open. Reuse the 68 prime anchors from F02. The four new offsets are 39221, 14649, 8759 and 651. Check the small-prime bitmap and prove primality of the four new anchors. This block extends the right end of F02. Continuous coverage still needs the 114,688 witnesses from reference PR #3706."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-finite-post-boundary-through-524288"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+      ],
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough786432",
+      "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough786432.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-finite-rough-seventynine-constants",
       "statement": "Real.exp (19/5) < 11*Real.log 79 ∧ Real.exp 5 < 34*Real.log 79 ∧ (19495926505 : ℕ) < 11^11",
       "plain_statement": {
@@ -19344,6 +19370,36 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-rfc11-top316-tail-through-32768",
+      "statement": "∀ n : ℕ, 10^316 - 32768 ≤ n → n < 10^316 - 24576 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+      "plain_statement": {
+        "zh": "验证 10³¹⁶ 下方 32768 至 24578 偏移处的 4,096 个偶数",
+        "en": "Verify the 4,096 even targets at offsets 32768 to 24578 below 10³¹⁶"
+      },
+      "brief": {
+        "zh": "待验收。取 T=10^316，用 V11 的 43 个锚和新偏移 55301、65519、64683，检查 T-i=(T-s)+(s-i)。先证 i<s，再取自然数差。与已验收 V13 拼接得到 [T-32768,T) 的全覆盖。",
+        "en": "Open. Set T=10^316. Use the 43 anchors from V11 and offsets 55301, 65519 and 64683 to check T-i=(T-s)+(s-i). Prove i<s before taking the natural number difference. Join with V13 to cover [T-32768,T)."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rfc11-top316-anchor-bank",
+        "L-goldbach-rfc11-top316-six-repairs",
+        "L-goldbach-rfc11-descending-tail"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.Rfc11Top316AnchorBank",
+        "Conjectures.Goldbach.Rfc11Top316SixRepairs",
+        "Conjectures.Goldbach.Rfc11DescendingTail"
+      ],
+      "module": "Conjectures.Goldbach.Rfc11Top316TailThrough32768",
+      "file": "lean/Conjectures/Goldbach/Rfc11Top316TailThrough32768.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-rfc11-wheel-convolution-main",
       "statement": "∀ n : ℕ, 2∣n → 15 ≤ ((Finset.range 210).filter (fun r => Nat.Coprime r 210 ∧ Nat.Coprime ((n+210-r)%210) 210)).card",
       "plain_statement": {
@@ -19719,8 +19775,8 @@
       ],
       "role": "lemma",
       "track": "frontier-type2-dyadic-matrix",
-      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "file": "lean/Conjectures/Goldbach/B22ExtendedExteriorReduction.lean",
+      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
     },
@@ -25240,6 +25296,37 @@
       "route_source": "vaughan-bilinear"
     },
     {
+      "id": "L-goldbach-refined-chen-count-17693",
+      "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet Θ : ℕ → ℝ := fun N =>\n  C₂ * (∏ ℓ ∈ N.primeFactors.filter (2 < ·), ((ℓ : ℝ) - 1) / ((ℓ : ℝ) - 2)) *\n    (N : ℝ) / (Real.log (N : ℝ))^2;\n∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n  Θ N / 2000 ≤ (((Finset.range (N + 1)).filter fun p =>\n    p.Prime ∧ ∃ r q : ℕ, (r = 1 ∨ r.Prime) ∧ q.Prime ∧\n      p + r * q = N ∧ r^10000 ≤ q^7693).card : ℝ)",
+      "plain_statement": {
+        "zh": "无条件验证 (1+1.7693) 的表示计数至少为 0.0005 Θ(N)",
+        "en": "Prove the unconditional (1+1.7693) count is at least 0.0005 Θ(N)"
+      },
+      "brief": {
+        "zh": "待证。对每个充分大偶数，按素数 p 计数，允许 r=1。Θ 采用一半二元奇异级数。Li–Liu 的同类界用指数 0.9、系数 0.0004。Li II 定理 1.1 给无条件普通计数 1.9728 Θ。对同一批坏半素数复用 Wu 的分割，按小乘积、盒和平方根端带支付损失。用 Lichtman 命题 5.2 核对移动余类 N、实际良可分上筛权和真实卷积，目标总损失低于 1.97226 Θ。最后可把更小的同一候选集交给奇偶检测。",
+        "en": "Open. Count primes p for every sufficiently large even N. Allow r=1. Θ uses half the binary singular series. Li–Liu use exponent 0.9 and coefficient 0.0004 for this count. Li II Theorem 1.1 gives an ordinary count of 1.9728 Θ. Use Wu’s exact partition and bound small products, boxes and the square-root end band. Apply Lichtman Proposition 5.2 to the moving residue N and the actual well-factorable sieve weights. The total loss target is below 1.97226 Θ. The smaller candidate set can then enter parity detection."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-chen-g3-switched-upper",
+        "L-goldbach-finite-chen-unweighted-count-partition",
+        "L-goldbach-switching-sieve-edge-integrals"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.ChenG3SwitchedUpper",
+        "Conjectures.Goldbach.FiniteChenUnweightedCountPartition",
+        "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals"
+      ],
+      "challenge_only": true,
+      "module": "Conjectures.Goldbach.RefinedChenCount17693",
+      "file": "lean/Conjectures/Goldbach/RefinedChenCount17693.lean",
+      "track": "weak-chen-bounds",
+      "route_source": "weak-chen-bounds"
+    },
+    {
       "id": "L-goldbach-skirt-omitted-prime-negative-mass",
       "statement": "by\n  classical\n  let n := fun (p y : ℕ) => ∏ r ∈ (Finset.Icc 2 y).filter (fun r => Nat.Prime r ∧ r ≠ p), r\n  let Q := fun N : ℕ => (Nat.log 2 (N+2))^2\n  let mass := fun (N q : ℕ) =>\n    let lo := (Q N : ℝ) / ((q:ℝ)*(N:ℝ))\n    2 * intervalIntegral (fun t : ℝ => (Real.sin (Real.pi*((N:ℝ)+1)*t) / Real.sin (Real.pi*t))^2) lo (lo*(N:ℝ)^((1:ℝ)/6)) MeasureTheory.volume\n  exact ∀ p : ℕ, Nat.Prime p → 3 ≤ p → ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, ∀ y : ℕ, Y ≤ y →\n    let N := n p y\n    let D := N.divisors.filter (fun d => Q N < p*d ∧ p*d ≤ 2*Q N)\n    c*(N:ℝ) ≤ ∑ d ∈ D, ((d.totient:ℝ)/(((p*d).totient:ℝ)^2)) * mass N (p*d)",
       "track": "wide-arc-signed-remainder",
@@ -26166,6 +26253,21 @@
         "arc-budget"
       ],
       "route_source": "vaughan-bilinear"
+    },
+    {
+      "id": "weak-chen-bounds",
+      "title": {
+        "zh": "细化陈氏表示的计数下界",
+        "en": "Lower bounds for refined Chen representations"
+      },
+      "description": {
+        "zh": "从全窗陈氏计数扣除平衡半素数。优先复用 Wu 的分割和奇异级数，对切换的实际卷积补齐 Lichtman 的加权分布，再把缩小后的候选集交给奇偶检测。",
+        "en": "Start from the full-window Chen count and remove balanced semiprimes. Use Wu’s partition and singular series. Apply Lichtman’s weighted distribution to the switched convolution, then pass the smaller set to parity detection."
+      },
+      "feeds": [
+        "representations"
+      ],
+      "route_source": "weak-chen-bounds"
     },
     {
       "id": "wide-arc-signed-remainder",

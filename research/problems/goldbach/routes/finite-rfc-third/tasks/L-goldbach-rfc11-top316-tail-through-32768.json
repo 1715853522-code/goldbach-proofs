@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-rfc11-top316-tail-through-32768",
+  "statement": "∀ n : ℕ, 10^316 - 32768 ≤ n → n < 10^316 - 24576 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "验证 10³¹⁶ 下方 32768 至 24578 偏移处的 4,096 个偶数",
+    "en": "Verify the 4,096 even targets at offsets 32768 to 24578 below 10³¹⁶"
+  },
+  "brief": {
+    "zh": "待验收。取 T=10^316，用 V11 的 43 个锚和新偏移 55301、65519、64683，检查 T-i=(T-s)+(s-i)。先证 i<s，再取自然数差。与已验收 V13 拼接得到 [T-32768,T) 的全覆盖。",
+    "en": "Open. Set T=10^316. Use the 43 anchors from V11 and offsets 55301, 65519 and 64683 to check T-i=(T-s)+(s-i). Prove i<s before taking the natural number difference. Join with V13 to cover [T-32768,T)."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-rfc11-top316-anchor-bank",
+    "L-goldbach-rfc11-top316-six-repairs",
+    "L-goldbach-rfc11-descending-tail"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.Rfc11Top316AnchorBank",
+    "Conjectures.Goldbach.Rfc11Top316SixRepairs",
+    "Conjectures.Goldbach.Rfc11DescendingTail"
+  ]
+}
