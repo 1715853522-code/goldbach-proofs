@@ -92,7 +92,12 @@ def mode_for(work):
 
 def grh_reached(work):
     """Whether the guarded closure reaches the GRH modules, whose kernel replay is long."""
-    return any(GRH_MODULE.fullmatch(name) for name in (work / "base-imports.txt").read_text().splitlines())
+    try:
+        names = (work / "base-imports.txt").read_text().splitlines()
+    except OSError:
+        # A prepared proof always has the closure; a unit test may exercise the sandbox alone.
+        return False
+    return any(GRH_MODULE.fullmatch(name) for name in names)
 
 
 def limits(work):
