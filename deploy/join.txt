@@ -41,7 +41,7 @@ Read gap.brief, gap.source and gap.depends_on for research leads. Every task can
 
 Search online for papers, textbooks, public Lean code and discussions when useful. Check the hypotheses, quantifiers and scope, then formalize the relevant argument in the single assigned gap.file, using local helper lemmas as needed. Prove any external result in the form you need without sorry or new axioms. Follow the license when reusing code and link the sources and relevant steps in your commit message or Discussion thread. Jenkins checks the submission offline.
 
-Production Jenkins verification currently has GRH disabled. Use Mathlib and verified community modules and other permitted project imports.
+Proofs may import Main, Statements, Lib.* and New.* from the pinned grh_show_term package without a gap.imports entry. Mathlib, verified community modules and other permitted project imports are also available.
 
 Recommended Fast-Track setup (unlocks the 13-slot high-priority pool and locks `kernel_verified_at` within milliseconds of Stage-1 replay; source-only or legacy PR submissions share a 2-slot low-priority pool):
 - If `elan` is not installed yet: `curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none` (and add `~/.elan/bin` to `PATH`);

@@ -385,6 +385,25 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             ROOT,
         )
 
+    def test_cli_accepts_pinned_grh_imports_and_scopes_the_legacy_wrapper(self):
+        gap = SAMPLE_GAPS[0]
+
+        def check(module, imports=()):
+            proof = f"import {module}\ntheorem {gap['module']} : True := True.intro\n".encode()
+            cli.local_check_proof(proof, {**gap, "imports": imports}, ROOT)
+
+        for module in ("Main", "Statements", "Lib.Analytic.DirichletTheta", "New.Main"):
+            with self.subTest(module=module):
+                check(module)
+        for module in ("Challenge", "GRHCompact.New.Main", "New", "Lib", "Main.Extra"):
+            with self.subTest(module=module), self.assertRaisesRegex(SystemExit, "is not allowed"):
+                check(module)
+        for module in ("ResearchSupport.GRH", "ResearchSupport.GRHSource.Main"):
+            with self.subTest(module=module):
+                with self.assertRaisesRegex(SystemExit, "is not allowed"):
+                    check(module)
+                check(module, ("ResearchSupport.GRH",))
+
     def test_try_export_local_kproof_builds_definitions_with_cached_checker(self):
         with tempfile.TemporaryDirectory() as folder:
             repo_root = Path(folder)
