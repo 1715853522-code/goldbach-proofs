@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录十六个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录十八个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -23,8 +23,10 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.MajorArcResidueSplit` | 指数和按模 `q` 的剩余类拆分（主弧分析第一步） | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.LogPowerLittleO` | 对数幂与分数幂的显式比较；`n^a (log n)^m = o(n)`（`a < 1`） | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.BudgetLittleO` | 截断预算在 `K+1 ≤ n^(1/3)` 时是 `o(n)`（把逐点判据变成 eventual 结论） | 9 个 |
+| `Conjectures.Goldbach.RamanujanSumBasics` | Ramanujan 和：除数展开、互素值 `μ(q)`、非平方自由为零、平凡上界 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.MajorArcLocalModel` | 主弧积分按各有理中心分解（裁剪版精确等式 + 未裁剪版的显式边界项与误差界） | 2 个 |
 
-十六个模块的社区依赖闭包都远小于平台上限 16。
+十八个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -241,7 +243,31 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 `tendsto_rpow_neg_atTop` 得 `o(n)`。截断条件 `K+1 ≤ n^(1/3)` 是本质的（`K` 与 `n` 同阶时主弧预算不小于 `n`）。
 社区依赖 9 个（含 `HighWeightMajorUpperFromFull` 的全部依赖）。
 
-## 17. 如何核验与使用
+## 17. `RamanujanSumBasics`：Ramanujan 和
+
+`cR q k = ∑_{0 ≤ a ≤ q, (a,q)=1} E(a·k/q)`。Mathlib 没有 Ramanujan 和的 API，本模块从零证明：
+
+* 除数展开 `cR q k = ∑_{d ∣ q} μ(d)·[q/d ∣ k]·(q/d)`；
+* `2 ≤ q` 时 `cR q 1 = μ(q)`，非平方自由时为 0；`1 ≤ q` 时模周期性 `cR q k = cR q (k mod q)` 与互素时 `cR q k = cR q 1`；
+* `q ≠ 1` 时 `‖cR q k‖ ≤ φ(q)`、`cR q 0 = φ(q)`。
+
+注意：按本定义 `q = 1` 是退化的（`0` 与 `1` 都与 1 互素，`cR 1 k = 2`），所以「`1 ≤ q` 时 `cR q 1 = μ(q)`」在 `q = 1` 为假，结论都按 `2 ≤ q` 陈述。只依赖 Mathlib。
+
+## 18. `MajorArcLocalModel`：主弧积分按有理中心分解
+
+在 `2·Q(n)² < n`（弧互不相交）下：
+
+* `arcs n = ⋃_{q ∈ [1,Q]} ⋃_{a ∈ redRange q} [a/q − Q/(qn), a/q + Q/(qn)]`，且不同中心的邻域两两不交；
+* **精确分解（区间裁剪到 `[0,1]`）**：`majorU n u = ∑_{q} ∑_{a} ∫_{max 0 (a/q−Q/(qn))}^{min 1 (a/q+Q/(qn))} fU n u`；
+* **未裁剪和的精确恒等式**：`∑_{q} ∑_{a} ∫_{a/q−Q/(qn)}^{a/q+Q/(qn)} fU n u = majorU n u + ∫_{-Q/n}^{0} fU n u + ∫_{1}^{1+Q/n} fU n u`
+  （只有 `(q,a) = (1,0)` 与 `(1,1)` 两个邻域伸出 `[0,1]`），并有误差界
+  `‖未裁剪和 − majorU‖ ≤ 2Q/n·(Σ|u|)²`；
+* 单个邻域上的积分上界 `‖∫_c^d fU n u‖ ≤ (d−c)·(Σ|u|)²`。
+
+**重要提醒**：任务书里「未裁剪和 = majorU」的字面等式是**假的**（边界两项一般不为零），本模块给出的是上面
+的精确恒等式与误差界。阈值必须写成 `2 * ((Nat.log 2 (n + 2)) ^ 2) ^ 2 < n`。社区依赖 2 个。
+
+## 19. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -251,9 +277,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 18. 状态
+## 20. 状态
 
-十六个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+十八个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -261,7 +287,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Sixteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Eighteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -314,6 +340,13 @@ Sixteen importable tool modules derived from verified modules only (Lean `v4.36.
     `n^a (log n)^m = o(n)` for every real `a < 1`. Mathlib only.
 16. **`BudgetLittleO`** — the three explicit budgets of tool 10 are `o(n)` whenever
     `K + 1 ≤ n^(1/3)`, so the per-target criteria become eventual statements.
+17. **`RamanujanSumBasics`** — Ramanujan sums from scratch (Mathlib has no API): divisor expansion,
+    `cR q 1 = μ(q)` for `2 ≤ q`, vanishing for non-squarefree moduli, periodicity, and the trivial
+    bound; the modulus `q = 1` is degenerate under the range-`[0, q]` convention (`cR 1 k = 2`).
+18. **`MajorArcLocalModel`** — the major-arc integral as a finite sum of integrals over the rational
+    neighbourhoods (disjoint for `2 Q^2 < n`): exact decomposition with intervals clipped to `[0,1]`,
+    the exact identity for the unclipped sum including the two boundary integrals, and the error
+    bound `‖unclipped − majorU‖ ≤ 2 Q / n · (Σ|u|)²`. The naive unclipped equality is false.
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).
