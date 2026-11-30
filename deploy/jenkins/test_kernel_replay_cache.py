@@ -1,0 +1,107 @@
+import hashlib
+import os
+import shutil
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from kernel_replay_cache import inherit_proof_generation, prepare_imports, snapshot_generation
+from verdict_manifest import module_path
+
+
+class ReplayCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def test_only_proof_snapshot_inherits_generation(self):
+        original = self.root / "original"
+        copied = self.root / "copy"
+        original.mkdir()
+        copied.mkdir()
+        published = self.root / "new-proof-revision"
+        inherit_proof_generation(original, copied, published)
+        copied.rename(published)
+        self.assertEqual(snapshot_generation(published), snapshot_generation(original))
+        release = self.root / "another-release"
+        shutil.copytree(published, release)
+        self.assertNotEqual(snapshot_generation(release), snapshot_generation(original))
+
+    @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
+    def test_artifact_and_transitive_identity_isolation_and_repair(self):
+        project = self.root / "base/lean"
+        toolchain = self.root / "toolchain"
+        compiled = self.root / "compiled"
+        store = self.root / "store"
+        base, independent, child = ["Conjectures.Demo." + n for n in ("Base", "Independent", "Child")]
+        names = [base, independent, child]
+        sources = [b"import Mathlib\n", b"import Mathlib\n", ("import " + base + "\n").encode()]
+        source_keys = {}
+        for name, content in zip(names, sources):
+            path = Path(module_path(name))
+            for f, b in [(project / path, content), ((compiled / path).with_suffix(".olean"), name.encode())]:
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(b)
+            source_keys[name] = hashlib.sha256(content).hexdigest()
+        for binary in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"release one")
+
+        built = []
+
+        def certify(name, inputs, output, seconds):
+            self.assertGreater(seconds, 0)
+            expected = [base + ".kernel"] if name == child else []
+            self.assertEqual(sorted(p.name for p in inputs.iterdir()), expected)
+            built.append(name)
+            (output / "module.kernel").write_bytes(("kernel output " + name).encode())
+            return True
+
+        def prepare(index, callback=certify):
+            work = self.root / str(index)
+            work.mkdir()
+            with patch("kernel_replay_cache.os.chown"):
+                return prepare_imports(store, work / "stage", project, toolchain, compiled, names,
+                                       source_keys, callback, 120)
+
+        self.assertTrue(prepare(1))
+        self.assertEqual(built, names)
+        built.clear()
+        self.assertTrue(prepare(2))
+        self.assertEqual(built, [])
+        (compiled / Path(module_path(base)).with_suffix(".olean")).write_bytes(b"different exact build")
+        self.assertTrue(prepare(3))
+        self.assertEqual(built, [base, child])
+        built.clear()
+        corrupted = (self.root / "3/stage" / (child + ".kernel"))
+        corrupted.chmod(0o644)
+        corrupted.write_bytes(b"broken")
+        self.assertTrue(prepare(4))
+        self.assertEqual(built, [child])
+        (project / ".lake/build/bin/checklemma").write_bytes(b"another checker binary")
+        self.assertFalse(prepare(5, lambda *args: False))
+        built.clear()
+        self.assertTrue(prepare(6))
+        self.assertEqual(built, names)
+
+    @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
+    def test_busy_record_returns_to_full_replay(self):
+        import fcntl
+        from kernel_replay_cache import _get_record
+
+        with (self.root / "work.lock").open("a+b") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            self.assertIsNone(_get_record(self.root, "work", lambda _: self.fail("already building")))
+
+    def test_shadow_compares_decisions_but_allows_different_replay_counts(self):
+        from subprocess import CompletedProcess
+        from verify_proof import replay_signature
+
+        def result(axioms, count):
+            return CompletedProcess([], 0, f"MODULES Foo\nDEFS Bar\nACCEPTED (check): Foo; "
+                                           f"axioms {axioms}; kernel re-checked {count} constants of [Foo]")
+
+        self.assertEqual(replay_signature(result("[]", 1)), replay_signature(result("[]", 100)))
+        self.assertNotEqual(replay_signature(result("[]", 1)), replay_signature(result("[propext]", 1)))

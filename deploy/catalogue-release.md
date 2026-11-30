@@ -31,7 +31,7 @@ systemctl enable --now goldbach-catalogue.timer
 ```sh
 systemctl stop goldbach-ci-proof-merge.timer
 while systemctl show -p ActiveState --value goldbach-ci-proof-merge.service | grep -Eq '^(activating|active|deactivating)$'; do sleep 2; done
-install -m 0644 deploy/jenkins/merge_proofs.py deploy/jenkins/proof_git.py deploy/jenkins/github_app.py /opt/goldbach-ci/controller/
+install -m 0644 deploy/jenkins/merge_proofs.py deploy/jenkins/proof_git.py deploy/jenkins/github_app.py deploy/jenkins/kernel_replay_cache.py deploy/jenkins/lean_dep_cache.py deploy/jenkins/verdict_manifest.py /opt/goldbach-ci/controller/
 install -m 0644 deploy/jenkins/goldbach-ci-proof-merge.service deploy/jenkins/goldbach-ci-proof-merge.timer deploy/jenkins/goldbach-ci-proof-merge.path /etc/systemd/system/
 systemctl daemon-reload
 systemctl start goldbach-ci-proof-merge.timer
@@ -43,6 +43,12 @@ journalctl -u goldbach-ci-proof-merge.service -f
 Jenkins 在 `/var/cache/goldbach-lean-deps` 复用社区依赖的 `.olean`。缓存键包含固定工具链、Mathlib 锁文件、受信依赖的构建产物、模块源码和其传递依赖。并行任务使用同一缓存键时只编译一次。提交的证明每次独立编译并进行 Lean 内核核验。
 
 合并工作器会同步生产任务台报告的目录版本。只同步已进入 main、且获同一个 GitHub App 的正式目录发布检查通过的提交。若该提交需要更换 Lean 工具链、锁文件或核验器，需先准备相应的 Jenkins 受信基线。
+
+### 复用社区依赖的内核核验
+
+在 CI 的不可变 Lean 快照里重建本次发布的 `checklemma`。将同一版本的 `verify_proof.py`、`kernel_replay_cache.py`、`lean_dep_cache.py`、`verdict_manifest.py` 和 `merge_proofs.py` 安装到 controller。site runner 使用既有的 `GOLDBACH_LEAN_DEP_CACHE`，首次引用某个已发布模块时在独立沙箱重新核验，并将内核实际产生的声明存入其下的 `kernel-v1/`。只发布证明的快照可以复用这些记录。更新判题器、固定库或工具链时使用新的不可变发布目录。
+
+`GOLDBACH_KERNEL_REPLAY=shadow` 适合在少量投稿上对比。它运行两条路径，按原全量结果向任务台回报，日志记录裁决是否一致及两边耗时。`on`（默认）启用复用，`off` 恢复全量复核并保留已有编译缓存。环境变量由 site runner 读取。编译后的产物、声明依赖或受信基线变化会使旧记录失效。首次填充整组依赖共用一次依赖构建时限（普通任务 30 分钟），后续命中跳过填充。缓存不可用时回到全量核验，投稿自身仍沿用原内核时限。
 
 ## 分批清理历史证明 PR
 

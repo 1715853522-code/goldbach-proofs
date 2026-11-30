@@ -1,5 +1,6 @@
 """Compile a prepared proof and verify its statement in a separate sandbox."""
 
+import logging
 import os
 import re
 import secrets
@@ -8,10 +9,12 @@ import shutil
 import subprocess
 import tempfile
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
 
+from kernel_replay_cache import prepare_imports
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
@@ -118,6 +121,14 @@ def limits(work):
                            export_seconds=KPROOF_EXPORT_SECONDS)
 
 
+def replay_signature(result):
+    """Compare public decisions, including axiom/manifest/child records, across replay paths."""
+    lines = (result.stdout or "").splitlines()
+    records = [line.partition("; kernel re-checked ")[0] for line in lines
+               if line.startswith(("MODULES ", "DEFS ", "CHILD", "ACCEPTED (", "REJECTED ("))]
+    return result.returncode, records
+
+
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
     kind = mode_for(work)
     check_cache(project, work)
@@ -205,7 +216,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         subprocess.run([
             "bash", str(ownership_check), str(out), str(marker), str(out / artifact), "0", "1000",
         ], check=True, timeout=30)
-        destination = compiled / Path(source).with_suffix(".olean")
+        destination = work / "submission.olean" if submission else compiled / Path(source).with_suffix(".olean")
         destination.parent.mkdir(parents=True, exist_ok=True)
         (out / artifact).replace(destination)
 
@@ -226,11 +237,58 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         artifact.parent.mkdir(parents=True, exist_ok=True)
         compile_cached(cache, name, keys[name], artifact,
                        lambda: compile_module(source, lim.dependency_seconds))
+    # Reject a source error before filling the cache. Publish the leaf into the read-only
+    # module tree only after the certifier has finished with the guarded dependencies.
     compile_module(leaf, lim.submission_seconds, submission=True)
-    verification = run_sandbox([
-        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.kernel_seconds),
-        "/project/.lake/build/bin/checklemma", module, "/input/statement.txt", kind,
-    ], capture=True)
+    leaf_artifact = compiled / Path(leaf).with_suffix(".olean")
+    checker = "/project/.lake/build/bin/checklemma"
+    entry = ["--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10"]
+
+    def certify(name, inputs, output, seconds):
+        result = run_sandbox([
+            "--mount", f"type=bind,source={inputs},target=/replay-in,readonly",
+            "--mount", f"type=bind,source={output},target=/replay-out",
+            *entry, str(seconds), checker, "--certify-import", name,
+        ], capture=True)
+        if result.returncode:
+            logging.info("Could not certify %s (exit %d)", name, result.returncode)
+        return result.returncode == 0
+
+    with ExitStack() as cleanup:
+        cached_args = []
+        mounts = []
+        replay_mode = os.environ.get("GOLDBACH_KERNEL_REPLAY", "on")
+        if cache and dependencies and replay_mode in {"on", "shadow"} and not grh_reached(work):
+            try:
+                staging = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=cache))) / "imports"
+                if prepare_imports(cache / "kernel-v1", staging, project, toolchain, compiled,
+                                   dependencies, keys, certify, lim.dependency_seconds):
+                    mounts = ["--mount", f"type=bind,source={staging},target=/replay-in,readonly"]
+                    cached_args = ["--check-with-imports"]
+            except (OSError, ValueError, KeyError) as err:
+                logging.warning("Cannot prepare kernel cache; using full replay: %s", err)
+        leaf_artifact.parent.mkdir(parents=True, exist_ok=True)
+        (work / "submission.olean").replace(leaf_artifact)
+        started = time.monotonic()
+        verification = run_sandbox([
+            *mounts, *entry, str(lim.kernel_seconds), checker, *cached_args,
+            module, "/input/statement.txt", kind,
+        ], capture=True)
+        if cached_args:
+            cached_seconds = time.monotonic() - started
+            if replay_mode == "shadow" or verification.returncode not in {0, 1, 124, 137}:
+                cached = verification
+                started = time.monotonic()
+                verification = run_sandbox([
+                    *entry, str(lim.kernel_seconds), checker, module, "/input/statement.txt", kind,
+                ], capture=True)
+                if replay_mode == "shadow":
+                    match = replay_signature(cached) == replay_signature(verification)
+                    print(f"Kernel replay shadow {module} match={match} cached={cached_seconds:.1f}s "
+                          f"full={time.monotonic() - started:.1f}s", flush=True)
+            else:
+                logging.info("Kernel replay reused %d imports of %s in %.1fs",
+                             len(dependencies), module, cached_seconds)
 
     def read_source(name):
         return trusted_source(project, name).read_bytes()
@@ -241,7 +299,6 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     if (cache is not None and kind == "check"
             and not module.startswith("Conjectures.Cuts.Assembly")
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
-        leaf_artifact = compiled / Path(leaf).with_suffix(".olean")
         leaf_kproof = out / Path(leaf).with_suffix(".kproof").name
         if leaf_artifact.is_file():
             export = run_sandbox([

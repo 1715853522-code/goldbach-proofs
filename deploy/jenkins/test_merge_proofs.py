@@ -141,7 +141,7 @@ class MergeProofTests(unittest.TestCase):
             active = current.resolve()
             action.side_effect = lambda app, n, *args, **kwargs: proof(n)
             drain(db, Mock(), store, 1)
-            copies.assert_called_once_with(store, self.base, proof(16)[0])
+            copies.assert_called_once_with(store, self.base, proof(16)[0], proof_only=True)
             switches.assert_called_once()
             self.assertEqual(current.resolve(), active)
         index = json.loads((active / "verified-imports.json").read_bytes())
@@ -293,7 +293,7 @@ class MergeProofTests(unittest.TestCase):
         self.assertEqual(action.call_count, 1)
         self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue").fetchall(), [(1,)])
         self.assertEqual(action.call_args.args[1], 51)
-        publish.assert_called_once_with(store, self.base, self.merged)
+        publish.assert_called_once_with(store, self.base, self.merged, proof_only=True)
 
     def publisher_args(self, store):
         return ["merge_proofs.py", "--database", str(store / "queue.db"), "--store", str(store),
