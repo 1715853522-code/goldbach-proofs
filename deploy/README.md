@@ -28,6 +28,14 @@
 
 在 goldbach-web 的 systemd 环境中配置 `GOLDBACH_INITIAL_ADMIN_UID` 为经核实的知乎 OAuth 数字 UID。若尚待首次登录，也可指定 `GOLDBACH_INITIAL_ADMIN_PROFILE` 为已核实的完整知乎个人主页；只有知乎 OAuth 返回匹配主页时才会认领初始席位。首次匹配后权限绑定数据库中的 UID。昵称不参与授权。更多管理员须由运维将经核实的知乎 UID 加入 site_admins（slot 为 NULL），各管理员仍须通过知乎登录。
 
+### 贡献者分享图
+
+排行榜的「生成我的分享图」按钮调用 `GET /api/share-card?lang=zh|en`。接口只在已登记的回调域名上读取知乎会话：未登录返回 401 `{"state":"login"}`，已登录但尚未关联 GitHub 返回 403 `{"state":"link"}`，其他域名返回 403 `{"state":"canonical"}`。关联后返回本人公开榜单数据（累计榜名次、积分、通过数、最近三条首证引理及其题意）、站点文案，以及两个网站二维码的打包矩阵（`deploy/qr.py` 的 `matrix_payload`，`https://www.goldbach.tech/` 与 `https://our-proof.com/goldbach`）。接口不接受任何 handle 参数，只渲染当前登录者本人。
+
+图片由 `deploy/share-card.js` 在浏览器 Canvas 上绘制并导出 PNG，后端不渲染图片，也不需要字体或 Pillow。弹窗提供复制图片（Clipboard API）、下载和系统分享；预览图用 `data:` URL，微信内置浏览器可长按保存或转发。`next=card` 让知乎授权和 GitHub 关联完成后回到 `/#share-card` 并自动打开弹窗。
+
+检查：`python -B -m unittest deploy.test_share_card deploy.test_zhihu deploy.test_qr deploy.test_rankings`，并对 `deploy/share-card.js` 运行 `node --check`。
+
 ### 在线统计
 
 浮窗中的累计浏览量汇总两个域名下首页、问题目录和各问题页的成功 GET 请求，刷新计一次。服务将计数保存在 `StateDirectory/page-views.sqlite3`，浏览量只保存总数。独立 IP 跨域名去重，包含用时间（精确到秒）、完整请求路径及成功响应的记录数匹配本站服务日志和入口日志后确认的历史来源，统计库仅保存地址的 HMAC 摘要。备份和恢复时须一并保留同一状态目录下的 ip-count.key。健康检查、静态资源、API 和心跳都不会增加浏览量。首次上线时，历史基数按同一口径从本站服务保留的访问日志汇总。

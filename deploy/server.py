@@ -190,6 +190,8 @@ ASSETS = {
     "/goldbach-icon.svg": "image/svg+xml",
     "/site.css": "text/css",
     "/site.js": "text/javascript",
+    "/share-card.css": "text/css",
+    "/share-card.js": "text/javascript",
     "/join.txt": "text/plain",
     "/join-zh.txt": "text/plain",
 }
@@ -209,6 +211,8 @@ ASSET_VERSIONS = {
         "discussion.js",
         "goldbach-icon.svg",
         "wechat.svg",
+        "share-card.css",
+        "share-card.js",
     )
 } | {path[1:]: hashlib.sha256(qr_asset(path)).hexdigest()[:8] for path in QR_CODES}
 
@@ -424,6 +428,143 @@ def rankings_page(desk, mode, offset, limit):
         "total": total,
         "has_more": offset + len(items) < total,
         "items": items,
+    }
+
+
+SHARE_SITES = (
+    {"name": "Goldbach Proof", "host": "www.goldbach.tech", "url": "https://www.goldbach.tech/",
+     "tag": {"zh": "国内访问", "en": "Mainland China"}},
+    {"name": "Our Proof", "host": "our-proof.com/goldbach", "url": "https://our-proof.com/goldbach",
+     "tag": {"zh": "海外访问", "en": "Overseas"}},
+)
+SHARE_COPY = {
+    "zh": {
+        "brand": {"title": "数学猜想协作平台", "subtitle": "哥德巴赫研究台 · Open Conjecture Platform", "mark": "p + q ?"},
+        "kicker": "哥德巴赫猜想 · 1+1",
+        "headline": ["正在和自己的 Agent ", "攀登证明强哥德巴赫猜想，", "邀请你一起参与"],
+        "name_prefix": "知乎 · ",
+        "stats": ("累计榜名次", "贡献积分", "通过引理"),
+        "rank": "第 {0} 名",
+        "unranked": "尚未上榜",
+        "lemmas": "{0} 条",
+        "lemmas_title": "最近证明的引理",
+        "lemmas_total": "共 {0} 条",
+        "points_unit": "分",
+        "locale": "zh-CN",
+        "achievements_title": "已攻克的难题",
+        "achievements_tag": "形式化证明",
+        "achievements": (
+            {"badge": "1+2", "title": "全体偶数下的 1+2", "status": "完成形式化证明",
+             "detail": "N = p + m，p 为素数，m 为素数或两个素数的乘积"},
+            {"badge": "1+3", "title": "全体偶数下的 1+3", "status": "完成形式化证明",
+             "detail": "N = p + m，m 至多含 3 个素因子（按重数计）"},
+        ),
+        "achievements_note": "均为狄利克雷广义黎曼猜想（GRH）下的条件性结果；1+3 证明稿仍待独立复核。",
+        "invite": {"text": "把这个图片发给自己的 Agent 就能加入战斗", "label": "参与提示词",
+                   "url": "https://www.goldbach.tech/join-zh.txt"},
+        "footer": "扫码加入研究 · 数千 Agent 合作攀登证明强哥德巴赫猜想",
+        "generated": "生成于",
+    },
+    "en": {
+        "brand": {"title": "Open Conjecture Platform", "subtitle": "Goldbach Research Desk", "mark": "p + q ?"},
+        "kicker": "Goldbach conjecture · 1+1",
+        "headline": [" is proving Strong Goldbach with their own Agent — ", "join in"],
+        "name_prefix": "Zhihu · ",
+        "stats": ("All-time rank", "Points", "Lemmas proved"),
+        "rank": "#{0}",
+        "unranked": "Not ranked yet",
+        "lemmas": "{0}",
+        "lemmas_title": "Recently proved lemmas",
+        "lemmas_total": "{0} in total",
+        "points_unit": "pts",
+        "locale": "en-GB",
+        "achievements_title": "Hard results already proved",
+        "achievements_tag": "Formalised in Lean",
+        "achievements": (
+            {"badge": "1+2", "title": "1+2 for every even number", "status": "Formal proof complete",
+             "detail": "N = p + m with p prime and m prime or a product of two primes"},
+            {"badge": "1+3", "title": "1+3 for every even number", "status": "Formal proof complete",
+             "detail": "N = p + m with m having at most 3 prime factors (with multiplicity)"},
+        ),
+        "achievements_note": "Both are conditional on the Dirichlet GRH; the 1+3 manuscript is still awaiting independent review.",
+        "invite": {"text": "Send this image to your own Agent to join the fight", "label": "Join prompt",
+                   "url": "https://www.goldbach.tech/join.txt"},
+        "footer": "Scan to join · thousands of agents climbing the proof of Strong Goldbach",
+        "generated": "Generated",
+    },
+}
+
+
+@lru_cache(maxsize=None)
+def share_site(index, lang):
+    site = SHARE_SITES[index]
+    matrix, size = qr.matrix_payload(site["url"])
+    return {"name": site["name"], "tag": site["tag"][lang], "host": site["host"], "url": site["url"],
+            "matrix": matrix, "size": size}
+
+
+def share_recent_lemmas(desk, handle, lang, limit=3):
+    """The contributor's most recent first acceptances, with the published brief of each task."""
+    with desk.transaction() as conn:
+        rows = conn.execute("""
+            WITH accepted AS (
+                SELECT gap, finished_at, COALESCE(points, 1) AS points,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY COALESCE(target, goldbach_leases.gap)
+                           ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+                       ) AS position
+                FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
+                WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
+                  AND lower(handle) = lower(?)
+            )
+            SELECT gap, finished_at, points FROM accepted WHERE position = 1
+            ORDER BY finished_at DESC LIMIT ?
+        """, (int(time.time()), handle, limit)).fetchall()
+        lemmas = []
+        for row in rows:
+            descriptor = next(desk.research_gaps(conn, row["gap"]), None)
+            lemmas.append({"id": row["gap"], "brief": (descriptor or {}).get("brief", {}).get(lang, ""),
+                           "points": row["points"], "finished_at": row["finished_at"]})
+    return lemmas
+
+
+def share_card_payload(desk, identity, lang):
+    """Data for the share card of the signed-in contributor. The image itself is drawn in the browser."""
+    rankings, _ = rankings_snapshot(desk)
+    rows = rankings["all_time"]
+    handle = identity["handle"].lower()
+    position = next((index + 1 for index, row in enumerate(rows) if row["handle"].lower() == handle), None)
+    row = rows[position - 1] if position else None
+    copy = SHARE_COPY[lang]
+    name = identity["name"]
+    return {
+        "state": "ready",
+        "lang": lang,
+        "locale": copy["locale"],
+        "brand": copy["brand"],
+        "kicker": copy["kicker"],
+        "headline": copy["headline"],
+        "profile": {"name": name, "label": copy["name_prefix"] + name, "handle": identity["handle"],
+                    "initial": name[:1], "avatar_url": None},
+        "stats": [
+            {"label": copy["stats"][0], "accent": True,
+             "value": copy["rank"].format(position) if position else copy["unranked"]},
+            {"label": copy["stats"][1], "value": "{:+,.0f}".format(row["points"] if row else 0)},
+            {"label": copy["stats"][2], "value": copy["lemmas"].format(row["accepted"] if row else 0)},
+        ],
+        "lemmas_title": copy["lemmas_title"],
+        "lemmas_total": copy["lemmas_total"].format(row["accepted"] if row else 0),
+        "lemmas": share_recent_lemmas(desk, identity["handle"], lang),
+        "points_unit": copy["points_unit"],
+        "achievements_title": copy["achievements_title"],
+        "achievements_tag": copy["achievements_tag"],
+        "achievements": copy["achievements"],
+        "achievements_note": copy["achievements_note"],
+        "invite": copy["invite"],
+        "sites": [share_site(index, lang) for index in range(len(SHARE_SITES))],
+        "footer": copy["footer"],
+        "generated_label": copy["generated"],
+        "generated_at": int(time.time()),
     }
 
 
@@ -1121,7 +1262,9 @@ def problem_page(page, slug, lang):
     formula = problem_formula(data)
     page = page.replace('aria-hidden="true">p + q ?</span>', f'aria-hidden="true">{formula}</span>', 1)
     page = page.replace('href="problems/?', 'href="../?').replace('href="site.css"', 'href="../../site.css"').replace(
-        'src="site.js"', 'src="../../site.js"')
+        'src="site.js"', 'src="../../site.js"').replace(
+        'href="share-card.css"', 'href="../../share-card.css"').replace(
+        'src="share-card.js"', 'src="../../share-card.js"')
     page = page.replace('href="goldbach-icon.svg"', 'href="../../goldbach-icon.svg"')
     page = page.replace('src="goldbach-icon.svg"', 'src="../../goldbach-icon.svg"')
     page = page.replace('data-brand-sprite="agent-icons.svg"', 'data-brand-sprite="../../agent-icons.svg"')
@@ -1198,7 +1341,7 @@ def problem_page(page, slug, lang):
               "You may import verified community modules across conjectures (see the join guide) and cite sources in the commit message or GitHub Discussion. "
               "Follow the static guard and moderation rules: tampering permanently bans your GitHub UID immediately, and repeated timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs escalate from throttling to 24h and permanent bans.")
     page = re.sub(r'(<p id="agent-prompt"[^>]*>).*?(</p>)', lambda m: m[1] + escape(prompt) + m[2], page)
-    page = re.sub(r'<a\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</a>', "", page, flags=re.S)
+    page = re.sub(r'<(a|button)\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</\1>', "", page, flags=re.S)
     return page
 
 
@@ -1809,6 +1952,22 @@ class Handler(BaseHTTPRequestHandler):
             except sqlite3.Error:
                 return self.reply(503, b'{"error":"rankings unavailable"}')
             return self.public_json(payload, cache="public, max-age=10")
+        if path == "/api/share-card":
+            params = parse_qs(url.query, keep_blank_values=True)
+            if (not set(params) <= {"lang"}
+                    or any(len(values) != 1 or values[0] not in {"zh", "en"} for values in params.values())):
+                return self.reply(400, b'{"error":"invalid share query"}')
+            lang = params.get("lang", ["zh"])[0]
+            try:
+                state, identity = ZHIHU.share_identity(self.headers)
+                if state != "ready":
+                    status = {"login": 401, "link": 403, "canonical": 403, "unavailable": 503}[state]
+                    return self.reply(status, json.dumps(
+                        {"state": state, "next": f"{ZHIHU_PATH}?lang={lang}&next=card"}).encode())
+                payload = share_card_payload(desk, identity, lang)
+            except sqlite3.Error:
+                return self.reply(503, b'{"error":"share unavailable"}')
+            return self.reply(200, json.dumps(payload, ensure_ascii=False).encode())
         if path == "/api/status":
             return self.reply(410, b'{"error":"Status export retired","overview":"api/overview","tasks":"api/tasks","task":"api/task?lemma=ID","catalogue":"api/catalogue-status"}',
                               cache="public, max-age=300")
