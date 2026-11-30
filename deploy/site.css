@@ -1656,6 +1656,8 @@ body:not([data-problem]) .hero .open-status { vertical-align: middle; }
 .discussion-code img {
   display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated;
 }
+/* The QQ invite code is a vector graphic: rasterise it at the tile size instead of scaling pixels. */
+.discussion-code img[src*=".svg"] { image-rendering: auto; }
 .core-qr img {
   display: block; width: 100%; height: 100%;
   object-fit: contain; padding: 5px; background: #fff; image-rendering: pixelated;

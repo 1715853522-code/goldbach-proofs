@@ -149,7 +149,7 @@ ASSETS = {
     sponsors.SCRIPT: "text/javascript",
     "/wechat.svg": "image/svg+xml",
     "/afdian-logo.png": "image/png",
-    "/discussion-qr.png": "image/png",
+    "/discussion-qr.svg": "image/svg+xml",
     "/discussion-wechat-qr.png": "image/png",
     "/discussion.js": "text/javascript",
     "/presence.js": "text/javascript",
@@ -175,7 +175,7 @@ ASSET_VERSIONS = {
         "discussion.js",
         "goldbach-icon.svg",
         "core-team-signup.png",
-        "discussion-qr.png",
+        "discussion-qr.svg",
         "discussion-wechat-qr.png",
         "wechat.svg",
     )
@@ -203,8 +203,8 @@ def qq_discussion_copy(lang):
         "short": "扫码进 QQ 群" if zh else "Join the QQ group",
         "label": "扫码进 QQ 群" if zh else "Join the QQ group",
         "name": "知乎 AI4S 讨论组（哥德巴赫猜想）" if zh else "Zhihu AI4S Goldbach discussion group",
-        "number": "QQ群号 540437853" if zh else "QQ group number 540437853",
-        "alt": "QQ 群 540437853 加群二维码" if zh else "QR code to join QQ group 540437853",
+        "number": "QQ群号 702562546" if zh else "QQ group number 702562546",
+        "alt": "QQ 群 702562546 加群二维码" if zh else "QR code to join QQ group 702562546",
     }
 
 
@@ -299,7 +299,7 @@ def hero_community_card(lang, prefix):
             f'<div class="community-item-body"><div class="community-copy">'
             f'<strong class="community-title">{qq["label"]}</strong>'
             f'<p>{qq["name"]}</p><small>{qq["number"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.png" alt="{qq["alt"]}" width="228" height="228"></div>'
+            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.svg" alt="{qq["alt"]}" width="228" height="228"></div>'
             f'</div></details>'
         )
     items.append(
@@ -335,7 +335,7 @@ def site_dock(lang, prefix, *, inline=False):
             f'<div class="community-band-cell band-qr">'
             f'<div class="community-copy"><strong class="community-title">{qq["label"]}</strong>'
             f'<p>{qq["name"]}</p><small>{qq["number"]}</small></div>'
-            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.png" alt="{qq["alt"]}" width="228" height="228"></div>'
+            f'<div class="community-qr discussion-code"><img loading="lazy" src="{prefix}discussion-qr.svg" alt="{qq["alt"]}" width="228" height="228"></div>'
             f'</div>'
         )
     cells.append(
