@@ -1108,7 +1108,8 @@ unsafe def checkKProofWithContext (ctx : StmtContext) (modStr stmtPath kind : St
       if let some l := ctx.libEnv.find? c.name then
         if sameTheorem c l then continue
         return formatReject "redeclares" s!"{m} declares {c.name}, a name the pinned library or the definitions root already declares. A project module may not declare it again"
-      if consts.contains c.name then
+      if let some prev := consts[c.name]? then
+        if sameTheorem c prev then continue
         return formatReject "redeclares" s!"{m} redeclares {c.name} already provided by another module"
       consts := consts.insert c.name c
   verifyLoaded ctx mod stmt kind projectModules ctx.defsModules consts modExtras
