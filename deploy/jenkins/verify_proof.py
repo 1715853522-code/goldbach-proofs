@@ -262,7 +262,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             try:
                 staging = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=cache))) / "imports"
                 if prepare_imports(cache / "kernel-v1", staging, project, toolchain, compiled,
-                                   dependencies, keys, certify, lim.kernel_seconds):
+                                   dependencies, keys, certify, lim.dependency_seconds):
                     mounts = ["--mount", f"type=bind,source={staging},target=/replay-in,readonly"]
                     cached_args = ["--check-with-imports"]
             except (OSError, ValueError, KeyError) as err:

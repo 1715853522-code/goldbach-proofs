@@ -48,7 +48,7 @@ Jenkins 在 `/var/cache/goldbach-lean-deps` 复用社区依赖的 `.olean`。缓
 
 在 CI 的不可变 Lean 快照里重建本次发布的 `checklemma`。将同一版本的 `verify_proof.py`、`kernel_replay_cache.py`、`lean_dep_cache.py`、`verdict_manifest.py` 和 `merge_proofs.py` 安装到 controller。site runner 使用既有的 `GOLDBACH_LEAN_DEP_CACHE`，首次引用某个已发布模块时在独立沙箱重新核验，并将内核实际产生的声明存入其下的 `kernel-v1/`。只发布证明的快照可以复用这些记录。更新判题器、固定库或工具链时使用新的不可变发布目录。
 
-`GOLDBACH_KERNEL_REPLAY=shadow` 适合在少量投稿上对比。它运行两条路径，按原全量结果向任务台回报，日志记录裁决是否一致及两边耗时。`on`（默认）启用复用，`off` 恢复全量复核并保留已有编译缓存。环境变量由 site runner 读取。编译后的产物、声明依赖或受信基线变化会使旧记录失效。首次填充、损坏或不兼容的缓存可能触发全量核验。
+`GOLDBACH_KERNEL_REPLAY=shadow` 适合在少量投稿上对比。它运行两条路径，按原全量结果向任务台回报，日志记录裁决是否一致及两边耗时。`on`（默认）启用复用，`off` 恢复全量复核并保留已有编译缓存。环境变量由 site runner 读取。编译后的产物、声明依赖或受信基线变化会使旧记录失效。首次填充整组依赖共用一次依赖构建时限（普通任务 30 分钟），后续命中跳过填充。缓存不可用时回到全量核验，投稿自身仍沿用原内核时限。
 
 ## 分批清理历史证明 PR
 
