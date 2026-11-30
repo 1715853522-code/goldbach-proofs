@@ -156,7 +156,7 @@ theorem frozen_from_three_claims
   obtain ⟨hA,hE,hDir⟩ := h hG N c hN hEven hSlab hc
   have hM := exact_minor_charge hG hN hsl hc hDir hH0 hD
   have hRemain : remainingWithModel N p (overlay r).toBudget.dyadic (completedEnergy N (exactQ p.2 N)) :=
-    ⟨hA,hE,hM⟩
+    ⟨by simpa only [add_zero] using hA, by simpa only [sub_zero] using hE, hM⟩
   obtain ⟨e,he,hJ⟩ := charges_bound_with_model hN hEven hp1 hp2 hSl hn hlo hhi hsl4 hD
     hH0 hH1 hG hModel hRemain
   let R := entry table c
