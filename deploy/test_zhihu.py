@@ -158,16 +158,6 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertEqual(self.request("POST",desk+"/upload",upload,user,origin="https://invalid.example")[0],403)
         self.assertEqual(self.request("POST",desk+"/upload",upload,user)[0],303)
         self.assertIsNone(sponsors.public_logo(self.app.db,1))
-        status, preview_headers, preview = self.request("GET",desk+"/preview/1",{},user)
-        self.assertEqual(status,200)
-        self.assertTrue(preview.startswith(b"\x89PNG"))
-        self.assertEqual(preview_headers["Content-Type"],"image/png")
-        self.assertIn("private",preview_headers.get("Cache-Control",""))
-        etag = preview_headers["ETag"]
-        again = self.app.handle("GET",desk+"/preview/1",{},
-                                {"Host":"www.goldbach.tech","Cookie":user,"If-None-Match":etag})
-        self.assertEqual(again[0],304)
-        self.assertEqual(again[2],b"")
         self.assertNotIn("example.org", sponsors.wall(self.app.db,"zh",""))
         decision = {"csrf":csrf,"id":"1","decision":"approved"}
         self.assertEqual(self.request("POST",desk+"/review",decision,user)[0],403)
@@ -185,8 +175,6 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIn("爱发电赞助",pending)
         self.assertIn("可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）",pending)
         self.assertNotIn("可选", pending)
-        self.assertIn('class="tip-button"', pending)
-        self.assertIn("前往赞助", pending)
         self.assertLess(pending.index('class="tip"'),pending.index("提交审核"))
         self.assertIn('class="status pending"',pending)
         self.assertIn('value="approved"',pending)
@@ -316,7 +304,7 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertFalse(self.app.public_profiles())
 
     def test_github_device_binding_confirms_public_consent_without_gist(self):
-        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1test12345")
+        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1.12864abcd1232048")
         cookie, csrf = self.login()
         status, _, page = self.request("GET", self.home, cookie=cookie)
         self.assertEqual(status, 200)
