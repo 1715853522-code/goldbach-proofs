@@ -26,7 +26,8 @@ RUNTIME = re.compile(
 
 
 def git(*args):
-    return subprocess.check_output(["git", "--git-dir", str(STORE / "git"), *args], timeout=70)
+    # A fetch of a revision that carries the Migrated snapshot takes minutes; the unit allows five.
+    return subprocess.check_output(["git", "--git-dir", str(STORE / "git"), *args], timeout=240)
 
 
 def atomic(path, data):
