@@ -1861,6 +1861,9 @@ class Desk:
         # layer reported as 400 "invalid request body" for every first-time
         # confidential submission.
         github_uid, _login = identity
+        return self.issue_contributor_pass(github_uid, handle, now)
+
+    def issue_contributor_pass(self, github_uid, handle, now):
         self.record_identity(github_uid, handle, now)
         ban = self.ban_status(github_uid, handle, now)
         if ban is not None:

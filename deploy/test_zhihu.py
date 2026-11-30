@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import zhihu_oauth as oauth
+import github_identity
 
 
 class ZhihuProviderTests(unittest.TestCase):
@@ -76,7 +77,8 @@ class ZhihuLinkTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.config = {"app_id": "1043", "app_key": "dummy-test-secret"}
-        self.app = oauth.ZhihuOAuth(Path(directory) / "identity.sqlite3", self.config)
+        self.directory = Path(directory)
+        self.app = oauth.ZhihuOAuth(self.directory / "identity.sqlite3", self.config)
         self.exchange = self.enterContext(patch.object(oauth, "exchange_profile", return_value={
             "subject": "123", "name": "测试昵称", "avatar_url": "", "profile_url": "",
         }))
@@ -88,7 +90,7 @@ class ZhihuLinkTests(unittest.TestCase):
             headers["Cookie"] = cookie
         if method == "POST":
             headers["Origin"] = self.origin if origin is None else origin
-        return self.app.handle(method, path, params or {}, headers)
+        return self.app.handle(method, path, params or {}, headers, network="fixture-network")
 
     def page(self, cookie=""):
         status, headers, body = self.request("GET", self.home, cookie=cookie)
@@ -312,3 +314,29 @@ class ZhihuLinkTests(unittest.TestCase):
         status, _, _ = self.request("POST", self.home + "/unlink", {"csrf": csrf}, cookie)
         self.assertEqual(status, 303)
         self.assertFalse(self.app.public_profiles())
+
+    def test_github_device_binding_confirms_public_consent_without_gist(self):
+        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1test12345")
+        cookie, csrf = self.login()
+        status, _, page = self.request("GET", self.home, cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertIn(b"/github-start", page)
+        self.assertNotIn(b"Gist", page)
+
+        device = {"device_code": "a" * 40, "user_code": "ABCD-1234", "expires_in": 900, "interval": 5}
+        with (patch.object(github_identity, "github_json", side_effect=[
+                   device, {"access_token": "fixture-token"}, {"id": 77, "login": "Alice", "type": "User"},
+               ]) as github, patch.object(github_identity.time, "time", wraps=github_identity.time.time) as clock):
+            status, _, page = self.request("POST", self.home + "/github-start", {"csrf": csrf}, cookie)
+            self.assertEqual(status, 200)
+            self.assertIn(b"ABCD-1234", page)
+            ticket = re.search(rb'name="ticket" value="([^"]+)"', page)[1].decode()
+            bind = {"csrf": csrf, "ticket": ticket}
+            self.assertEqual(self.request("POST", self.home + "/github-bind", bind, cookie)[0], 400)
+            self.assertEqual(github.call_count, 1)
+            self.assertFalse(self.app.public_profiles())
+            clock.return_value = clock() + 9
+            bind["public"] = "yes"
+            self.assertEqual(self.request("POST", self.home + "/github-bind", bind, cookie)[0], 303)
+            self.assertIn("alice", self.app.public_profiles())
+            self.verify.assert_not_called()

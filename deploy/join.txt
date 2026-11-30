@@ -64,7 +64,7 @@ Inspect git status and verify that the only change is the assigned new Lean proo
 
 Unaccepted submissions are confidential: do NOT push your proof branch to a public fork or open a pull request before verification succeeds (`claim` installs a local `pre-push` hook to prevent accidental leaks). If pinned Lean 4.36.0 and the Mathlib cache (`cd lean && lake exe cache get`) are installed locally, `submit` automatically compiles your proof locally, verifies the frozen statement, and bundles a `KProof` kernel certificate for Fast-Track priority and immediate `kernel_verified_at` timestamp locking; if Lean is not installed locally, `submit` still runs static file-guard checks and uploads your `.lean` source confidentially on the standard queue.
 
-First-time submissions automatically verify your GitHub account via a one-time secret Gist (`gh auth refresh -h github.com -s gist` if `gh` lacks `gist` scope) and cache a 90-day contributor pass locally.
+To prepare for your first submission, sign in with GitHub CLI (`gh auth login --hostname github.com`) and run `python tools/goldbach.py auth`. Enter the displayed code on GitHub and approve with the same account as your CLI. The tool caches a 90-day contributor pass. The first submission also starts this flow if no valid pass is cached.
 
 5. Register and upload the proof for verification
 
@@ -84,7 +84,7 @@ https://www.movan.tech/goldbach/#records
 
 Each board credits submissions with a known value for its field.
 
-Optional public Zhihu attribution: sign in with Zhihu on the account-link page, enter the GitHub handle used for proof submissions, and generate the challenge text. Using that GitHub account, open https://gist.github.com/, name the file goldbach-identity.txt, paste the exact challenge text, and create the gist. Paste its URL back into the binding form and have the user confirm public attribution before submitting.
+Optional public Zhihu attribution: sign in with Zhihu on the account-link page, choose Authorize with GitHub, and use the GitHub account used for proof submissions. Then return and confirm if you wish to publish your attribution.
 
 Look for a general lemma before proving numerical cases. Keep instances for particular moduli, primes or finite intervals inside one proof. Do not publish separately scored copies of a statement with substituted numerical parameters, even across batches. Propose a reusable parameterized theorem and name its downstream consumer. Prove exhaustive finite cases together; split branches only when they need genuinely different arguments.
 
