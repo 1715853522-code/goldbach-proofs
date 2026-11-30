@@ -1673,11 +1673,11 @@ body:not([data-problem]) .hero .open-status { vertical-align: middle; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem clamp(1rem, 1.2vw, 1.5rem);
+  gap: .7rem;
+  padding: .9rem clamp(.85rem, 1vw, 1.2rem);
 }
 /* The codes carry the invite: the rail gives them most of its width. */
-.desk-rail .community-qr { width: clamp(144px, 11vw, 208px); }
+.desk-rail .community-qr { width: clamp(168px, 14vw, 216px); }
 
 .community-band {
   display: grid;
@@ -2036,7 +2036,7 @@ main > .sponsor-wall { width: 100%; }
 /* Data dashboard: metrics and live brief on the left, live stats + community rail on the right. */
 .desk-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(24rem, 33vw, 38rem);
+  grid-template-columns: minmax(0, 1fr) clamp(27rem, 38vw, 44rem);
   grid-template-areas: "metrics rail" "brief rail";
   grid-template-rows: auto 1fr;
   background: var(--sheet);
