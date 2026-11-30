@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from kernel_replay_cache import inherit_proof_generation, prepare_imports, snapshot_generation
+from kernel_replay_cache import inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
 from verdict_manifest import module_path
 
 
@@ -28,6 +28,38 @@ class ReplayCacheTests(unittest.TestCase):
         release = self.root / "another-release"
         shutil.copytree(published, release)
         self.assertNotEqual(snapshot_generation(release), snapshot_generation(original))
+
+    @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
+    def test_grh_closure_and_kproof_bundle_identity(self):
+        store = self.root / "store"
+        project, toolchain = self.root / "base/lean", self.root / "toolchain"
+        for f in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
+            f.parent.mkdir(parents=True)
+            f.write_bytes(b"release")
+        calls = []
+
+        def certify(output):
+            calls.append(output)
+            (output / "module.kernel").write_bytes(b"checked" + bytes([len(calls)]))
+            return True
+
+        with patch("kernel_replay_cache.os.chown"):
+            for i, (names, context, builds) in enumerate([
+                    (["Main", "Lib.Base"], b"artifacts", 1), (["Lib.Base", "Main"], b"artifacts", 1),
+                    (["Lib.Base"], b"artifacts", 2), (["Lib.Base"], b"changed", 3)]):
+                staging = self.root / str(i)
+                self.assertTrue(prepare_grh(store, staging, project, toolchain, names, context, certify))
+                self.assertEqual((staging / "grh-modules").read_text().splitlines(), sorted(names))
+                self.assertEqual(len(calls), builds)
+            a, b = self.root / "a.kproof", self.root / "b.kproof"
+            a.write_bytes(b"one")
+            b.write_bytes(b"two")
+            first = prepare_kproof(store, project, toolchain, [a, b], certify)
+            self.assertEqual(prepare_kproof(store, project, toolchain, [a, b], certify), first)
+            self.assertNotEqual(prepare_kproof(store, project, toolchain, [b, a], certify), first)
+            a.write_bytes(b"replacement")
+            self.assertNotEqual(prepare_kproof(store, project, toolchain, [a, b], certify), first)
+            self.assertEqual(len(calls), 6)
 
     @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
     def test_artifact_and_transitive_identity_isolation_and_repair(self):
