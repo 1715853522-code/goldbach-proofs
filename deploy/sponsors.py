@@ -325,9 +325,11 @@ def tip_notice(lang):
                else "爱发电赞助")
     pitch = ("Could you buy the night-shift server maintainers a Luckin coffee? Thanks, meow! (Please add your organization name when sponsoring — review speed +10)" if lang == "en"
              else "可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）")
+    action = "Go to Afdian" if lang == "en" else "前往赞助"
     return (f'<div class="tip"><img class="tip-logo" src="{AFDIAN_LOGO}" width="40" height="40" alt="爱发电" loading="lazy">'
             f'<div><strong>{heading}</strong><p>{pitch}</p>'
-            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p></div></div>')
+            f'<p><a href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{AFDIAN_URL}</a></p>'
+            f'<p><a class="tip-button" href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{action}</a></p></div></div>')
 
 
 def session_profile(row):

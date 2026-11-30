@@ -183,6 +183,8 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIn("爱发电赞助",pending)
         self.assertIn("可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）",pending)
         self.assertNotIn("可选", pending)
+        self.assertIn('class="tip-button"', pending)
+        self.assertIn("前往赞助", pending)
         self.assertLess(pending.index('class="tip"'),pending.index("提交审核"))
         self.assertIn('class="status pending"',pending)
         self.assertIn('value="approved"',pending)

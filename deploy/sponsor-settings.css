@@ -36,6 +36,8 @@ h2 { font-size: 1.1rem; margin-bottom: 1rem; }
 .tip strong { display: block; margin-bottom: .15rem; }
 .tip p + p { margin-top: .3rem; }
 .tip a { font-weight: 650; overflow-wrap: anywhere; }
+.tip .tip-button { display: inline-block; padding: .45rem .85rem; border: 1px solid var(--ink); border-radius: .4rem; background: var(--ink); color: var(--sheet); text-decoration: none; }
+.tip .tip-button:hover { box-shadow: 0 0 0 2px #b68a4d80; }
 button:disabled { opacity: .65; cursor: wait; }
 button { font: inherit; font-weight: 650; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: .4rem; background: white; color: var(--ink); cursor: pointer; }
 button.primary { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
