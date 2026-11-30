@@ -29,7 +29,6 @@ TAMPER_KPROOF_REJECTIONS = (
     "REJECTED (axiom):",
     "REJECTED (kproof):",
     "REJECTED (reserved-name):",
-    "REJECTED (redeclares):",
     "REJECTED (not-a-project-module):",
 )
 

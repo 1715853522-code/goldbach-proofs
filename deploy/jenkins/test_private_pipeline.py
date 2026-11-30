@@ -356,6 +356,33 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             payload1 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1,)).fetchone()[0])
             self.assertEqual(payload1["verdict"], "REJECTED")
 
+            # Case 1b: Stage-1 KProof redeclares -> ordinary rejection diagnostic, NO permanent ban!
+            sub1b = "b" * 40
+            setup_bundle(11, sub1b)
+            kp_worker1b = MagicMock()
+            kp_worker1b.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (redeclares): Conjectures.Goldbach.Demo redeclares Foo.congr_simp already provided by another module"
+            )
+            work1b = root / "w1b"
+            work1b.mkdir()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod1b, \
+                 patch("formal_proof.report_diagnostic") as rep_diag1b, \
+                 patch("formal_proof.verify") as stage2_verify1b:
+                run1b = judge(
+                    db, None, 11, work1b, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker1b,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify1b.assert_not_called()
+            rep_mod1b.assert_not_called()
+            rep_diag1b.assert_called_once()
+            payload1b = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1b,)).fetchone()[0])
+            self.assertEqual(payload1b["verdict"], "REJECTED")
+
             # Case 2: Stage-1 KProof passes -> Stage-2 hits 124 timeout -> stage2_resource_limit strike!
             sub2 = "2" * 40
             bdir2 = setup_bundle(2, sub2)
