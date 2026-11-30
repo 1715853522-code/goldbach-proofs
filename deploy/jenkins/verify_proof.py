@@ -13,13 +13,19 @@ from threading import Lock
 from types import SimpleNamespace
 
 from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
-from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
+from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 4
 DEPENDENCY_COMPILE_SECONDS = 15 * 60
 SUBMISSION_COMPILE_SECONDS = 30 * 60
 KERNEL_VERIFY_SECONDS = 20 * 60
+# A proof that rests on the GRH modules has their whole development (about 20,000 constants, on
+# top of the whole pinned library) sent to the kernel again. Measured on the isolated runner:
+# more than half an hour on one core and about 9 GiB, so the ordinary limits do not fit it.
+GRH_KERNEL_VERIFY_SECONDS = 75 * 60
+GRH_MEMORY = "24g"
 KPROOF_CHECK_SECONDS = 30
+GRH_KPROOF_CHECK_SECONDS = 600
 KPROOF_MAX_REUSE = 100
 KPROOF_LARGE_RECYCLE_BYTES = 16 * 1024 * 1024
 KPROOF_MAX_AGE_SECONDS = 30 * 60
@@ -78,9 +84,17 @@ def mode_for(work):
     return {"prove": "check", "cut": "reduce", "refute": "refute"}[task_kind]
 
 
+def grh_reached(work):
+    """Whether the guarded closure reaches the GRH modules, whose kernel replay is long."""
+    return any(GRH_MODULE.fullmatch(name) for name in (work / "base-imports.txt").read_text().splitlines())
+
+
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
     kind = mode_for(work)
     check_cache(project, work)
+    grh = grh_reached(work)
+    kernel_seconds = GRH_KERNEL_VERIFY_SECONDS if grh else KERNEL_VERIFY_SECONDS
+    memory = GRH_MEMORY if grh else "16g"
     dependencies = (work / "outside-build-order.txt").read_text().splitlines()
     if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
         raise ValueError("Invalid outside dependency module")
@@ -107,7 +121,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges", "--pids-limit", "128",
-        "--memory", "16g", "--memory-swap", "16g", "--cpus", str(PROOF_CPUS),
+        "--memory", memory, "--memory-swap", memory, "--cpus", str(PROOF_CPUS),
         "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
         "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
@@ -187,7 +201,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                        lambda: compile_module(source, DEPENDENCY_COMPILE_SECONDS))
     compile_module(leaf, SUBMISSION_COMPILE_SECONDS, submission=True)
     verification = run_sandbox([
-        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(KERNEL_VERIFY_SECONDS),
+        "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(kernel_seconds),
         "/project/.lake/build/bin/checklemma", module, "/input/statement.txt", kind,
     ], capture=True)
 
@@ -300,7 +314,7 @@ class KProofWorker:
         del buf[:idx + 1]
         return line
 
-    def _ensure_started_locked(self, project, toolchain):
+    def _ensure_started_locked(self, project, toolchain, memory="16g"):
         checklemma = project / ".lake/build/bin/checklemma"
         stat = checklemma.stat()
         key = (str(toolchain), stat.st_ino, stat.st_mtime_ns, stat.st_size)
@@ -319,7 +333,7 @@ class KProofWorker:
             "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runsc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
-            "--memory", "16g", "--memory-swap", "16g", "--cpus", str(PROOF_CPUS),
+            "--memory", memory, "--memory-swap", memory, "--cpus", str(PROOF_CPUS),
             "--ulimit", "core=0:0", "--log-driver", "none",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=128m",
             "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
@@ -436,6 +450,9 @@ class KProofWorker:
     def verify_kproof(self, file, work, project, toolchain, ownership_check):
         kind = mode_for(work)
         check_cache(project, work)
+        grh = grh_reached(work)
+        kproof_seconds = GRH_KPROOF_CHECK_SECONDS if grh else KPROOF_CHECK_SECONDS
+        memory = GRH_MEMORY if grh else "16g"
         dependencies = (work / "outside-build-order.txt").read_text().splitlines()
         if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
             raise ValueError("Invalid outside dependency module")
@@ -474,14 +491,14 @@ class KProofWorker:
             ]) + "\n"
 
             with self._lock:
-                self._ensure_started_locked(project, toolchain)
+                self._ensure_started_locked(project, toolchain, memory)
                 proc = self._proc
                 buf = self._stdout_buf
                 self._requests += 1
                 try:
                     proc.stdin.write(req_line.encode("utf-8"))
                     proc.stdin.flush()
-                    deadline = time.monotonic() + KPROOF_CHECK_SECONDS
+                    deadline = time.monotonic() + kproof_seconds
                     header = self._read_line(proc.stdout.fileno(), buf, deadline)
                     match = re.fullmatch(r"BEGIN_RESULT ([0-9]+) ([0-9]+)", header.strip())
                     if not match:
