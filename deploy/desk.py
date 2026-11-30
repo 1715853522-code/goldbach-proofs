@@ -1193,6 +1193,18 @@ class Desk:
             )""")
             conn.executemany("INSERT OR IGNORE INTO goldbach_resolution_targets VALUES (?, ?)",
                              self.refutation_targets.items())
+            conn.execute("""CREATE TABLE IF NOT EXISTS point_adjustments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                handle TEXT NOT NULL,
+                github_uid INTEGER,
+                points INTEGER NOT NULL,
+                reason TEXT NOT NULL,
+                gap TEXT,
+                run_id INTEGER UNIQUE,
+                effective_at INTEGER NOT NULL,
+                created_at INTEGER NOT NULL
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS point_adjustments_handle ON point_adjustments(handle)")
             conn.execute("""INSERT OR IGNORE INTO goldbach_task_openings
                 SELECT p.child, MIN(l.finished_at) FROM cut_premises p
                 JOIN cut_tasks t ON t.id=p.child JOIN goldbach_leases l ON l.run_id=p.run
@@ -2699,6 +2711,9 @@ class Desk:
                         UNION ALL
                         SELECT l.handle, l.finished_at, {reductions.CREDIT_POINTS}, 0, 1
                         {reductions.AWARDED_CUTS} AND l.finished_at <= ?
+                        UNION ALL
+                        SELECT handle, effective_at, points, 0 AS proof, 0 AS cut
+                        FROM point_adjustments WHERE effective_at <= ?
                     ), dated AS (
                         SELECT *, finished_at >= ? AS recent FROM contributions
                     )
@@ -2709,8 +2724,9 @@ class Desk:
                            SUM(recent * cut) AS hour_cuts,
                            MAX(CASE WHEN recent THEN finished_at END) AS hour_latest
                     FROM dated GROUP BY handle
+                    HAVING SUM(points) > 0 OR SUM(proof) > 0 OR SUM(cut) > 0
                     ORDER BY points DESC, accepted DESC, latest_accepted_at DESC, handle
-                """, (now, now, now - 3600))
+                """, (now, now, now, now - 3600))
             ]
             agent_rankings = self.agent_rankings(conn, now)
         all_time = [
@@ -2723,7 +2739,7 @@ class Desk:
                 {"handle": row["handle"], "accepted": row["hour_accepted"], "points": row["hour_points"],
                  "latest_accepted_at": row["hour_latest"],
                  **({"cuts": row["hour_cuts"]} if row["hour_cuts"] else {})}
-                for row in first_acceptances if row["hour_accepted"] or row["hour_cuts"]
+                for row in first_acceptances if row["hour_accepted"] or row["hour_cuts"] or row["hour_points"] > 0
             ),
             key=lambda row: (-row["points"], -row["accepted"], -row["latest_accepted_at"], row["handle"]),
         )
