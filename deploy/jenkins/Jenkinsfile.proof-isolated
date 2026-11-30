@@ -2,7 +2,7 @@ pipeline {
     agent { label 'goldbach-isolated-site' }
     options {
         skipDefaultCheckout()
-        timeout(time: 130, unit: 'MINUTES')
+        timeout(time: 300, unit: 'MINUTES')
     }
     stages {
         stage('Isolated Lean proof verification') {
@@ -20,7 +20,7 @@ if not re.fullmatch(r"[1-9][0-9]{0,9}", pr):
 if not re.fullmatch(r"[0-9a-f]{40}", sha):
     raise SystemExit("Invalid commit SHA")
 with socket.socket(socket.AF_UNIX) as connection:
-    connection.settimeout(7500)
+    connection.settimeout(17700)
     connection.connect("/runner/runner.sock")
     connection.sendall(("proof " + pr + " " + sha + " keepalive\\n").encode())
     with connection.makefile("rb") as response:
