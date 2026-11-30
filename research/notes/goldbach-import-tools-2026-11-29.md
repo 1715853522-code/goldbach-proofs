@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录十九个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录二十二个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -26,8 +26,11 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.RamanujanSumBasics` | Ramanujan 和：除数展开、互素值 `μ(q)`、非平方自由为零、平凡上界 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.MajorArcLocalModel` | 主弧积分按各有理中心分解（裁剪版精确等式 + 未裁剪版的显式边界项与误差界） | 2 个 |
 | `Conjectures.Goldbach.MajorArcResidueModel` | 单个有理弧上的局部模型：平移换元、剩余类展开、相位和的 Ramanujan 形式 | 4 个 |
+| `Conjectures.Goldbach.RamanujanSumBounds` | Ramanujan 和的除数和形式、`‖c_q(k)‖ ≤ (q,k)`、非平方自由商时为零、互素乘法性与素数幂显式值 | 1 个 |
+| `Conjectures.Goldbach.HarmonicBounds` | 调和和的显式夹逼、平方和与伸缩和、二进区间和 | 无（仅 Mathlib） |
+| `Conjectures.Goldbach.ResidueDiagonalSplit` | 局部模型的对角/非对角拆分与各自上界 | 1 个 |
 
-十九个模块的社区依赖闭包都远小于平台上限 16。
+二十二个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -282,7 +285,32 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 
 社区依赖 4 个。
 
-## 20. 如何核验与使用
+## 20. `RamanujanSumBounds`：Ramanujan 和的界
+
+在第 17 条基础上（`2 ≤ q`）：除数和形式 `cR q k = ∑_{m ∣ gcd q k} m·μ(q/m)`、`‖cR q k‖ ≤ gcd q k`、
+`q/gcd q k` 非平方自由时 `cR q k = 0`、`gcd q k = 1` 时 `= μ(q)`、`‖cR q k‖ ≤ q`；`_aux` 里还有互素乘法性
+`cR (ab) k = cR a k · cR b k` 与素数幂的显式值。注意 `‖cR q k‖ ≤ gcd q k` **不能**用三角不等式证
+（那样只能得到 `σ(gcd q k)`），这里是用乘法性加素数幂值证的；`2 ≤ q` 必要（`cR 1 k = 2`）。
+
+## 21. `HarmonicBounds`：调和和
+
+`harm n = ∑_{1 ≤ k ≤ n} 1/k`：单调性、`log(n+1) ≤ harm n ≤ log n + 1`、更锐的 `≤ log n + 5/6`
+（`2 ≤ n`，`n = 2` 时 `≤ log n + 3/2 − log 2` 取等）、`harm2 n ≤ 2 − 1/n`、伸缩恒等式
+`∑ 1/(k(k+1)) = 1 − 1/(n+1)`、二进区间和 `∑_{n < k ≤ 2n} 1/k ≤ log 2 + 1/n`，以及 40 余条可复用引理。
+注意 `harm n ≤ log n + 1/2` 是**假的**（`harm n − log n > γ > 1/2`）。只依赖 Mathlib。
+
+## 22. `ResidueDiagonalSplit`：对角与非对角
+
+把局部模型里的双重剩余类求和 `pairSum` 拆成对角项 `diagSum`（主项）与非对角项 `offDiagSum`：
+`pairSum = diagSum + offDiagSum`，`diagSum = ∑_r E(2ra/q)·(Sres_r β)²·E(−nβ)`，
+`‖diagSum‖ ≤ ∑_r ‖Sres_r‖²`，`‖offDiagSum‖ ≤ ∑_r ‖Sres_r‖·∑_{s≠r} ‖Sres_s‖ ≤ (∑_r ‖Sres_r‖)²`，
+并且 `pairSum = (S n u (a/q+β))²·E(−nβ)`（`1 ≤ q`）。
+
+**两条使用提醒**：① `pairSum` 只带 `E(−nβ)`，真正的被积函数还要乘上单位模因子 `E(−n·a/q)`
+（范数界不受影响，复值等式指的是模型）；② 这里只做了三角不等式，非对角项**没有证明抵消**——
+真正的节省需要对 `r` 的正交性或双线性估计，本模块不提供。
+
+## 23. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -292,9 +320,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 21. 状态
+## 24. 状态
 
-十九个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+二十二个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -302,7 +330,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Nineteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Twenty-two importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
@@ -362,6 +390,18 @@ Nineteen importable tool modules derived from verified modules only (Lean `v4.36
     neighbourhoods (disjoint for `2 Q^2 < n`): exact decomposition with intervals clipped to `[0,1]`,
     the exact identity for the unclipped sum including the two boundary integrals, and the error
     bound `‖unclipped − majorU‖ ≤ 2 Q / n · (Σ|u|)²`. The naive unclipped equality is false.
+19. **`MajorArcResidueModel`** — on a single rational arc: the translation identity, the
+    residue-class expansion of the integrand, and the phase sums in Ramanujan form.
+20. **`RamanujanSumBounds`** — `cR q k = ∑_{m ∣ gcd q k} m μ(q/m)`, `‖cR q k‖ ≤ gcd q k`, vanishing
+    when `q / gcd q k` is not squarefree, `cR q 1 = μ q` for `2 ≤ q`, plus multiplicativity and the
+    explicit prime-power value; the bound by `gcd` needs multiplicativity, not the triangle
+    inequality (that only gives `σ(gcd)`).
+21. **`HarmonicBounds`** — explicit two-sided bounds for `harm n = ∑_{1 ≤ k ≤ n} 1/k` (including the
+    sharp `≤ log n + 5/6`), `harm2 n ≤ 2 − 1/n`, the telescoping identity `∑ 1/(k(k+1))` and dyadic
+    sums; note `harm n ≤ log n + 1/2` is false. Mathlib only.
+22. **`ResidueDiagonalSplit`** — diagonal/off-diagonal split of the local model with bounds; the
+    module isolates the off-diagonal pairs but proves no cancellation, and `pairSum` carries only
+    `E(−nβ)` (the true integrand has the extra factor `E(−n a/q)`).
 
 Check with `cd lean && lake build <module>` and
 `python tools/check_goldbach_tool.py <module>` (static guard plus community dependency closure).

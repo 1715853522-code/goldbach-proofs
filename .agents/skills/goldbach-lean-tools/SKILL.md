@@ -48,6 +48,10 @@ description: Derive new importable Lean tool modules from already-verified Goldb
   草稿里可以用 `axiom` 占位外部定理，定稿时换成真实 import。
 - `lake env lean <文件>` 用默认 200000 heartbeats；`lake build <模块>` 用 lakefile 的 4000000。
   单条引理超时时加 `set_option maxHeartbeats 800000 in`（守卫允许）。
+- 多个智能体并行时共用同一个 `lean/.lake`：偶发 `failed to read file …Mathlib….olean` 之类的瞬时错误
+  （别的进程正在写缓存），**重跑一次**即可确认；不要据此判定模块有缺陷。
+- `rw`/`simp` 不能把用 `/`（`HDiv.hDiv`）陈述的引理匹配到 `Nat.div` 目标上；除法步骤用 `exact`/`calc`
+  或先 `have` 成 `Nat.div` 形式。
 - 常见 API 陷阱（本项目实测）：
   - `intervalIntegral.norm_integral_le_of_norm_le_const` 用 `refine (… ?_).trans_eq ?_` 形式；
     写成 `have h := … ?_` 会卡在 `IsLocallyFiniteMeasure` 实例上。
