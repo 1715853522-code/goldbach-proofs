@@ -101,8 +101,9 @@ def open_import_pr(app, store, root, repo, revision_tree, git_blob):
 
     with tempfile.TemporaryDirectory(prefix="proof-imports-", dir=store) as folder:
         stage = Path(folder)
+        # The archive download of the whole repository takes minutes on a cold cache.
         subprocess.run(["bash", root / "controller/prepare-site-revision.sh", main, stage,
-                        root / "site-replay/check-site.sh"], check=True, timeout=120)
+                        root / "site-replay/check-site.sh"], check=True, timeout=600)
         before = {}
         with tarfile.open(stage / "source.tar") as archive:
             for member in archive:

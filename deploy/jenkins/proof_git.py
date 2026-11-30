@@ -30,9 +30,10 @@ class ProofGit:
             value = base64.b64encode(("x-access-token:" + self.app.installation_token()).encode()).decode()
             variables.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraHeader",
                              GIT_CONFIG_VALUE_0="Authorization: Basic " + value)
+        # A depth-1 fetch of main carries the Migrated snapshot now, which takes minutes.
         return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "credential.helper=",
                                "--literal-pathspecs", *args], cwd=self.cache, env=variables, input=data,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=check)
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600, check=check)
 
     def fetch(self):
         self.git("fetch", "--quiet", "--no-tags", "--depth=1", self.url,

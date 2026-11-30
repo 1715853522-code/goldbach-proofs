@@ -473,8 +473,9 @@ def sync_published_catalogue(app, store):
         raise ValueError("The published catalogue has no successful release check for its exact commit")
     with tempfile.TemporaryDirectory(prefix="catalogue-", dir=store) as folder:
         stage = Path(folder)
+        # The archive download of the whole repository takes minutes on a cold cache.
         subprocess.run(["bash", ROOT / "controller/prepare-site-revision.sh", revision, stage,
-                        ROOT / "site-replay/check-site.sh"], check=True, timeout=120)
+                        ROOT / "site-replay/check-site.sh"], check=True, timeout=600)
         with tarfile.open(stage / "source.tar") as archive, snapshot_for(store, base, revision) as snapshot:
             for name in TRUST_FILES:
                 with archive.extractfile("lean/" + name) as upstream:

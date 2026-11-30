@@ -189,10 +189,11 @@ class Handler(socketserver.StreamRequestHandler):
             with tempfile.TemporaryDirectory(prefix="goldbach-site-") as temporary:
                 stage = Path(temporary)
                 stage.chmod(0o755)
+                # The archive download of the whole repository takes minutes on a cold cache.
                 subprocess.run([
                     "bash", str(ROOT / "controller/prepare-site-revision.sh"), sha, str(stage),
                     str(ROOT / "site-replay/check-site.sh"),
-                ], check=True, timeout=120)
+                ], check=True, timeout=600)
                 if request[1] == b"grh ":
                     command = [ROOT / "controller/run-grh-revision.sh", stage / "source.tar"]
                 elif request[1]:

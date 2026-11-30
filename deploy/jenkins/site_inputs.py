@@ -22,9 +22,10 @@ def prepare_main_site(app, job_id, sha, pr, root):
         with tempfile.TemporaryDirectory(dir=jobs, prefix=".prepare-") as scratch:
             staged = Path(scratch) / "site"
             staged.mkdir(mode=0o755)
+            # The archive download of the whole repository takes minutes on a cold cache.
             subprocess.run(["bash", str(base / "controller" / "prepare-site-revision.sh"),
                             sha, str(staged), str(base / "site-replay" / "check-site.sh")],
-                           check=True, timeout=120)
+                           check=True, timeout=600)
             staged.rename(dest)
 
     with (dest / "source.tar").open("rb") as archive:
