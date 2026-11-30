@@ -971,9 +971,9 @@ private def checkedDelta (base : Kernel.Environment) (consts : Std.HashMap Name 
   return verified.constants.foldStage2 (fun cs n c =>
     if (base.find? n).isSome then cs else cs.push c) #[]
 
-private unsafe def restoreDependencies (ctx : StmtContext) (full : Environment) (modules : Array Name)
+private unsafe def restoreDependencies (initial : Kernel.Environment) (full : Environment) (modules : Array Name)
     (target : Name) (dir : System.FilePath) : IO Kernel.Environment := do
-  let mut base := ctx.libEnv
+  let mut base := initial
   for m in modules do
     if m == target then continue
     unless cacheableModule m do throw <| IO.userError "unsupported cached dependency"
@@ -1074,8 +1074,12 @@ def emitResult (res : UInt32 × Array String) : IO UInt32 := do
     IO.println line
   return res.1
 
-unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePath := none)
-    (certify : Bool := false) (grh : Bool := false) : IO UInt32 := do
+private inductive SourceCache where
+  | imports | grh | mixed
+  deriving BEq
+
+unsafe def run (modStr stmtPath kind : String) (cache : Option SourceCache := none)
+    (certify : Bool := false) : IO UInt32 := do
   let mod := modStr.toName
   unless kind == "check" || kind == "refute" || kind == "reduce" do
     IO.eprintln s!"kind must be check, refute or reduce, got {kind}"; return 3
@@ -1085,12 +1089,14 @@ unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePat
     | .ok c => pure c
 
   let isGRH := fun (n : Name) => n == `Main || n == `Statements || [`Lib, `New].contains n.getRoot
+  let grh := cache == some .grh || cache == some .mixed
+  let certifyGrh := cache == some .grh && certify
   let grhNames ← if grh then do
     let names := ((← IO.FS.lines "/replay-in/grh-modules").filter (!·.isEmpty)).map String.toName
     unless !names.isEmpty && names.all isGRH do throw <| IO.userError "invalid GRH closure"
     pure names
   else pure #[]
-  let imports := if grh && certify then grhNames else #[mod]
+  let imports := if certifyGrh then grhNames else #[mod]
   let full ← importModules (imports.map fun n => { module := n }) {} (trustLevel := 0)
   let names := full.header.moduleNames
   let mut consts : Std.HashMap Name ConstantInfo := {}
@@ -1103,8 +1109,9 @@ unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePat
     if isProject m && !ctx.stmtModules.contains m then
       let d := full.header.moduleData[i]!
       -- Split modules may expose different declarations to direct and transitive
-      -- importers. Only replay legacy GRH modules from a single pinned .olean.
-      if grh && isGRH m && d.isModule then return 4
+      -- importers. A cached delta must describe the same single .olean in both.
+      if d.isModule && ((grh && isGRH m) ||
+          (cache.isSome && cache != some .grh && cacheableModule m)) then return 4
       projectModules := projectModules.push m
       if isDefs m then
         defsModules := defsModules.push m
@@ -1117,14 +1124,14 @@ unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePat
         if let some l := ctx.libEnv.find? c.name then
           if sameTheorem c l then continue
           return ← emitResult (formatReject "redeclares" s!"{m} declares {c.name}, a name the pinned library or the definitions root already declares. A project module may not declare it again")
-        if cacheDir.isSome then
+        if cache.isSome then
           if let some other := consts[c.name]? then
             -- GRH modules share compiler-generated declarations. Identical constants
             -- (including their values) give the same map for either traversal order.
             if !grh || other != c then overlapping := true
-          if (if grh then !isGRH m else m == mod) then leafConsts := leafConsts.insert c.name c
+          if (if cache == some .grh then !isGRH m else m == mod) then leafConsts := leafConsts.insert c.name c
         consts := consts.insert c.name c
-  unless (grh && certify) || (names.contains mod && isProject mod) do
+  unless certifyGrh || (names.contains mod && isProject mod) do
     return ← emitResult (formatReject "not-a-project-module" s!"{mod} is not under one of the project's libraries")
 
   let modExtras : Option (Array Name) := full.header.moduleNames.idxOf? mod |>.map fun idx => Id.run do
@@ -1132,43 +1139,38 @@ unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePat
     for c in full.header.moduleData[idx]!.constants do
       unless c.name == mod || generatedFor full mod c do extra := extra.push c.name
     return extra
-  if let some dir := cacheDir then
-    if grh then
-      unless certify || (cacheableModule mod && projectModules.contains mod) do return 4
-      -- Match the actual imported header before reading any native region. A guard list
-      -- may include unused imports. Such a certificate cannot supply this leaf's base.
-      let actual := (projectModules.filter isGRH).qsort (fun a b => a.toString < b.toString)
-      unless !overlapping && actual == grhNames do
-        IO.eprintln s!"GRH replay unavailable: conflicting declarations={overlapping}, matching closure={actual == grhNames}"
-        return 4
-      let regions ← actual.mapM (artifactRegion full)
-      if certify then
-        unless projectModules.all isGRH do
-          IO.eprintln "GRH replay unavailable: pinned closure includes other project modules"
-          return 4
-        discard <| CompactedRegion.save "/replay-out/module.kernel" `GRHKernelCache
-          (← checkedDelta ctx.libEnv consts) regions none
-        return 0
-      let (delta, _) ← CompactedRegion.read (α := Array ConstantInfo) (dir / "grh.kernel") regions
-      let base ← restoreDelta ctx.libEnv delta
+  if let some mode := cache then
+    let dir : System.FilePath := "/replay-in"
+    if overlapping then return 4
+    unless certifyGrh || (cacheableModule mod && projectModules.contains mod) do return 4
+    try
+      let mut base := ctx.libEnv
+      if grh then
+        -- Check the actual header of the module being certified or judged, not
+        -- the larger set of imports the submission was allowed to use.
+        let actual := (projectModules.filter isGRH).qsort (fun a b => a.toString < b.toString)
+        unless actual == grhNames do return 4
+        let regions ← actual.mapM (artifactRegion full)
+        if certifyGrh then
+          unless projectModules.all isGRH do return 4
+          discard <| CompactedRegion.save "/replay-out/module.kernel" `GRHKernelCache
+            (← checkedDelta base consts) regions none
+          return 0
+        let (delta, _) ← CompactedRegion.read (α := Array ConstantInfo) (dir / "grh.kernel") regions
+        base ← restoreDelta base delta
+      if mode != .grh then
+        let deps := if grh then projectModules.filter (!isGRH ·) else projectModules
+        base ← restoreDependencies base full deps mod dir
       if leafConsts.toList.any (fun (n, _) => (base.find? n).isSome) then return 4
+      if certify then
+        discard <| CompactedRegion.save "/replay-out/module.kernel" (mod.str "_kernelCache")
+          (← checkedDelta base leafConsts) #[← artifactRegion full mod] none
+        return 0
       return ← emitResult (← verifyLoaded ctx mod stmt kind projectModules defsModules
         leafConsts modExtras (some base))
-    -- Cross-module duplicates keep the stock replay's ordering and collision policy.
-    if !overlapping && cacheableModule mod && projectModules.contains mod then
-      try
-        let base ← restoreDependencies ctx full projectModules mod dir
-        if leafConsts.toList.any (fun (n, _) => (base.find? n).isSome) then
-          throw <| IO.userError "target overlaps a kernel-generated dependency declaration"
-        if certify then
-          discard <| CompactedRegion.save "/replay-out/module.kernel" (mod.str "_kernelCache")
-            (← checkedDelta base leafConsts) #[← artifactRegion full mod] none
-          return 0
-        return ← emitResult (← verifyLoaded ctx mod stmt kind projectModules defsModules
-          leafConsts modExtras (some base))
-      catch e =>
-        IO.eprintln s!"kernel cache unavailable: {e}"
-    return 4 -- let the controller use the original full replay
+    catch e =>
+      IO.eprintln s!"kernel cache unavailable: {e}"
+      return 4
   emitResult (← verifyLoaded ctx mod stmt kind projectModules defsModules consts modExtras)
 
 unsafe def exportKProofFile (modStr outPath : String) : IO UInt32 := do
@@ -1304,13 +1306,17 @@ unsafe def main (args : List String) : IO UInt32 := do
   try
     match args with
     | ["--certify-grh"] =>
-      ResearchChecker.run "" "" "check" (some "/replay-in") true true
+      ResearchChecker.run "" "" "check" (some .grh) true
     | ["--check-with-grh", mod, stmt, kind] =>
-      ResearchChecker.run mod stmt kind (some "/replay-in") false true
+      ResearchChecker.run mod stmt kind (some .grh)
+    | ["--certify-mixed-import", mod] =>
+      ResearchChecker.run mod "" "check" (some .mixed) true
+    | ["--check-with-mixed", mod, stmt, kind] =>
+      ResearchChecker.run mod stmt kind (some .mixed)
     | ["--certify-import", mod] =>
-      ResearchChecker.run mod "" "check" (some "/replay-in") true
+      ResearchChecker.run mod "" "check" (some .imports) true
     | ["--check-with-imports", mod, stmt, kind] =>
-      ResearchChecker.run mod stmt kind (some "/replay-in")
+      ResearchChecker.run mod stmt kind (some .imports)
     | ["--export-kproof", mod, outPath] =>
       ResearchChecker.exportKProofFile mod outPath
     | "--certify-kproof-deps" :: dep :: deps =>

@@ -118,7 +118,7 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
     if not names:
         return False
     store.mkdir(mode=0o700, exist_ok=True)
-    staging.mkdir(mode=0o755)
+    staging.mkdir(mode=0o755, exist_ok=True)
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
     # context covers the .olean bytes from base-imports, as well as the locked dependencies.
@@ -144,7 +144,7 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, sourc
     deadline = time.monotonic() + seconds
     domain = replay_domain(project, toolchain, b"goldbach-kernel-import-v1")
     store.mkdir(mode=0o700, exist_ok=True)
-    staging.mkdir(mode=0o755)
+    staging.mkdir(mode=0o755, exist_ok=True)
     keys, closures = {}, {}
     cold = 0
     for index, name in enumerate(modules):
