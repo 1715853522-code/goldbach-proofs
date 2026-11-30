@@ -1,6 +1,6 @@
 # 可导入的 Lean 工具模块（2026-11-29）
 
-本目录记录十八个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
+本目录记录十九个新的**工具模块**。它们只依赖仓库已入库的已核验模块和 Mathlib，在锁定工具链
 Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只出现
 `[propext, Classical.choice, Quot.sound]`。模块名符合平台对社区模块的格式要求
 （`Conjectures.<课题>.<引理>`），其他用户在自己的证明文件顶部单独写一行 `import <模块名>` 即可使用。
@@ -25,8 +25,9 @@ Lean `v4.36.0`、Mathlib `fc4f59e5` 下通过 `lake build`，`#print axioms` 只
 | `Conjectures.Goldbach.BudgetLittleO` | 截断预算在 `K+1 ≤ n^(1/3)` 时是 `o(n)`（把逐点判据变成 eventual 结论） | 9 个 |
 | `Conjectures.Goldbach.RamanujanSumBasics` | Ramanujan 和：除数展开、互素值 `μ(q)`、非平方自由为零、平凡上界 | 无（仅 Mathlib） |
 | `Conjectures.Goldbach.MajorArcLocalModel` | 主弧积分按各有理中心分解（裁剪版精确等式 + 未裁剪版的显式边界项与误差界） | 2 个 |
+| `Conjectures.Goldbach.MajorArcResidueModel` | 单个有理弧上的局部模型：平移换元、剩余类展开、相位和的 Ramanujan 形式 | 4 个 |
 
-十八个模块的社区依赖闭包都远小于平台上限 16。
+十九个模块的社区依赖闭包都远小于平台上限 16。
 
 ## 1. `MinorBilinearSupport`：任意截断的次弧双线性工具
 
@@ -267,7 +268,21 @@ example (n K : ℕ) (hn : 1 ≤ n) (hK : K ≤ n) :
 **重要提醒**：任务书里「未裁剪和 = majorU」的字面等式是**假的**（边界两项一般不为零），本模块给出的是上面
 的精确恒等式与误差界。阈值必须写成 `2 * ((Nat.log 2 (n + 2)) ^ 2) ^ 2 < n`。社区依赖 2 个。
 
-## 19. 如何核验与使用
+## 19. `MajorArcResidueModel`：单个有理弧上的局部模型
+
+把第 14、17 条与 `WeightArcSplit` 接起来：
+
+* **平移换元** `∫_c^d fU n u = ∫_{c−a/q}^{d−a/q} (S n u (a/q+β))²·E(−n(a/q+β))`（无条件成立）；
+* **剩余类展开** `(S n u (a/q+β))²·E(−n(a/q+β)) = E(−n a/q)·∑_{r,s < q} E(r a/q)E(s a/q)·(Sres_r β·Sres_s β·E(−nβ))`；
+* **相位和** `∑_{r < q} E(r·n·a/q) = [q ∣ n·a]·q`，以及 `2 ≤ q` 时 `∑_{r < q, (r,q)=1} E(rk/q) = cR q k`
+  （`q = 1` 时左端为 1 而 `cR 1 k = 2`，故主定理按 `1 ≤ q → q ≠ 1` 陈述；无条件形式是
+  `phase_sum_coprime_ite`）；
+* 类质量上界 `‖Sres_r β‖ ≤ ∑_{k ≡ r [q]} |u k|` 与 `‖Sres_r β·Sres_s β‖ ≤ (Σ|u|)²`；
+* 组合形式 `integral_arc_residue_model`（把 `E(−n a/q)` 提出 β 积分）。
+
+社区依赖 4 个。
+
+## 20. 如何核验与使用
 
 ```sh
 cd lean && lake build Conjectures.Goldbach.MinorBilinearSupport
@@ -277,9 +292,9 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 `tools/check_goldbach_tool.py` 用与 `tools/goldbach.py` 相同的静态守卫检查文件（禁用记号、import 头、
 定理数量、2 MiB 上限），并打印社区依赖闭包及其大小。
 
-## 20. 状态
+## 21. 状态
 
-十八个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
+十九个文件都在本地锁定工具链下编译通过，并已通过静态守卫。它们尚未进入线上受信模块索引
 （`verified-imports.json`）：要让其他用户在线上 `import`，需要按平台流程把模块合并到 `main`
 并登记为已核验模块。它们不改动任何冻结命题，也不占用新的计分任务 ID。
 
@@ -287,7 +302,7 @@ python tools/check_goldbach_tool.py Conjectures.Goldbach.MinorBilinearSupport
 
 ## English
 
-Eighteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
+Nineteen importable tool modules derived from verified modules only (Lean `v4.36.0`, Mathlib
 `fc4f59e5`, axioms `[propext, Classical.choice, Quot.sound]`).
 
 1. **`MinorBilinearSupport`** — parametric cutoff `K` for the minor-arc bilinear form: explicit
