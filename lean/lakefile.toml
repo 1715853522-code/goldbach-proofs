@@ -37,7 +37,7 @@ moreLeanArgs = ["--tstack=400000"]
 [[lean_lib]]
 name = "GRH"
 srcDir = "Migrated/lsernau/grh-lean/grh_show_term/src"
-globs = ["Lib.+", "New.+"]
+globs = ["Lib.+", "New.+", "Main", "Statements"]
 roots = ["Main", "Statements"]
 moreLeanArgs = ["--tstack=400000"]
 
