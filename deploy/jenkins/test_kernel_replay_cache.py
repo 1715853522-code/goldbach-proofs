@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import shutil
 import unittest
@@ -126,6 +127,56 @@ class ReplayCacheTests(unittest.TestCase):
         with (self.root / "work.lock").open("a+b") as held:
             fcntl.flock(held, fcntl.LOCK_EX)
             self.assertIsNone(_get_record(self.root, "work", lambda _: self.fail("already building")))
+
+    @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
+    def test_mixed_import_certifies_only_its_own_grh_or_keeps_the_grh_fast_path(self):
+        from types import SimpleNamespace
+        from lean_dep_cache import PinnedInputs
+        from verify_proof import stage_source_replay
+
+        project, toolchain = self.root / "project", self.root / "toolchain"
+        compiled, store = self.root / "compiled", self.root / "store"
+        for f in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
+            f.parent.mkdir(parents=True)
+            f.write_bytes(b"pinned")
+        dep = "Conjectures.Demo.Dep"
+        path = Path(module_path(dep))
+        (project / path).parent.mkdir(parents=True)
+        (project / path).write_text("import Lib.Part\n")
+        (compiled / path).parent.mkdir(parents=True)
+        (compiled / path).with_suffix(".olean").write_bytes(b"compiled")
+        pinned = PinnedInputs((), {"Lib.Part": b"part", "Main": b"main"})
+        calls = []
+
+        def stage(i, scope, successful, wait=False):
+            work = self.root / str(i)
+            work.mkdir()
+            if scope is not None:
+                (work / "outside-pinned-imports.json").write_text(json.dumps({dep: scope}))
+
+            def certify(inputs, output, seconds, flag, *names):
+                actual = (inputs / "grh-modules").read_text().splitlines()
+                calls.append((flag, actual))
+                if flag == "--certify-mixed-import":
+                    self.assertEqual((inputs / "grh.kernel").read_bytes(), "\n".join(actual).encode())
+                    if not successful:
+                        return False
+                (output / "module.kernel").write_bytes("\n".join(actual).encode())
+                return True
+
+            with patch("kernel_replay_cache.os.chown"):
+                return stage_source_replay(store, work / "imports", work, project, toolchain, compiled, [dep],
+                                           pinned, SimpleNamespace(kernel_seconds=60, dependency_seconds=60),
+                                           certify, wait=wait)
+
+        both = ["Lib.Part", "Main"]
+        self.assertEqual(stage(1, both, True), ("--check-with-mixed", 3))
+        self.assertEqual(calls, [("--certify-grh", both), ("--certify-mixed-import", both)])
+        calls.clear()
+        self.assertEqual(stage(2, ["Lib.Part"], False), ("--check-with-grh", 2))
+        self.assertEqual(calls, [("--certify-grh", ["Lib.Part"]), ("--certify-mixed-import", ["Lib.Part"])])
+        self.assertEqual(stage(3, ["Lib.Part"], False, wait=True), (None, 0))
+        self.assertEqual(stage(4, None, False), ("--check-with-grh", 2))
 
     def test_shadow_compares_decisions_but_allows_different_replay_counts(self):
         from subprocess import CompletedProcess

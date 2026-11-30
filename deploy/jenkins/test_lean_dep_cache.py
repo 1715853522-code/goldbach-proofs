@@ -1,13 +1,36 @@
+import hashlib
 import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from lean_dep_cache import compile_cached, key, store_cached
+from lean_dep_cache import LOCK_FILES, PinnedInputs, compile_cached, key, store_cached
 
 
 class LeanDependencyCacheTests(unittest.TestCase):
+    def test_pinned_subset_and_existing_whole_build_identity(self):
+        with TemporaryDirectory() as temp:
+            project = Path(temp)
+            for lock in LOCK_FILES:
+                (project / lock).write_bytes(lock.encode())
+            lib = project / ".lake/build/lib/lean"
+            (lib / "Lib").mkdir(parents=True)
+            (lib / "Lib/Base.olean").write_bytes(b"base")
+            (lib / "Main.olean").write_bytes(b"main")
+            (project / "base-imports.txt").write_text("Main\nLib.Base\n")
+            before = PinnedInputs.read(project, project)
+            expected = hashlib.sha256(b"build")
+            for lock in LOCK_FILES:
+                expected.update(hashlib.sha256(lock.encode()).digest())
+            for name, data in [("Lib.Base", b"base"), ("Main", b"main")]:
+                expected.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
+            self.assertEqual(before.digest(b"build"), expected.digest())
+            (lib / "Main.olean").write_bytes(b"another main")
+            after = PinnedInputs.read(project, project)
+            self.assertEqual(before.digest(b"build", ["Lib.Base"]), after.digest(b"build", ["Lib.Base"]))
+            self.assertNotEqual(before.digest(b"build"), after.digest(b"build"))
+
     def test_keys_follow_transitive_source_changes(self):
         base = "Conjectures.Goldbach.Base"
         middle = "Conjectures.Goldbach.Middle"

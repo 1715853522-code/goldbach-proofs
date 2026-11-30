@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 OUTSIDE_IMPORT = re.compile(
@@ -14,16 +15,34 @@ OUTSIDE_IMPORT = re.compile(
 LOCK_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 
 
+@dataclass
+class PinnedInputs:
+    locks: tuple[bytes, ...]
+    modules: dict[str, bytes]
+
+    @classmethod
+    def read(cls, project, work):
+        locks = tuple(hashlib.sha256((project / n).read_bytes()).digest() for n in LOCK_FILES)
+        modules = {}
+        for name in (work / "base-imports.txt").read_text().splitlines():
+            artifact = project.joinpath(".lake", "build", "lib", "lean", *name.split(".")).with_suffix(".olean")
+            with artifact.open("rb") as stream:
+                modules[name] = hashlib.file_digest(stream, "sha256").digest()
+        return cls(locks, modules)
+
+    def digest(self, build_id, names=None):
+        # Hash the artifacts once per job, even when several imports need overlapping subsets.
+        digest = hashlib.sha256(build_id)
+        for value in self.locks:
+            digest.update(value)
+        for name in sorted(self.modules if names is None else names):
+            digest.update(name.encode() + b"\0")
+            digest.update(self.modules[name])
+        return digest.digest()
+
+
 def context(project, work, build_id):
-    digest = hashlib.sha256(build_id)
-    for name in LOCK_FILES:
-        digest.update(hashlib.sha256((project / name).read_bytes()).digest())
-    for module in sorted((work / "base-imports.txt").read_text().splitlines()):
-        artifact = project.joinpath(".lake", "build", "lib", "lean", *module.split(".")).with_suffix(".olean")
-        digest.update(module.encode() + b"\0")
-        with artifact.open("rb") as stream:
-            digest.update(hashlib.file_digest(stream, "sha256").digest())
-    return digest.digest()
+    return PinnedInputs.read(project, work).digest(build_id)
 
 
 def key(context_digest, module, source, earlier_keys):

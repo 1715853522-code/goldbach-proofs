@@ -1,5 +1,6 @@
 """Compile a prepared proof and verify its statement in a separate sandbox."""
 
+import json
 import logging
 import os
 import re
@@ -15,7 +16,7 @@ from threading import Lock
 from types import SimpleNamespace
 
 from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
-from lean_dep_cache import OUTSIDE_IMPORT, compile_cached, context as cache_context, key as cache_key, store_cached
+from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, compile_cached, key as cache_key, store_cached
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 6
@@ -129,21 +130,65 @@ def replay_signature(result):
     return result.returncode, records
 
 
-def stage_source_replay(store, staging, work, project, toolchain, compiled, dependencies, keys, context, lim, certify,
+def stage_source_replay(store, staging, work, project, toolchain, compiled, dependencies, pinned_inputs, lim, certify,
                         *, wait=False):
-    if grh_reached(work):
-        names = (work / "base-imports.txt").read_text().splitlines()
-        if prepare_grh(store, staging, project, toolchain, names, context,
-                       lambda out: certify(staging, out, lim.kernel_seconds, "--certify-grh"), wait=wait):
-            return "--check-with-grh", sum(bool(GRH_MODULE.fullmatch(n)) for n in names)
-    else:
-        def certify_import(name, inputs, output, seconds):
-            return certify(inputs, output, seconds, "--certify-import", name)
+    pinned = pinned_inputs.modules.keys()
+    grh = {n for n in pinned if GRH_MODULE.fullmatch(n)}
+    build_id = f"goldbach-source-replay-v2:{IMAGE}".encode()
 
-        if prepare_imports(store, staging, project, toolchain, compiled, dependencies, keys,
-                           certify_import, lim.dependency_seconds, wait=wait):
-            return "--check-with-imports", len(dependencies)
-    return None, 0
+    def stage_grh(inputs, names, seconds):
+        ctx = pinned_inputs.digest(build_id, names)
+        return prepare_grh(store, inputs, project, toolchain, names, ctx,
+                           lambda out: certify(inputs, out, seconds, "--certify-grh"), wait=wait)
+
+    fallback = (None, 0)
+    if grh:
+        if not stage_grh(staging, grh, lim.kernel_seconds):
+            return fallback
+        fallback = ("--check-with-grh", len(grh))
+    if not dependencies:
+        return fallback
+
+    guard_index = work / "outside-pinned-imports.json"
+    if guard_index.is_file():
+        scopes = json.loads(guard_index.read_bytes())
+        if not isinstance(scopes, dict):
+            raise ValueError("Invalid pinned import index")
+    elif grh:
+        # Snapshots made with the older guard still support GRH-only replay.
+        return (None, 0) if wait else fallback
+    else:
+        scopes = dict.fromkeys(dependencies, sorted(pinned))
+
+    keys = {}
+    for name in dependencies:
+        names = scopes[name]
+        if not isinstance(names, list) or any(not isinstance(n, str) or n not in pinned for n in names):
+            raise ValueError(f"Invalid pinned imports for {name}")
+        ctx = pinned_inputs.digest(build_id, names)
+        keys[name] = cache_key(ctx, name, (project / module_path(name)).read_bytes(), keys)
+
+    def certify_import(name, inputs, output, seconds):
+        own_grh = grh.intersection(scopes[name])
+        if own_grh:
+            # Only this dependency's own GRH imports may enter its certificate.
+            if own_grh == grh:
+                for artifact in ("grh-modules", "grh.kernel"):
+                    os.link(staging / artifact, inputs / artifact)
+            else:
+                deadline = time.monotonic() + seconds
+                if not stage_grh(inputs, own_grh, seconds):
+                    return False
+                seconds = int(deadline - time.monotonic())
+                if seconds < 1:
+                    return False
+            return certify(inputs, output, seconds, "--certify-mixed-import", name)
+        return certify(inputs, output, seconds, "--certify-import", name)
+
+    if prepare_imports(store, staging, project, toolchain, compiled, dependencies, keys,
+                       certify_import, lim.dependency_seconds, wait=wait):
+        return ("--check-with-mixed" if grh else "--check-with-imports"), len(grh) + len(dependencies)
+    return (None, 0) if wait else fallback
 
 
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
@@ -239,7 +284,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
     cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
     cache = Path(cache_dir) if cache_dir else None
-    context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
+    pinned_inputs = PinnedInputs.read(project, work) if cache else None
+    context = pinned_inputs.digest(f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
     keys = {}
     for name in dependencies:
         source = module_path(name)
@@ -281,7 +327,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             try:
                 staging = Path(cleanup.enter_context(tempfile.TemporaryDirectory(dir=cache))) / "imports"
                 option, count = stage_source_replay(cache / "kernel-v1", staging, work, project, toolchain,
-                                                    compiled, dependencies, keys, context, lim, certify)
+                                                    compiled, dependencies, pinned_inputs, lim, certify)
                 if option:
                     mounts = ["--mount", f"type=bind,source={staging},target=/replay-in,readonly"]
                     cached_args = [option]
@@ -289,19 +335,27 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 logging.warning("Cannot prepare kernel cache; using full replay: %s", err)
         leaf_artifact.parent.mkdir(parents=True, exist_ok=True)
         (work / "submission.olean").replace(leaf_artifact)
+
+        def check(options):
+            return run_sandbox([
+                *(mounts if options else []), *entry, str(lim.kernel_seconds), checker, *options,
+                module, "/input/statement.txt", kind,
+            ], capture=True)
+
         started = time.monotonic()
-        verification = run_sandbox([
-            *mounts, *entry, str(lim.kernel_seconds), checker, *cached_args,
-            module, "/input/statement.txt", kind,
-        ], capture=True)
+        verification = check(cached_args)
+        if cached_args == ["--check-with-mixed"] and verification.returncode == 4:
+            # A community delta may be unusable while the GRH-only path still works.
+            cached_args = ["--check-with-grh"]
+            count = sum(bool(GRH_MODULE.fullmatch(n)) for n in pinned_inputs.modules)
+            started = time.monotonic()
+            verification = check(cached_args)
         if cached_args:
             cached_seconds = time.monotonic() - started
             if replay_mode == "shadow" or verification.returncode not in {0, 1, 124, 137}:
                 cached = verification
                 started = time.monotonic()
-                verification = run_sandbox([
-                    *entry, str(lim.kernel_seconds), checker, module, "/input/statement.txt", kind,
-                ], capture=True)
+                verification = check([])
                 if replay_mode == "shadow":
                     match = replay_signature(cached) == replay_signature(verification)
                     print(f"Kernel replay shadow {module} match={match} cached={cached_seconds:.1f}s "
@@ -511,7 +565,8 @@ class KProofWorker:
 
         cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
         cache = Path(cache_dir) if cache_dir else None
-        context = cache_context(project, work, f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
+        pinned_inputs = PinnedInputs.read(project, work) if cache else None
+        context = pinned_inputs.digest(f"goldbach-olean-v2:{IMAGE}:{lim.cpus}".encode()) if cache else None
         keys = {}
         staged_deps = []
         missing_exports = []
@@ -580,7 +635,7 @@ class KProofWorker:
                 ]).returncode == 0
 
             option, _ = stage_source_replay(cache / "kernel-v1", work / "imports", work, project,
-                                           toolchain, compiled, dependencies, keys, context, lim, certify_source,
+                                           toolchain, compiled, dependencies, pinned_inputs, lim, certify_source,
                                            wait=True)
             source_ready = bool(option)
             if missing_exports:

@@ -1,6 +1,7 @@
 """Optional Linux/runsc integration test against a built, pinned judge project."""
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from lean_dep_cache import context, key
+from prepare_proof import guard
 from verdict_manifest import module_path, trusted_source
 from verify_proof import IMAGE, PROOF_CPUS, KProofWorker, ProofRejected, verify
 from warm_proof_cache import warm
@@ -80,10 +82,8 @@ class KernelReplayIntegrationTests(unittest.TestCase):
                 else:
                     self.assertTrue(cached.startswith(expected), cached)
 
-    def test_grh_closure(self):
-        leaf = "Conjectures.Demo.Grh"
-        imports = ["Lib.Base", "Lib.Speed"]
-        for mod in imports:
+    def install_grh_modules(self, names):
+        for mod in names:
             source = trusted_source(self.base, mod)
             dest = trusted_source(self.project, mod)
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -91,6 +91,11 @@ class KernelReplayIntegrationTests(unittest.TestCase):
             relative = Path(".lake/build/lib/lean", module_path(mod)).with_suffix(".olean")
             (self.project / relative).parent.mkdir(parents=True, exist_ok=True)
             os.link(self.base / relative, self.project / relative)
+
+    def test_grh_closure(self):
+        leaf = "Conjectures.Demo.Grh"
+        imports = ["Lib.Base", "Lib.Speed"]
+        self.install_grh_modules(imports)
 
         def judge(mode, actual, statement):
             work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
@@ -111,6 +116,59 @@ class KernelReplayIntegrationTests(unittest.TestCase):
         self.assertTrue(judge("on", "Lib.Base", "False").startswith("REJECTED (statement)"))
         # An allowed-but-unused module may never enlarge the actual leaf environment.
         self.assertEqual(judge("on", "Lib.Speed", "True"), judge("off", "Lib.Speed", "True"))
+
+    def test_mixed_community_replay(self):
+        self.install_grh_modules(["Lib.Base", "Lib.Speed"])
+        base = self.project.parent
+        (base / ".github/scripts").mkdir(parents=True)
+        shutil.copyfile(Path(__file__).resolve().parents[2] / ".github/scripts/outside-guard.mjs",
+                        base / ".github/scripts/outside-guard.mjs")
+        plain, mixed, leaf = ["Conjectures.Demo." + n for n in ("Plain", "Mixed", "Leaf")]
+        for mod, content in [(plain, f"import Mathlib\ntheorem {plain} : True := trivial\n"),
+                             (mixed, f"import Lib.Speed\nimport {plain}\ntheorem {mixed} : True := {plain}\n")]:
+            path = self.project / module_path(mod)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+
+        def judge(mode, listed, actual, statement):
+            work = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+            work.chmod(0o755)
+            os.chown(work, 1000, 1000)
+            (work / "imports.json").write_text(json.dumps(listed))
+            file = "lean/" + module_path(leaf)
+            guard(base, work, "closure", "/base", "/input/imports.json", file, "/input")
+            (work / "pr.module").write_text(leaf)
+            (work / "statement.txt").write_text(statement)
+            source = "".join(f"import {n}\n" for n in actual)
+            (work / "proof.lean").write_text(source + f"theorem {leaf} : True := {actual[-1]}\n")
+            with patch.dict(os.environ, GOLDBACH_KERNEL_REPLAY=mode):
+                try:
+                    return verify(file, work, self.project, self.toolchain, self.ownership)
+                except ProofRejected as error:
+                    return str(error)
+
+        self.assertIsInstance(judge("on", [plain], [plain], "True"), dict)
+        both = ["Lib.Base", mixed]
+        full = judge("off", both, both, "True")
+        self.assertIsInstance(full, dict)
+        verified = {n: hashlib.sha256((self.project / module_path(n)).read_bytes()).hexdigest()
+                    for n in (plain, mixed)}
+        scratch = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+        with self.assertLogs(level="INFO") as cold:
+            warm(base, verified, both, scratch, self.toolchain, self.ownership)
+        self.assertTrue(any("1 hits, 1 builds" in msg for msg in cold.output), cold.output)
+        with self.assertLogs(level="INFO") as accepted:
+            self.assertEqual(judge("on", both, both, "True"), full)
+        self.assertTrue(any("2 hits, 0 builds" in msg for msg in accepted.output), accepted.output)
+        self.assertTrue(any("Kernel replay reused 4 imports" in msg for msg in accepted.output), accepted.output)
+        with self.assertLogs(level="INFO") as hot:
+            rejected = judge("on", both, both, "False")
+        self.assertTrue(any("2 hits, 0 builds" in msg for msg in hot.output), hot.output)
+        self.assertTrue(any("Kernel replay reused 4 imports" in msg for msg in hot.output), hot.output)
+        self.assertTrue(rejected.startswith("REJECTED (statement)"), rejected)
+        self.assertEqual(rejected, judge("off", both, both, "False"))
+        # A listed but unused GRH module must not widen the actual leaf environment.
+        self.assertEqual(judge("on", both, [mixed], "True"), judge("off", both, [mixed], "True"))
 
     def test_prewarmer_builds_once_without_a_submission(self):
         base = self.project.parent

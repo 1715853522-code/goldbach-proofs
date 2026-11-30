@@ -219,8 +219,9 @@ export function headerImports(text, name) {
   return out;
 }
 
-export function importClosure(listed, read, judged, buildOrder = [], limit = MAX_OUTSIDE) {
+export function importClosure(listed, read, judged, buildOrder = [], limit = MAX_OUTSIDE, pinnedByModule = {}) {
   const outside = new Set(), base = new Set();
+  const edges = new Map();
   const visit = (m, from) => {
     if (outside.has(m) || base.has(m)) return;
     if (!BASE_ROOT_RE.test(m)) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not under an allowed project root`);
@@ -234,18 +235,31 @@ export function importClosure(listed, read, judged, buildOrder = [], limit = MAX
       // The same rules a proof file passes before it is built, on the text as it is on the base.
       let imports;
       try { imports = checkImports(bytes, (x) => PROJECT_RE.test(x)); } catch (e) { if (e instanceof Refused) refuse(`the listed outside module ${m}: ${e.message}`); throw e; }
-      for (const x of imports) if (PROJECT_RE.test(x)) visit(x, m);
+      edges.set(m, imports.filter((x) => PROJECT_RE.test(x)));
+      for (const x of edges.get(m)) visit(x, m);
       buildOrder.push(m);
     } else {
       base.add(m);
-      for (const x of headerImports(new TextDecoder().decode(bytes), m)) {
-        if (!PROJECT_RE.test(x)) continue;
+      edges.set(m, headerImports(new TextDecoder().decode(bytes), m).filter((x) => PROJECT_RE.test(x)));
+      for (const x of edges.get(m)) {
         if (isOutside(x)) refuse(`the base module ${m} imports the outside-written ${x}; it can be built neither before the locked step nor in it`);
         visit(x, m);
       }
     }
   };
   for (const m of listed) visit(m, null);
+  // Reuse the validated graph: an unrelated import of the submission must not
+  // become part of the environment in which a community dependency is certified.
+  for (const m of outside) {
+    const reached = new Set();
+    const collect = (n) => {
+      if (reached.has(n)) return;
+      reached.add(n);
+      for (const child of edges.get(n)) collect(child);
+    };
+    collect(m);
+    pinnedByModule[m] = [...reached].filter((n) => base.has(n)).sort();
+  }
   return { outside: [...outside].sort(), base: [...base].sort() };
 }
 
@@ -281,9 +295,10 @@ const main = () => {
       if (!st.isFile() || st.size > MAX_BYTES) return null;
       return readFileSync(p);
     };
-    const buildOrder = [];
+    const buildOrder = [], pinnedByModule = {};
     const r = importClosure(listed, read, moduleOf(judgedFile), buildOrder,
-      cmd === 'assembly-closure' ? (MAX_OUTSIDE + 1) * listed.length : MAX_OUTSIDE);
+      cmd === 'assembly-closure' ? (MAX_OUTSIDE + 1) * listed.length : MAX_OUTSIDE, pinnedByModule);
+    put(out, 'outside-pinned-imports.json', JSON.stringify(pinnedByModule));
     put(out, 'outside-build-order.txt', buildOrder.map((m) => `${m}\n`).join(''));
     put(out, 'base-imports.txt', r.base.map((m) => `${m}\n`).join(''));
     put(out, 'outside-imports.txt', r.outside.map((m) => `${m}\n`).join(''));

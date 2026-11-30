@@ -85,6 +85,17 @@ import { importClosure, headerImports } from './outside-guard.mjs';
 const tree = (files) => (m) => (m in files ? new TextEncoder().encode(files[m]) : null);
 const proof = (imports, name = 'Conjectures.Goldbach.X2') => `${imports.map((m) => `import ${m}\n`).join('')}\ntheorem ${name} : True := trivial\n`;
 const judged = 'Conjectures.Goldbach.X1';
+test('a community certificate uses just its own transitive pinned imports', () => {
+  const a = 'Conjectures.Goldbach.A', b = 'Conjectures.Goldbach.B', c = 'Conjectures.Goldbach.C';
+  const files = {
+    [a]: proof([b, c], a), [b]: proof(['Lib.Part'], b), [c]: proof(['Mathlib'], c),
+    'Lib.Part': 'import Lib.Base\n', 'Lib.Base': 'import Mathlib\n', Main: 'import Lib.Part\n',
+  };
+  const pinned = {};
+  importClosure(['Main', a], tree(files), judged, [], 16, pinned);
+  assert.deepEqual(pinned, { [a]: ['Lib.Base', 'Lib.Part'], [b]: ['Lib.Base', 'Lib.Part'], [c]: [] });
+});
+
 const closure = (listed, files, buildOrder) => importClosure(listed, tree(files), judged, buildOrder);
 const closureRefused = (name, listed, files, word) => test(`closure refused: ${name}`, () => {
   assert.throws(() => closure(listed, files), (e) => e.message.includes(word), 'not refused, or for another reason');
