@@ -20,6 +20,7 @@
   "parallel": true,
   "challenge_only": false,
   "imports": [
-    "Conjectures.Goldbach.FrontierUncondDeepSecondMoment"
+    "Conjectures.Goldbach.FrontierUncondDeepSecondMoment",
+    "Conjectures.Goldbach.WideSignedUnconditional"
   ]
 }
