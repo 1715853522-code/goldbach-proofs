@@ -19719,10 +19719,12 @@
       ],
       "role": "lemma",
       "track": "frontier-type2-dyadic-matrix",
-      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "file": "lean/Conjectures/Goldbach/B22ExtendedExteriorReduction.lean",
+      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "route_source": "frontier-type2-dyadic-matrix",
-      "imports": []
+      "imports": [
+        "Conjectures.Goldbach.Type2MovingDiagonalMoment"
+      ]
     },
     {
       "id": "L-goldbach-frontier-type2-b1-b1-bilinear-expansion",
