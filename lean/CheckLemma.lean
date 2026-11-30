@@ -42,8 +42,8 @@ instance exists, does not evaluate to `false` within a small budget).
 On acceptance it also prints `MODULES` (every project module the theorem rests on) and `DEFS`
 (the modules of the definitions root), which the wrapper turns into hashes for the artifact.
 
-Exit 0: accepted. Exit 1: rejected, with one REJECTED line naming the class. Exit 3: the
-verifier itself could not run.
+Exit 0: success. Exit 1: rejected, with one REJECTED line naming the class. Exit 3: the
+verifier itself could not run. Exit 4: the optional cached path requires full replay.
 -/
 import Lean
 open Lean
@@ -927,15 +927,45 @@ unsafe def loadStmtContext : IO (Except (UInt32 × Array String) StmtContext) :=
     stmtEnv, stmtModules, libEnv := stmtEnv.toKernelEnv, defsConsts, defsModules
   }
 
+-- The pinned kernel exports this insertion into its persistent constant map. The only caller
+-- restores the output of an earlier independent kernel replay from a controller-only mount.
+@[extern "lean_environment_add"]
+private unsafe opaque addCertified (env : Kernel.Environment) (c : ConstantInfo) : Kernel.Environment
+
+-- The controller binds each certificate to the SHA-256 of this exact .olean. Referencing
+-- the original compacted region keeps large proof terms shared across both environments.
+private def artifactRegion (full : Environment) (m : Name) : IO CompactedRegion := do
+  let file ← findOLean m
+  let expected := System.FilePath.mk "/project/.lake/build/lib/lean" /
+    (m.toString.replace "." "/" ++ ".olean")
+  unless file == expected do throw <| IO.userError s!"unexpected compiled path for {m}"
+  let some region := full.header.regions.find? (·.filePath == file)
+    | throw <| IO.userError s!"missing compiled region for {m}"
+  return region
+
+private unsafe def restoreDependencies (ctx : StmtContext) (full : Environment) (modules : Array Name)
+    (target : Name) (dir : System.FilePath) : IO Kernel.Environment := do
+  let mut base := ctx.libEnv
+  for m in modules do
+    if m == target then continue
+    unless m.getRoot == `Conjectures do throw <| IO.userError "unsupported cached dependency"
+    let (constants, _) ← CompactedRegion.read (α := Array ConstantInfo)
+      (dir / (m.toString ++ ".kernel")) #[← artifactRegion full m]
+    for c in constants do
+      if (base.find? c.name).isSome then throw <| IO.userError s!"overlapping dependency {c.name}"
+      base := addCertified base c
+  return base
+
 unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     (projectModules : Array Name) (defsModules : Array Name)
-    (consts : Std.HashMap Name ConstantInfo) (modExtras : Option (Array Name)) :
+    (consts : Std.HashMap Name ConstantInfo) (modExtras : Option (Array Name))
+    (replayBase : Option Kernel.Environment := none) :
     IO (UInt32 × Array String) := do
   let { stmtEnv, stmtModules, libEnv, defsConsts, .. } := ctx
   let mut out : Array String := #[]
   -- 1. KERNEL
   let kenv ← try
-      pure (← libEnv.replay consts)
+      pure (← (replayBase.getD libEnv).replay consts)
     catch e =>
       return formatReject "kernel" s!"the kernel refused a declaration under {mod}: {e}"
   let checked (n : Name) : Option ConstantInfo := do
@@ -1018,11 +1048,12 @@ def emitResult (res : UInt32 × Array String) : IO UInt32 := do
     IO.println line
   return res.1
 
-unsafe def run (modStr stmtPath kind : String) : IO UInt32 := do
+unsafe def run (modStr stmtPath kind : String) (cacheDir : Option System.FilePath := none)
+    (certify : Bool := false) : IO UInt32 := do
   let mod := modStr.toName
   unless kind == "check" || kind == "refute" || kind == "reduce" do
     IO.eprintln s!"kind must be check, refute or reduce, got {kind}"; return 3
-  let stmt ← IO.FS.readFile stmtPath
+  let stmt ← if certify then pure "" else IO.FS.readFile stmtPath
   let ctx ← match ← loadStmtContext with
     | .error res => return ← emitResult res
     | .ok c => pure c
@@ -1032,6 +1063,8 @@ unsafe def run (modStr stmtPath kind : String) : IO UInt32 := do
   let mut consts : Std.HashMap Name ConstantInfo := {}
   let mut projectModules : Array Name := #[]
   let mut defsModules := ctx.defsModules
+  let mut leafConsts : Std.HashMap Name ConstantInfo := {}
+  let mut overlapping := false
   for i in [0:names.size] do
     let m := names[i]!
     if isProject m && !ctx.stmtModules.contains m then
@@ -1048,6 +1081,9 @@ unsafe def run (modStr stmtPath kind : String) : IO UInt32 := do
         if let some l := ctx.libEnv.find? c.name then
           if sameTheorem c l then continue
           return ← emitResult (formatReject "redeclares" s!"{m} declares {c.name}, a name the pinned library or the definitions root already declares. A project module may not declare it again")
+        if cacheDir.isSome then
+          if consts.contains c.name then overlapping := true
+          if m == mod then leafConsts := leafConsts.insert c.name c
         consts := consts.insert c.name c
   unless names.contains mod && isProject mod do
     return ← emitResult (formatReject "not-a-project-module" s!"{mod} is not under one of the project's libraries")
@@ -1057,6 +1093,27 @@ unsafe def run (modStr stmtPath kind : String) : IO UInt32 := do
     for c in full.header.moduleData[idx]!.constants do
       unless c.name == mod || generatedFor full mod c do extra := extra.push c.name
     return extra
+  if let some dir := cacheDir then
+    -- Cross-module duplicates keep the stock replay's ordering and collision policy.
+    if !overlapping && projectModules.contains mod then
+      try
+        let base ← restoreDependencies ctx full projectModules mod dir
+        if leafConsts.toList.any (fun (n, _) => (base.find? n).isSome) then
+          throw <| IO.userError "target overlaps a kernel-generated dependency declaration"
+        if certify then
+          let verified ← base.replay leafConsts
+          unless verified.quotInit == base.quotInit do throw <| IO.userError "quotient state changed"
+          -- Only new, kernel-produced values, including generated recursors, are transferable.
+          let delta := verified.constants.foldStage2 (fun cs n c =>
+            if (base.find? n).isSome then cs else cs.push c) (#[] : Array ConstantInfo)
+          discard <| CompactedRegion.save "/replay-out/module.kernel" (mod.str "_kernelCache")
+            delta #[← artifactRegion full mod] none
+          return 0
+        return ← emitResult (← verifyLoaded ctx mod stmt kind projectModules defsModules
+          leafConsts modExtras (some base))
+      catch e =>
+        IO.eprintln s!"kernel cache unavailable: {e}"
+    return 4 -- let the controller use the original full replay
   emitResult (← verifyLoaded ctx mod stmt kind projectModules defsModules consts modExtras)
 
 unsafe def exportKProofFile (modStr outPath : String) : IO UInt32 := do
@@ -1155,6 +1212,10 @@ end ResearchChecker
 unsafe def main (args : List String) : IO UInt32 := do
   try
     match args with
+    | ["--certify-import", mod] =>
+      ResearchChecker.run mod "" "check" (some "/replay-in") true
+    | ["--check-with-imports", mod, stmt, kind] =>
+      ResearchChecker.run mod stmt kind (some "/replay-in")
     | ["--export-kproof", mod, outPath] =>
       ResearchChecker.exportKProofFile mod outPath
     | "--check-kproof" :: mod :: stmt :: kind :: leaf :: deps =>

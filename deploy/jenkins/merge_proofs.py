@@ -24,6 +24,7 @@ from desk_verdict import report_published
 import proof_siblings
 from github_app import APP_ID, GitHubApp, INSTALLATION_ID, RateLimited
 from github_revision import REPO, SHA, pull_request
+from kernel_replay_cache import inherit_proof_generation
 from proof_blob import MAX_PROOF_BYTES, proof_blob
 from proof_git import MainMoved, ProofGit
 from verdict_manifest import MODULE, PROOF_MODULE, module_path
@@ -380,12 +381,17 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
 
 
 @contextmanager
-def snapshot_for(store, base, revision):
+def snapshot_for(store, base, revision, *, proof_only=False):
     with tempfile.TemporaryDirectory(prefix="stage-", dir=store) as folder:
         snapshot = Path(folder) / "base"
         subprocess.run(["cp", "-al", base, snapshot], check=True, timeout=90)
         yield snapshot
         target = store / f"{revision}-{Path(folder).name}"
+        if proof_only:
+            try:
+                inherit_proof_generation(base, snapshot, target)
+            except OSError as exc:
+                logging.warning("New snapshot will start with a cold kernel cache: %s", exc)
         link = Path(folder) / "current"
         link.symlink_to(target)
         snapshot.rename(target)
@@ -438,7 +444,7 @@ class ProofSnapshot:
     def publish(self, store):
         if self.revision is None:
             return
-        with snapshot_for(store, self.base, self.revision) as snapshot:
+        with snapshot_for(store, self.base, self.revision, proof_only=True) as snapshot:
             for path, content in self.additions.items():
                 target = snapshot / path
                 target.parent.mkdir(parents=True, exist_ok=True)
