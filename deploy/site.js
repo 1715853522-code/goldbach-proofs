@@ -1841,7 +1841,7 @@ function initSponsorMarquee() {
   originals.forEach(prepCard);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const BASE_SPEED = 40; // px/s drift
+  const BASE_SPEED = 200; // px/s drift
   let rafId = 0;
   let lastFrame = 0;
   let lastWidth = 0;
@@ -1853,8 +1853,6 @@ function initSponsorMarquee() {
   let staggered = false;
   let velocity = 0;
   let resumeAt = 0;
-  let hovered = false;
-  let focusedWithin = false;
   let dragging = false;
   let inViewport = true;
   let activePointer = null;
@@ -1886,7 +1884,7 @@ function initSponsorMarquee() {
         velocity *= Math.exp(-dt * 5.5);
       } else {
         velocity = 0;
-        if (!hovered && !focusedWithin && !reducedMotion.matches && now >= resumeAt) {
+        if (!reducedMotion.matches && now >= resumeAt) {
           const delta = BASE_SPEED * dt;
           offsets[0] += delta;
           offsets[1] += delta;
@@ -2004,11 +2002,6 @@ function initSponsorMarquee() {
       offsets = [prevRatios[0] * cycles[0], prevRatios[1] * cycles[1]];
     }
 
-    stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hovered = true; });
-    stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hovered = false; });
-    stage.addEventListener('focusin', () => { focusedWithin = true; });
-    stage.addEventListener('focusout', e => { if (!stage.contains(e.relatedTarget)) focusedWithin = false; });
-
     stage.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragging = true;
@@ -2052,6 +2045,8 @@ function initSponsorMarquee() {
         velocity = Math.max(-1400, Math.min(1400, velocity));
       } else {
         velocity = 0;
+        // A click is the only thing that stops the drift; it holds the list still briefly.
+        resumeAt = performance.now() + 5000;
       }
     };
     stage.addEventListener('pointerup', endDrag);
@@ -2063,6 +2058,9 @@ function initSponsorMarquee() {
         e.stopPropagation();
       }
     }, true);
+    stage.addEventListener('click', () => {
+      if (performance.now() >= suppressClickUntil) resumeAt = performance.now() + 5000;
+    });
 
     stage.addEventListener('wheel', e => {
       const horizontal = Math.abs(e.deltaX) > 0 && Math.abs(e.deltaX) >= Math.abs(e.deltaY) * 0.5;
