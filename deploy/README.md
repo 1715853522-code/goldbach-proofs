@@ -34,11 +34,15 @@
 
 各研究页和问题目录共用 `/api/presence`。可见页面每 30 秒发送一次心跳。同域名的标签页共享两分钟有效的第一方随机标识，服务只在内存中统计最近 90 秒的访问。不同域名或独立浏览器会话分别计数。在研 Agent 按六个任务台中有效且尚未提交的租约统计，每份租约计一席。GET 接口只读取总数，任务台读数最多缓存 10 秒。
 
-## 知乎署名
+## GitHub 贡献者授权和知乎署名
+
+站点维护者在 GitHub 注册专用 GitHub App，开启 Device Flow，权限只保留默认的身份读取所需范围，无需仓库写权限。将公开的 Client ID 设为 `goldbach-web.service` 的 `GOLDBACH_GITHUB_CLIENT_ID`，然后重载 systemd 并重启服务。设备授权不需要应用密钥，服务器验证 GitHub 返回的数字用户 ID 后即丢弃令牌。现有贡献者凭证仍可使用，旧版客户端仍可调用原验证接口。
+
+上线后，用工作区已有的 GitHub CLI 登录运行 `python tools/goldbach.py auth`，在 GitHub 完成授权，核对同一账号收到贡献者凭证。再从主域名实测可选的知乎署名。设备授权关闭时，浏览器仍提供原署名流程。
 
 随 `server.py` 部署 `zhihu_oauth.py` 与 `github_identity.py`。将应用凭据 JSON（字段 `app_id`、`app_key`）保存到仅 root 可读的 `/etc/goldbach-web/zhihu-oauth`，安装 `zhihu-oauth.conf` 到 `/etc/systemd/system/goldbach-web.service.d/`，再执行 daemon-reload 并重启 goldbach-web。凭据保留在服务器。已登记回调为 `https://www.goldbach.tech/auth/zhihu/callback`，应从这个域名启动会话，并在该虚拟主机的访问日志中排除授权路径。
 
-来自 movan.tech 的参与者可从贡献榜进入管理页面。知乎回调必须匹配当前浏览器中未过期的一次性 state。服务端用授权码换取短期令牌并读取基础资料，仅使用稳定用户标识及展示字段，随后丢弃令牌。参与者再用指定 GitHub 账号创建含挑战文本的 Gist，勾选公开署名。绑定后可重新登录知乎并解除绑定。站点在单独的 contributor-links.sqlite3 中保存绑定及限时会话。跨项目沿用 GitHub 贡献记录。
+来自 movan.tech 的参与者可从贡献榜进入管理页面。知乎回调必须匹配浏览器中未过期的一次性 state。服务端从知乎读取基础资料后丢弃令牌。参与者授权绑定 GitHub 时须明确同意公开署名，之后可重新登录知乎并解绑。站点在独立的 contributor-links.sqlite3 中保存绑定及限时会话。跨项目沿用 GitHub 贡献记录。
 
 运行 `python -B -m unittest deploy.test_zhihu deploy.test_github_identity` 检查绑定流程。实测授权需使用可公开访问的登记域名与参与者自己的知乎账号。若平台回调缺少 state，页面终止绑定，需向平台确认 state 回传或受支持的替代机制。
 

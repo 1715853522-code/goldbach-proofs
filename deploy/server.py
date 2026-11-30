@@ -20,7 +20,8 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
-from desk import Desk, QUEUE_BATCH, model_catalog_payload
+from desk import Desk, QUEUE_BATCH, canonical_handle, model_catalog_payload
+from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
 from presence import SitePresence
@@ -36,8 +37,10 @@ CREDS = Path(os.environ["CREDENTIALS_DIRECTORY"])
 SECRET = (CREDS / "webhook").read_bytes().strip()
 DB = Path(os.environ["STATE_DIRECTORY"]) / "verdicts.sqlite3"
 oauth_credential = CREDS / "zhihu-oauth"
+github_client_id = os.environ.get("GOLDBACH_GITHUB_CLIENT_ID")
+GITHUB_DEVICE = GithubDeviceAuth(DB.with_name("github-device.sqlite3"), github_client_id) if github_client_id else None
 ZHIHU = ZhihuOAuth(DB.with_name("contributor-links.sqlite3"), json.loads(oauth_credential.read_bytes())
-                   if oauth_credential.is_file() else None)
+                   if oauth_credential.is_file() else None, github_device=GITHUB_DEVICE)
 LIVE_RELEASE = Path("/opt/goldbach-catalogues/current")
 CATALOGUE_ROOT = LIVE_RELEASE.resolve(strict=True) if LIVE_RELEASE.is_symlink() else ROOT
 RELEASE_SHA = (CATALOGUE_ROOT / "revision").read_text() if CATALOGUE_ROOT != ROOT else None
@@ -1360,7 +1363,9 @@ class Handler(BaseHTTPRequestHandler):
             fields = parse_qs(query, keep_blank_values=True, max_num_fields=12)
             if any(len(vals) != 1 for vals in fields.values()):
                 return self.reply(400, b'{}')
-            status, headers, body = ZHIHU.handle(self.command, path, {k: v[0] for k, v in fields.items()}, self.headers)
+            network = DESK.network_key(str(self.client_ip())) if self.command == "POST" else None
+            status, headers, body = ZHIHU.handle(self.command, path, {k: v[0] for k, v in fields.items()},
+                                                self.headers, network=network)
         except (ValueError, OSError, sqlite3.Error):
             return self.reply(400, b'{}')
         return self.oauth_response(path, (status, headers, body))
@@ -1913,6 +1918,24 @@ class Handler(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
+    def github_device_post(self, desk, path, body):
+        if GITHUB_DEVICE is None:
+            return 503, {"error": "github_device_unavailable"}
+        purpose = f"contributor:{desk.slug}"
+        try:
+            if path.endswith("/auth-device-start"):
+                handle = canonical_handle(body.get("handle"))
+                network = desk.network_key(str(self.client_ip()))
+                if not handle or not network:
+                    return 400, {"error": "invalid_auth"}
+                return 200, GITHUB_DEVICE.start(purpose, network, handle)
+            result = GITHUB_DEVICE.poll(purpose, body.get("ticket"))
+            if result["state"] != "authorized":
+                return 200, result
+            return desk.issue_contributor_pass(result["github_uid"], result["handle"], int(time.time()))
+        except GithubProofError as exc:
+            return exc.status, {"error": exc.code}
+
     def desk_post(self, desk, path, slug):
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -1963,6 +1986,8 @@ class Handler(BaseHTTPRequestHandler):
                     scope.record_check_failure(pr, head, run, int(time.time()))
                     invalidate_desk_cache(scope)
                 status, result = 200, {"status": "stored"}
+            elif path in ("/api/desk/auth-device-start", "/api/desk/auth-device-poll"):
+                status, result = self.github_device_post(desk, path, body)
             elif path == "/api/desk/pending" and slug == "goldbach":
                 status, result = queue_pending(raw, self.headers)
             else:

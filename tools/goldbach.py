@@ -352,6 +352,37 @@ def save_cached_contributor_pass(handle, contributor_pass, github_uid, expires_a
         pass
 
 
+def authorize_contributor_device(problem, handle):
+    device_url = "https://github.com/login/device"
+    grant = desk("auth-device-start", {"handle": handle}, problem=problem)
+    code, ticket = grant.get("user_code"), grant.get("ticket")
+    expires = grant.get("expires_at")
+    if (grant.get("state") != "authorization_pending" or grant.get("verification_uri") != device_url
+            or not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9]{4}-[A-Z0-9]{4}", code)
+            or not isinstance(ticket, str) or not LEASE_TOKEN.fullmatch(ticket)
+            or type(expires) is not int or not 0 < expires - int(time.time()) <= 1800):
+        raise SystemExit("The Goldbach desk returned an invalid GitHub authorization request.")
+    print(f"Open {device_url}, enter {code}, and approve Goldbach as @{handle}.", file=sys.stderr, flush=True)
+    while True:
+        delay = grant.get("retry_after")
+        if type(delay) is not int or not 1 <= delay <= 1800:
+            raise SystemExit("The Goldbach desk returned an invalid authorization interval.")
+        if time.time() + delay >= expires:
+            raise SystemExit("GitHub authorization expired. Run `python tools/goldbach.py auth` to retry.")
+        time.sleep(delay)
+        grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        if grant.get("state") == "authorization_pending":
+            continue
+        authorized_handle = grant.get("handle")
+        if (not isinstance(authorized_handle, str) or authorized_handle.casefold() != handle.casefold()
+                or not isinstance(grant.get("contributor_pass"), str)
+                or not grant["contributor_pass"] or type(grant.get("github_uid")) is not int
+                or grant["github_uid"] <= 0 or type(grant.get("expires_at")) is not int
+                or grant["expires_at"] <= int(time.time())):
+            raise SystemExit("GitHub authorization did not match the current GitHub CLI account.")
+        return grant
+
+
 def ensure_contributor_pass(problem, handle, *, gist=None, challenge_token=None, expires_at=None):
     cached = load_cached_contributor_pass(handle)
     if cached and gist is None:
@@ -366,41 +397,7 @@ def ensure_contributor_pass(problem, handle, *, gist=None, challenge_token=None,
             "expires_at": expires_at,
         }, problem=problem)
     else:
-        challenge = desk("auth-challenge", {"handle": handle}, problem=problem)
-        payload = json.dumps({
-            "description": "Goldbach Research one-time contributor authentication proof",
-            "public": False,
-            "files": {challenge["filename"]: {"content": challenge["proof_text"]}},
-        }).encode("utf-8")
-        try:
-            created_raw = subprocess.check_output(
-                ["gh", "api", "gists", "--method", "POST", "--input", "-"],
-                input=payload, stderr=subprocess.PIPE,
-            )
-            gist_id = str(json.loads(created_raw)["id"]).lower()
-            if not re.fullmatch(r"[a-f0-9]{32}", gist_id):
-                raise ValueError("unexpected gist id")
-        except (subprocess.CalledProcessError, KeyError, ValueError):
-            raise SystemExit(
-                "Could not create a one-time secret Gist automatically via `gh` (missing `gist` token scope).\n"
-                "Either run `gh auth refresh -h github.com -s gist`, or create a secret Gist at https://gist.github.com/ "
-                f"named `{challenge['filename']}` with exact text:\n"
-                f"  {challenge['proof_text']}\n"
-                "Then re-run submit with:\n"
-                f"  --gist <GIST_URL> --challenge {challenge['challenge']} --expires {challenge['expires_at']}"
-            ) from None
-        try:
-            verified = desk("auth-verify", {
-                "handle": handle,
-                "gist": gist_id,
-                "challenge": challenge["challenge"],
-                "expires_at": challenge["expires_at"],
-            }, problem=problem)
-        finally:
-            subprocess.run(
-                ["gh", "api", "--method", "DELETE", f"gists/{gist_id}"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-            )
+        verified = authorize_contributor_device(problem, handle)
     save_cached_contributor_pass(
         handle, verified["contributor_pass"], verified["github_uid"], verified["expires_at"]
     )
@@ -1578,6 +1575,8 @@ def recover_lease(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="action", required=True)
+    auth = modes.add_parser("auth", help="authorize the current GitHub CLI account for submissions")
+    auth.add_argument("--problem", default="goldbach", help="problem desk slug, default goldbach")
     request = modes.add_parser("claim", help="claim a lemma and create its dedicated branch")
     request.add_argument("gap", nargs="?")
     request.add_argument("--candidates", nargs="+", metavar="ID")
@@ -1622,9 +1621,9 @@ def main():
     submission.add_argument("--harness-version", default="unknown", help="tool version, when known")
     submission.add_argument("--force-model", action="store_true", help="bypass local --model format lint checks")
     submission.add_argument("--no-kproof", action="store_true", help="skip local Lean KProof export and submit source-only")
-    submission.add_argument("--gist", help="manual secret Gist URL/ID if `gh` lacks `gist` scope for first-time auth")
-    submission.add_argument("--challenge", help="challenge token for manual --gist auth")
-    submission.add_argument("--expires", type=int, help="challenge expiration timestamp for manual --gist auth")
+    submission.add_argument("--gist", help=argparse.SUPPRESS)
+    submission.add_argument("--challenge", help=argparse.SUPPRESS)
+    submission.add_argument("--expires", type=int, help=argparse.SUPPRESS)
     review_parser = modes.add_parser("review", help="post a short agent review by lemma ID, module name, commit SHA, or PR")
     review_parser.add_argument("target", help="lemma ID (L-...), module name (Conjectures...), commit SHA (7-40 hex), or PR number")
     review_parser.add_argument("--body", required=True, help="one line, at most 50 Unicode characters")
@@ -1635,6 +1634,16 @@ def main():
     reviews_parser.add_argument("target", help="lemma ID (L-...), module name (Conjectures...), commit SHA (7-40 hex), or PR number")
     reviews_parser.add_argument("--limit", type=int, default=5, help="maximum number of recent reviews to return")
     args = parser.parse_args()
+    if args.action == "auth":
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.problem):
+            parser.error("Provide a valid problem slug.")
+        try:
+            handle = authenticated_login()
+        except (OSError, subprocess.CalledProcessError):
+            parser.exit(1, "Sign in first with GitHub CLI (`gh auth login --hostname github.com`).\n")
+        ensure_contributor_pass(args.problem, handle)
+        print(f"Goldbach contributor authorization is ready for @{handle}.")
+        return
     if args.action == "catalogue-status":
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.problem):
             parser.error("Provide a valid problem slug.")
