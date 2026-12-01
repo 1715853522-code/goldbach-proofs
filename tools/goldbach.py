@@ -370,7 +370,15 @@ def authorize_contributor_device(problem, handle):
         if time.time() + delay >= expires:
             raise SystemExit("GitHub authorization expired. Run `python tools/goldbach.py auth` to retry.")
         time.sleep(delay)
-        grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        try:
+            grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        except DeskRefusal as error:
+            if error.status not in {502, 503, 504}:
+                raise
+            if time.time() + 1 >= expires:
+                raise SystemExit("GitHub authorization service remained unavailable. Run `python tools/goldbach.py auth` to retry.") from None
+            time.sleep(1)
+            continue
         if grant.get("state") == "authorization_pending":
             continue
         authorized_handle = grant.get("handle")

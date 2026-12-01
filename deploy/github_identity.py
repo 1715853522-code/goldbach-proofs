@@ -153,19 +153,27 @@ class GithubDeviceAuth:
         if error not in ("access_denied", "expired_token") and (error is not None or
                 not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,1024}", token)):
             raise GithubProofError("github_device_unavailable", 503)
-        with closing(sqlite3.connect(self.path)) as db, db:
-            consumed = db.execute("DELETE FROM device_requests WHERE ticket=?", (key,)).rowcount
-        if consumed != 1 or error == "expired_token":
-            raise GithubProofError("github_device_expired", 410)
         if error == "access_denied":
+            with closing(sqlite3.connect(self.path)) as db, db:
+                db.execute("DELETE FROM device_requests WHERE ticket=?", (key,))
             raise GithubProofError("github_device_denied", 403)
+        if error == "expired_token":
+            with closing(sqlite3.connect(self.path)) as db, db:
+                db.execute("DELETE FROM device_requests WHERE ticket=?", (key,))
+            raise GithubProofError("github_device_expired", 410)
         actor = github_json("https://api.github.com/user", token=token)
         uid, login = actor.get("id"), actor.get("login")
         if (type(uid) is not int or not 0 < uid < (1 << 63) or actor.get("type") != "User"
                 or not isinstance(login, str) or len(login) > 39 or not re.fullmatch(HANDLE, login, re.I | re.ASCII)):
             raise GithubProofError("github_identity_unavailable", 422)
         if row["handle"] is not None and login.lower() != row["handle"]:
+            with closing(sqlite3.connect(self.path)) as db, db:
+                db.execute("DELETE FROM device_requests WHERE ticket=?", (key,))
             raise GithubProofError("github_account_mismatch", 403)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            consumed = db.execute("DELETE FROM device_requests WHERE ticket=?", (key,)).rowcount
+        if consumed != 1:
+            raise GithubProofError("github_device_expired", 410)
         return {"state": "authorized", "github_uid": uid, "handle": login.lower()}
 
 
