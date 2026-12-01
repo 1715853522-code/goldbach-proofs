@@ -117,18 +117,24 @@ def local_replay_domain(project, toolchain, version, generation):
                           + generation.encode()).digest()
 
 
-def replay_domain(project, toolchain, version):
+def replay_domain(project, toolchain, version, *, mixed=False):
     local = local_replay_domain(project, toolchain, version, snapshot_generation(project.parent))
     # Only the trusted checker release builder writes aliases. The lookup itself binds
     # the new checker, runtime, toolchain path, snapshot generation and replay format.
     try:
         aliases = json.loads((project.parent / REPLAY_ALIASES).read_bytes())
         original = aliases.get(local.hex()) if isinstance(aliases, dict) else None
+        if mixed and isinstance(aliases, dict):
+            original = aliases.get("mixed:" + local.hex(), original)
         if isinstance(original, str) and re.fullmatch("[0-9a-f]{64}", original):
             return bytes.fromhex(original)
     except (OSError, ValueError):
         pass
     return local
+
+
+def grh_key(project, toolchain, context, manifest):
+    return hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["grh"]) + context + manifest).hexdigest()
 
 
 def prepare_grh(store, staging, project, toolchain, modules, context, certify, *, wait=False):
@@ -141,7 +147,7 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
     # context covers the .olean bytes from base-imports, as well as the locked dependencies.
-    key = hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["grh"]) + context + manifest).hexdigest()
+    key = grh_key(project, toolchain, context, manifest)
     record = _get_record(store, key, certify, wait=wait)
     if record is None:
         return False
@@ -158,10 +164,12 @@ def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
     return _get_record(store, key.hexdigest(), certify, wait=wait)
 
 
-def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *, wait=False):
+def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *,
+                    wait=False, mixed_modules=()):
     """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
     deadline = time.monotonic() + seconds
     domain = replay_domain(project, toolchain, REPLAY_VERSIONS["community"])
+    mixed_domain = replay_domain(project, toolchain, REPLAY_VERSIONS["community"], mixed=True) if mixed_modules else domain
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755, exist_ok=True)
     keys, closures = {}, {}
@@ -170,7 +178,7 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, sourc
         path = Path(module_path(name))
         parents = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall((project / path).read_bytes())]
         ancestors = set(parents)
-        h = hashlib.sha256(domain + bytes.fromhex(source_keys[name])
+        h = hashlib.sha256((mixed_domain if name in mixed_modules else domain) + bytes.fromhex(source_keys[name])
                            + file_digest((compiled / path).with_suffix(".olean")))
         for parent in parents:
             h.update(keys[parent])

@@ -36,6 +36,9 @@ class LeanDependencyCacheTests(unittest.TestCase):
         middle = "Conjectures.Goldbach.Middle"
         root = "Conjectures.Goldbach.Root"
         state = b"frozen-toolchain-and-mathlib"
+        bom_import = b"\xef\xbb\xbfimport " + base.encode() + b"\n"
+        self.assertNotEqual(key(state, middle, bom_import, {base: "0" * 64}),
+                            key(state, middle, bom_import, {base: "1" * 64}))
 
         def root_key(source):
             keys = {base: key(state, base, source, {})}

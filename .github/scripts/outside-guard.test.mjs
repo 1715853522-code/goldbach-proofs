@@ -3,6 +3,11 @@
 // that runs while it compiles (or hide it from a reader), and the honest shapes that must pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkGap, checkImports } from './outside-guard.mjs';
 
 test('published tasks accept a community proof with an opted-in support import', () => {
@@ -85,6 +90,28 @@ import { importClosure, headerImports } from './outside-guard.mjs';
 const tree = (files) => (m) => (m in files ? new TextEncoder().encode(files[m]) : null);
 const proof = (imports, name = 'Conjectures.Goldbach.X2') => `${imports.map((m) => `import ${m}\n`).join('')}\ntheorem ${name} : True := trivial\n`;
 const judged = 'Conjectures.Goldbach.X1';
+test('migration inventory and normal guard use the same actual closures', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'goldbach-cache-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const mod = 'Conjectures.Goldbach.A', dep = 'Conjectures.Goldbach.B';
+  const write = (name, text) => {
+    const p = join(dir, name); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text);
+  };
+  write('lean/Conjectures/Goldbach/A.lean', proof([dep], mod));
+  write('lean/Conjectures/Goldbach/B.lean', proof(['ResearchSupport.X'], dep));
+  write('lean/ResearchSupport/X.lean', 'import Mathlib\n');
+  write('lean/ResearchSupport/Unused.lean', 'import Mathlib\n');
+  write('proof.lean', proof([mod], judged));
+  write('roots.json', JSON.stringify([mod, 'ResearchSupport.Unused']));
+  const guard = (...args) => execFileSync(process.execPath, [fileURLToPath(new URL('./outside-guard.mjs', import.meta.url)), ...args]);
+  guard('cache-inventory', dir, join(dir, 'roots.json'), dir);
+  const plan = JSON.parse(readFileSync(join(dir, 'cache-inventory.json')));
+  assert.deepEqual(plan.scopes[mod], ['ResearchSupport.X']);
+  guard('closure', dir, join(dir, 'roots.json'), 'lean/Conjectures/Goldbach/X1.lean', dir);
+  const scopes = JSON.parse(readFileSync(join(dir, 'outside-pinned-imports.json')));
+  assert.deepEqual(scopes[judged], plan.scopes[mod]);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'submission-outside-imports.json'))).sort(), [mod, dep]);
+});
 test('a community certificate uses just its own transitive pinned imports', () => {
   const a = 'Conjectures.Goldbach.A', b = 'Conjectures.Goldbach.B', c = 'Conjectures.Goldbach.C';
   const files = {
@@ -94,6 +121,10 @@ test('a community certificate uses just its own transitive pinned imports', () =
   const pinned = {};
   importClosure(['Main', a], tree(files), judged, [], 16, pinned);
   assert.deepEqual(pinned, { [a]: ['Lib.Base', 'Lib.Part'], [b]: ['Lib.Base', 'Lib.Part'], [c]: [] });
+  importClosure(['Main', a], tree(files), judged, [], 16, pinned, { leafImports: ['Mathlib', a] });
+  assert.deepEqual(pinned[judged], ['Lib.Base', 'Lib.Part']);
+  importClosure(['Main', a], tree(files), judged, [], 16, pinned, { leafImports: [c] });
+  assert.deepEqual(pinned[judged], []);
 });
 
 const closure = (listed, files, buildOrder) => importClosure(listed, tree(files), judged, buildOrder);
@@ -182,7 +213,6 @@ test('allows the GRH source modules for a task that opts in', () => {
 
 // The completed GRH adaptation: importable without the gap listing it, resolvable under the
 // Migrated snapshot, and the compact edition and the comparator file stay out.
-import { join } from 'node:path';
 import { GRH_MODULE_RE, GRH_SRC, sourcePath } from './outside-guard.mjs';
 test('the GRH modules are importable without being listed; the compact edition is not', () => {
   const ok = Buffer.from('import Main\nimport Lib.Analytic.DirichletTheta\nimport New.Main\nimport Statements\n' + thm);

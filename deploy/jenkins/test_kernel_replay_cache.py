@@ -11,7 +11,7 @@ from kernel_replay_cache import (
     REPLAY_VERSIONS, inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof,
     replay_domain, snapshot_generation,
 )
-from lean_dep_cache import compile_cached, kproof_suffix, store_cached
+from lean_dep_cache import cached_export, compile_cached, kproof_suffix, store_cached
 from stage_checker_snapshot import stage_checker
 from verdict_manifest import module_path
 
@@ -80,7 +80,9 @@ class ReplayCacheTests(unittest.TestCase):
         stage_checker(published, fixed, src, exe, toolchain, ["grh"])
         fixed_domains = domains(fixed)
         self.assertNotEqual(fixed_domains["grh"], before["grh"])
-        self.assertNotEqual(fixed_domains["community"], before["community"])
+        self.assertEqual(fixed_domains["community"], before["community"])
+        self.assertNotEqual(replay_domain(fixed / "lean", toolchain, REPLAY_VERSIONS["community"], mixed=True),
+                            before["community"])
         self.assertEqual(fixed_domains["kproof"], before["kproof"])
         self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
         newer = self.root / "kproof-fix"
@@ -93,13 +95,15 @@ class ReplayCacheTests(unittest.TestCase):
         # Re-export only the KProof when the old .olean is still warm.
         artifact = self.root / "dep.olean"
         artifact.write_bytes(b"olean")
-        store_cached(store, "Dep", "key", artifact, kproof_artifact=dep)
+        build_key = "1" * 64
+        store_cached(store, "Dep", build_key, artifact)
+        store_cached(store, "Dep", build_key, dep, suffix=".kproof")
         fresh = self.root / "fresh.kproof"
-        compile_cached(store, "Dep", "key", artifact, unexpected, kproof_artifact=fresh,
-                       build_kproof=lambda: fresh.write_bytes(b"new format"),
-                       export_suffix=kproof_suffix(newer / "lean"))
+        compile_cached(store, "Dep", build_key, artifact, unexpected)
+        cached_export(store, "Dep", "2" * 64, build_key, fresh, lambda: fresh.write_bytes(b"new format"),
+                      kproof_suffix(newer / "lean"))
         self.assertEqual(fresh.read_bytes(), b"new format")
-        self.assertEqual((store / "key.kproof").read_bytes(), b"export")
+        self.assertEqual((store / (build_key + ".kproof")).read_bytes(), b"export")
         self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
         # A copied alias file does not authorize an unrelated baseline or another runtime.
         unrelated = self.root / "unrelated"
