@@ -6249,8 +6249,8 @@
         "parallel": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.TwinPrimes.RatiosConditionalEndpoint",
         "file": "lean/Conjectures/TwinPrimes/RatiosConditionalEndpoint.lean",
+        "module": "Conjectures.TwinPrimes.RatiosConditionalEndpoint",
         "route_source": "06-theta-for-shift"
       },
       {
@@ -29380,6 +29380,28 @@
         "route_source": "explore-new-columns-at-one-third-density"
       },
       {
+        "id": "L-log-rank-finite-event-posterior-coupling",
+        "statement": "∀ (m n : ℕ) (ρ : (Fin m) → ℝ) (F : (Fin m) → (Fin n) → ℝ) (μ : (Fin n) → ℝ) (E : Finset (Fin n)) (p q : ℝ)\n    (hρ : ∀ z, 0≤ρ z) (hρ1 : ∑ z, ρ z=1) (hF : ∀ z x, 0≤F z x) (hF1 : ∀ z, ∑ x, F z x=1)\n    (hμ : ∀ x, 0<μ x) (hμ1 : ∑ x, μ x=1) (hmarg : ∀ x, ∑ z, ρ z*F z x=μ x)\n    (hp : 0<p) (hpE : (∑ x, if x ∈ E then μ x else 0)=p) (hpq : p≤q) (hq1 : q≤1/8)\n    (hover : (∑ z, ρ z*max 0 ((∑ x, if x ∈ E then F z x else 0)-q))≤p/32),\nlet P := fun z => ∑ x, if x ∈ E then F z x else 0\n    ∃ (γ : ℝ) (u v g : (Fin n) → ℝ), (3*p/(4*q)≤γ ∧ γ≤p/q) ∧\n      (∀ x, 0≤u x) ∧ (∑ x, u x=1) ∧ (∀ x, 0≤v x) ∧ (∑ x, v x=1) ∧\n      (∀ x, x ∉ E → u x=0) ∧ (∀ x, u x≤4*μ x/(3*p)) ∧\n      (∀ x, 0≤g x ∧ g x≤4*q/(3*p)) ∧ (∀ x, v x=g x*μ x) ∧\n      (∀ x, (∑ z, ρ z*F z x*(if x ∈ E then (if P z ≤ q then 1 else q / P z) else (if P z ≤ q then (q - P z) / (1 - P z) else 0)))/q-μ x=γ*(u x-v x))",
+        "plain_statement": {
+          "zh": "有限概率核的小溢出事件给出后验差分、支持集和密度上限的定量耦合。",
+          "en": "A low-overflow event in a finite probability kernel gives a quantitative posterior decomposition with support and density bounds."
+        },
+        "brief": {
+          "zh": "复用工具，非新指数突破。参考 Lemma 4.2(2) 的有限事件耦合。设事件质量为 p、采样率 p≤q≤1/8，平均超额质量≤p/32；构造 γ∈[3p/(4q),p/q] 及概率分布 u,v，使实际后验差为 γ(u−v)，u 支持于事件且 u≤4μ/(3p)，v=gμ 且 g≤4q/(3p)。构造条件事件的两档采样率，再归一化保留质量。用于 L-log-rank-improved-general-rectangle-exponent 和 L-log-rank-cut-cc3c7d303c982c66ce2a11a1 的有限正则化更新；仍需谱溢出控制、两侧事件选择、终止拼接和目标指数参数证明。冻结声明仅依赖 Mathlib；通过权威核验后可按全站受信模块索引直接引用。",
+          "en": "Reusable tool, not a new exponent improvement. Formalize the finite event coupling behind Lemma 4.2(2). Event mass p, rate p≤q≤1/8, and expected overflow≤p/32 yield γ∈[3p/(4q),p/q] and probability laws u,v with posterior difference γ(u−v), u supported on the event, u≤4μ/(3p), and v=gμ with g≤4q/(3p). Construct the two event sampling rates and normalize retained mass. This supplies a finite regularization update for L-log-rank-improved-general-rectangle-exponent and L-log-rank-cut-cc3c7d303c982c66ce2a11a1. Spectral overflow control, paired event selection, termination, and exponent conditions remain. The frozen statement uses only Mathlib. After authoritative acceptance, use the verified module index for reuse."
+        },
+        "program": "correlation",
+        "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "reductions": true,
+        "module": "Conjectures.LogRank.FiniteEventPosteriorCoupling",
+        "file": "lean/Conjectures/LogRank/FiniteEventPosteriorCoupling.lean",
+        "track": "general-monochromatic-rectangles",
+        "route_source": "general-monochromatic-rectangles"
+      },
+      {
         "id": "L-log-rank-improved-general-rectangle-exponent",
         "statement": "∃ C : ℝ, 0 < C ∧ ∀ (m n : ℕ) (M : Matrix (Fin m) (Fin n) ℝ), 0 < m → 0 < n → (∀ i j, M i j = 0 ∨ M i j = 1) → 1 ≤ M.rank → ∃ (A : Finset (Fin m)) (B : Finset (Fin n)) (v : ℝ), (∀ i ∈ A, ∀ j ∈ B, M i j = v) ∧ (m : ℝ) * n ≤ (A.card : ℝ) * B.card * Real.rpow 2 (C * Real.rpow (M.rank : ℝ) (49999 / 100000 : ℝ))",
         "plain_statement": {
@@ -29398,6 +29420,28 @@
         "reductions": true,
         "file": "lean/Conjectures/LogRank/ImprovedGeneralRectangleExponent.lean",
         "module": "Conjectures.LogRank.ImprovedGeneralRectangleExponent",
+        "track": "general-monochromatic-rectangles",
+        "route_source": "general-monochromatic-rectangles"
+      },
+      {
+        "id": "L-log-rank-kl-stable-posterior-gain",
+        "statement": "∀ (m n : ℕ) (A : (Fin m) → (Fin n) → ℝ) (μ px u gx : (Fin m) → ℝ) (ν py v gy : (Fin n) → ℝ)\n    (κ a M N D h d γ ξ : ℝ)\n    (hμ : ∀ x, 0<μ x) (hν : ∀ y, 0<ν y) (hμ1 : ∑ x, μ x=1) (hν1 : ∑ y, ν y=1)\n    (hu : ∀ x, 0≤u x) (hv : ∀ y, 0≤v y) (hu1 : ∑ x, u x=1) (hv1 : ∑ y, v y=1)\n    (hgx : ∀ x, 0≤gx x ∧ gx x≤a*M) (hgy : ∀ y, 0≤gy y ∧ gy y≤a*N)\n    (hgx1 : ∑ x, μ x*gx x=1) (hgy1 : ∑ y, ν y*gy y=1)\n    (hκ : 0≤κ) (hM : 0<M) (hN : 0<N) (haM : 1<a*M) (haN : 1<a*N)\n    (hDu : (∑ x, u x*Real.log (u x/μ x))≤D)\n    (hDv : (∑ y, v y*Real.log (v y/ν y))≤D)\n    (hrow : ∀ x, ∑ y, ν y*A x y=0) (hcol : ∀ y, ∑ x, μ x*A x y=0)\n    (hstable : ∀ (u : (Fin m) → ℝ) (v : (Fin n) → ℝ), (∀ x, 0≤u x) → (∑ x, u x=1) →\n      (∀ y, 0≤v y) → (∑ y, v y=1) →\n      (∑ x, u x * ∑ y, v y * A x y)≤κ*((∑ x, u x*Real.log (u x/μ x))+(∑ y, v y*Real.log (v y/ν y))))\n    (hmain : (∑ x, u x * ∑ y, v y * A x y)≤ -h)\n    (hpx : ∀ x, px x-μ x=γ*(u x-μ x*gx x))\n    (hpy : ∀ y, py y-ν y=ξ*(v y-ν y*gy y))\n    (hγ : 3/(32*M)≤γ) (hξ : 3/(32*N)≤ξ) (hd : 0≤d)\n    (herror : M*N*d+κ*(2+a*(M+N)*D+Real.log (a*M)+Real.log (a*N))≤h),\n(9/1024 : ℝ)*d≤ -(∑ x, (px x - μ x) * ∑ y, (py y - ν y) * A x y)",
+        "plain_statement": {
+          "zh": "单边 KL 稳定性与两侧事件后验分解给出至少 9d/1024 的负相关增益。",
+          "en": "One-sided KL stability and two event-posterior decompositions give a negative correlation gain of at least 9d/1024."
+        },
+        "brief": {
+          "zh": "复用工具，非完整父题归约。参考 Lemma 2.3(1) 的密度反射与 Section 4 的耦合增益。对中心化有限矩阵 A，单边 KL 稳定性控制两项交叉均值及一项补偿均值。已知主项≤−h，密度上限 aM,aN，KL≤D，系数至少 3/(32M)、3/(32N)，以及 h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) 时，证明真实后验差分均值的负值≥9d/1024。用于同路线父题的能量增量；仍需构造满足该预算的事件，不能据此声称指数 0.49999 已证明。冻结声明展开全部均值，仅依赖 Mathlib。",
+          "en": "Reusable tool, not a sufficient reduction of the parent. Use density reflection from Lemma 2.3(1) and the Section 4 coupling argument. For a centered finite matrix A, one-sided KL stability controls two cross means and one compensating mean. A main term≤−h, density caps aM,aN, KL≤D, coefficients≥3/(32M),3/(32N), and h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) imply negative posterior correlation≥9d/1024. This supplies the energy increment for the route. Events meeting the budget and the 0.49999 exponent conditions remain unproved. All means are expanded in the frozen statement, which uses only Mathlib."
+        },
+        "program": "correlation",
+        "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "reductions": true,
+        "module": "Conjectures.LogRank.KlStablePosteriorGain",
+        "file": "lean/Conjectures/LogRank/KlStablePosteriorGain.lean",
         "track": "general-monochromatic-rectangles",
         "route_source": "general-monochromatic-rectangles"
       }
@@ -30503,9 +30547,21 @@
         ],
         "tasks": [
           {
+            "id": "L-log-rank-finite-event-posterior-coupling",
+            "zh": "有限概率核的小溢出事件给出后验差分、支持集和密度上限的定量耦合。",
+            "en": "A low-overflow event in a finite probability kernel gives a quantitative posterior decomposition with support and density bounds.",
+            "route_source": "general-monochromatic-rectangles"
+          },
+          {
             "id": "L-log-rank-improved-general-rectangle-exponent",
             "zh": "猜想：任意正实秩布尔矩阵都有密度至少 2^(−C r^0.49999) 的单色矩形",
             "en": "Conjecture: every positive-rank Boolean matrix has a monochromatic rectangle of density at least 2^(−C r^0.49999)",
+            "route_source": "general-monochromatic-rectangles"
+          },
+          {
+            "id": "L-log-rank-kl-stable-posterior-gain",
+            "zh": "单边 KL 稳定性与两侧事件后验分解给出至少 9d/1024 的负相关增益。",
+            "en": "One-sided KL stability and two event-posterior decompositions give a negative correlation gain of at least 9d/1024.",
             "route_source": "general-monochromatic-rectangles"
           }
         ],

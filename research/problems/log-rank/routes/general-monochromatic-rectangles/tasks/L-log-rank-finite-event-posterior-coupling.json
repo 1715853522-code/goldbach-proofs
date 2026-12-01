@@ -1,0 +1,18 @@
+{
+  "id": "L-log-rank-finite-event-posterior-coupling",
+  "statement": "∀ (m n : ℕ) (ρ : (Fin m) → ℝ) (F : (Fin m) → (Fin n) → ℝ) (μ : (Fin n) → ℝ) (E : Finset (Fin n)) (p q : ℝ)\n    (hρ : ∀ z, 0≤ρ z) (hρ1 : ∑ z, ρ z=1) (hF : ∀ z x, 0≤F z x) (hF1 : ∀ z, ∑ x, F z x=1)\n    (hμ : ∀ x, 0<μ x) (hμ1 : ∑ x, μ x=1) (hmarg : ∀ x, ∑ z, ρ z*F z x=μ x)\n    (hp : 0<p) (hpE : (∑ x, if x ∈ E then μ x else 0)=p) (hpq : p≤q) (hq1 : q≤1/8)\n    (hover : (∑ z, ρ z*max 0 ((∑ x, if x ∈ E then F z x else 0)-q))≤p/32),\nlet P := fun z => ∑ x, if x ∈ E then F z x else 0\n    ∃ (γ : ℝ) (u v g : (Fin n) → ℝ), (3*p/(4*q)≤γ ∧ γ≤p/q) ∧\n      (∀ x, 0≤u x) ∧ (∑ x, u x=1) ∧ (∀ x, 0≤v x) ∧ (∑ x, v x=1) ∧\n      (∀ x, x ∉ E → u x=0) ∧ (∀ x, u x≤4*μ x/(3*p)) ∧\n      (∀ x, 0≤g x ∧ g x≤4*q/(3*p)) ∧ (∀ x, v x=g x*μ x) ∧\n      (∀ x, (∑ z, ρ z*F z x*(if x ∈ E then (if P z ≤ q then 1 else q / P z) else (if P z ≤ q then (q - P z) / (1 - P z) else 0)))/q-μ x=γ*(u x-v x))",
+  "plain_statement": {
+    "zh": "有限概率核的小溢出事件给出后验差分、支持集和密度上限的定量耦合。",
+    "en": "A low-overflow event in a finite probability kernel gives a quantitative posterior decomposition with support and density bounds."
+  },
+  "brief": {
+    "zh": "复用工具，非新指数突破。参考 Lemma 4.2(2) 的有限事件耦合。设事件质量为 p、采样率 p≤q≤1/8，平均超额质量≤p/32；构造 γ∈[3p/(4q),p/q] 及概率分布 u,v，使实际后验差为 γ(u−v)，u 支持于事件且 u≤4μ/(3p)，v=gμ 且 g≤4q/(3p)。构造条件事件的两档采样率，再归一化保留质量。用于 L-log-rank-improved-general-rectangle-exponent 和 L-log-rank-cut-cc3c7d303c982c66ce2a11a1 的有限正则化更新；仍需谱溢出控制、两侧事件选择、终止拼接和目标指数参数证明。冻结声明仅依赖 Mathlib；通过权威核验后可按全站受信模块索引直接引用。",
+    "en": "Reusable tool, not a new exponent improvement. Formalize the finite event coupling behind Lemma 4.2(2). Event mass p, rate p≤q≤1/8, and expected overflow≤p/32 yield γ∈[3p/(4q),p/q] and probability laws u,v with posterior difference γ(u−v), u supported on the event, u≤4μ/(3p), and v=gμ with g≤4q/(3p). Construct the two event sampling rates and normalize retained mass. This supplies a finite regularization update for L-log-rank-improved-general-rectangle-exponent and L-log-rank-cut-cc3c7d303c982c66ce2a11a1. Spectral overflow control, paired event selection, termination, and exponent conditions remain. The frozen statement uses only Mathlib. After authoritative acceptance, use the verified module index for reuse."
+  },
+  "program": "correlation",
+  "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "reductions": true
+}

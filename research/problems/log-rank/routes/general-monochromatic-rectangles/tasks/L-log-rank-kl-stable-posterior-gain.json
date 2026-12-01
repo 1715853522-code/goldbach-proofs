@@ -1,0 +1,18 @@
+{
+  "id": "L-log-rank-kl-stable-posterior-gain",
+  "statement": "∀ (m n : ℕ) (A : (Fin m) → (Fin n) → ℝ) (μ px u gx : (Fin m) → ℝ) (ν py v gy : (Fin n) → ℝ)\n    (κ a M N D h d γ ξ : ℝ)\n    (hμ : ∀ x, 0<μ x) (hν : ∀ y, 0<ν y) (hμ1 : ∑ x, μ x=1) (hν1 : ∑ y, ν y=1)\n    (hu : ∀ x, 0≤u x) (hv : ∀ y, 0≤v y) (hu1 : ∑ x, u x=1) (hv1 : ∑ y, v y=1)\n    (hgx : ∀ x, 0≤gx x ∧ gx x≤a*M) (hgy : ∀ y, 0≤gy y ∧ gy y≤a*N)\n    (hgx1 : ∑ x, μ x*gx x=1) (hgy1 : ∑ y, ν y*gy y=1)\n    (hκ : 0≤κ) (hM : 0<M) (hN : 0<N) (haM : 1<a*M) (haN : 1<a*N)\n    (hDu : (∑ x, u x*Real.log (u x/μ x))≤D)\n    (hDv : (∑ y, v y*Real.log (v y/ν y))≤D)\n    (hrow : ∀ x, ∑ y, ν y*A x y=0) (hcol : ∀ y, ∑ x, μ x*A x y=0)\n    (hstable : ∀ (u : (Fin m) → ℝ) (v : (Fin n) → ℝ), (∀ x, 0≤u x) → (∑ x, u x=1) →\n      (∀ y, 0≤v y) → (∑ y, v y=1) →\n      (∑ x, u x * ∑ y, v y * A x y)≤κ*((∑ x, u x*Real.log (u x/μ x))+(∑ y, v y*Real.log (v y/ν y))))\n    (hmain : (∑ x, u x * ∑ y, v y * A x y)≤ -h)\n    (hpx : ∀ x, px x-μ x=γ*(u x-μ x*gx x))\n    (hpy : ∀ y, py y-ν y=ξ*(v y-ν y*gy y))\n    (hγ : 3/(32*M)≤γ) (hξ : 3/(32*N)≤ξ) (hd : 0≤d)\n    (herror : M*N*d+κ*(2+a*(M+N)*D+Real.log (a*M)+Real.log (a*N))≤h),\n(9/1024 : ℝ)*d≤ -(∑ x, (px x - μ x) * ∑ y, (py y - ν y) * A x y)",
+  "plain_statement": {
+    "zh": "单边 KL 稳定性与两侧事件后验分解给出至少 9d/1024 的负相关增益。",
+    "en": "One-sided KL stability and two event-posterior decompositions give a negative correlation gain of at least 9d/1024."
+  },
+  "brief": {
+    "zh": "复用工具，非完整父题归约。参考 Lemma 2.3(1) 的密度反射与 Section 4 的耦合增益。对中心化有限矩阵 A，单边 KL 稳定性控制两项交叉均值及一项补偿均值。已知主项≤−h，密度上限 aM,aN，KL≤D，系数至少 3/(32M)、3/(32N)，以及 h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) 时，证明真实后验差分均值的负值≥9d/1024。用于同路线父题的能量增量；仍需构造满足该预算的事件，不能据此声称指数 0.49999 已证明。冻结声明展开全部均值，仅依赖 Mathlib。",
+    "en": "Reusable tool, not a sufficient reduction of the parent. Use density reflection from Lemma 2.3(1) and the Section 4 coupling argument. For a centered finite matrix A, one-sided KL stability controls two cross means and one compensating mean. A main term≤−h, density caps aM,aN, KL≤D, coefficients≥3/(32M),3/(32N), and h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) imply negative posterior correlation≥9d/1024. This supplies the energy increment for the route. Events meeting the budget and the 0.49999 exponent conditions remain unproved. All means are expanded in the frozen statement, which uses only Mathlib."
+  },
+  "program": "correlation",
+  "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "reductions": true
+}

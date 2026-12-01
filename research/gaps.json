@@ -15352,6 +15352,35 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-critical-pair-popular-sums",
+      "statement": "by\n  classical\n  let primes := fun X d r : ℕ => (Finset.Icc 1 X).filter (fun p => Nat.Prime p ∧ p % d = r)\n  let localDensity := fun (S : Set ℕ) (θ : ℝ) =>\n    ∀ d r : ℕ, 0 < d → r < d → Nat.Coprime r d → ∀ ε : ℝ, 0 < ε →\n      ∃ T : ℕ, ∀ X ≥ T, (θ - ε) * ((primes X d r).card : ℝ) ≤\n        (((primes X d r).filter (fun p => p ∈ S)).card : ℝ)\n  let reps := fun (A B : Set ℕ) (n : ℕ) => ((Finset.range (n+1)).filter (fun p => p ∈ A ∧ n-p ∈ B)).card\n  exact ∀ α β : ℝ, 0 < α → 0 < β → α + β = 1 →\n    ∀ η : ℝ, 0 < η → ∃ c : ℝ, 0 < c ∧ ∀ A B : Set ℕ,\n      (∀ p ∈ A, Nat.Prime p) → (∀ p ∈ B, Nat.Prime p) →\n      localDensity A α → localDensity B β →\n      ∃ M₀ : ℕ, ∀ M ≥ M₀, (((Finset.Icc ((M+1)/2) M).filter\n        (fun n => Even n ∧ (reps A B n : ℝ) < c * (M : ℝ) / (Real.log (M : ℝ))^2)).card : ℝ) ≤ η * M",
+      "plain_statement": {
+        "zh": "设正数 α、β 之和为 1。对每个 η>0，存在仅依赖 α、β、η 的 c>0。若素数子集 A、B 在每个固定既约剩余类中的相对下密度分别至少为 α、β，则对所有充分大的 M，闭区间 [⌈M/2⌉,M] 内至多 ηM 个偶数的有序表示 n=p+q（p∈A，q∈B）少于 cM/(log M)² 个。",
+        "en": "Let α, β>0 with α+β=1. For each η>0, some c>0 depending only on α, β and η works for all prime subsets A and B with relative lower densities at least α and β, respectively, in every fixed reduced residue class. For all sufficiently large M, at most ηM even integers in [⌈M/2⌉,M] have fewer than cM/(log M)² ordered representations n=p+q with p∈A and q∈B."
+      },
+      "brief": {
+        "zh": "待证。Alsetri–Shao 定理 1.2 对同一集合要求统一严格超过半密度。取 A=B、α=β=1/2 并对半区间求和，可恢复已核验的局部半密度端点。用其自适应区间估计分别保留两侧密度，把低表示数转成小卷积；先固定所需精度与轮模，再选择 c。对角 p=q 计一次；起始规模可依赖 A、B。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 查询。",
+        "en": "Open. Alsetri–Shao, Theorem 1.2, assumes a uniform strict excess over half-density for a single set. Taking A=B and α=β=1/2 and summing the half-interval bounds recovers the verified local half-density endpoint. Keep separate input densities in the adaptive interval estimate, and convert low multiplicity to small convolution. Fix the precision and wheel before choosing c. Count a diagonal pair once. The starting scale may depend on A and B. Search https://www.goldbach.tech/verified-imports.json for verified modules from across the project."
+      },
+      "source": "https://arxiv.org/html/2405.18576v2#S1",
+      "track": "exceptions",
+      "program": "exceptions",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.PrimeLocalCompatibleColors",
+        "Conjectures.Goldbach.UnitNonemptyEven"
+      ],
+      "depends_on": [
+        "L-goldbach-local-density-half-endpoint",
+        "L-goldbach-prime-local-compatible-colors",
+        "L-goldbach-unit-nonempty-even"
+      ],
+      "module": "Conjectures.Goldbach.CriticalPairPopularSums",
+      "file": "lean/Conjectures/Goldbach/CriticalPairPopularSums.lean",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-cubic-balanced-goldbach-values",
       "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree=3 → 0<P.leadingCoeff → ∀ ε : ℝ, 0<ε → ∃ C : ℝ, 0<C ∧ ∀ N : ℕ, 2≤N → let bad := fun n : ℕ => let m := 2*P.eval (n:ℤ); ¬ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ (p:ℤ)+(q:ℤ)=m ∧ |(p:ℤ)-(q:ℤ)|^3 ≤ m^2; (((Finset.Icc 1 N).filter bad).card:ℝ) ≤ C*(N:ℝ)^((5:ℝ)/8+ε)",
       "plain_statement": {
@@ -18873,6 +18902,28 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-finite-major-phase-bmor-tail-cutoff",
+      "statement": "(∀ (q a m : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → 3000000000000 ≤ m → |(∑ k ∈ (Finset.range (m+1)).filter (fun k => k % q = a % q), ArithmeticFunction.vonMangoldt k) - (m:ℝ)/Nat.totient q| ≤ (m:ℝ)/(840*Real.log (m:ℝ))) → let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); ∀ (q a n : ℕ) (β : ℝ), 3≤q → q≤105 → a<q → Nat.Coprime a q → 4000000000000000000≤n → |β|≤105/(n:ℝ) → ‖∑ k ∈ Finset.Icc 1 n, (((if k%q=a then ArithmeticFunction.vonMangoldt k else 0) - 1/(Nat.totient q:ℝ):ℝ):ℂ)*E ((k:ℝ)*β)‖ ≤ (n:ℝ)*(1/(10^9:ℝ)+1/(840*42)) + Real.pi * |β| * (n:ℝ)^2/(840*34)",
+      "plain_statement": {
+        "zh": "仅用三万亿以上的 BMOR 偏差界，恢复原有限主弧相位误差预算",
+        "en": "Recover the original finite major-arc phase budget from BMOR discrepancies above three trillion"
+      },
+      "brief": {
+        "zh": "保持三段 Abel 估计的结论与全部参数。用 Mathlib 的 Chebyshev 估计把低段的偏差界为 3m，合并低段和中段的加权误差仍在 n/10^9 以内。显式 BMOR 偏差界从 3×10^12 起供给。",
+        "en": "Keep the conclusion and parameters of the three-range Abel estimate. Use Mathlib's Chebyshev estimate to bound low-prefix discrepancies by 3m and absorb the low and middle ranges into n/10^9. The explicit BMOR input starts at 3×10^12."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/tasks/L-goldbach-finite-major-phase-bmor-three-ranges.json",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.FiniteMajorPhaseBmorTailCutoff",
+      "file": "lean/Conjectures/Goldbach/FiniteMajorPhaseBmorTailCutoff.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-finite-major-phase-bmor-three-ranges",
       "statement": "(∀ (q a m : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → 8000000000 ≤ m → |(∑ k ∈ (Finset.range (m+1)).filter (fun k => k % q = a % q), ArithmeticFunction.vonMangoldt k) - (m:ℝ)/Nat.totient q| ≤ (m:ℝ)/(840*Real.log (m:ℝ))) → let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); ∀ (q a n : ℕ) (β : ℝ), 3≤q → q≤105 → a<q → Nat.Coprime a q → 4000000000000000000≤n → |β|≤105/(n:ℝ) → ‖∑ k ∈ Finset.Icc 1 n, (((if k%q=a then ArithmeticFunction.vonMangoldt k else 0) - 1/(Nat.totient q:ℝ):ℝ):ℂ)*E ((k:ℝ)*β)‖ ≤ (n:ℝ)*(1/(10^9:ℝ)+1/(840*42)) + Real.pi * |β| * (n:ℝ)^2/(840*34)",
       "plain_statement": {
@@ -19730,6 +19781,28 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/Rfc11Top316FirstBankCover.lean",
       "module": "Conjectures.Goldbach.Rfc11Top316FirstBankCover",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
+      "id": "L-goldbach-rfc11-top316-lower-seam-extension",
+      "statement": "(fun (lo hi : ℕ) => ∀ n : ℕ, lo≤n → n<hi → 2∣n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) (10^316-32768) (10^316-24576)",
+      "plain_statement": {
+        "zh": "新路线 · V17 · 把顶部连续覆盖向下扩展 4096 个偶数到 [10^316-32768, 10^316-24576)",
+        "en": "New route · V17 · Extend the top contiguous coverage by 4096 evens down to [10^316-32768, 10^316-24576)"
+      },
+      "brief": {
+        "zh": "与 V11–V13 的证书拼接后，把 [10^316-32768, 10^316) 内全部偶数用大素数锚与小素数见证覆盖。对 i=12289..16384 令 n=10^316-2i，取 33 个已核验偏移与 5 个新偏移 t，使 10^316-t 与 t-2i 均为素数并回放全部素性证书；小素数用不超过 211 的试除积核验。属于第四章“已经取得全段证明或具体见证的子域交接”。",
+        "en": "Together with V11-V13 this covers every even n in [10^316-32768, 10^316) with large-prime anchors and small-prime witnesses. For i=12289..16384 write n=10^316-2i and choose 33 verified offsets plus 5 fresh offsets t such that both 10^316-t and t-2i are prime, replaying all primality certificates; small primes are checked against the product of primes up to 211. This is a witnessed subdomain handoff in the sense of section 4."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%93%A5%E5%BE%B7%E5%B7%B4%E8%B5%AB%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.Rfc11Top316LowerSeamExtension",
+      "file": "lean/Conjectures/Goldbach/Rfc11Top316LowerSeamExtension.lean",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
