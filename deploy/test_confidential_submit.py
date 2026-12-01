@@ -506,6 +506,7 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
         child = "import os, sys; os.write(2, bytes.fromhex(sys.argv[1])); sys.exit(int(sys.argv[2]))"
         for fail, expected in (
             ("checker", (False, "local checklemma binary lacks KProof support or failed to build")),
+            ("defs", (False, "the local ResearchSupport.Defs target did not build")),
             ("compile", "Local Lean compilation failed; fix the errors above before submitting."),
             ("verify", "Local kernel statement/axiom check failed; fix the proof before submitting."),
             ("export", (False, "checklemma --export-kproof unavailable")),
@@ -523,7 +524,12 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
 
                 def run_lake(cmd, **kwargs):
                     if cmd[:2] == ["lake", "build"]:
-                        stage = "checker" if cmd[2] == "checklemma" else "compile"
+                        if cmd[2] == "checklemma":
+                            stage = "checker"
+                        elif cmd[2] == "ResearchSupport.Defs":
+                            stage = "defs"
+                        else:
+                            stage = "compile"
                     else:
                         stage = "export" if "--export-kproof" in cmd else "verify"
                     if stage == "export" and not fail:
