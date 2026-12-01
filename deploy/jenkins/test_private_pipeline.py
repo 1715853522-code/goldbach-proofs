@@ -545,6 +545,96 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             self.assertEqual(entered_grh, ["slow", "grh"])
             self.assertEqual(seen_bundles, [("alice", "L-goldbach-demo", sub7)])
 
+            # Case 7: Stage-1 KProof varint/count decoder limit -> falls back to slow-lane Stage-2 without ban!
+            sub8 = "8" * 40
+            setup_bundle(8, sub8)
+            work8 = root / "w8"
+            work8.mkdir()
+            kp_worker_limit = MagicMock()
+            kp_worker_limit.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: varint exceeds byte limit in kproof"
+            )
+            entered_fallback = []
+
+            class TrackedSlot3:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_fallback.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_kernel_verified") as rep_kv8, \
+                 patch("formal_proof.report_moderation") as rep_mod8, \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.verify", return_value=accepted_manifest) as stage2_verify8:
+                run8 = judge(
+                    db, None, 8, work8, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_limit,
+                    slow_slots=TrackedSlot3("slow"),
+                )
+            rep_kv8.assert_not_called()
+            rep_mod8.assert_not_called()
+            stage2_verify8.assert_called_once()
+            self.assertEqual(entered_fallback, ["slow"])
+            payload8 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run8,)).fetchone()[0])
+            self.assertEqual(payload8["verdict"], "ACCEPTED")
+
+            # Case 8: Other malformed kproof artifact -> ordinary rejection diagnostic, NO permanent ban!
+            sub9 = "9" * 40
+            setup_bundle(9, sub9)
+            work9 = root / "w9"
+            work9.mkdir()
+            kp_worker_malformed = MagicMock()
+            kp_worker_malformed.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: unexpected end of kproof stream"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod9, \
+                 patch("formal_proof.report_diagnostic") as rep_diag9, \
+                 patch("formal_proof.verify") as stage2_verify9:
+                run9 = judge(
+                    db, None, 9, work9, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_malformed,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify9.assert_not_called()
+            rep_mod9.assert_not_called()
+            rep_diag9.assert_called_once()
+            payload9 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run9,)).fetchone()[0])
+            self.assertEqual(payload9["verdict"], "REJECTED")
+
+            # Case 9: Module-mismatch kproof -> STILL triggers tamper moderation ban!
+            sub10 = "c" * 40
+            setup_bundle(12, sub10)
+            work10 = root / "w10"
+            work10.mkdir()
+            kp_worker_mismatch = MagicMock()
+            kp_worker_mismatch.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): kproof declares module Conjectures.Goldbach.Other, expected Conjectures.Goldbach.Demo"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod10, \
+                 patch("formal_proof.verify") as stage2_verify10:
+                judge(
+                    db, None, 12, work10, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_mismatch,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify10.assert_not_called()
+            rep_mod10.assert_called_once()
+            self.assertEqual(rep_mod10.call_args.kwargs["kind"], "tamper")
+
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

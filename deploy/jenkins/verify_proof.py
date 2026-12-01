@@ -48,10 +48,20 @@ TAMPER_KPROOF_REJECTIONS = (
     "REJECTED (reserved-name):",
     "REJECTED (not-a-project-module):",
 )
+MALFORMED_KPROOF_PREFIX = "REJECTED (kproof): malformed kproof artifact:"
+
+
+def is_kproof_limit_fallback(reason):
+    text = str(reason or "").strip()
+    return text.startswith(MALFORMED_KPROOF_PREFIX) and (
+        "exceeds byte limit in kproof" in text or "exceeds limit" in text
+    )
 
 
 def classify_kproof_rejection(reason):
     text = str(reason or "").strip()
+    if text.startswith(MALFORMED_KPROOF_PREFIX):
+        return "ordinary"
     if any(text.startswith(prefix) for prefix in TAMPER_KPROOF_REJECTIONS):
         return "tamper"
     return "ordinary"

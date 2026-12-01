@@ -20,7 +20,13 @@ from desk_verdict import (
 from event_jobs import desk_run_id
 from github_revision import REPO, StaleDelivery, pull_request
 from prepare_proof import ProofRefused, prepare, prepare_bundle
-from verify_proof import ProofRejected, classify_kproof_rejection, grh_reached, verify
+from verify_proof import (
+    ProofRejected,
+    classify_kproof_rejection,
+    grh_reached,
+    is_kproof_limit_fallback,
+    verify,
+)
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})")
@@ -119,36 +125,45 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     throttled = bool(ticket.get("throttled"))
     has_kproof = (work / "proof.kproof").is_file()
     if has_kproof and kproof_worker is not None:
+        kproof_fallback = False
         try:
             kproof_worker.verify_kproof(file, work, base / "lean", toolchain, ownership_check)
         except ProofRejected as err:
             reason = str(err)
-            if desk_url:
-                if classify_kproof_rejection(reason) == "tamper":
-                    _safe_desk_call(
-                        report_moderation, desk_url, secret,
-                        kind="tamper", handle=handle, github_uid=github_uid,
-                        run_id=run_id, gap=gap, head=head, detail=reason,
-                    )
-                else:
-                    _safe_desk_call(
-                        report_diagnostic, desk_url, secret,
-                        gap=gap, head=head, run_id=run_id, diagnostic=reason,
-                    )
-            shutil.rmtree(bundle_dir, ignore_errors=True)
-            enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
-                         "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
-            return run_id
+            if is_kproof_limit_fallback(reason):
+                logging.warning(
+                    "Stage-1 KProof hit decoder limit for %s (%s); falling back to clean-room source verification: %s",
+                    module, head[:12], reason,
+                )
+                kproof_fallback = True
+            else:
+                if desk_url:
+                    if classify_kproof_rejection(reason) == "tamper":
+                        _safe_desk_call(
+                            report_moderation, desk_url, secret,
+                            kind="tamper", handle=handle, github_uid=github_uid,
+                            run_id=run_id, gap=gap, head=head, detail=reason,
+                        )
+                    else:
+                        _safe_desk_call(
+                            report_diagnostic, desk_url, secret,
+                            gap=gap, head=head, run_id=run_id, diagnostic=reason,
+                        )
+                shutil.rmtree(bundle_dir, ignore_errors=True)
+                enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
+                             "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
+                return run_id
         finally:
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
-        stage1_passed = True
-        if desk_url:
-            kv = _safe_desk_call(report_kernel_verified, desk_url, secret, run_id=run_id, gap=gap, head=head)
-            if isinstance(kv, dict) and kv.get("throttled"):
-                throttled = True
-        fast_track = not throttled
+        if not kproof_fallback:
+            stage1_passed = True
+            if desk_url:
+                kv = _safe_desk_call(report_kernel_verified, desk_url, secret, run_id=run_id, gap=gap, head=head)
+                if isinstance(kv, dict) and kv.get("throttled"):
+                    throttled = True
+            fast_track = not throttled
     else:
         (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
