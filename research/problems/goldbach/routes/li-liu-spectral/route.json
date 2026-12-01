@@ -1,0 +1,12 @@
+{
+  "id": "li-liu-spectral",
+  "title": {
+    "zh": "李–刘谱路线：零点自由区与算子范数",
+    "en": "Li–Liu spectral route: zero-free region and operator norm"
+  },
+  "description": {
+    "zh": "按李–刘《A Conditional Proof of the Goldbach Conjecture》（山东大学数学研究中心预印本，2026）的五步框架推进：奇特征投影、Beta 模型与残差、Hardy 空间上的自伴算子 T_N、四元数谱函数 X_N 的零点、Hardy 二次型。论文的假设 S 要求预先选定正函数 h(N)→∞，使 η_N=h(N)²(log N)³/[N·𝔖(N)] 最终不超过 1/4，并且对每个充分大的、满足 GRH(N) 的偶数 N，X_N 在 Re q>1−η_N 内没有零点；论文定理 1.1 由此给出 G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N))，§2.5.3 给出 [N/3,2N/3] 内的素数对表示。X_N 由 T_N 的非零实特征值定义，而 T_N 是 Hardy 空间 H²(S_N) 上的积分算子，这一接口尚未形式化，所以本路线先发布可自包含陈述的环节：奇特征投影（引理 3.1）、单因子零点–范数字典（§2.4.2）、素数幂扣除（§2.5.3），以及在 L²(Γ_N) 上对论文核算子的范数界（它蕴含假设 S）。假设 S 的原样冻结命题待谱接口模块出现后再登记。",
+    "en": "Follows the five-step framework of Li–Liu, A Conditional Proof of the Goldbach Conjecture (Shandong University MRC preprint, 2026): odd-character projection, Beta model and residual, the self-adjoint operator T_N on a Hardy space, the zeros of the quaternionic spectral function X_N, and the Hardy quadratic form. Hypothesis S fixes in advance a positive h(N)→∞ with η_N=h(N)²(log N)³/[N·𝔖(N)] eventually at most 1/4 and asks that, for every sufficiently large even N satisfying GRH(N), X_N has no zeros in Re q>1−η_N; Theorem 1.1 then gives G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N)) and §2.5.3 gives prime-pair representations in [N/3,2N/3]. X_N is defined from the nonzero real eigenvalues of T_N, an integral operator on the Hardy space H²(S_N); that interface is not formalized yet, so this route first publishes the self-contained steps: the odd-character projection (Lemma 3.1), the single-factor zero–norm dictionary (§2.4.2), the prime-power removal (§2.5.3), and an L²(Γ_N) norm bound for the paper's kernel operator, which implies Hypothesis S. The verbatim frozen statement of Hypothesis S will be registered once a spectral interface module exists."
+  },
+  "feeds": []
+}

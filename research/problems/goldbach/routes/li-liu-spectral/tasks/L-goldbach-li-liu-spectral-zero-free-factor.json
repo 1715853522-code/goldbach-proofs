@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-li-liu-spectral-zero-free-factor",
+  "statement": "by\n  classical\n  exact ∀ (δ μ η : ℝ), 0 < δ → μ ≠ 0 → 0 < η → η < 1 / 2 →\n    ((∀ q : Quaternion ℝ, 1 - η < q.re →\n        (1 : Quaternion ℝ) - ((4 * μ ^ 2 / δ ^ 2 : ℝ) : Quaternion ℝ) *\n          (q * ((1 : Quaternion ℝ) - q)) ≠ 0) ↔\n      4 * μ ^ 2 * η * (1 - η) ≤ δ ^ 2)",
+  "plain_statement": {
+    "zh": "对 δ>0、μ≠0 与 0<η<1/2，证明四元数因子 1−(4μ²/δ²)q(1−q) 在 Re q>1−η 内无零点，当且仅当 4μ²η(1−η)≤δ²。",
+    "en": "For δ>0, μ≠0 and 0<η<1/2, the quaternionic factor 1−(4μ²/δ²)q(1−q) has no zero in Re q>1−η if and only if 4μ²η(1−η)≤δ²."
+  },
+  "brief": {
+    "zh": "李–刘预印本 §2.4.2 的零点–范数字典的单因子版本，也是定理 6.1 的核心标量步骤。谱函数 X_N(q)=∏_j(1−(4μ_j²/δ_N²)q(1−q)) 的零点按因子分解：只有 |μ_j|>δ_N 的因子在 Re q>1−η（η<1/2）内可能为零，而 μ_j² 可和使这样的 j 只有有限多个。把每个因子的零点条件解成 q(1−q)=δ_N²/(4μ_j²)，虚部迫使 Re q=1/2 或 q 为实数，于是条件等价于 4μ_j²η(1−η)≤δ_N²，即 |μ_j|≤δ_N/(2√(η(1−η)))；取上确界即 ‖T_N‖ 的界。代入 δ_N²=𝔖(N)(log N)³/N 与 η_N=h(N)²(log N)³/[N𝔖(N)]，得到论文所需的 ‖T_N‖≤𝔖(N)/(2h(N)√(1−η_N))。切入口：先证实二次式 x(1−x) 在 x>1−η 上取值 ≤η(1−η)，再把四元数等式按四个实坐标拆开。注意：W. Meng 的伴随工程（Hexagon 2611.00966v1，MIT 许可）已给出同一等价的 Lean 证明，本题要求在本站锁定工具链下独立完成。",
+    "en": "The single-factor form of the zero–norm dictionary in §2.4.2 of the Li–Liu preprint, and the scalar core of Theorem 6.1. The zeros of X_N(q)=∏_j(1−(4μ_j²/δ_N²)q(1−q)) split by factor: only factors with |μ_j|>δ_N can vanish in Re q>1−η (η<1/2), and square-summability of μ_j leaves only finitely many such j. Solving q(1−q)=δ_N²/(4μ_j²) shows the imaginary part forces Re q=1/2 or q real, so the condition is equivalent to 4μ_j²η(1−η)≤δ_N², i.e. |μ_j|≤δ_N/(2√(η(1−η))); taking the supremum bounds ‖T_N‖. With δ_N²=𝔖(N)(log N)³/N and η_N=h(N)²(log N)³/[N𝔖(N)] this is the paper's ‖T_N‖≤𝔖(N)/(2h(N)√(1−η_N)). Attack: bound the real quadratic x(1−x) on x>1−η by η(1−η), then split the quaternionic equation into its four real coordinates. Note: the companion archive of W. Meng (Hexagon 2611.00966v1, MIT licence) already contains a Lean proof of this equivalence; this task asks for an independent proof under the pinned toolchain."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true
+}
