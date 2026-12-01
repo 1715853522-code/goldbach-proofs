@@ -1,0 +1,15 @@
+{
+  "id": "ratios-conditional",
+  "title": {
+    "zh": "Ratios 猜想下的逐偶数哥德巴赫",
+    "en": "Pointwise Goldbach under the Ratios Conjecture"
+  },
+  "description": {
+    "zh": "在原始 Dirichlet L 函数的 Ratios 猜想（Conrey–Farmer–Zirnbauer 配方）与 GRH 下，逐偶数给出冯·芒戈尔特卷积的幂节省渐近。GRH 已由本仓库的 grh_show_term 模块无条件给出，可直接导入；Ratios 猜想是这条路线上唯一未证的前提。",
+    "en": "Under the Ratios Conjecture for primitive Dirichlet L-functions (Conrey–Farmer–Zirnbauer recipe) and GRH, derive a power-saving pointwise asymptotic for the von Mangoldt convolution at every even target. GRH is supplied unconditionally by the repository's grh_show_term module; the Ratios Conjecture is the only unproved input on this route."
+  },
+  "feeds": [
+    "arc-budget",
+    "exceptions"
+  ]
+}

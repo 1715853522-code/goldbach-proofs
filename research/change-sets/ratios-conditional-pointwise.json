@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "9c7e3a132b380057aa0af10bbc1651f205a26a40",
+  "request_id": "ratios-conditional-pointwise-20261201",
+  "parent": {
+    "id": "L-goldbach-dyadic-correlation-floor",
+    "statement_sha256": "1359bbab58ccec062accd45ac2d6f08364022ca19cb15638368d631ade33d2bd"
+  },
+  "motivation": {
+    "zh": "把 Gou–Wang–Xu 的 Ratios 条件路线接入逐点瓶颈：在 GRH（已由 grh_show_term 无条件给出）之外，只剩原始 Dirichlet L 函数的 Ratios 猜想一个未证前提。",
+    "en": "Wire the Ratios-conditional route of Gou–Wang–Xu into the pointwise bottleneck: besides GRH (supplied unconditionally by grh_show_term), the Ratios Conjecture for primitive Dirichlet L-functions is the only unproved input."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-ratios-conditional-pointwise",
+      "statement": "by\n  classical\n  exact let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun N : ℕ => 2 * C₀ * ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let ζq := fun (q : ℕ) (s : ℂ) => riemannZeta s * ∏ p ∈ q.primeFactors, (1 - (p : ℂ) ^ (-s))\n    let Aq := fun (q : ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Zq := fun (q : ℕ) (a b c d : ℂ) => ζq q (a + b) * ζq q (c + d) / (ζq q (a + d) * ζq q (b + c)) * Aq q a b c d\n    let prim := fun (q : ℕ) [NeZero q] => Finset.univ.filter (fun χ : DirichletCharacter ℂ q => χ.IsPrimitive)\n    let Me := fun (q : ℕ) [NeZero q] (e : ℕ) => ((prim q).filter (fun χ => χ (-1 : ZMod q) = (-1 : ℂ) ^ e)).card\n    let Xqe := fun (q e : ℕ) (s : ℂ) => ((q : ℂ) / (Real.pi : ℂ)) ^ (1 / 2 - s) * Complex.Gamma ((1 - s + (e : ℂ)) / 2) / Complex.Gamma ((s + (e : ℂ)) / 2)\n    let Hq := fun (q : ℕ) [NeZero q] (a b : ℂ) => (Me q 0 : ℂ) * Xqe q 0 a * Xqe q 0 b + (Me q 1 : ℂ) * Xqe q 1 a * Xqe q 1 b\n    let Mq := fun (q : ℕ) [NeZero q] (a b s t : ℂ) => ((prim q).card : ℂ) * Zq q a b s t + Hq q a b * Zq q (1 - b) (1 - a) s t\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∃ η₀ : ℝ, 0 < η₀ ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ η : ℝ, 0 < η → η < η₀ → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n        ∀ (q : ℕ) [NeZero q], 1 < q → ∀ (a b s t : ℂ), a.re = 1 / 2 → b.re = 1 / 2 → s.re = 1 / 2 + η → t.re = 1 / 2 + η →\n          max (max |a.im| |b.im|) (max |s.im| |t.im|) ≤ 100 * Real.log (2 * (q : ℝ)) →\n          ‖(∑ χ ∈ prim q, DirichletCharacter.LFunction χ a * DirichletCharacter.LFunction (star χ) b /\n              (DirichletCharacter.LFunction χ s * DirichletCharacter.LFunction (star χ) t)) - Mq q a b s t‖ ≤\n            C * (q : ℝ) ^ (1 - ω + ε) * (1 + max (max |a.im| |b.im|) (max |s.im| |t.im|)) ^ B) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n        |(∑ m ∈ Finset.range (N + 1), (ArithmeticFunction.vonMangoldt m : ℝ) * (ArithmeticFunction.vonMangoldt (N - m) : ℝ)) - (N : ℝ) * SS N| ≤ C * (N : ℝ) ^ (1 - ω + ε)",
+      "plain_statement": {
+        "zh": "在 Dirichlet L 函数的 GRH 与原始特征的 Ratios 猜想 RC_D(ω_D) 下，对每个充分大偶数 N 给出冯·芒戈尔特卷积的幂节省渐近：∑_{m+n=N} Λ(m)Λ(n) = N·𝔖(N) + O_ε(N^(1−ω_D+ε))。",
+        "en": "Assume GRH for Dirichlet L-functions and the Ratios Conjecture RC_D(ω_D) for primitive characters. Then every sufficiently large even N satisfies the power-saving asymptotic Σ_{m+n=N} Λ(m)Λ(n) = N·𝔖(N) + O_ε(N^(1−ω_D+ε))."
+      },
+      "brief": {
+        "zh": "本命题是 arXiv:2611.18825v1 定理 1.1 的逐字形式化，按放宽后的标准作为条件性探索题发布：它不声称严格强于该定理，只把该条件路线接入本台的逐点瓶颈。前提 RC_D(ω_D) 逐字取自该文假设 1.1（原始特征模 q 的 2/2 比值和等于显式主项 ℳ_q = φ*(q)Z_q + H_q·Z_q(1−b,1−a;s,t) 加 O(q^(1−ω_D+ε)(1+T)^B)，分母实部 1/2+η，高度 T≤100·log(2q)，含合数导子）；主项中的 ζ_q、A_q、Z_q、φ*(q)、M_e(q)、X_{q,e} 均按该文式 (2.1)–(2.7)、(3.2) 展开。GRH 前提已由本仓库的 grh_show_term 模块无条件给出，可直接 import Main 解除，不必再证。成功后：真素数幂对 Λ∗Λ 的贡献至多 O(√N·log N)，而 𝔖(N)≥2C₀，故对素数对数权卷积得到 Σ_{p+q=N} log p·log q = N·𝔖(N) + O(N^(1/2)log N + N^(1−ω_D+ε))，从而推出父题 L-goldbach-dyadic-correlation-floor 的线性下界与 L-goldbach-binary-pointwise-positivity 的充分大情形。剩余缺口：Ratios 猜想本身未证；它弱于完整的 Hardy–Littlewood 素数对猜想，是当前逐点路线上唯一剩余的解析前提。反向核对：已知定理及其标准推论（Hardy–Littlewood 1924 的 GRH 例外集、Li–Liu 的条件平方根界）都不能给出逐偶数结论。",
+        "en": "This is a verbatim formalization of Theorem 1.1 of arXiv:2611.18825v1, published under the relaxed standard as a conditional exploration: it does not claim to strengthen that theorem; it wires the conditional route into the desk's pointwise bottleneck. The hypothesis RC_D(ω_D) is taken verbatim from Hypothesis 1.1 there (the 2/2 ratios sum over primitive characters modulo q equals the explicit main term M_q = φ*(q)Z_q + H_q·Z_q(1−b,1−a;s,t) up to O(q^(1−ω_D+ε)(1+T)^B), denominator real parts 1/2+η, heights T ≤ 100·log(2q), composite conductors included); ζ_q, A_q, Z_q, φ*(q), M_e(q) and X_{q,e} follow equations (2.1)–(2.7) and (3.2) of that paper. GRH is discharged unconditionally by the repository's grh_show_term module, so a proof may simply import Main. On success: proper prime powers contribute at most O(√N·log N) to the von Mangoldt convolution and 𝔖(N) ≥ 2C₀, so the prime-logarithmic convolution satisfies Σ_{p+q=N} log p·log q = N·𝔖(N) + O(N^(1/2)log N + N^(1−ω_D+ε)); this yields the linear floor of the parent L-goldbach-dyadic-correlation-floor and the sufficiently-large case of L-goldbach-binary-pointwise-positivity. Remaining gap: the Ratios Conjecture itself is unproved; it is weaker than the full Hardy–Littlewood prime-pair conjecture and is the only analytic input left on this route. Reverse check: known theorems and their standard corollaries (Hardy–Littlewood 1924 under GRH, the conditional square-root bound of Li–Liu) give no pointwise conclusion."
+      },
+      "source": "https://arxiv.org/abs/2611.18825",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "GRH for Dirichlet L-functions, available unconditionally from the verified grh_show_term module",
+        "Ratios Conjecture RC_D(ω_D) for primitive Dirichlet L-functions, Hypothesis 1.1 of arXiv:2611.18825v1"
+      ],
+      "depends_on": [],
+      "route": "ratios-conditional"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-ratios-conditional-pointwise"
+      ],
+      "output": "L-goldbach-dyadic-correlation-floor",
+      "explanation": {
+        "zh": "在 GRH 与 RC_D(ω_D) 下，Λ∗Λ(N) = N·𝔖(N) + O_ε(N^(1−ω_D+ε))。扣除真素数幂（至多 O(√N·log N)）并用 𝔖(N) ≥ 2C₀，即得素数对数权卷积 ≥ cN，对所有充分大偶数成立，因此推出父题的线性下界。反向推导在 Ratios 猜想处中断：该猜想未证，故本题不给出父题的无条件证明。",
+        "en": "Under GRH and RC_D(ω_D) the convolution satisfies Λ∗Λ(N) = N·𝔖(N) + O_ε(N^(1−ω_D+ε)). Removing proper prime powers (at most O(√N·log N)) and using 𝔖(N) ≥ 2C₀ gives a linear lower bound for the prime-logarithmic convolution at every sufficiently large even N, hence the parent's floor. The reverse derivation stops at the Ratios Conjecture, which is unproved, so this task does not prove the parent unconditionally."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Ratios 条件路线当前最缺的输入是原始 Dirichlet L 函数的 Ratios 猜想 RC_D(ω_D)；GRH 已由 grh_show_term 无条件给出。",
+    "en": "The missing input on the Ratios-conditional route is RC_D(ω_D) for primitive Dirichlet L-functions; GRH is already supplied unconditionally by grh_show_term."
+  }
+}
