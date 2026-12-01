@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-eleven-high-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 N > (2¹² − 2)·2⁶¹ + 4·10¹⁸（约 9.44·10²¹）都是两个素数加恰好 11 个二的正整数次幂之和。",
+    "en": "Under GRH, every even N > (2¹² − 2)·2⁶¹ + 4·10¹⁸ (about 9.44·10²¹) is two primes plus exactly 11 positive powers of two."
+  },
+  "brief": {
+    "zh": "解析核心，由 L-goldbach-linnik-eleven-high-range-reduction 拆成上下界两题。按 L = ⌊log₂(101N/800)⌋ 分块，从 L = 70 开始。数值证据见 L-goldbach-linnik-eleven-weighted-lower-grh。",
+    "en": "The analytic core; L-goldbach-linnik-eleven-high-range-reduction splits it into an upper and a lower bound. Slabs are indexed by L = ⌊log₂(101N/800)⌋ starting at L = 70; see L-goldbach-linnik-eleven-weighted-lower-grh for the numerical evidence."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

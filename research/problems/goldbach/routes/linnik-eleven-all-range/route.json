@@ -1,0 +1,14 @@
+{
+  "id": "linnik-eleven-all-range",
+  "title": {
+    "zh": "全范围显式 Linnik–Goldbach（K = 11）",
+    "en": "All-range explicit Linnik–Goldbach (K = 11)"
+  },
+  "description": {
+    "zh": "在 GRH 与已发表的 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 26 都是两个素数加恰好 11 个二的正整数次幂之和，比 linnik-all-range 少一个二幂。拆法与 linnik-all-range 相同：N ≤ 9.44·10²¹ 用二进制桥，其余交给高区圆法，高区再拆成初等的不可拆分上界和 GRH 下的加权下界。和 K = 12 相比，圆法输入有三处变化：多项式权重放开为一般系数（按块优化）；Selberg 余项用精确的 ∑|λ_d| 恒等式代替 |λ_d| ≤ 1，筛法水平 z 取到 4·10⁶；尾部用显式的 G1 下界。",
+    "en": "Under GRH and the published binary Goldbach verification up to 4·10¹⁸, show that every even N ≥ 26 is two primes plus exactly 11 positive powers of two, one power fewer than linnik-all-range. The split is the same as in linnik-all-range: a binary-expansion bridge for N ≤ 9.44·10²¹ and a high-range circle-method input, split further into an elementary unsplittable-tuple upper bound and a GRH lower bound for a weighted count. Compared with K = 12 the circle-method inputs change in three places: the polynomial weight has general (per-slab optimised) coefficients, the Selberg remainder uses an exact identity for ∑|λ_d| instead of |λ_d| ≤ 1 with sieve level z up to 4·10⁶, and the tail uses an explicit lower bound for G1."
+  },
+  "feeds": [
+    "minor-truncation"
+  ]
+}
