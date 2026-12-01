@@ -1205,6 +1205,23 @@ class Desk:
                 created_at INTEGER NOT NULL
             )""")
             conn.execute("CREATE INDEX IF NOT EXISTS point_adjustments_handle ON point_adjustments(handle)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS additional_proofs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                gap TEXT NOT NULL,
+                handle TEXT NOT NULL,
+                github_uid INTEGER,
+                original_run_id INTEGER UNIQUE,
+                original_submitted_at INTEGER NOT NULL,
+                reverified_at INTEGER NOT NULL,
+                source_sha256 TEXT NOT NULL,
+                commit_sha TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                counts_as_proof INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS additional_proofs_gap ON additional_proofs(gap, original_submitted_at, id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS additional_proofs_handle ON additional_proofs(handle)")
             conn.execute("""INSERT OR IGNORE INTO goldbach_task_openings
                 SELECT p.child, MIN(l.finished_at) FROM cut_premises p
                 JOIN cut_tasks t ON t.id=p.child JOIN goldbach_leases l ON l.run_id=p.run
@@ -2651,6 +2668,31 @@ class Desk:
         return {"models": models, "harnesses": harnesses, "proofs": sum(row["accepted"] for row in winners),
                 "providers": sorted(providers.values(), key=lambda row: (-row["points"], -row["accepted"], row["name"]))}
 
+    @staticmethod
+    def additional_proofs_for(conn, gap_id):
+        rows = conn.execute("""
+            SELECT id, handle, original_run_id, original_submitted_at, reverified_at,
+                   source_sha256, commit_sha, file_path, reason, counts_as_proof
+            FROM additional_proofs
+            WHERE gap = ?
+            ORDER BY original_submitted_at ASC, id ASC
+        """, (gap_id,)).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "handle": row["handle"],
+                "original_run_id": row["original_run_id"],
+                "original_submitted_at": row["original_submitted_at"],
+                "reverified_at": row["reverified_at"],
+                "source_sha256": row["source_sha256"],
+                "commit_sha": row["commit_sha"],
+                "file_path": row["file_path"],
+                "reason": row["reason"],
+                "counts_as_proof": bool(row["counts_as_proof"]),
+            }
+            for row in rows
+        ]
+
     def public_status(self):
         now = int(time.time())
         with self.transaction() as conn:
@@ -2732,6 +2774,10 @@ class Desk:
                         UNION ALL
                         SELECT handle, effective_at, points, 0 AS proof, 0 AS cut
                         FROM point_adjustments WHERE effective_at <= ?
+                        UNION ALL
+                        SELECT handle, original_submitted_at, 0 AS points, 1 AS proof, 0 AS cut
+                        FROM additional_proofs
+                        WHERE counts_as_proof = 1 AND reverified_at <= ? AND original_submitted_at <= ?
                     ), dated AS (
                         SELECT *, finished_at >= ? AS recent FROM contributions
                     )
@@ -2744,7 +2790,7 @@ class Desk:
                     FROM dated GROUP BY handle
                     HAVING SUM(points) > 0 OR SUM(proof) > 0 OR SUM(cut) > 0
                     ORDER BY points DESC, accepted DESC, latest_accepted_at DESC, handle
-                """, (now, now, now, now - 3600))
+                """, (now, now, now, now, now, now - 3600))
             ]
             agent_rankings = self.agent_rankings(conn, now)
         all_time = [

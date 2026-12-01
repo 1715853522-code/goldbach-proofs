@@ -877,6 +877,12 @@ main > .sponsor-wall + .sponsor-wall { margin-top: .5rem; padding-top: 1rem; bor
 .detail-identity,.detail-context,.detail-file,.detail-join { margin-block:.9rem; overflow-wrap:anywhere; }
 .detail-statement { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--blue-pale); padding:1rem; font:.89rem/1.55 var(--mono); border-radius:var(--r-xs); }
 .detail-file code { display:block; }
+.detail-additional-proofs { margin-block:.9rem; padding:.75rem .9rem; border:1px solid var(--line); border-radius:var(--r-xs); background:#f8f6ef; }
+.detail-additional-proofs h4 { margin:0 0 .5rem; font:600 .86rem var(--sans); color:var(--ink); }
+.detail-additional-proofs ul { list-style:none; margin:0; padding:0; display:grid; gap:.6rem; }
+.detail-additional-proofs li + li { padding-top:.55rem; border-top:1px dashed var(--line); }
+.detail-additional-head, .detail-additional-meta, .detail-additional-links { margin:.18rem 0; font-size:.82rem; overflow-wrap:anywhere; }
+.detail-additional-meta { color:var(--muted); }
 .worked-example { max-width:34rem; margin:3rem auto 1rem; }
 .brand { color:var(--muted); font-size:.85rem; font-weight:500; }
 .wordmark { color:var(--ink); font:italic 1.52rem var(--serif); }

@@ -502,7 +502,8 @@ def share_site(index, lang):
 
 
 def share_recent_lemmas(desk, handle, lang, limit=3):
-    """The contributor's most recent first acceptances, with the published brief of each task."""
+    """The contributor's most recent first acceptances and re-verified proofs, with published briefs."""
+    now = int(time.time())
     with desk.transaction() as conn:
         rows = conn.execute("""
             WITH accepted AS (
@@ -514,10 +515,20 @@ def share_recent_lemmas(desk, handle, lang, limit=3):
                 FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
                 WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
                   AND lower(handle) = lower(?)
+            ), combined AS (
+                SELECT gap, finished_at, points FROM accepted WHERE position = 1
+                UNION ALL
+                SELECT ap.gap,
+                       ap.original_submitted_at AS finished_at,
+                       COALESCE(pa.points, 0) AS points
+                FROM additional_proofs AS ap
+                LEFT JOIN point_adjustments AS pa ON pa.run_id = ap.original_run_id
+                WHERE ap.counts_as_proof = 1 AND ap.reverified_at <= ? AND ap.original_submitted_at <= ?
+                  AND lower(ap.handle) = lower(?)
             )
-            SELECT gap, finished_at, points FROM accepted WHERE position = 1
+            SELECT gap, finished_at, points FROM combined
             ORDER BY finished_at DESC LIMIT ?
-        """, (int(time.time()), handle, limit)).fetchall()
+        """, (now, handle, now, now, handle, limit)).fetchall()
         lemmas = []
         for row in rows:
             descriptor = next(desk.research_gaps(conn, row["gap"]), None)
@@ -795,8 +806,12 @@ def task_detail(desk, gap_id):
         if desk.gap_is_resolved(conn, gap_id):
             gap.update(takes_cuts=False, cut_reason="settled")
         active, pending = desk.claim_counts(conn, int(time.time()), gap_id).get(gap_id, (0, 0))
-        return {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
-                "active_claims": active, "pending_verifications": pending}
+        detail = {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
+                  "active_claims": active, "pending_verifications": pending}
+        extra_proofs = desk.additional_proofs_for(conn, gap_id)
+        if extra_proofs:
+            detail["additional_proofs"] = extra_proofs
+        return detail
 
 
 def available_tasks(desk, limit, offset=0):
@@ -965,6 +980,10 @@ def task_detail_cached(desk, gap_id):
             }
             for child in sorted(live_children & by_id.keys())
         }
+    with desk.transaction() as conn:
+        extra_proofs = desk.additional_proofs_for(conn, gap_id)
+    if extra_proofs:
+        detail["additional_proofs"] = extra_proofs
     return detail
 
 
