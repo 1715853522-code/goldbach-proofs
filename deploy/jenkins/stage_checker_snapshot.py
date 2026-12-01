@@ -1,17 +1,35 @@
 """Prepare an unpublished checker-only snapshot with reviewed replay compatibility."""
 
 import argparse
+import hashlib
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
 from kernel_replay_cache import (
-    REPLAY_ALIASES, REPLAY_VERSIONS, _directory_id, local_replay_domain, replay_domain,
+    REPLAY_ALIASES, REPLAY_VERSIONS, _directory_id, domain_digest, file_digest, release_metadata, replay_inputs,
+    snapshot_generation,
 )
 from lean_dep_cache import KPROOF_EXPORT_GENERATION
+
+
+def old_replay_domains(base, toolchain):
+    """Reproduce the pre-upgrade filenames only during a one-time import."""
+    previous = release_metadata(base / "lean")
+    installation = (file_digest(base / "lean/.lake/build/bin/checklemma")
+                    + file_digest(toolchain / "lib/lean/libleanshared.so")
+                    + os.fsencode(toolchain.resolve()) + snapshot_generation(base).encode())
+    domains = {}
+    for family, version in REPLAY_VERSIONS.items():
+        local = hashlib.sha256(version + b"\0" + installation).hexdigest()
+        domains[family] = previous.get(local, local)
+        if family == "community":
+            domains["mixed"] = previous.get("mixed:" + local, domains[family])
+    return domains
 
 
 def stage_checker(base, target, source, binary, toolchain, invalidate, *, guard=None):
@@ -38,22 +56,27 @@ def stage_checker(base, target, source, binary, toolchain, invalidate, *, guard=
         (stage / ".kernel-replay-base").unlink(missing_ok=True)
         marker = stage / REPLAY_ALIASES
         marker.unlink(missing_ok=True)
-        generation = _directory_id(stage, target)
+        previous = release_metadata(base / "lean")
+        resets = dict(previous.get("resets", {}))
+        for family in invalid:
+            resets[family] = secrets.token_hex(32)
         if "kproof" in invalid:
             export_marker = stage / KPROOF_EXPORT_GENERATION
             export_marker.unlink(missing_ok=True)
-            export_marker.write_text(generation, encoding="ascii")
-        aliases = {"staged_from": str(base), "generation": generation}
-        for family, version in REPLAY_VERSIONS.items():
-            if family not in invalid:
-                new = local_replay_domain(stage / "lean", toolchain, version, generation)
-                old = replay_domain(base / "lean", toolchain, version)
-                aliases[new.hex()] = old.hex()
-                if family == "community":
-                    # A mixed certificate can embed GRH results. Plain community proofs cannot.
-                    mixed = new if "grh" in invalid else replay_domain(base / "lean", toolchain, version, mixed=True)
-                    aliases["mixed:" + new.hex()] = mixed.hex()
-        marker.write_text(json.dumps(aliases, sort_keys=True), encoding="ascii")
+            export_marker.write_text(resets["kproof"], encoding="ascii")
+        legacy = dict(previous.get("legacy", {}))
+        if toolchain is not None and previous.get("key_format") != 2:
+            old = old_replay_domains(base, toolchain)
+            inputs = replay_inputs(stage / "lean")
+            for family in REPLAY_VERSIONS:
+                if family in invalid:
+                    continue
+                legacy[domain_digest(inputs, family, resets).hex()] = old[family]
+                if family == "community" and "grh" not in invalid:
+                    legacy["mixed:" + domain_digest(inputs, family, resets, mixed=True).hex()] = old["mixed"]
+        metadata = {"key_format": 2, "staged_from": str(base), "generation": _directory_id(stage, target),
+                    "resets": resets, "legacy": legacy}
+        marker.write_text(json.dumps(metadata, sort_keys=True), encoding="ascii")
         stage.rename(target)
 
 
@@ -63,7 +86,7 @@ if __name__ == "__main__":
     parser.add_argument("target", type=Path, help="new immutable snapshot path")
     parser.add_argument("source", type=Path, help="reviewed CheckLemma.lean")
     parser.add_argument("binary", type=Path, help="checklemma built from that source")
-    parser.add_argument("--toolchain", type=Path, required=True, help="unchanged pinned Lean installation")
+    parser.add_argument("--toolchain", type=Path, help="old Lean installation, only to import pre-upgrade receipt keys")
     parser.add_argument("--guard", type=Path, help="reviewed compatible guard for this release")
     parser.add_argument("--invalidate", nargs="+", choices=REPLAY_VERSIONS, default=(),
                         help="re-certify these families in the new snapshot")

@@ -8,10 +8,9 @@ import re
 import stat
 import tempfile
 import time
-from functools import lru_cache
 from pathlib import Path
 
-from lean_dep_cache import OUTSIDE_IMPORT
+from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, lock_digests
 from verdict_manifest import GRH_MODULE, module_path
 
 
@@ -22,16 +21,6 @@ REPLAY_ALIASES = ".kernel-replay-domains.json"
 def file_digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").digest()
-
-
-@lru_cache(maxsize=32)
-def _installation_digest(path, identity):
-    return file_digest(path)
-
-
-def installation_digest(path):
-    info = path.stat()
-    return _installation_digest(path, (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns))
 
 
 def _directory_id(directory, final_path=None):
@@ -71,7 +60,7 @@ def _valid_record(store, key):
     return None
 
 
-def _get_record(store, key, build, *, wait=False):
+def _get_record(store, key, build, *, wait=False, legacy_key=None):
     import fcntl
 
     record = _valid_record(store, key)
@@ -89,6 +78,14 @@ def _get_record(store, key, build, *, wait=False):
             return record
         with tempfile.TemporaryDirectory(dir=store) as temporary:
             scratch = Path(temporary)
+            if legacy_key is not None:
+                record = _valid_record(store, legacy_key)
+                if record is not None:
+                    # Write the digest we actually verified, even if an old worker is active.
+                    receipt = scratch / "receipt"
+                    receipt.write_text(record.stem, encoding="ascii")
+                    os.replace(receipt, store / (key + ".receipt"))
+                    return record
             output = scratch / "out"
             output.mkdir()
             os.chown(output, 1000, 1000)
@@ -109,32 +106,45 @@ def _get_record(store, key, build, *, wait=False):
             return record
 
 
-def local_replay_domain(project, toolchain, version, generation):
-    checker = project / ".lake/build/bin/checklemma"
-    runtime = toolchain / "lib/lean/libleanshared.so"
-    return hashlib.sha256(version + b"\0" + installation_digest(checker)
-                          + installation_digest(runtime) + os.fsencode(toolchain.resolve())
-                          + generation.encode()).digest()
-
-
-def replay_domain(project, toolchain, version, *, mixed=False):
-    local = local_replay_domain(project, toolchain, version, snapshot_generation(project.parent))
-    # Only the trusted checker release builder writes aliases. The lookup itself binds
-    # the new checker, runtime, toolchain path, snapshot generation and replay format.
+def release_metadata(project):
     try:
-        aliases = json.loads((project.parent / REPLAY_ALIASES).read_bytes())
-        original = aliases.get(local.hex()) if isinstance(aliases, dict) else None
-        if mixed and isinstance(aliases, dict):
-            original = aliases.get("mixed:" + local.hex(), original)
-        if isinstance(original, str) and re.fullmatch("[0-9a-f]{64}", original):
-            return bytes.fromhex(original)
-    except (OSError, ValueError):
-        pass
-    return local
+        return json.loads((project.parent / REPLAY_ALIASES).read_bytes())
+    except FileNotFoundError:
+        return {}
 
 
-def grh_key(project, toolchain, context, manifest):
-    return hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["grh"]) + context + manifest).hexdigest()
+def replay_inputs(project):
+    # CheckLemma.loadStmtContext always loads Mathlib and ResearchSupport.Defs.
+    # Lake locks Mathlib; the Definitions root is built inside the project.
+    lib = project / ".lake/build/lib/lean"
+    support = lib / "ResearchSupport"
+    files = [support / "Defs.olean", *support.glob("Defs.olean.*")]
+    for pattern in ("*.olean", "*.olean.*"):
+        files.extend((support / "Defs").rglob(pattern))
+    return PinnedInputs(lock_digests(project), {p.relative_to(lib).as_posix(): file_digest(p) for p in files})
+
+
+def domain_digest(inputs, family, resets, *, mixed=False):
+    tag = REPLAY_VERSIONS[family] + b"\0"
+    for name in ((family, "grh") if mixed else (family,)):
+        if name in resets:
+            tag += name.encode() + b"\0" + bytes.fromhex(resets[name])
+    return inputs.digest(tag)
+
+
+def replay_domains(project, family, *, mixed=False):
+    meta = release_metadata(project)
+    current = domain_digest(replay_inputs(project), family, meta.get("resets", {}), mixed=mixed)
+    # Only an explicitly imported legacy namespace for these exact lock files and
+    # resets can supply old inputs. New receipts always use the canonical domain.
+    legacy = meta.get("legacy", {}).get(("mixed:" if mixed else "") + current.hex())
+    return current, bytes.fromhex(legacy) if legacy is not None else None
+
+
+def receipt_keys(domains, inputs):
+    current, legacy = domains
+    return (hashlib.sha256(current + inputs).hexdigest(),
+            hashlib.sha256(legacy + inputs).hexdigest() if legacy is not None else None)
 
 
 def prepare_grh(store, staging, project, toolchain, modules, context, certify, *, wait=False):
@@ -147,8 +157,8 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
     # context covers the .olean bytes from base-imports, as well as the locked dependencies.
-    key = grh_key(project, toolchain, context, manifest)
-    record = _get_record(store, key, certify, wait=wait)
+    key, legacy = receipt_keys(replay_domains(project, "grh"), context + manifest)
+    record = _get_record(store, key, certify, wait=wait, legacy_key=legacy)
     if record is None:
         return False
     os.link(record, staging / "grh.kernel")
@@ -158,32 +168,32 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
 def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
     """Bind the independent replay to the exact ordered controller-exported artifacts."""
     store.mkdir(mode=0o700, exist_ok=True)
-    key = hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["kproof"]))
-    for path in paths:
-        key.update(file_digest(path))
-    return _get_record(store, key.hexdigest(), certify, wait=wait)
+    key, legacy = receipt_keys(replay_domains(project, "kproof"), b"".join(file_digest(path) for path in paths))
+    return _get_record(store, key, certify, wait=wait, legacy_key=legacy)
 
 
 def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *,
                     wait=False, mixed_modules=()):
     """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
     deadline = time.monotonic() + seconds
-    domain = replay_domain(project, toolchain, REPLAY_VERSIONS["community"])
-    mixed_domain = replay_domain(project, toolchain, REPLAY_VERSIONS["community"], mixed=True) if mixed_modules else domain
+    plain = replay_domains(project, "community")
+    mixed = replay_domains(project, "community", mixed=True) if mixed_modules else plain
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755, exist_ok=True)
-    keys, closures = {}, {}
+    keys, old_keys, closures = {}, {}, {}
     cold = 0
     for index, name in enumerate(modules):
         path = Path(module_path(name))
         parents = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall((project / path).read_bytes())]
         ancestors = set(parents)
-        h = hashlib.sha256((mixed_domain if name in mixed_modules else domain) + bytes.fromhex(source_keys[name])
-                           + file_digest((compiled / path).with_suffix(".olean")))
+        domain, legacy = mixed if name in mixed_modules else plain
+        inputs = bytes.fromhex(source_keys[name]) + file_digest((compiled / path).with_suffix(".olean"))
+        keys[name] = hashlib.sha256(domain + inputs + b"".join(keys[p] for p in parents)).digest()
+        if legacy is not None and all(p in old_keys for p in parents):
+            old_keys[name] = hashlib.sha256(legacy + inputs + b"".join(old_keys[p] for p in parents)).digest()
         for parent in parents:
-            h.update(keys[parent])
             ancestors.update(closures[parent])
-        keys[name], closures[name] = h.digest(), ancestors
+        closures[name] = ancestors
 
         def build(output):
             nonlocal cold
@@ -199,7 +209,8 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, sourc
                 os.link(staging / artifact, view / artifact)
             return certify(name, view, output, remaining)
 
-        record = _get_record(store, h.hexdigest(), build, wait=wait)
+        legacy_key = old_keys[name].hex() if name in old_keys else None
+        record = _get_record(store, keys[name].hex(), build, wait=wait, legacy_key=legacy_key)
         if record is None:
             logging.info("Kernel import unavailable, using full replay: %s", name)
             return False

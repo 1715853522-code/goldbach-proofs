@@ -5,6 +5,7 @@ import collections
 import functools
 import graphlib
 import hashlib
+import itertools
 import json
 import os
 import subprocess
@@ -12,13 +13,15 @@ import tempfile
 from pathlib import Path
 
 from kernel_replay_cache import (
-    REPLAY_ALIASES, REPLAY_VERSIONS, _valid_record, file_digest, grh_key, replay_domain, snapshot_generation,
+    REPLAY_ALIASES, REPLAY_VERSIONS, _get_record, _valid_record, file_digest, receipt_keys, release_metadata,
+    replay_domains, snapshot_generation,
 )
-from lean_dep_cache import (LOCK_FILES, OUTSIDE_IMPORT, PinnedInputs, export_context, key_from_parts, kproof_suffix,
-                            migrated_export_key)
+from lean_dep_cache import (OUTSIDE_IMPORT, PinnedInputs, compile_context, export_context, key_from_parts, kproof_suffix,
+                            lock_digests, migrated_export_key)
 from prepare_proof import guard
+from stage_checker_snapshot import old_replay_domains
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, module_path
-from verify_proof import IMAGE, PROOF_CPUS, module_threads
+from verify_proof import IMAGE
 
 
 def history_contexts():
@@ -82,7 +85,7 @@ def inventory(base, groups):
 
 def pinned_inputs(project, names):
     lib = project / ".lake/build/lib/lean"
-    return PinnedInputs(tuple(file_digest(project / path) for path in LOCK_FILES),
+    return PinnedInputs(lock_digests(project),
                         {n: file_digest(lib / Path(module_path(n)).with_suffix(".olean")) for n in names})
 
 
@@ -153,8 +156,7 @@ class Migration:
 
         @functools.lru_cache(maxsize=None)
         def context(names):
-            cpu = module_threads(names, PROOF_CPUS)
-            return pinned.digest(f"goldbach-olean-v2:{IMAGE}:{cpu}".encode(), names), cpu
+            return compile_context(pinned, names, IMAGE)
 
         @functools.lru_cache(maxsize=None)
         def export_ctx(names):
@@ -163,13 +165,12 @@ class Migration:
         new_keys = {}
         for n in order:
             if n in hashes and all(p in new_keys for p in parents[n]):
-                new_keys[n] = key_from_parts(context(scopes[n])[0], n, hashes[n], parents[n], new_keys)
-        for names in sorted(contexts, key=lambda v: (any(GRH_MODULE.fullmatch(n) for n in v), len(v), v)):
-            if not set(names).issubset(pinned.modules):
-                self.stats["unavailable_contexts"] += 1
-                continue
+                new_keys[n] = key_from_parts(context(scopes[n]), n, hashes[n], parents[n], new_keys)
+        available = [g for g in contexts if set(g).issubset(pinned.modules)]
+        self.stats["unavailable_contexts"] += len(contexts) - len(available)
+        for names, old_threads in itertools.product(sorted(available, key=lambda g: (len(g), g)), (6, 16, 4)):
             full = set(names)
-            old_ctx, old_threads = context(names)
+            old_ctx = pinned.digest(f"goldbach-olean-v2:{IMAGE}:{old_threads}".encode(), names)
             old_keys, same_build, exports = {}, set(), {}
             for n in order:
                 if n not in new_keys or not full.issuperset(scopes[n]):
@@ -184,13 +185,6 @@ class Migration:
                 self.matched.add(old)
                 if not same_build.issuperset(parents[n]):
                     continue
-                if context(scopes[n])[1] != old_threads:
-                    # Different Lean --threads flags: only an independently matching
-                    # compiled result can establish byte identity in this case.
-                    existing = self.available(new)
-                    if not existing.is_file() or self.digest(old) != self.digest(existing):
-                        self.stats["different_compile_options"] += 1
-                        continue
                 if not self.link(old, new, new_key):
                     continue
                 same_build.add(n)
@@ -202,14 +196,23 @@ class Migration:
                         self.link(src, self.cache / (dest + export_suffix), dest)
 
 
-def main_record(base, toolchain, cache, names):
+def main_record(base, toolchain, cache, names, *, before=False, promote=False):
     names = sorted(n for n in names if GRH_MODULE.fullmatch(n))
     if "Main" not in names:
         raise ValueError("Main is missing from its guarded closure")
     project = base / "lean"
     ctx = pinned_inputs(project, names).digest(f"goldbach-source-replay-v2:{IMAGE}".encode())
-    key = grh_key(project, toolchain, ctx, ("\n".join(names) + "\n").encode())
-    return key, _valid_record(cache / "kernel-v1", key)
+    domains = replay_domains(project, "grh")
+    if before and release_metadata(project).get("key_format") != 2:
+        domains = bytes.fromhex(old_replay_domains(base, toolchain)["grh"]), None
+    key, legacy = receipt_keys(domains, ctx + ("\n".join(names) + "\n").encode())
+    store = cache / "kernel-v1"
+    record = _valid_record(store, key)
+    if record is None and legacy is not None:
+        record = _valid_record(store, legacy)
+        if record is not None and promote:
+            record = _get_record(store, key, lambda _: False, wait=True, legacy_key=legacy)
+    return key, record
 
 
 def main():
@@ -248,17 +251,21 @@ def main():
         guard(base, work, "closure", "/base", "/input/imports.json", "lean/Conjectures/Warmup/CacheProbe.lean",
               "/input", quiet=True)
         old_main = (work / "base-imports.txt").read_text().splitlines()
-    old_key, old_record = main_record(base, toolchain, cache, old_main)
+    old_key, old_record = main_record(base, toolchain, cache, old_main, before=True)
     new_key, new_record = main_record(candidate, toolchain, cache, scopes["Main"])
     print(f"Main before: {old_key} ({'warm' if old_record else 'cold'})")
     print(f"Main after:  {new_key} ({'warm' if new_record else 'cold'})", flush=True)
     if old_record and not new_record and not args.allow_cold_main:
         raise SystemExit("Warm Main would become cold. Check the candidate's compatibility before switching.")
-    for family, v in REPLAY_VERSIONS.items():
+    if args.apply and new_record is not None:
+        _, ready = main_record(candidate, toolchain, cache, scopes["Main"], promote=True)
+        if ready is None:
+            raise SystemExit("Main receipt became unavailable during migration.")
+    for family in REPLAY_VERSIONS:
         for mixed in ([False, True] if family == "community" else [False]):
-            old = replay_domain(base / "lean", toolchain, v, mixed=mixed)
-            new = replay_domain(candidate / "lean", toolchain, v, mixed=mixed)
-            print(f"{family}{' + GRH' if mixed else ''} receipts: {'same domain' if new == old else 'new domain'}")
+            new, legacy = replay_domains(candidate / "lean", family, mixed=mixed)
+            print(f"{family}{' + GRH' if mixed else ''} receipts: {new.hex()} "
+                  f"({'legacy import available' if legacy is not None else 'canonical only'})")
     project = candidate / "lean"
     lib = project / ".lake/build/lib/lean"
     names = {n for g in contexts for n in g}

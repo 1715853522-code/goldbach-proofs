@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 from kernel_replay_cache import (
     REPLAY_VERSIONS, inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof,
-    replay_domain, snapshot_generation,
+    replay_domains, snapshot_generation,
 )
-from lean_dep_cache import cached_export, compile_cached, kproof_suffix, store_cached
-from stage_checker_snapshot import stage_checker
+from lean_dep_cache import LOCK_FILES, cached_export, compile_cached, kproof_suffix, store_cached
+from stage_checker_snapshot import old_replay_domains, stage_checker
 from verdict_manifest import module_path
 
 
@@ -21,6 +21,14 @@ class ReplayCacheTests(unittest.TestCase):
         self.tmp = TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
+
+    def write_locks(self, project):
+        project.mkdir(parents=True, exist_ok=True)
+        for name in LOCK_FILES:
+            (project / name).write_text(name)
+        defs = project / ".lake/build/lib/lean/ResearchSupport/Defs.olean"
+        defs.parent.mkdir(parents=True, exist_ok=True)
+        defs.write_bytes(b"definitions")
 
     def test_only_explicitly_inherited_snapshot_shares_generation(self):
         original = self.root / "original"
@@ -38,6 +46,7 @@ class ReplayCacheTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "uses the Jenkins snapshot filesystem and file locks")
     def test_checker_upgrade_preserves_legacy_receipts_and_invalidates_selected_families(self):
         old, toolchain, store = (self.root / n for n in ("old", "toolchain", "store"))
+        self.write_locks(old / "lean")
         checker = Path("lean/.lake/build/bin/checklemma")
         runtime = toolchain / "lib/lean/libleanshared.so"
         (old / checker).parent.mkdir(parents=True)
@@ -50,11 +59,7 @@ class ReplayCacheTests(unittest.TestCase):
         exe.write_bytes(b"new binary")
 
         def domains(base):
-            return {k: replay_domain(base / "lean", toolchain, v) for k, v in REPLAY_VERSIONS.items()}
-
-        def certify(out):
-            (out / "module.kernel").write_bytes(b"certified")
-            return True
+            return {k: replay_domains(base / "lean", k)[0] for k in REPLAY_VERSIONS}
 
         def unexpected(*_):
             self.fail("expected to use the existing cached result")
@@ -62,14 +67,22 @@ class ReplayCacheTests(unittest.TestCase):
         before = domains(old)
         dep = self.root / "dep.kproof"
         dep.write_bytes(b"export")
-        with patch("kernel_replay_cache.os.chown"):
-            first = prepare_kproof(store, old / "lean", toolchain, [dep], certify)
+        store.mkdir()
+        blob = b"previously checked"
+        first = store / (hashlib.sha256(blob).hexdigest() + ".kernel")
+        first.write_bytes(blob)
+        old_domain = bytes.fromhex(old_replay_domains(old, toolchain)["kproof"])
+        legacy_key = hashlib.sha256(old_domain + hashlib.sha256(dep.read_bytes()).digest()).hexdigest()
+        (store / (legacy_key + ".receipt")).write_text(first.stem)
         new = self.root / "new"
         stage_checker(old, new, src, exe, toolchain, ())
         self.assertNotEqual(snapshot_generation(new), snapshot_generation(old))
         self.assertEqual((old / checker).read_bytes(), b"old binary")
         self.assertEqual(domains(new), before)
         self.assertEqual(prepare_kproof(store, new / "lean", toolchain, [dep], unexpected), first)
+        stable_key = hashlib.sha256(before["kproof"] + hashlib.sha256(dep.read_bytes()).digest()).hexdigest()
+        self.assertNotEqual(stable_key, legacy_key)
+        self.assertEqual((store / (stable_key + ".receipt")).read_text(), first.stem)
 
         from merge_proofs import snapshot_for
         with snapshot_for(self.root, new, "catalogue", catalogue_only=True) as staged:
@@ -81,7 +94,7 @@ class ReplayCacheTests(unittest.TestCase):
         fixed_domains = domains(fixed)
         self.assertNotEqual(fixed_domains["grh"], before["grh"])
         self.assertEqual(fixed_domains["community"], before["community"])
-        self.assertNotEqual(replay_domain(fixed / "lean", toolchain, REPLAY_VERSIONS["community"], mixed=True),
+        self.assertNotEqual(replay_domains(fixed / "lean", "community", mixed=True)[0],
                             before["community"])
         self.assertEqual(fixed_domains["kproof"], before["kproof"])
         self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
@@ -105,17 +118,63 @@ class ReplayCacheTests(unittest.TestCase):
         self.assertEqual(fresh.read_bytes(), b"new format")
         self.assertEqual((store / (build_key + ".kproof")).read_bytes(), b"export")
         self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
-        # A copied alias file does not authorize an unrelated baseline or another runtime.
-        unrelated = self.root / "unrelated"
-        shutil.copytree(new, unrelated)
-        self.assertNotEqual(domains(unrelated)["grh"], before["grh"])
-        runtime.write_bytes(b"new Lean runtime")
-        self.assertNotEqual(domains(new)["grh"], before["grh"])
+        moved = self.root / "moved"
+        shutil.copytree(new, moved)
+        (moved / checker).unlink()
+        runtime.unlink()
+        self.assertEqual(domains(moved), before)
+        self.assertEqual(prepare_kproof(store, moved / "lean", self.root / "other-toolchain", [dep], unexpected), first)
+        for name in (*LOCK_FILES, ".lake/build/lib/lean/ResearchSupport/Defs.olean"):
+            lock = moved / "lean" / name
+            previous = lock.read_bytes()
+            lock.write_bytes(b"changed")
+            for family in REPLAY_VERSIONS:
+                new_domain, legacy = replay_domains(moved / "lean", family)
+                self.assertNotEqual(new_domain, before[family])
+                self.assertIsNone(legacy)
+            lock.write_bytes(previous)
+
+    @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
+    def test_migrated_community_child_uses_legacy_parent_key(self):
+        project, compiled, store = [self.root / name for name in ("snapshot/lean", "compiled", "store")]
+        self.write_locks(project)
+        store.mkdir()
+        plain, child = "Conjectures.Demo.Base", "Conjectures.Demo.Child"
+        domain = replay_domains(project, "community")[0].hex()
+        old = hashlib.sha256(b"old verifier").digest()
+        from kernel_replay_cache import REPLAY_ALIASES
+        (project.parent / REPLAY_ALIASES).write_text(json.dumps(
+            {"legacy": {domain: old.hex(), "mixed:" + domain: old.hex()}}))
+        source_keys = {}
+        for name, source in [(plain, "import Mathlib\n"), (child, f"import {plain}\nimport Main\n")]:
+            path = Path(module_path(name))
+            (project / path).parent.mkdir(parents=True, exist_ok=True)
+            (project / path).write_text(source)
+            art = (compiled / path).with_suffix(".olean")
+            art.parent.mkdir(parents=True, exist_ok=True)
+            art.write_bytes(name.encode())
+            source_keys[name] = hashlib.sha256(source.encode()).hexdigest()
+            old_key = hashlib.sha256(old + bytes.fromhex(source_keys[name]) + hashlib.sha256(art.read_bytes()).digest()
+                                     + (b"" if name == plain else parent_key)).digest()
+            if name == plain:
+                parent_key = old_key
+            blob = hashlib.sha256(name.encode()).hexdigest()
+            (store / (old_key.hex() + ".receipt")).write_text(blob)
+            (store / (blob + ".kernel")).write_bytes(name.encode())
+        for i in range(2):
+            stage = self.root / f"request-{i}"
+            self.assertTrue(prepare_imports(store, stage, project, self.root / "tc", compiled, [plain, child],
+                                            source_keys, lambda *_: self.fail("unnecessary replay"), 120,
+                                            mixed_modules={child}))
+            self.assertEqual((stage / (child + ".kernel")).read_bytes(), child.encode())
+            if i == 0:
+                (project.parent / REPLAY_ALIASES).unlink()
 
     @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
     def test_grh_closure_and_kproof_bundle_identity(self):
         store = self.root / "store"
         project, toolchain = self.root / "base/lean", self.root / "toolchain"
+        self.write_locks(project)
         for f in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
             f.parent.mkdir(parents=True)
             f.write_bytes(b"release")
@@ -147,6 +206,7 @@ class ReplayCacheTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
     def test_artifact_and_transitive_identity_isolation_and_repair(self):
         project = self.root / "base/lean"
+        self.write_locks(project)
         toolchain = self.root / "toolchain"
         compiled = self.root / "compiled"
         store = self.root / "store"
@@ -196,8 +256,9 @@ class ReplayCacheTests(unittest.TestCase):
         self.assertTrue(prepare(4))
         self.assertEqual(built, [child])
         (project / ".lake/build/bin/checklemma").write_bytes(b"another checker binary")
-        self.assertFalse(prepare(5, lambda *args: False))
         built.clear()
+        self.assertTrue(prepare(5, lambda *args: self.fail("checker-only update should hit")))
+        (project / "lean-toolchain").write_text("new Lean version")
         self.assertTrue(prepare(6))
         self.assertEqual(built, names)
 
@@ -217,6 +278,7 @@ class ReplayCacheTests(unittest.TestCase):
         from verify_proof import stage_source_replay
 
         project, toolchain = self.root / "project", self.root / "toolchain"
+        self.write_locks(project)
         compiled, store = self.root / "compiled", self.root / "store"
         for f in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
             f.parent.mkdir(parents=True)

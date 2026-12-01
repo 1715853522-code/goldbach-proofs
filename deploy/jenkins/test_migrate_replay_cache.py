@@ -9,8 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from kernel_replay_cache import grh_key
-from lean_dep_cache import LOCK_FILES, PinnedInputs, cached_export, export_key, migrated_export_key
+from kernel_replay_cache import snapshot_generation
+from lean_dep_cache import LOCK_FILES, PinnedInputs, cached_export, export_key, key as module_key, migrated_export_key
 from migrate_replay_cache import Migration, main, main_record, pinned_inputs
 from stage_checker_snapshot import stage_checker
 from verdict_manifest import module_path
@@ -33,16 +33,20 @@ class MigrationTests(unittest.TestCase):
         self.pin = PinnedInputs((), {"ResearchSupport.Extra": b"extra", "Main": b"grh"})
         self.scopes = {self.base: (), self.child: ()}
         self.context = ("ResearchSupport.Extra",)
-        self.old = self.keys(self.context)
+        self.old = self.keys(self.context, old_threads=6)
         self.new = self.keys(())
         for n, k in self.old.items():
             (self.cache / (k + ".olean")).write_bytes(n.encode())
             (self.cache / (k + ".kproof")).write_bytes(b"export " + n.encode())
 
-    def keys(self, scope):
+    def keys(self, scope, *, old_threads=None):
         keys = {}
         for n, source in self.sources.items():
-            keys[n] = compiled_key(self.pin, scope, PROOF_CPUS, n, source, keys)
+            if old_threads is None:
+                keys[n] = compiled_key(self.pin, scope, n, source, keys)
+            else:
+                ctx = self.pin.digest(f"goldbach-olean-v2:{IMAGE}:{old_threads}".encode(), scope)
+                keys[n] = module_key(ctx, n, source, keys)
         return keys
 
     def migrate(self, apply):
@@ -122,19 +126,21 @@ class MigrationTests(unittest.TestCase):
         scope = ("Main",)
         self.assertEqual(module_threads((), GRH_PROOF_CPUS), PROOF_CPUS)
         self.assertEqual(module_threads(scope, GRH_PROOF_CPUS), GRH_PROOF_CPUS)
-        old = compiled_key(self.pin, scope, GRH_PROOF_CPUS, self.base, self.sources[self.base], {})
+        old = self.keys(scope, old_threads=16)[self.base]
         src = self.cache / (old + ".olean")
         src.write_bytes(b"another build")
         (self.cache / (old + ".kproof")).write_bytes(b"old export")
         run = Migration(self.cache, True)
         run.translate(self.project, self.pin, self.scopes, {scope}, ".kproof")
-        self.assertGreater(run.stats["different_compile_options"], 0)
         dest = self.cache / (self.new[self.base] + ".olean")
-        self.assertFalse(dest.exists())
-        dest.write_bytes(src.read_bytes())
+        self.assertTrue(dest.samefile(src))
+        self.assertEqual(run.stats["new_kproof"], 1)
+        historical = self.keys(scope, old_threads=4)[self.base]
+        (self.cache / (historical + ".olean")).write_bytes(b"another build")
         run = Migration(self.cache, True)
         run.translate(self.project, self.pin, self.scopes, {scope}, ".kproof")
-        self.assertEqual(run.stats["new_kproof"], 1)
+        self.assertIn(self.cache / (historical + ".olean"), run.matched)
+        self.assertEqual(run.stats["new_olean"], 0)
 
     def test_export_key_tracks_real_compiled_inputs(self):
         artifact = self.cache / (self.old[self.base] + ".olean")
@@ -155,7 +161,7 @@ class MigrationTests(unittest.TestCase):
         binary = self.project / ".lake/build/bin/checklemma"
         runtime = tc / "lib/lean/libleanshared.so"
         artifact = self.project / ".lake/build/lib/lean/Main.olean"
-        for p in (binary, runtime, artifact):
+        for p in (binary, runtime, artifact, artifact.parent / "ResearchSupport/Defs.olean"):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b"pinned")
         source = self.project / "CheckLemma.lean"
@@ -167,8 +173,12 @@ class MigrationTests(unittest.TestCase):
         (old / "research/problems.json").write_text('{}')
         store = self.cache / "kernel-v1"
         store.mkdir()
-        key = grh_key(self.project, tc, pinned_inputs(self.project, ["Main"]).digest(
-            f"goldbach-source-replay-v2:{IMAGE}".encode()), b"Main\n")
+        # Manufacture the deployed format independently of the migration code.
+        old_domain = hashlib.sha256(b"grh-v1\0" + hashlib.sha256(binary.read_bytes()).digest()
+                                    + hashlib.sha256(runtime.read_bytes()).digest() + os.fsencode(tc.resolve())
+                                    + snapshot_generation(old).encode()).digest()
+        ctx = pinned_inputs(self.project, ["Main"]).digest(f"goldbach-source-replay-v2:{IMAGE}".encode())
+        key = hashlib.sha256(old_domain + ctx + b"Main\n").hexdigest()
         blob = b"legacy kernel output"
         digest = hashlib.sha256(blob).hexdigest()
         (store / (key + ".receipt")).write_text(digest)
@@ -180,15 +190,22 @@ class MigrationTests(unittest.TestCase):
                 (work / "cache-inventory.json").write_text(json.dumps({"scopes": {"Main": ["Main"]}, "skipped": []}))
             else:
                 (work / "base-imports.txt").write_text("Main\n")
-        def invoke(target):
+        def invoke(target, apply=True):
             argv = ["migrate", str(target), "--base", str(current), "--cache", str(self.cache),
-                    "--toolchain", str(tc), "--apply"]
+                    "--toolchain", str(tc)]
+            if apply:
+                argv.append("--apply")
             with patch.object(sys, "argv", argv), patch("migrate_replay_cache.guard", fake_guard), \
                  patch("migrate_replay_cache.os.chown"), patch("migrate_replay_cache.history_contexts", return_value=set()), \
                  redirect_stdout(StringIO()):
                 main()
+        invoke(candidate, apply=False)
+        new, record = main_record(candidate, tc, self.cache, ["Main"])
+        self.assertNotEqual(new, key)
+        self.assertEqual(record, store / (digest + ".kernel"))
+        self.assertFalse((store / (new + ".receipt")).exists())
         invoke(candidate)
-        self.assertEqual(main_record(candidate, tc, self.cache, ["Main"]), (key, store / (digest + ".kernel")))
+        self.assertEqual((store / (new + ".receipt")).read_text(), digest)
         cold = self.root / "incompatible"
         stage_checker(old, cold, source, binary, tc, ["grh"])
         with self.assertRaisesRegex(SystemExit, "would become cold"):

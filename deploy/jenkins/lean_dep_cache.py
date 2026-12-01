@@ -17,6 +17,10 @@ LOCK_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 KPROOF_EXPORT_GENERATION = ".kproof-export-generation"
 
 
+def lock_digests(project):
+    return tuple(hashlib.sha256((project / n).read_bytes()).digest() for n in LOCK_FILES)
+
+
 def kproof_suffix(project):
     try:
         generation = (project.parent / KPROOF_EXPORT_GENERATION).read_text("ascii").strip()
@@ -34,7 +38,7 @@ class PinnedInputs:
 
     @classmethod
     def read(cls, project, work):
-        locks = tuple(hashlib.sha256((project / n).read_bytes()).digest() for n in LOCK_FILES)
+        locks = lock_digests(project)
         modules = {}
         for name in (work / "base-imports.txt").read_text().splitlines():
             artifact = project.joinpath(".lake", "build", "lib", "lean", *name.split(".")).with_suffix(".olean")
@@ -69,6 +73,10 @@ def pinned_scopes(work):
 
 def context(project, work, build_id):
     return PinnedInputs.read(project, work).digest(build_id)
+
+
+def compile_context(pinned, scope, image):
+    return pinned.digest(f"goldbach-olean-v3:{image}".encode(), scope)
 
 
 def key(context_digest, module, source, earlier_keys):

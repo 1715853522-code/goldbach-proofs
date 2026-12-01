@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
 from lean_dep_cache import (
-    OUTSIDE_IMPORT, PinnedInputs, cached_export, compile_cached, export_key, key as cache_key,
+    OUTSIDE_IMPORT, PinnedInputs, cached_export, compile_cached, compile_context, export_key, key as cache_key,
     kproof_suffix, migrated_export_key, pinned_scopes, store_cached,
 )
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
@@ -131,9 +131,8 @@ def module_threads(scope, job_threads):
     return GRH_PROOF_CPUS if any(GRH_MODULE.fullmatch(n) for n in scope) else PROOF_CPUS
 
 
-def compiled_key(pinned, scope, threads, name, source, parents):
-    context = pinned.digest(f"goldbach-olean-v2:{IMAGE}:{threads}".encode(), scope)
-    return cache_key(context, name, source, parents)
+def compiled_key(pinned, scope, name, source, parents):
+    return cache_key(compile_context(pinned, scope, IMAGE), name, source, parents)
 
 
 def replay_signature(result):
@@ -313,7 +312,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         if cache is None:
             compile_module(source, lim.dependency_seconds, threads)
             continue
-        keys[name] = compiled_key(pinned_inputs, scope, threads, name, content, keys)
+        keys[name] = compiled_key(pinned_inputs, scope, name, content, keys)
         artifact = compiled / Path(source).with_suffix(".olean")
         artifact.parent.mkdir(parents=True, exist_ok=True)
         compile_cached(cache, name, keys[name], artifact,
@@ -404,7 +403,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
         leaf_kproof = out / Path(leaf).with_suffix(".kproof").name
         if leaf_artifact.is_file():
-            build_key = compiled_key(pinned_inputs, leaf_scope, leaf_threads, module, proof_bytes, keys)
+            build_key = compiled_key(pinned_inputs, leaf_scope, module, proof_bytes, keys)
             store_cached(cache, module, build_key, leaf_artifact)
             exports = {}
             for name in dependencies:
@@ -646,7 +645,7 @@ class KProofWorker:
                 build_olean()
                 build_kproof()
             else:
-                keys[name] = compiled_key(pinned_inputs, scope, threads, name, content, keys)
+                keys[name] = compiled_key(pinned_inputs, scope, name, content, keys)
                 compile_cached(cache, name, keys[name], olean_dest, build_olean)
                 exports[name] = export_key(pinned_inputs, scope, IMAGE, name, content, olean_dest, exports)
                 try:
