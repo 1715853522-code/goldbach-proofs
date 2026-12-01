@@ -7,7 +7,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from kernel_replay_cache import inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
+from kernel_replay_cache import (
+    REPLAY_VERSIONS, inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof,
+    replay_domain, snapshot_generation,
+)
+from lean_dep_cache import compile_cached, kproof_suffix, store_cached
+from stage_checker_snapshot import stage_checker
 from verdict_manifest import module_path
 
 
@@ -17,7 +22,7 @@ class ReplayCacheTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
 
-    def test_only_proof_snapshot_inherits_generation(self):
+    def test_only_explicitly_inherited_snapshot_shares_generation(self):
         original = self.root / "original"
         copied = self.root / "copy"
         original.mkdir()
@@ -29,6 +34,79 @@ class ReplayCacheTests(unittest.TestCase):
         release = self.root / "another-release"
         shutil.copytree(published, release)
         self.assertNotEqual(snapshot_generation(release), snapshot_generation(original))
+
+    @unittest.skipUnless(os.name == "posix", "uses the Jenkins snapshot filesystem and file locks")
+    def test_checker_upgrade_preserves_legacy_receipts_and_invalidates_selected_families(self):
+        old, toolchain, store = (self.root / n for n in ("old", "toolchain", "store"))
+        checker = Path("lean/.lake/build/bin/checklemma")
+        runtime = toolchain / "lib/lean/libleanshared.so"
+        (old / checker).parent.mkdir(parents=True)
+        runtime.parent.mkdir(parents=True)
+        (old / checker).write_bytes(b"old binary")
+        (old / "lean/CheckLemma.lean").write_text("old")
+        runtime.write_bytes(b"Lean")
+        src, exe = self.root / "source", self.root / "binary"
+        src.write_text("new")
+        exe.write_bytes(b"new binary")
+
+        def domains(base):
+            return {k: replay_domain(base / "lean", toolchain, v) for k, v in REPLAY_VERSIONS.items()}
+
+        def certify(out):
+            (out / "module.kernel").write_bytes(b"certified")
+            return True
+
+        def unexpected(*_):
+            self.fail("expected to use the existing cached result")
+
+        before = domains(old)
+        dep = self.root / "dep.kproof"
+        dep.write_bytes(b"export")
+        with patch("kernel_replay_cache.os.chown"):
+            first = prepare_kproof(store, old / "lean", toolchain, [dep], certify)
+        new = self.root / "new"
+        stage_checker(old, new, src, exe, toolchain, ())
+        self.assertNotEqual(snapshot_generation(new), snapshot_generation(old))
+        self.assertEqual((old / checker).read_bytes(), b"old binary")
+        self.assertEqual(domains(new), before)
+        self.assertEqual(prepare_kproof(store, new / "lean", toolchain, [dep], unexpected), first)
+
+        from merge_proofs import snapshot_for
+        with snapshot_for(self.root, new, "catalogue", catalogue_only=True) as staged:
+            (staged / "CATALOGUE_REVISION").write_text("catalogue")
+        published = (self.root / "current").resolve()
+        self.assertEqual(domains(published), before)
+        fixed = self.root / "grh-fix"
+        stage_checker(published, fixed, src, exe, toolchain, ["grh"])
+        fixed_domains = domains(fixed)
+        self.assertNotEqual(fixed_domains["grh"], before["grh"])
+        self.assertNotEqual(fixed_domains["community"], before["community"])
+        self.assertEqual(fixed_domains["kproof"], before["kproof"])
+        self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
+        newer = self.root / "kproof-fix"
+        stage_checker(fixed, newer, src, exe, toolchain, ["kproof"])
+        last = domains(newer)
+        self.assertEqual(last["grh"], fixed_domains["grh"])
+        self.assertEqual(last["community"], fixed_domains["community"])
+        self.assertNotEqual(last["kproof"], before["kproof"])
+
+        # Re-export only the KProof when the old .olean is still warm.
+        artifact = self.root / "dep.olean"
+        artifact.write_bytes(b"olean")
+        store_cached(store, "Dep", "key", artifact, kproof_artifact=dep)
+        fresh = self.root / "fresh.kproof"
+        compile_cached(store, "Dep", "key", artifact, unexpected, kproof_artifact=fresh,
+                       build_kproof=lambda: fresh.write_bytes(b"new format"),
+                       export_suffix=kproof_suffix(newer / "lean"))
+        self.assertEqual(fresh.read_bytes(), b"new format")
+        self.assertEqual((store / "key.kproof").read_bytes(), b"export")
+        self.assertEqual(kproof_suffix(fixed / "lean"), ".kproof")
+        # A copied alias file does not authorize an unrelated baseline or another runtime.
+        unrelated = self.root / "unrelated"
+        shutil.copytree(new, unrelated)
+        self.assertNotEqual(domains(unrelated)["grh"], before["grh"])
+        runtime.write_bytes(b"new Lean runtime")
+        self.assertNotEqual(domains(new)["grh"], before["grh"])
 
     @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
     def test_grh_closure_and_kproof_bundle_identity(self):

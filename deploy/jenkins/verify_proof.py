@@ -16,7 +16,7 @@ from threading import Lock
 from types import SimpleNamespace
 
 from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
-from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, compile_cached, key as cache_key, store_cached
+from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, compile_cached, key as cache_key, kproof_suffix, store_cached
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 6
@@ -392,6 +392,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 cache_key(context, module, proof_bytes, keys),
                 leaf_artifact,
                 kproof_artifact=kproof_ready,
+                export_suffix=kproof_suffix(project),
             )
             leaf_kproof.unlink(missing_ok=True)
     return manifest
@@ -570,6 +571,7 @@ class KProofWorker:
         keys = {}
         staged_deps = []
         missing_exports = []
+        export_suffix = kproof_suffix(project) if cache else ".kproof"
         for idx, name in enumerate(dependencies):
             source = module_path(name)
             content = (project / source).read_bytes()
@@ -614,7 +616,7 @@ class KProofWorker:
                 try:
                     compile_cached(
                         cache, name, keys[name], olean_dest, build_olean,
-                        kproof_artifact=kproof_dest, build_kproof=build_kproof,
+                        kproof_artifact=kproof_dest, build_kproof=build_kproof, export_suffix=export_suffix,
                     )
                 except subprocess.CalledProcessError:
                     if not warm or not olean_dest.is_file():

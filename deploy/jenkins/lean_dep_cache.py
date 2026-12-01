@@ -13,6 +13,17 @@ OUTSIDE_IMPORT = re.compile(
     rb"^import (Conjectures\.[A-Za-z0-9_.]+)[ \t]*\r?$", re.MULTILINE,
 )
 LOCK_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
+KPROOF_EXPORT_GENERATION = ".kproof-export-generation"
+
+
+def kproof_suffix(project):
+    try:
+        generation = (project.parent / KPROOF_EXPORT_GENERATION).read_text("ascii").strip()
+    except FileNotFoundError:
+        return ".kproof"  # Original on-disk format, including already warmed exports.
+    if not re.fullmatch("[0-9a-f]{64}", generation):
+        raise ValueError("Invalid trusted KProof export generation")
+    return "." + generation + ".kproof"
 
 
 @dataclass
@@ -54,11 +65,11 @@ def key(context_digest, module, source, earlier_keys):
     return digest.hexdigest()
 
 
-def store_cached(cache, module, cache_key, artifact, *, kproof_artifact=None):
+def store_cached(cache, module, cache_key, artifact, *, kproof_artifact=None, export_suffix=".kproof"):
     import fcntl
 
     stored = cache / (cache_key + ".olean")
-    stored_kproof = cache / (cache_key + ".kproof") if kproof_artifact is not None else None
+    stored_kproof = cache / (cache_key + export_suffix) if kproof_artifact is not None else None
     if stored.is_file() and (stored_kproof is None or stored_kproof.is_file()):
         return False
     wrote = False
@@ -81,11 +92,12 @@ def store_cached(cache, module, cache_key, artifact, *, kproof_artifact=None):
     return wrote
 
 
-def compile_cached(cache, module, cache_key, artifact, build, *, kproof_artifact=None, build_kproof=None):
+def compile_cached(cache, module, cache_key, artifact, build, *, kproof_artifact=None, build_kproof=None,
+                   export_suffix=".kproof"):
     import fcntl
 
     stored = cache / (cache_key + ".olean")
-    stored_kproof = cache / (cache_key + ".kproof") if kproof_artifact is not None else None
+    stored_kproof = cache / (cache_key + export_suffix) if kproof_artifact is not None else None
     # Entries are published atomically and never modified. Warm readers can run
     # concurrently, while the lock below serializes builds of the same key.
     if stored.is_file() and (stored_kproof is None or stored_kproof.is_file()):

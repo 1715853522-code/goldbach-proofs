@@ -46,7 +46,18 @@ Jenkins 在 `/var/cache/goldbach-lean-deps` 复用社区依赖的 `.olean`。缓
 
 ### 复用社区依赖的内核核验
 
-在 CI 的不可变 Lean 快照里重建本次发布的 `checklemma`。将同一版本的 `verify_proof.py`、`kernel_replay_cache.py`、`lean_dep_cache.py`、`verdict_manifest.py` 和 `merge_proofs.py` 安装到 controller。site runner 使用既有的 `GOLDBACH_LEAN_DEP_CACHE`，首次引用某个已发布模块时在独立沙箱重新核验，并将内核实际产生的声明存入其下的 `kernel-v1/`。只发布证明的快照可以复用这些记录。更新判题器、固定库或工具链时使用新的不可变发布目录。
+将同一版本的 `verify_proof.py`、`kernel_replay_cache.py`、`lean_dep_cache.py`、`verdict_manifest.py`、`merge_proofs.py` 和 `stage_checker_snapshot.py` 安装到 controller。内核复核结果存在 `GOLDBACH_LEAN_DEP_CACHE/kernel-v1/`。只发布证明或题目目录时，新快照沿用上一份快照的缓存标识，已经预热的记录可直接使用。每份投稿仍按自己的冻结命题和允许的依赖接受核验。
+
+仅更新核验器时，先从已审核的 `CheckLemma.lean` 用原工具链构建可执行文件。SSH 到 CI 服务器，将 `CHECKER_SOURCE` 和 `CHECKER_BINARY` 设为这两个文件的路径，`RELEASE_ID` 设为新版本名。以下命令从当前受信快照准备候选目录，保留 GRH、社区模块及 KProof 三类兼容的复核结果。旧版和新版必须能相互使用所保留的结果，因为两个版本的任务可能同时运行。
+
+```bash
+ci=/opt/goldbach-ci
+python3 "$ci/controller/stage_checker_snapshot.py" "$ci/proof-bases/current" \
+  "$ci/proof-bases/$RELEASE_ID" "$CHECKER_SOURCE" "$CHECKER_BINARY" \
+  --toolchain "$ci/toolchains/lean-4.36.0"
+```
+
+发布审核发现依赖认证规则或缓存格式不兼容时，在命令末尾加 `--invalidate` 和受影响的类别，可以指定多个。`grh` 会同时重建社区复核结果，因为社区证明可能用到 GRH。`community` 单独重建社区复核结果。`kproof` 会重新导出依赖的 KProof 并重做第一阶段复核，同时复用已有的 `.olean`。固定库、工具链或其他受信输入也有变动时，按完整基线流程准备新快照。候选目录通过正式核验样例和应拒绝样例后，按既有流程切换 `current`；若期间有证明或目录发布，先用最新基线重新准备候选。
 
 `GOLDBACH_KERNEL_REPLAY=shadow` 适合在少量投稿上对比。它运行两条路径，按原全量结果向任务台回报，日志记录裁决是否一致及两边耗时。`on`（默认）启用复用，`off` 恢复全量复核并保留已有编译缓存。环境变量由 site runner 读取。编译后的产物、声明依赖或受信基线变化会使旧记录失效。首次填充整组依赖共用一次依赖构建时限（普通任务 30 分钟），后续命中跳过填充。缓存不可用时回到全量核验，投稿自身仍沿用原内核时限。
 

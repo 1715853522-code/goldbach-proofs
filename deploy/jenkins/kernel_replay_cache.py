@@ -1,6 +1,7 @@
 """Controller-only cache of declarations produced by independent Lean kernel replay."""
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -12,6 +13,10 @@ from pathlib import Path
 
 from lean_dep_cache import OUTSIDE_IMPORT
 from verdict_manifest import GRH_MODULE, module_path
+
+
+REPLAY_VERSIONS = {"grh": b"grh-v1", "community": b"goldbach-kernel-import-v1", "kproof": b"kproof-deps-v1"}
+REPLAY_ALIASES = ".kernel-replay-domains.json"
 
 
 def file_digest(path):
@@ -36,7 +41,7 @@ def _directory_id(directory, final_path=None):
 
 
 def snapshot_generation(base):
-    """Proof-only copies share a generation; other immutable release directories start cold."""
+    """Proof and catalogue publications share their parent's immutable Lean environment."""
     ident = _directory_id(base)
     try:
         owner, generation = (base / ".kernel-replay-base").read_text("ascii").split()
@@ -104,12 +109,26 @@ def _get_record(store, key, build, *, wait=False):
             return record
 
 
-def replay_domain(project, toolchain, version):
+def local_replay_domain(project, toolchain, version, generation):
     checker = project / ".lake/build/bin/checklemma"
     runtime = toolchain / "lib/lean/libleanshared.so"
     return hashlib.sha256(version + b"\0" + installation_digest(checker)
                           + installation_digest(runtime) + os.fsencode(toolchain.resolve())
-                          + snapshot_generation(project.parent).encode()).digest()
+                          + generation.encode()).digest()
+
+
+def replay_domain(project, toolchain, version):
+    local = local_replay_domain(project, toolchain, version, snapshot_generation(project.parent))
+    # Only the trusted checker release builder writes aliases. The lookup itself binds
+    # the new checker, runtime, toolchain path, snapshot generation and replay format.
+    try:
+        aliases = json.loads((project.parent / REPLAY_ALIASES).read_bytes())
+        original = aliases.get(local.hex()) if isinstance(aliases, dict) else None
+        if isinstance(original, str) and re.fullmatch("[0-9a-f]{64}", original):
+            return bytes.fromhex(original)
+    except (OSError, ValueError):
+        pass
+    return local
 
 
 def prepare_grh(store, staging, project, toolchain, modules, context, certify, *, wait=False):
@@ -122,7 +141,7 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
     # context covers the .olean bytes from base-imports, as well as the locked dependencies.
-    key = hashlib.sha256(replay_domain(project, toolchain, b"grh-v1") + context + manifest).hexdigest()
+    key = hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["grh"]) + context + manifest).hexdigest()
     record = _get_record(store, key, certify, wait=wait)
     if record is None:
         return False
@@ -133,7 +152,7 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
 def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
     """Bind the independent replay to the exact ordered controller-exported artifacts."""
     store.mkdir(mode=0o700, exist_ok=True)
-    key = hashlib.sha256(replay_domain(project, toolchain, b"kproof-deps-v1"))
+    key = hashlib.sha256(replay_domain(project, toolchain, REPLAY_VERSIONS["kproof"]))
     for path in paths:
         key.update(file_digest(path))
     return _get_record(store, key.hexdigest(), certify, wait=wait)
@@ -142,7 +161,7 @@ def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
 def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *, wait=False):
     """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
     deadline = time.monotonic() + seconds
-    domain = replay_domain(project, toolchain, b"goldbach-kernel-import-v1")
+    domain = replay_domain(project, toolchain, REPLAY_VERSIONS["community"])
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755, exist_ok=True)
     keys, closures = {}, {}
