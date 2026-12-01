@@ -300,9 +300,6 @@
       text(ctx, fit(ctx, item.detail, font(21, SANS), W - M - 18 - copyX), copyX, y + 54, font(21, SANS), C.muted);
       y += 108;
     }
-    if (data.achievements_note) {
-      text(ctx, fit(ctx, data.achievements_note, font(19, SANS), W - 2 * M), M, y - 2, font(19, SANS), C.muted);
-    }
 
     // invite: hand the image to an agent -------------------------------------
     if (data.invite) {
