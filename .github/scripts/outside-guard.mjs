@@ -10,7 +10,7 @@
 //   node outside-guard.mjs closure <base dir> <imports.json> <judged file path> <out dir>
 //
 // Exit 0: the guard holds. Exit 1: REFUSED, with one line saying why. Exit 3: bad usage.
-import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const FILE_RE = /^lean\/Conjectures\/[A-Z][A-Za-z0-9]*\/[A-Z][A-Za-z0-9]*\.lean$/;
@@ -219,28 +219,33 @@ export function headerImports(text, name) {
   return out;
 }
 
-export function importClosure(listed, read, judged, buildOrder = [], limit = MAX_OUTSIDE, pinnedByModule = {}) {
+export function importClosure(listed, read, judged, buildOrder = [], limit = MAX_OUTSIDE, pinnedByModule = {},
+                              { leafImports, leafDependencies, edges = new Map() } = {}) {
   const outside = new Set(), base = new Set();
-  const edges = new Map();
   const visit = (m, from) => {
     if (outside.has(m) || base.has(m)) return;
     if (!BASE_ROOT_RE.test(m)) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not under an allowed project root`);
     if (m === judged) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, the file being judged`);
-    const bytes = read(m);
-    if (bytes === null) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not a plain file of the base tree`);
+    if (!edges.has(m)) {
+      const bytes = read(m);
+      if (bytes === null) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not a plain file of the base tree`);
+      let imports;
+      if (isOutside(m)) {
+        try { imports = checkImports(bytes, (x) => PROJECT_RE.test(x)); } catch (e) { if (e instanceof Refused) refuse(`the listed outside module ${m}: ${e.message}`); throw e; }
+      } else {
+        imports = headerImports(new TextDecoder().decode(bytes), m);
+      }
+      edges.set(m, imports.filter((x) => PROJECT_RE.test(x)));
+    }
     if (isOutside(m)) {
       if (!OUTSIDE_MODULE_RE.test(m)) refuse(`${m} is not the name of an outside proof file`);
       outside.add(m);
       if (outside.size > limit) refuse(`more than ${limit} outside modules are listed or reached (${[...outside].slice(0, 3).join(', ')}, ...); list fewer`);
       // The same rules a proof file passes before it is built, on the text as it is on the base.
-      let imports;
-      try { imports = checkImports(bytes, (x) => PROJECT_RE.test(x)); } catch (e) { if (e instanceof Refused) refuse(`the listed outside module ${m}: ${e.message}`); throw e; }
-      edges.set(m, imports.filter((x) => PROJECT_RE.test(x)));
       for (const x of edges.get(m)) visit(x, m);
       buildOrder.push(m);
     } else {
       base.add(m);
-      edges.set(m, headerImports(new TextDecoder().decode(bytes), m).filter((x) => PROJECT_RE.test(x)));
       for (const x of edges.get(m)) {
         if (isOutside(x)) refuse(`the base module ${m} imports the outside-written ${x}; it can be built neither before the locked step nor in it`);
         visit(x, m);
@@ -250,20 +255,32 @@ export function importClosure(listed, read, judged, buildOrder = [], limit = MAX
   for (const m of listed) visit(m, null);
   // Reuse the validated graph: an unrelated import of the submission must not
   // become part of the environment in which a community dependency is certified.
-  for (const m of outside) {
+  const reachedFrom = (roots) => {
     const reached = new Set();
     const collect = (n) => {
       if (reached.has(n)) return;
       reached.add(n);
+      if (!edges.has(n)) refuse(`module ${n} is outside the guarded closure`);
       for (const child of edges.get(n)) collect(child);
     };
-    collect(m);
-    pinnedByModule[m] = [...reached].filter((n) => base.has(n)).sort();
+    for (const root of roots) collect(root);
+    return [...reached];
+  };
+  for (const m of outside) pinnedByModule[m] = reachedFrom([m]).filter((n) => base.has(n)).sort();
+  if (leafImports) {
+    const reached = reachedFrom(leafImports.filter((n) => PROJECT_RE.test(n)));
+    pinnedByModule[judged] = reached.filter((n) => base.has(n)).sort();
+    if (leafDependencies) leafDependencies.push(...reached.filter((n) => outside.has(n)));
   }
   return { outside: [...outside].sort(), base: [...base].sort() };
 }
 
 const put = (dir, name, value) => writeFileSync(join(dir, name), value);
+const readModule = (baseDir, m) => {
+  const p = sourcePath(baseDir, m);
+  let st; try { st = lstatSync(p); } catch { return null; }
+  return st.isFile() && st.size <= MAX_BYTES ? readFileSync(p) : null;
+};
 const main = () => {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'pr' && a.length === 6) {
@@ -283,21 +300,33 @@ const main = () => {
     const seen = checkImports(readFileSync(a[0]), listed);
     if (a[2]) writeFileSync(a[2], JSON.stringify([...new Set([...listed, ...seen.filter((m) => MODULE_RE.test(m))])]));
     process.stdout.write(`imports allowed: ${seen.join(' ') || '(none)'}\n`);
+  } else if (cmd === 'cache-inventory' && a.length === 3) {
+    const [baseDir, rootsPath, out] = a;
+    const scopes = {}, skipped = [], edges = new Map();
+    for (const root of json(rootsPath)) {
+      try {
+        const result = importClosure([root], (m) => readModule(baseDir, m), '', [], MAX_OUTSIDE, {}, { edges });
+        scopes[root] = result.base;
+      } catch (e) {
+        if (!(e instanceof Refused)) throw e;
+        skipped.push(root);
+      }
+    }
+    put(out, 'cache-inventory.json', JSON.stringify({ scopes, skipped }));
   } else if ((cmd === 'closure' || cmd === 'assembly-closure') && a.length === 4) {
     const [baseDir, importsPath, judgedFile, out] = a;
     if (!FILE_RE.test(judgedFile)) refuse('the judged file is not a registered community proof path');
     const listed = json(importsPath);
     if (!Array.isArray(listed) || !listed.every((m) => typeof m === 'string' && MODULE_RE.test(m))) refuse('the listed imports are malformed');
     // A module's file in the base tree: a plain file (not a link), at most 2 MiB, else null.
-    const read = (m) => {
-      const p = sourcePath(baseDir, m);
-      let st; try { st = lstatSync(p); } catch { return null; }
-      if (!st.isFile() || st.size > MAX_BYTES) return null;
-      return readFileSync(p);
-    };
-    const buildOrder = [], pinnedByModule = {};
+    const read = (m) => readModule(baseDir, m);
+    const buildOrder = [], pinnedByModule = {}, leafDependencies = [];
+    const leaf = join(out, 'proof.lean');
+    const leafImports = cmd === 'closure' && existsSync(leaf) ? checkImports(readFileSync(leaf), listed) : undefined;
     const r = importClosure(listed, read, moduleOf(judgedFile), buildOrder,
-      cmd === 'assembly-closure' ? (MAX_OUTSIDE + 1) * listed.length : MAX_OUTSIDE, pinnedByModule);
+      cmd === 'assembly-closure' ? (MAX_OUTSIDE + 1) * listed.length : MAX_OUTSIDE, pinnedByModule,
+      { leafImports, leafDependencies });
+    if (leafImports) put(out, 'submission-outside-imports.json', JSON.stringify(leafDependencies));
     put(out, 'outside-pinned-imports.json', JSON.stringify(pinnedByModule));
     put(out, 'outside-build-order.txt', buildOrder.map((m) => `${m}\n`).join(''));
     put(out, 'base-imports.txt', r.base.map((m) => `${m}\n`).join(''));

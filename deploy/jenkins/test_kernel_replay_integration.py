@@ -11,10 +11,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from lean_dep_cache import context, key
+from artifact_digests import file_digest
+from lean_dep_cache import PinnedInputs, export_key
 from prepare_proof import guard
 from verdict_manifest import module_path, trusted_source
-from verify_proof import IMAGE, PROOF_CPUS, KProofWorker, ProofRejected, verify
+from verify_proof import KProofWorker, ProofRejected, verify
 from warm_proof_cache import warm
 
 
@@ -217,8 +218,12 @@ class KernelReplayIntegrationTests(unittest.TestCase):
 
         work = request()
         expected = verify(file, work, self.project, self.toolchain, self.ownership)
-        ctx = context(self.project, work, f"goldbach-olean-v2:{IMAGE}:{PROOF_CPUS}".encode())
-        leaf_key = key(ctx, leaf, (work / "proof.lean").read_bytes(), {dep: key(ctx, dep, dep_src.read_bytes(), {})})
+        pinned = PinnedInputs.read(self.project, work)
+        compiled = work / "compiled"
+        dep_key = export_key(pinned, (), dep, dep_src.read_bytes(),
+                             file_digest((compiled / module_path(dep)).with_suffix(".olean")), {})
+        leaf_key = export_key(pinned, (), leaf, (work / "proof.lean").read_bytes(),
+                              file_digest((compiled / module_path(leaf)).with_suffix(".olean")), {dep: dep_key})
         worker = KProofWorker(self.root / "stage")
         self.addCleanup(worker.close)
         for mode, statement in [("off", "True"), ("on", "True"), ("on", "True"), ("on", "False")]:
