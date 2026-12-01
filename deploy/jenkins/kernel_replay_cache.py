@@ -10,12 +10,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, lock_digests
+from lean_dep_cache import LEGACY_CACHE_IMAGE, OUTSIDE_IMPORT, PinnedInputs, key_from_parts, lock_digests
 from verdict_manifest import GRH_MODULE, module_path
 
 
 REPLAY_VERSIONS = {"grh": b"grh-v1", "community": b"goldbach-kernel-import-v1", "kproof": b"kproof-deps-v1"}
 REPLAY_ALIASES = ".kernel-replay-domains.json"
+SOURCE_TAG = b"goldbach-source-replay-v2"
+LEGACY_SOURCE_TAG = f"goldbach-source-replay-v2:{LEGACY_CACHE_IMAGE}".encode()
 
 
 def file_digest(path):
@@ -147,7 +149,17 @@ def receipt_keys(domains, inputs):
             hashlib.sha256(legacy + inputs).hexdigest() if legacy is not None else None)
 
 
-def prepare_grh(store, staging, project, toolchain, modules, context, certify, *, wait=False):
+def grh_receipt_keys(project, pinned, names, manifest, *, old_domain=None):
+    def key(domain, tag):
+        return hashlib.sha256(domain + pinned.digest(tag, names) + manifest).hexdigest()
+
+    if old_domain is not None:
+        return key(old_domain, LEGACY_SOURCE_TAG), None
+    current, legacy = replay_domains(project, "grh")
+    return key(current, SOURCE_TAG), key(legacy, LEGACY_SOURCE_TAG) if legacy is not None else None
+
+
+def prepare_grh(store, staging, project, toolchain, modules, pinned, certify, *, wait=False):
     """Certify the guarded pinned GRH closure together in one isolated kernel replay."""
     names = sorted({name for name in modules if GRH_MODULE.fullmatch(name)})
     if not names:
@@ -156,8 +168,7 @@ def prepare_grh(store, staging, project, toolchain, modules, context, certify, *
     staging.mkdir(mode=0o755, exist_ok=True)
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
-    # context covers the .olean bytes from base-imports, as well as the locked dependencies.
-    key, legacy = receipt_keys(replay_domains(project, "grh"), context + manifest)
+    key, legacy = grh_receipt_keys(project, pinned, names, manifest)
     record = _get_record(store, key, certify, wait=wait, legacy_key=legacy)
     if record is None:
         return False
@@ -172,7 +183,7 @@ def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
     return _get_record(store, key, certify, wait=wait, legacy_key=legacy)
 
 
-def prepare_imports(store, staging, project, toolchain, compiled, modules, source_keys, certify, seconds, *,
+def prepare_imports(store, staging, project, toolchain, compiled, modules, pinned, scopes, certify, seconds, *,
                     wait=False, mixed_modules=()):
     """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
     deadline = time.monotonic() + seconds
@@ -181,16 +192,26 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, sourc
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755, exist_ok=True)
     keys, old_keys, closures = {}, {}, {}
+    sources, old_sources = {}, {}
     cold = 0
     for index, name in enumerate(modules):
         path = Path(module_path(name))
-        parents = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall((project / path).read_bytes())]
+        source = (project / path).read_bytes()
+        source_hash = hashlib.sha256(source).digest()
+        parents = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall(source)]
+        olean_hash = file_digest((compiled / path).with_suffix(".olean"))
         ancestors = set(parents)
         domain, legacy = mixed if name in mixed_modules else plain
-        inputs = bytes.fromhex(source_keys[name]) + file_digest((compiled / path).with_suffix(".olean"))
-        keys[name] = hashlib.sha256(domain + inputs + b"".join(keys[p] for p in parents)).digest()
+
+        def receipt(domain, tag, source_keys, parent_receipts):
+            context = pinned.digest(tag, scopes[name])
+            source_keys[name] = key_from_parts(context, name, source_hash, parents, source_keys)
+            inputs = bytes.fromhex(source_keys[name]) + olean_hash
+            return hashlib.sha256(domain + inputs + b"".join(parent_receipts[p] for p in parents)).digest()
+
+        keys[name] = receipt(domain, SOURCE_TAG, sources, keys)
         if legacy is not None and all(p in old_keys for p in parents):
-            old_keys[name] = hashlib.sha256(legacy + inputs + b"".join(old_keys[p] for p in parents)).digest()
+            old_keys[name] = receipt(legacy, LEGACY_SOURCE_TAG, old_sources, old_keys)
         for parent in parents:
             ancestors.update(closures[parent])
         closures[name] = ancestors

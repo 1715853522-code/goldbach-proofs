@@ -15,6 +15,8 @@ OUTSIDE_IMPORT = re.compile(
 )
 LOCK_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
 KPROOF_EXPORT_GENERATION = ".kproof-export-generation"
+# Frozen solely to look up files written by the pre-upgrade controller.
+LEGACY_CACHE_IMAGE = "docker.m.daocloud.io/jenkins/jenkins@sha256:4d85f6cf5a8939647921564952d12a5a761f32a3bc520c2f4e5c3cafa7ea660f"
 
 
 def lock_digests(project):
@@ -75,8 +77,8 @@ def context(project, work, build_id):
     return PinnedInputs.read(project, work).digest(build_id)
 
 
-def compile_context(pinned, scope, image):
-    return pinned.digest(f"goldbach-olean-v3:{image}".encode(), scope)
+def compile_context(pinned, scope):
+    return pinned.digest(b"goldbach-olean-v3", scope)
 
 
 def key(context_digest, module, source, earlier_keys):
@@ -92,17 +94,17 @@ def key_from_parts(context_digest, module, source_digest, parents, earlier_keys)
     return digest.hexdigest()
 
 
-def export_key(pinned, scope, image, module, source, artifact, parents):
+def export_key(pinned, scope, module, source, artifact, parents):
     # The exporter reads this module's compiled declarations in its imported environment.
-    context = export_context(pinned, scope, image)
+    context = export_context(pinned, scope)
     with artifact.open("rb") as stream:
         compiled = hashlib.file_digest(stream, "sha256").digest()
     names = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall(source)]
     return key_from_parts(context, module, compiled, names, parents)
 
 
-def export_context(pinned, scope, image):
-    return pinned.digest(f"goldbach-kproof-export-v1:{image}".encode(), scope)
+def export_context(pinned, scope):
+    return pinned.digest(b"goldbach-kproof-export-v1", scope)
 
 
 def migrated_export_key(build_key, exact_key):

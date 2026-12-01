@@ -11,7 +11,10 @@ from kernel_replay_cache import (
     REPLAY_VERSIONS, inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof,
     replay_domains, snapshot_generation,
 )
-from lean_dep_cache import LOCK_FILES, cached_export, compile_cached, kproof_suffix, store_cached
+from lean_dep_cache import (
+    LEGACY_CACHE_IMAGE, LOCK_FILES, PinnedInputs, cached_export, compile_cached, key as source_key, kproof_suffix,
+    store_cached,
+)
 from stage_checker_snapshot import old_replay_domains, stage_checker
 from verdict_manifest import module_path
 
@@ -145,7 +148,10 @@ class ReplayCacheTests(unittest.TestCase):
         from kernel_replay_cache import REPLAY_ALIASES
         (project.parent / REPLAY_ALIASES).write_text(json.dumps(
             {"legacy": {domain: old.hex(), "mixed:" + domain: old.hex()}}))
-        source_keys = {}
+        pinned = PinnedInputs((), {"Main": b"grh"})
+        scopes = {plain: [], child: ["Main"]}
+        old_tag = f"goldbach-source-replay-v2:{LEGACY_CACHE_IMAGE}".encode()
+        old_sources = {}
         for name, source in [(plain, "import Mathlib\n"), (child, f"import {plain}\nimport Main\n")]:
             path = Path(module_path(name))
             (project / path).parent.mkdir(parents=True, exist_ok=True)
@@ -153,8 +159,8 @@ class ReplayCacheTests(unittest.TestCase):
             art = (compiled / path).with_suffix(".olean")
             art.parent.mkdir(parents=True, exist_ok=True)
             art.write_bytes(name.encode())
-            source_keys[name] = hashlib.sha256(source.encode()).hexdigest()
-            old_key = hashlib.sha256(old + bytes.fromhex(source_keys[name]) + hashlib.sha256(art.read_bytes()).digest()
+            old_sources[name] = source_key(pinned.digest(old_tag, scopes[name]), name, source.encode(), old_sources)
+            old_key = hashlib.sha256(old + bytes.fromhex(old_sources[name]) + hashlib.sha256(art.read_bytes()).digest()
                                      + (b"" if name == plain else parent_key)).digest()
             if name == plain:
                 parent_key = old_key
@@ -164,7 +170,7 @@ class ReplayCacheTests(unittest.TestCase):
         for i in range(2):
             stage = self.root / f"request-{i}"
             self.assertTrue(prepare_imports(store, stage, project, self.root / "tc", compiled, [plain, child],
-                                            source_keys, lambda *_: self.fail("unnecessary replay"), 120,
+                                            pinned, scopes, lambda *_: self.fail("unnecessary replay"), 120,
                                             mixed_modules={child}))
             self.assertEqual((stage / (child + ".kernel")).read_bytes(), child.encode())
             if i == 0:
@@ -190,7 +196,8 @@ class ReplayCacheTests(unittest.TestCase):
                     (["Main", "Lib.Base"], b"artifacts", 1), (["Lib.Base", "Main"], b"artifacts", 1),
                     (["Lib.Base"], b"artifacts", 2), (["Lib.Base"], b"changed", 3)]):
                 staging = self.root / str(i)
-                self.assertTrue(prepare_grh(store, staging, project, toolchain, names, context, certify))
+                pinned = PinnedInputs((), dict.fromkeys(names, context))
+                self.assertTrue(prepare_grh(store, staging, project, toolchain, names, pinned, certify))
                 self.assertEqual((staging / "grh-modules").read_text().splitlines(), sorted(names))
                 self.assertEqual(len(calls), builds)
             a, b = self.root / "a.kproof", self.root / "b.kproof"
@@ -213,13 +220,13 @@ class ReplayCacheTests(unittest.TestCase):
         base, independent, child = ["Conjectures.Demo." + n for n in ("Base", "Independent", "Child")]
         names = [base, independent, child]
         sources = [b"import Mathlib\n", b"import Mathlib\n", ("import " + base + "\n").encode()]
-        source_keys = {}
+        pinned = PinnedInputs((), {})
+        scopes = dict.fromkeys(names, ())
         for name, content in zip(names, sources):
             path = Path(module_path(name))
             for f, b in [(project / path, content), ((compiled / path).with_suffix(".olean"), name.encode())]:
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_bytes(b)
-            source_keys[name] = hashlib.sha256(content).hexdigest()
         for binary in [project / ".lake/build/bin/checklemma", toolchain / "lib/lean/libleanshared.so"]:
             binary.parent.mkdir(parents=True)
             binary.write_bytes(b"release one")
@@ -239,7 +246,7 @@ class ReplayCacheTests(unittest.TestCase):
             work.mkdir()
             with patch("kernel_replay_cache.os.chown"):
                 return prepare_imports(store, work / "stage", project, toolchain, compiled, names,
-                                       source_keys, callback, 120)
+                                       pinned, scopes, callback, 120)
 
         self.assertTrue(prepare(1))
         self.assertEqual(built, names)
@@ -274,7 +281,6 @@ class ReplayCacheTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "requires Linux file locking")
     def test_mixed_import_certifies_only_its_own_grh_or_keeps_the_grh_fast_path(self):
         from types import SimpleNamespace
-        from lean_dep_cache import PinnedInputs
         from verify_proof import stage_source_replay
 
         project, toolchain = self.root / "project", self.root / "toolchain"
@@ -317,6 +323,9 @@ class ReplayCacheTests(unittest.TestCase):
         self.assertEqual(stage(1, both, True), ("--check-with-mixed", 3))
         self.assertEqual(calls, [("--certify-grh", both), ("--certify-mixed-import", both)])
         calls.clear()
+        with patch("verify_proof.IMAGE", "replacement-runtime-image"):
+            self.assertEqual(stage("new-image", both, True), ("--check-with-mixed", 3))
+        self.assertEqual(calls, [])
         self.assertEqual(stage(2, ["Lib.Part"], False), ("--check-with-grh", 2))
         self.assertEqual(calls, [("--certify-grh", ["Lib.Part"]), ("--certify-mixed-import", ["Lib.Part"])])
         self.assertEqual(stage(3, ["Lib.Part"], False, wait=True), (None, 0))

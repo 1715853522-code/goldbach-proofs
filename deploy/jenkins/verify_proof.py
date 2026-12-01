@@ -149,7 +149,7 @@ def module_threads(scope, job_threads):
 
 
 def compiled_key(pinned, scope, name, source, parents):
-    return cache_key(compile_context(pinned, scope, IMAGE), name, source, parents)
+    return cache_key(compile_context(pinned, scope), name, source, parents)
 
 
 def replay_signature(result):
@@ -164,11 +164,9 @@ def stage_source_replay(store, staging, work, project, toolchain, compiled, depe
                         *, wait=False):
     pinned = pinned_inputs.modules.keys()
     grh = {n for n in pinned if GRH_MODULE.fullmatch(n)}
-    build_id = f"goldbach-source-replay-v2:{IMAGE}".encode()
 
     def stage_grh(inputs, names, seconds):
-        ctx = pinned_inputs.digest(build_id, names)
-        return prepare_grh(store, inputs, project, toolchain, names, ctx,
+        return prepare_grh(store, inputs, project, toolchain, names, pinned_inputs,
                            lambda out: certify(inputs, out, seconds, "--certify-grh"), wait=wait)
 
     fallback = (None, 0)
@@ -190,13 +188,10 @@ def stage_source_replay(store, staging, work, project, toolchain, compiled, depe
     else:
         scopes = dict.fromkeys(dependencies, sorted(pinned))
 
-    keys = {}
     for name in dependencies:
         names = scopes[name]
         if not isinstance(names, list) or any(not isinstance(n, str) or n not in pinned for n in names):
             raise ValueError(f"Invalid pinned imports for {name}")
-        ctx = pinned_inputs.digest(build_id, names)
-        keys[name] = cache_key(ctx, name, (project / module_path(name)).read_bytes(), keys)
 
     def certify_import(name, inputs, output, seconds):
         own_grh = grh.intersection(scopes[name])
@@ -216,7 +211,7 @@ def stage_source_replay(store, staging, work, project, toolchain, compiled, depe
         return certify(inputs, output, seconds, "--certify-import", name)
 
     mixed_modules = {name for name in dependencies if grh.intersection(scopes[name])}
-    if prepare_imports(store, staging, project, toolchain, compiled, dependencies, keys,
+    if prepare_imports(store, staging, project, toolchain, compiled, dependencies, pinned_inputs, scopes,
                        certify_import, lim.dependency_seconds, wait=wait, mixed_modules=mixed_modules):
         return ("--check-with-mixed" if grh else "--check-with-imports"), len(grh) + len(dependencies)
     return (None, 0) if wait else fallback
@@ -462,9 +457,9 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             exports = {}
             for name in dependencies:
                 path = Path(module_path(name))
-                exports[name] = export_key(pinned_inputs, scopes.get(name), IMAGE, name,
+                exports[name] = export_key(pinned_inputs, scopes.get(name), name,
                                            (project / path).read_bytes(), (compiled / path).with_suffix(".olean"), exports)
-            exact_key = export_key(pinned_inputs, leaf_scope, IMAGE, module, proof_bytes, leaf_artifact, exports)
+            exact_key = export_key(pinned_inputs, leaf_scope, module, proof_bytes, leaf_artifact, exports)
             suffix = kproof_suffix(project)
             if any((cache / (k + suffix)).is_file() for k in (exact_key, migrated_export_key(build_key, exact_key))):
                 return manifest
@@ -701,7 +696,7 @@ class KProofWorker:
             else:
                 keys[name] = compiled_key(pinned_inputs, scope, name, content, keys)
                 compile_cached(cache, name, keys[name], olean_dest, build_olean)
-                exports[name] = export_key(pinned_inputs, scope, IMAGE, name, content, olean_dest, exports)
+                exports[name] = export_key(pinned_inputs, scope, name, content, olean_dest, exports)
                 try:
                     cached_export(cache, name, exports[name], keys[name], kproof_dest, build_kproof, export_suffix)
                 except subprocess.CalledProcessError:

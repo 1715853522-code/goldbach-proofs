@@ -13,15 +13,16 @@ import tempfile
 from pathlib import Path
 
 from kernel_replay_cache import (
-    REPLAY_ALIASES, REPLAY_VERSIONS, _get_record, _valid_record, file_digest, receipt_keys, release_metadata,
+    REPLAY_ALIASES, REPLAY_VERSIONS, _get_record, _valid_record, file_digest, grh_receipt_keys, release_metadata,
     replay_domains, snapshot_generation,
 )
-from lean_dep_cache import (OUTSIDE_IMPORT, PinnedInputs, compile_context, export_context, key_from_parts, kproof_suffix,
-                            lock_digests, migrated_export_key)
+from lean_dep_cache import (
+    LEGACY_CACHE_IMAGE, OUTSIDE_IMPORT, PinnedInputs, compile_context, export_context, key_from_parts, kproof_suffix,
+    lock_digests, migrated_export_key,
+)
 from prepare_proof import guard
 from stage_checker_snapshot import old_replay_domains
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, module_path
-from verify_proof import IMAGE
 
 
 def history_contexts():
@@ -156,11 +157,11 @@ class Migration:
 
         @functools.lru_cache(maxsize=None)
         def context(names):
-            return compile_context(pinned, names, IMAGE)
+            return compile_context(pinned, names)
 
         @functools.lru_cache(maxsize=None)
         def export_ctx(names):
-            return export_context(pinned, names, IMAGE)
+            return export_context(pinned, names)
 
         new_keys = {}
         for n in order:
@@ -170,7 +171,7 @@ class Migration:
         self.stats["unavailable_contexts"] += len(contexts) - len(available)
         for names, old_threads in itertools.product(sorted(available, key=lambda g: (len(g), g)), (6, 16, 4)):
             full = set(names)
-            old_ctx = pinned.digest(f"goldbach-olean-v2:{IMAGE}:{old_threads}".encode(), names)
+            old_ctx = pinned.digest(f"goldbach-olean-v2:{LEGACY_CACHE_IMAGE}:{old_threads}".encode(), names)
             old_keys, same_build, exports = {}, set(), {}
             for n in order:
                 if n not in new_keys or not full.issuperset(scopes[n]):
@@ -201,11 +202,12 @@ def main_record(base, toolchain, cache, names, *, before=False, promote=False):
     if "Main" not in names:
         raise ValueError("Main is missing from its guarded closure")
     project = base / "lean"
-    ctx = pinned_inputs(project, names).digest(f"goldbach-source-replay-v2:{IMAGE}".encode())
-    domains = replay_domains(project, "grh")
+    pinned = pinned_inputs(project, names)
+    old_domain = None
     if before and release_metadata(project).get("key_format") != 2:
-        domains = bytes.fromhex(old_replay_domains(base, toolchain)["grh"]), None
-    key, legacy = receipt_keys(domains, ctx + ("\n".join(names) + "\n").encode())
+        old_domain = bytes.fromhex(old_replay_domains(base, toolchain)["grh"])
+    manifest = ("\n".join(names) + "\n").encode("ascii")
+    key, legacy = grh_receipt_keys(project, pinned, names, manifest, old_domain=old_domain)
     store = cache / "kernel-v1"
     record = _valid_record(store, key)
     if record is None and legacy is not None:

@@ -10,11 +10,13 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from kernel_replay_cache import snapshot_generation
-from lean_dep_cache import LOCK_FILES, PinnedInputs, cached_export, export_key, key as module_key, migrated_export_key
+from lean_dep_cache import (
+    LEGACY_CACHE_IMAGE, LOCK_FILES, PinnedInputs, cached_export, export_key, key as module_key, migrated_export_key,
+)
 from migrate_replay_cache import Migration, main, main_record, pinned_inputs
 from stage_checker_snapshot import stage_checker
 from verdict_manifest import module_path
-from verify_proof import GRH_PROOF_CPUS, IMAGE, KProofWorker, PROOF_CPUS, compiled_key, module_threads
+from verify_proof import GRH_PROOF_CPUS, KProofWorker, PROOF_CPUS, compiled_key, module_threads
 
 
 @unittest.skipUnless(os.name == "posix", "uses the Jenkins filesystem")
@@ -45,7 +47,7 @@ class MigrationTests(unittest.TestCase):
             if old_threads is None:
                 keys[n] = compiled_key(self.pin, scope, n, source, keys)
             else:
-                ctx = self.pin.digest(f"goldbach-olean-v2:{IMAGE}:{old_threads}".encode(), scope)
+                ctx = self.pin.digest(f"goldbach-olean-v2:{LEGACY_CACHE_IMAGE}:{old_threads}".encode(), scope)
                 keys[n] = module_key(ctx, n, source, keys)
         return keys
 
@@ -64,7 +66,7 @@ class MigrationTests(unittest.TestCase):
         for n in self.sources:
             artifact = self.cache / (self.new[n] + ".olean")
             self.assertTrue(artifact.samefile(self.cache / (self.old[n] + ".olean")))
-            exports[n] = export_key(self.pin, (), IMAGE, n, self.sources[n], artifact, exports)
+            exports[n] = export_key(self.pin, (), n, self.sources[n], artifact, exports)
             migrated = migrated_export_key(self.new[n], exports[n])
             self.assertTrue((self.cache / (migrated + ".kproof")).samefile(self.cache / (self.old[n] + ".kproof")))
         dest = self.root / "out.kproof"
@@ -115,6 +117,7 @@ class MigrationTests(unittest.TestCase):
                     (out / Path(cmd[-1]).name).write_bytes(b"export")
 
             with patch.dict(os.environ, GOLDBACH_LEAN_DEP_CACHE=str(self.cache), GOLDBACH_KERNEL_REPLAY="off"), \
+                 patch("verify_proof.IMAGE", f"test-image-{i}"), \
                  patch("verify_proof.subprocess.check_output", return_value=str(self.project)), \
                  patch("verify_proof.subprocess.run", side_effect=sandbox), patch("verify_proof.os.chown"):
                 KProofWorker.prepare_dependencies([self.base], work, self.project, self.root / "tc",
@@ -145,7 +148,7 @@ class MigrationTests(unittest.TestCase):
     def test_export_key_tracks_real_compiled_inputs(self):
         artifact = self.cache / (self.old[self.base] + ".olean")
         def key(name, source, parents):
-            return export_key(self.pin, (), IMAGE, name, source, artifact, parents)
+            return export_key(self.pin, (), name, source, artifact, parents)
         base = key(self.base, self.sources[self.base], {})
         self.assertEqual(base, key(self.base, b"import Mathlib\n-- comment", {}))
         a = key(self.child, self.sources[self.child], {self.base: base})
@@ -177,7 +180,7 @@ class MigrationTests(unittest.TestCase):
         old_domain = hashlib.sha256(b"grh-v1\0" + hashlib.sha256(binary.read_bytes()).digest()
                                     + hashlib.sha256(runtime.read_bytes()).digest() + os.fsencode(tc.resolve())
                                     + snapshot_generation(old).encode()).digest()
-        ctx = pinned_inputs(self.project, ["Main"]).digest(f"goldbach-source-replay-v2:{IMAGE}".encode())
+        ctx = pinned_inputs(self.project, ["Main"]).digest(f"goldbach-source-replay-v2:{LEGACY_CACHE_IMAGE}".encode())
         key = hashlib.sha256(old_domain + ctx + b"Main\n").hexdigest()
         blob = b"legacy kernel output"
         digest = hashlib.sha256(blob).hexdigest()
