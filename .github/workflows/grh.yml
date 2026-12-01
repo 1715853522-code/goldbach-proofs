@@ -13,6 +13,9 @@ on:
       - '.github/workflows/grh.yml'
 permissions:
   contents: read
+concurrency:
+  group: grh-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   LEAN_NUM_THREADS: "1"
 jobs:

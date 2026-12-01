@@ -7,6 +7,9 @@ on:
     paths: ['deploy/**', '.github/workflows/site-release.yml']
 permissions:
   contents: read
+concurrency:
+  group: site-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-24.04
