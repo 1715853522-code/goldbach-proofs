@@ -13820,8 +13820,8 @@
       "imports": [
         "Conjectures.TwinPrimes.UnconditionalShort"
       ],
-      "module": "Conjectures.Goldbach.BvEndpointSplit",
       "file": "lean/Conjectures/Goldbach/BvEndpointSplit.lean",
+      "module": "Conjectures.Goldbach.BvEndpointSplit",
       "track": "bv-endpoint-split",
       "route_source": "bv-endpoint-split"
     },
@@ -14981,8 +14981,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.BinaryShiftPeripheralDesert",
       "file": "lean/Conjectures/Goldbach/BinaryShiftPeripheralDesert.lean",
+      "module": "Conjectures.Goldbach.BinaryShiftPeripheralDesert",
       "track": "exceptions",
       "route_source": "exceptions"
     },
@@ -15419,8 +15419,8 @@
       "depends_on": [
         "L-goldbach-short-progressions-mean-theta"
       ],
-      "module": "Conjectures.Goldbach.CubicSharedWindowResidueMass",
       "file": "lean/Conjectures/Goldbach/CubicSharedWindowResidueMass.lean",
+      "module": "Conjectures.Goldbach.CubicSharedWindowResidueMass",
       "route_source": "exceptions"
     },
     {
@@ -15540,8 +15540,8 @@
         "Conjectures.Goldbach.ContinuousParseval",
         "Conjectures.Goldbach.EstermannAlmostAllPolylog"
       ],
-      "module": "Conjectures.Goldbach.DigitalInteriorSparseLayers",
       "file": "lean/Conjectures/Goldbach/DigitalInteriorSparseLayers.lean",
+      "module": "Conjectures.Goldbach.DigitalInteriorSparseLayers",
       "route_source": "exceptions"
     },
     {
@@ -15660,8 +15660,8 @@
         "L-goldbach-vinogradov-polylog-minor-saving",
         "L-goldbach-prime-local-compatible-colors"
       ],
-      "module": "Conjectures.Goldbach.ExactDensitySlowExceptions",
       "file": "lean/Conjectures/Goldbach/ExactDensitySlowExceptions.lean",
+      "module": "Conjectures.Goldbach.ExactDensitySlowExceptions",
       "route_source": "exceptions"
     },
     {
@@ -15687,8 +15687,8 @@
         "Conjectures.Goldbach.EstermannAlmostAllPolylog"
       ],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.ExceptionalZeroProgressions",
       "file": "lean/Conjectures/Goldbach/ExceptionalZeroProgressions.lean",
+      "module": "Conjectures.Goldbach.ExceptionalZeroProgressions",
       "track": "exceptions",
       "route_source": "exceptions"
     },
@@ -16832,8 +16832,8 @@
         "L-goldbach-binary-shift-exception-union"
       ],
       "track": "exceptions",
-      "module": "Conjectures.Goldbach.WideMajorAllHeightFarZeroRemoval",
       "file": "lean/Conjectures/Goldbach/WideMajorAllHeightFarZeroRemoval.lean",
+      "module": "Conjectures.Goldbach.WideMajorAllHeightFarZeroRemoval",
       "route_source": "exceptions"
     },
     {
@@ -18445,8 +18445,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.FiniteRough229To1303",
       "file": "lean/Conjectures/Goldbach/FiniteRough229To1303.lean",
+      "module": "Conjectures.Goldbach.FiniteRough229To1303",
       "track": "finite-rfc-fourth",
       "route_source": "finite-rfc-fourth"
     },
@@ -18467,8 +18467,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.FiniteRough58To316",
       "file": "lean/Conjectures/Goldbach/FiniteRough58To316.lean",
+      "module": "Conjectures.Goldbach.FiniteRough58To316",
       "track": "finite-rfc-fourth",
       "route_source": "finite-rfc-fourth"
     },
@@ -18489,8 +18489,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.FiniteRoughFourFourteen",
       "file": "lean/Conjectures/Goldbach/FiniteRoughFourFourteen.lean",
+      "module": "Conjectures.Goldbach.FiniteRoughFourFourteen",
       "track": "finite-rfc-fourth",
       "route_source": "finite-rfc-fourth"
     },
@@ -18782,10 +18782,14 @@
         "PEqualNP.Outside.L_goldbach_finite_fixed_nonunit_mangoldt",
         "PEqualNP.Outside.L_goldbach_finite_fixed_chi_constant_mode",
         "PEqualNP.Outside.L_goldbach_discrete_parseval",
-        "Conjectures.Goldbach.B13BilateralVaughanReduction"
+        "Conjectures.Goldbach.B13BilateralVaughanReduction",
+        "Conjectures.Goldbach.FinitePhaseAbelTwoRanges",
+        "Conjectures.Goldbach.FiniteFixedNonunitMangoldt",
+        "Conjectures.Goldbach.FiniteFixedChiConstantMode",
+        "Conjectures.Goldbach.DiscreteParseval"
       ],
-      "module": "Conjectures.Goldbach.FiniteCollarSignedBudget",
       "file": "lean/Conjectures/Goldbach/FiniteCollarSignedBudget.lean",
+      "module": "Conjectures.Goldbach.FiniteCollarSignedBudget",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19055,10 +19059,11 @@
         "L-goldbach-finite-rough-factor-power"
       ],
       "imports": [
-        "PEqualNP.Outside.L_goldbach_finite_rough_factor_power"
+        "PEqualNP.Outside.L_goldbach_finite_rough_factor_power",
+        "Conjectures.Goldbach.FiniteRoughFactorPower"
       ],
-      "module": "Conjectures.Goldbach.FinitePairedWheelSiftedSupport",
       "file": "lean/Conjectures/Goldbach/FinitePairedWheelSiftedSupport.lean",
+      "module": "Conjectures.Goldbach.FinitePairedWheelSiftedSupport",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19228,8 +19233,8 @@
       "imports": [
         "Conjectures.Goldbach.FiniteWeightedSieveSupportedRegion"
       ],
-      "module": "Conjectures.Goldbach.FiniteSiftedSquareCostHandoff",
       "file": "lean/Conjectures/Goldbach/FiniteSiftedSquareCostHandoff.lean",
+      "module": "Conjectures.Goldbach.FiniteSiftedSquareCostHandoff",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19823,8 +19828,8 @@
       "imports": [
         "Conjectures.Goldbach.Rfc11Top316AnchorBank"
       ],
-      "module": "Conjectures.Goldbach.Rfc12CutpointMillionDoubleCover",
       "file": "lean/Conjectures/Goldbach/Rfc12CutpointMillionDoubleCover.lean",
+      "module": "Conjectures.Goldbach.Rfc12CutpointMillionDoubleCover",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -20453,8 +20458,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B4"
       ],
-      "module": "Conjectures.Goldbach.FrontierType2B2B3ShortStep",
       "file": "lean/Conjectures/Goldbach/FrontierType2B2B3ShortStep.lean",
+      "module": "Conjectures.Goldbach.FrontierType2B2B3ShortStep",
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
@@ -20545,8 +20550,8 @@
         "Conjectures.Goldbach.Type2FixedTargetReciprocalError"
       ],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.Type2ClosePairDivisorMass",
       "file": "lean/Conjectures/Goldbach/Type2ClosePairDivisorMass.lean",
+      "module": "Conjectures.Goldbach.Type2ClosePairDivisorMass",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -20761,8 +20766,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikShortIntervalBridge",
       "file": "lean/Conjectures/Goldbach/LinnikShortIntervalBridge.lean",
+      "module": "Conjectures.Goldbach.LinnikShortIntervalBridge",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -20893,8 +20898,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikTwelveShortBridgeReduction",
       "file": "lean/Conjectures/Goldbach/LinnikTwelveShortBridgeReduction.lean",
+      "module": "Conjectures.Goldbach.LinnikTwelveShortBridgeReduction",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -20915,8 +20920,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikTwelveTailRangeGrh",
       "file": "lean/Conjectures/Goldbach/LinnikTwelveTailRangeGrh.lean",
+      "module": "Conjectures.Goldbach.LinnikTwelveTailRangeGrh",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -20981,8 +20986,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.ShortIntervalFourFifthsGrh",
       "file": "lean/Conjectures/Goldbach/ShortIntervalFourFifthsGrh.lean",
+      "module": "Conjectures.Goldbach.ShortIntervalFourFifthsGrh",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -21003,8 +21008,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenAllEvenGrh",
       "file": "lean/Conjectures/Goldbach/LinnikElevenAllEvenGrh.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenAllEvenGrh",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21025,8 +21030,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenAllRangeReduction",
       "file": "lean/Conjectures/Goldbach/LinnikElevenAllRangeReduction.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenAllRangeReduction",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21047,8 +21052,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenBinaryBridge",
       "file": "lean/Conjectures/Goldbach/LinnikElevenBinaryBridge.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenBinaryBridge",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21069,8 +21074,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenHighRangeGrh",
       "file": "lean/Conjectures/Goldbach/LinnikElevenHighRangeGrh.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenHighRangeGrh",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21091,8 +21096,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenHighRangeReduction",
       "file": "lean/Conjectures/Goldbach/LinnikElevenHighRangeReduction.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenHighRangeReduction",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21113,8 +21118,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenUnsplitUpper",
       "file": "lean/Conjectures/Goldbach/LinnikElevenUnsplitUpper.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenUnsplitUpper",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21135,8 +21140,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.LinnikElevenWeightedLowerGrh",
       "file": "lean/Conjectures/Goldbach/LinnikElevenWeightedLowerGrh.lean",
+      "module": "Conjectures.Goldbach.LinnikElevenWeightedLowerGrh",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21157,8 +21162,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.SelbergLambdaAbsSumIdentity",
       "file": "lean/Conjectures/Goldbach/SelbergLambdaAbsSumIdentity.lean",
+      "module": "Conjectures.Goldbach.SelbergLambdaAbsSumIdentity",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21179,8 +21184,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.SelbergTwinG1Lower",
       "file": "lean/Conjectures/Goldbach/SelbergTwinG1Lower.lean",
+      "module": "Conjectures.Goldbach.SelbergTwinG1Lower",
       "track": "linnik-eleven-all-range",
       "route_source": "linnik-eleven-all-range"
     },
@@ -21833,8 +21838,8 @@
         "Conjectures.Goldbach.CentralSieveUpper",
         "Conjectures.Cuts.Task0a91116ada5cb3f110a24b13"
       ],
-      "module": "Conjectures.Goldbach.LinnikSixForbiddenExponents",
       "file": "lean/Conjectures/Goldbach/LinnikSixForbiddenExponents.lean",
+      "module": "Conjectures.Goldbach.LinnikSixForbiddenExponents",
       "route_source": "minor-truncation"
     },
     {
@@ -24992,8 +24997,8 @@
       "imports": [],
       "track": "representations",
       "role": "lemma",
-      "module": "Conjectures.Goldbach.FixedApBmorClassical",
       "file": "lean/Conjectures/Goldbach/FixedApBmorClassical.lean",
+      "module": "Conjectures.Goldbach.FixedApBmorClassical",
       "route_source": "representations"
     },
     {
@@ -25855,8 +25860,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13ResidualDyadicMeanSquare",
       "file": "lean/Conjectures/Goldbach/B13ResidualDyadicMeanSquare.lean",
+      "module": "Conjectures.Goldbach.B13ResidualDyadicMeanSquare",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
@@ -25878,8 +25883,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13ResidualPointConcentration",
       "file": "lean/Conjectures/Goldbach/B13ResidualPointConcentration.lean",
+      "module": "Conjectures.Goldbach.B13ResidualPointConcentration",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
@@ -25901,8 +25906,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.B13ResidualShortWindowConcentration",
       "file": "lean/Conjectures/Goldbach/B13ResidualShortWindowConcentration.lean",
+      "module": "Conjectures.Goldbach.B13ResidualShortWindowConcentration",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
