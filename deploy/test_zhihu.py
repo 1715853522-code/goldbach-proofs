@@ -340,3 +340,41 @@ class ZhihuLinkTests(unittest.TestCase):
             self.assertEqual(self.request("POST", self.home + "/github-bind", bind, cookie)[0], 303)
             self.assertIn("alice", self.app.public_profiles())
             self.verify.assert_not_called()
+
+    def test_github_device_code_survives_reloads_and_transient_failures(self):
+        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1test12345")
+        cookie, csrf = self.login()
+        device = {"device_code": "a" * 40, "user_code": "ABCD-1234", "expires_in": 900, "interval": 5}
+        with patch.object(github_identity, "github_json", side_effect=[device]):
+            status, _, page = self.request("POST", self.home + "/github-start", {"csrf": csrf}, cookie)
+        self.assertEqual(status, 200)
+        self.assertIn(b"ABCD-1234", page)
+        ticket = re.search(rb'name="ticket" value="([^"]+)"', page)[1].decode()
+
+        # Going back to the management page keeps the pending code and its ticket.
+        status, _, page = self.request("GET", self.home, cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertIn(b"ABCD-1234", page)
+        self.assertIn(ticket.encode(), page)
+
+        bind = {"csrf": csrf, "ticket": ticket, "public": "yes"}
+        with (patch.object(github_identity, "github_json",
+                           side_effect=github_identity.GithubProofError("github_unreachable", 503)),
+              patch.object(github_identity.time, "time", wraps=github_identity.time.time) as clock):
+            clock.return_value = clock() + 9
+            status, _, page = self.request("POST", self.home + "/github-bind", bind, cookie)
+        self.assertEqual(status, 200)
+        self.assertIn(b"ABCD-1234", page)
+        self.assertIn(ticket.encode(), page)
+        self.assertFalse(self.app.public_profiles())
+
+        # An expired grant clears the code and offers a fresh authorization on the management page.
+        with (patch.object(github_identity, "github_json", side_effect=[{"error": "expired_token"}]),
+              patch.object(github_identity.time, "time", wraps=github_identity.time.time) as clock):
+            clock.return_value = clock() + 60
+            status, _, page = self.request("POST", self.home + "/github-bind", bind, cookie)
+        self.assertEqual(status, 200)
+        self.assertNotIn(b"ABCD-1234", page)
+        self.assertIn(b"/github-start", page)
+        status, _, page = self.request("GET", self.home, cookie=cookie)
+        self.assertNotIn(b"ABCD-1234", page)
