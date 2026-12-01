@@ -16,6 +16,12 @@ from merge_proofs import (PreparedPR, PrivateProof, ProofSnapshot, REPO, TRUST_F
                           merge, prune_snapshots, snapshot_for, verify_dependency)
 
 
+def enter_context(test, context):
+    value = context.__enter__()
+    test.addCleanup(context.__exit__, None, None, None)
+    return value
+
+
 class MergeProofTests(unittest.TestCase):
     head = "1" * 40
     main = "2" * 40
@@ -25,7 +31,7 @@ class MergeProofTests(unittest.TestCase):
     proof = b"verified proof bytes"
 
     def setUp(self):
-        root = Path(self.enterContext(TemporaryDirectory()))
+        root = Path(enter_context(self, TemporaryDirectory()))
         self.base = root / "base"
         research = self.base / "research"
         research.mkdir(parents=True)
@@ -283,7 +289,7 @@ class MergeProofTests(unittest.TestCase):
             db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
                        (number, json.dumps(self.record | {"verdict": verdict}), delivered))
             db.execute("INSERT INTO jenkins_dispatches VALUES (?, ?)", (number, result))
-        self.enterContext(patch("merge_proofs.prepare_pr"))
+        enter_context(self, patch("merge_proofs.prepare_pr"))
         store = self.base.parent
         (store / "current").symlink_to(self.base)
         with patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)) as action, \
@@ -319,9 +325,9 @@ class MergeProofTests(unittest.TestCase):
                 db.execute("INSERT INTO desk_outbox VALUES (?, 1, ?, ?)",
                            (job, json.dumps(self.record | {"kind": "cut", "run_id": job}), job != 18))
             db.execute("INSERT INTO proof_merges VALUES (19, 'retry', NULL, 1, ?)", (time.time() + 3600,))
-        app = self.enterContext(patch("merge_proofs.GitHubApp")).return_value
+        app = enter_context(self, patch("merge_proofs.GitHubApp")).return_value
         app.app_request.return_value = {"permissions": {"contents": "write", "checks": "write"}}
-        self.enterContext(patch("merge_proofs.sync_published_catalogue"))
+        enter_context(self, patch("merge_proofs.sync_published_catalogue"))
         # All 16 workers must reach the real shared client's GET transport together.
         client = GitHubApp("unused", parallel_reads=True)
         client.token, client.expires_at = "test-token", time.time() + 3600
@@ -332,17 +338,17 @@ class MergeProofTests(unittest.TestCase):
                 gate.wait()
             return io.BytesIO(b"{}")
 
-        self.enterContext(patch("github_app.urlopen", side_effect=respond))
+        enter_context(self, patch("github_app.urlopen", side_effect=respond))
         def prepare(app, number, *args):
             client.request("GET", f"/pulls/{number}")
             return Mock()
 
-        self.enterContext(patch("merge_proofs.prepare_pr", side_effect=prepare))
-        merge_one = self.enterContext(patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)))
+        enter_context(self, patch("merge_proofs.prepare_pr", side_effect=prepare))
+        merge_one = enter_context(self, patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)))
         registrar = Mock()
-        self.enterContext(patch.dict(sys.modules, register_proof_imports=registrar))
+        enter_context(self, patch.dict(sys.modules, register_proof_imports=registrar))
         registrar.pending_imports.return_value = False
-        self.enterContext(patch.object(sys, "argv", self.publisher_args(store)))
+        enter_context(self, patch.object(sys, "argv", self.publisher_args(store)))
         marker = store / "next"
         main()
         self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 17)))
@@ -380,7 +386,7 @@ class MergeProofTests(unittest.TestCase):
             self.assertTrue((store / "next").exists())
 
     def test_prune_snapshots_preserves_current_recent_and_young_directories(self):
-        store = Path(self.enterContext(TemporaryDirectory()))
+        store = Path(enter_context(self, TemporaryDirectory()))
         now = 1_700_000_000
 
         def make_snapshot(idx, age):
