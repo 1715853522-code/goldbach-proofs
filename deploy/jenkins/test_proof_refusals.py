@@ -404,6 +404,10 @@ class ProofRefusalTests(unittest.TestCase):
         cases = [
             (153, "", ProofRejected, r"REJECTED \(fsize\)"),
             (2, "lean: internal abort\n", ProofRejected, r"REJECTED \(compiler-abort\)"),
+            (134, "terminate called after throwing\n", ProofRejected, r"REJECTED \(compiler-abort\): Lean terminated by SIGABRT \(exit 134\)"),
+            (139, "", ProofRejected, r"REJECTED \(compiler-abort\): Lean terminated by SIGSEGV \(exit 139\)"),
+            (143, "", subprocess.CalledProcessError, ""),
+            (139, "docker: Error response from daemon: oci runtime error\n", subprocess.CalledProcessError, ""),
             (1, "error: unexpected end of input\n", ProofRejected, r"REJECTED \(compile\)"),
             (1, "docker: Error response from daemon: oci runtime error\n", subprocess.CalledProcessError, ""),
         ]
@@ -422,10 +426,16 @@ class ProofRefusalTests(unittest.TestCase):
                 (work / "proof.lean").write_text("theorem t : True := trivial\n")
                 (work / "statement.txt").write_text("True\n")
                 fake_proc = subprocess.CompletedProcess(["docker"], rc, stdout=out)
+                seen_cmds = []
+
+                def fake_run(cmd, **kwargs):
+                    seen_cmds.append(list(cmd))
+                    return fake_proc
+
                 with patch.object(verify_proof, "check_cache"), \
                      patch.object(verify_proof.os, "chown"), \
                      patch.object(verify_proof.subprocess, "check_output", return_value=str(project)), \
-                     patch.object(verify_proof.subprocess, "run", return_value=fake_proc):
+                     patch.object(verify_proof.subprocess, "run", side_effect=fake_run):
                     if pattern:
                         with self.assertRaisesRegex(exc_type, pattern):
                             verify_proof.verify(
@@ -436,3 +446,4 @@ class ProofRefusalTests(unittest.TestCase):
                             verify_proof.verify(
                                 "lean/Conjectures/Goldbach/Demo.lean", work, project, toolchain, root / "own.sh",
                             )
+                self.assertIn(f"--tstack={verify_proof.LEAN_TSTACK_KB}", seen_cmds[0])

@@ -635,6 +635,29 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             rep_mod10.assert_called_once()
             self.assertEqual(rep_mod10.call_args.kwargs["kind"], "tamper")
 
+            # Case 10: Unexpected Stage-2 infrastructure failure reports a sanitized diagnostic
+            # instead of leaving diagnostic=None on state:error.
+            sub11 = "d" * 40
+            setup_bundle(13, sub11, with_kproof=False)
+            work11 = root / "w11"
+            work11.mkdir()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod11, \
+                 patch("formal_proof.report_diagnostic") as rep_diag11, \
+                 patch("formal_proof.verify", side_effect=subprocess.CalledProcessError(143, ["docker"])):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    judge(
+                        db, None, 13, work11, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions,
+                        slow_slots=BoundedSemaphore(2),
+                    )
+            rep_mod11.assert_not_called()
+            rep_diag11.assert_called_once()
+            self.assertIn("INFRASTRUCTURE ERROR:", rep_diag11.call_args.kwargs["diagnostic"])
+
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

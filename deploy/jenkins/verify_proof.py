@@ -20,6 +20,13 @@ from lean_dep_cache import OUTSIDE_IMPORT, PinnedInputs, compile_cached, key as 
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 6
+LEAN_TSTACK_KB = 65536
+COMPILER_SIGNAL_EXITS = {
+    134: "SIGABRT",
+    135: "SIGBUS",
+    136: "SIGFPE",
+    139: "SIGSEGV",
+}
 DEPENDENCY_COMPILE_SECONDS = 30 * 60
 # The longest compile the judging machine allows: one hour for the submitted file.
 SUBMISSION_COMPILE_SECONDS = 60 * 60
@@ -278,7 +285,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         result = run_sandbox([
             "--mount", f"type=bind,source={out},target=/output",
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(seconds),
-            "/toolchain/bin/lean", f"--threads={lim.cpus}", "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
+            "/toolchain/bin/lean", f"--threads={lim.cpus}", f"--tstack={LEAN_TSTACK_KB}",
+            "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
         ], capture=submission)
         if submission and result.returncode != 0:
             logging.warning("Submission compilation exited %s for %s: %s",
@@ -303,6 +311,13 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 short = _sanitize_tail(result.stdout, 400)
                 detail = f": {short}" if short else ""
                 raise ProofRejected(f"REJECTED (compiler-abort): Lean exited with status 2{detail}")
+            if result.returncode in COMPILER_SIGNAL_EXITS and not is_docker_err:
+                sig_name = COMPILER_SIGNAL_EXITS[result.returncode]
+                short = _sanitize_tail(result.stdout, 400)
+                detail = f": {short}" if short else ""
+                raise ProofRejected(
+                    f"REJECTED (compiler-abort): Lean terminated by {sig_name} (exit {result.returncode}){detail}"
+                )
         result.check_returncode()
         subprocess.run([
             "bash", str(ownership_check), str(out), str(marker), str(out / artifact), "0", "1000",

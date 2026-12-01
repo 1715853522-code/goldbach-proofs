@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -218,6 +219,17 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                         gap=gap, head=head, run_id=run_id, diagnostic=reason,
                     )
             shutil.rmtree(bundle_dir, ignore_errors=True)
+        except (ValueError, OSError, subprocess.SubprocessError) as err:
+            if desk_url:
+                _safe_desk_call(
+                    report_diagnostic, desk_url, secret,
+                    gap=gap, head=head, run_id=run_id,
+                    diagnostic=(
+                        f"INFRASTRUCTURE ERROR: clean-room verification did not complete "
+                        f"({type(err).__name__}); no strike was recorded."
+                    ),
+                )
+            raise
         else:
             verdict = "ACCEPTED"
             if desk_url:
