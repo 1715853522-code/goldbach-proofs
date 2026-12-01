@@ -36,7 +36,7 @@ def catalogue_config(project):
     config = tomllib.loads((Path(project) / "lakefile.toml").read_text(encoding="utf-8"))
     # The catalogue type-checks frozen statements without loading proof libraries.
     config["lean_lib"] = [target for target in config["lean_lib"]
-                          if target["name"] not in {"GRHCompact", "Conjectures"}]
+                          if target["name"] not in {"GRH", "GRHCompact", "Conjectures"}]
     return config
 
 
