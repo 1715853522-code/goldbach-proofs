@@ -10,6 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from artifact_digests import file_digest, module_digests
 from lean_dep_cache import LEGACY_CACHE_IMAGE, OUTSIDE_IMPORT, PinnedInputs, key_from_parts, lock_digests
 from verdict_manifest import GRH_MODULE, module_path
 
@@ -18,11 +19,6 @@ REPLAY_VERSIONS = {"grh": b"grh-v1", "community": b"goldbach-kernel-import-v1", 
 REPLAY_ALIASES = ".kernel-replay-domains.json"
 SOURCE_TAG = b"goldbach-source-replay-v2"
 LEGACY_SOURCE_TAG = f"goldbach-source-replay-v2:{LEGACY_CACHE_IMAGE}".encode()
-
-
-def file_digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").digest()
 
 
 def _directory_id(directory, final_path=None):
@@ -115,15 +111,18 @@ def release_metadata(project):
         return {}
 
 
-def replay_inputs(project):
+def replay_inputs(project, cache=None):
     # CheckLemma.loadStmtContext always loads Mathlib and ResearchSupport.Defs.
     # Lake locks Mathlib; the Definitions root is built inside the project.
     lib = project / ".lake/build/lib/lean"
     support = lib / "ResearchSupport"
-    files = [support / "Defs.olean", *support.glob("Defs.olean.*")]
-    for pattern in ("*.olean", "*.olean.*"):
-        files.extend((support / "Defs").rglob(pattern))
-    return PinnedInputs(lock_digests(project), {p.relative_to(lib).as_posix(): file_digest(p) for p in files})
+    oleans = [support / "Defs.olean", *(support / "Defs").rglob("*.olean")]
+    modules = (".".join(p.relative_to(lib).with_suffix("").parts) for p in oleans)
+    digests = {name.replace(".", "/") + ".olean": digest
+               for name, digest in module_digests(project, modules, cache).items()}
+    for p in (*support.glob("Defs.olean.*"), *(support / "Defs").rglob("*.olean.*")):
+        digests[p.relative_to(lib).as_posix()] = file_digest(p)
+    return PinnedInputs(lock_digests(project), digests)
 
 
 def domain_digest(inputs, family, resets, *, mixed=False):
@@ -134,9 +133,9 @@ def domain_digest(inputs, family, resets, *, mixed=False):
     return inputs.digest(tag)
 
 
-def replay_domains(project, family, *, mixed=False):
+def replay_domains(project, family, *, mixed=False, cache=None):
     meta = release_metadata(project)
-    current = domain_digest(replay_inputs(project), family, meta.get("resets", {}), mixed=mixed)
+    current = domain_digest(replay_inputs(project, cache), family, meta.get("resets", {}), mixed=mixed)
     # Only an explicitly imported legacy namespace for these exact lock files and
     # resets can supply old inputs. New receipts always use the canonical domain.
     legacy = meta.get("legacy", {}).get(("mixed:" if mixed else "") + current.hex())
@@ -149,13 +148,13 @@ def receipt_keys(domains, inputs):
             hashlib.sha256(legacy + inputs).hexdigest() if legacy is not None else None)
 
 
-def grh_receipt_keys(project, pinned, names, manifest, *, old_domain=None):
+def grh_receipt_keys(project, pinned, names, manifest, *, old_domain=None, cache=None):
     def key(domain, tag):
         return hashlib.sha256(domain + pinned.digest(tag, names) + manifest).hexdigest()
 
     if old_domain is not None:
         return key(old_domain, LEGACY_SOURCE_TAG), None
-    current, legacy = replay_domains(project, "grh")
+    current, legacy = replay_domains(project, "grh", cache=cache)
     return key(current, SOURCE_TAG), key(legacy, LEGACY_SOURCE_TAG) if legacy is not None else None
 
 
@@ -168,7 +167,7 @@ def prepare_grh(store, staging, project, toolchain, modules, pinned, certify, *,
     staging.mkdir(mode=0o755, exist_ok=True)
     manifest = ("\n".join(names) + "\n").encode("ascii")
     (staging / "grh-modules").write_bytes(manifest)
-    key, legacy = grh_receipt_keys(project, pinned, names, manifest)
+    key, legacy = grh_receipt_keys(project, pinned, names, manifest, cache=store.parent)
     record = _get_record(store, key, certify, wait=wait, legacy_key=legacy)
     if record is None:
         return False
@@ -176,19 +175,20 @@ def prepare_grh(store, staging, project, toolchain, modules, pinned, certify, *,
     return True
 
 
-def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False):
+def prepare_kproof(store, project, toolchain, paths, certify, *, wait=False, digests=None):
     """Bind the independent replay to the exact ordered controller-exported artifacts."""
     store.mkdir(mode=0o700, exist_ok=True)
-    key, legacy = receipt_keys(replay_domains(project, "kproof"), b"".join(file_digest(path) for path in paths))
+    inputs = b"".join(file_digest(path) if digests is None else digests[path] for path in paths)
+    key, legacy = receipt_keys(replay_domains(project, "kproof", cache=store.parent), inputs)
     return _get_record(store, key, certify, wait=wait, legacy_key=legacy)
 
 
 def prepare_imports(store, staging, project, toolchain, compiled, modules, pinned, scopes, certify, seconds, *,
-                    wait=False, mixed_modules=()):
+                    wait=False, mixed_modules=(), compiled_digests=None):
     """Stage compatible kernel deltas. Never offer the submission or a compiler output as a delta."""
     deadline = time.monotonic() + seconds
-    plain = replay_domains(project, "community")
-    mixed = replay_domains(project, "community", mixed=True) if mixed_modules else plain
+    plain = replay_domains(project, "community", cache=store.parent)
+    mixed = replay_domains(project, "community", mixed=True, cache=store.parent) if mixed_modules else plain
     store.mkdir(mode=0o700, exist_ok=True)
     staging.mkdir(mode=0o755, exist_ok=True)
     keys, old_keys, closures = {}, {}, {}
@@ -199,7 +199,8 @@ def prepare_imports(store, staging, project, toolchain, compiled, modules, pinne
         source = (project / path).read_bytes()
         source_hash = hashlib.sha256(source).digest()
         parents = [p.decode("ascii") for p in OUTSIDE_IMPORT.findall(source)]
-        olean_hash = file_digest((compiled / path).with_suffix(".olean"))
+        olean_hash = (file_digest((compiled / path).with_suffix(".olean")) if compiled_digests is None
+                      else compiled_digests[name])
         ancestors = set(parents)
         domain, legacy = mixed if name in mixed_modules else plain
 

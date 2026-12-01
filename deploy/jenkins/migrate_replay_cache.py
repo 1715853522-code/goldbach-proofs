@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from artifact_digests import module_digests
 from kernel_replay_cache import (
     REPLAY_ALIASES, REPLAY_VERSIONS, _get_record, _valid_record, file_digest, grh_receipt_keys, release_metadata,
     replay_domains, snapshot_generation,
@@ -84,10 +85,8 @@ def inventory(base, groups):
     return {n: tuple(sorted(names)) for n, names in result["scopes"].items()}
 
 
-def pinned_inputs(project, names):
-    lib = project / ".lake/build/lib/lean"
-    return PinnedInputs(lock_digests(project),
-                        {n: file_digest(lib / Path(module_path(n)).with_suffix(".olean")) for n in names})
+def pinned_inputs(project, names, cache=None):
+    return PinnedInputs(lock_digests(project), module_digests(project, names, cache))
 
 
 class Migration:
@@ -202,12 +201,12 @@ def main_record(base, toolchain, cache, names, *, before=False, promote=False):
     if "Main" not in names:
         raise ValueError("Main is missing from its guarded closure")
     project = base / "lean"
-    pinned = pinned_inputs(project, names)
+    pinned = pinned_inputs(project, names, cache)
     old_domain = None
     if before and release_metadata(project).get("key_format") != 2:
         old_domain = bytes.fromhex(old_replay_domains(base, toolchain)["grh"])
     manifest = ("\n".join(names) + "\n").encode("ascii")
-    key, legacy = grh_receipt_keys(project, pinned, names, manifest, old_domain=old_domain)
+    key, legacy = grh_receipt_keys(project, pinned, names, manifest, old_domain=old_domain, cache=cache)
     store = cache / "kernel-v1"
     record = _valid_record(store, key)
     if record is None and legacy is not None:
@@ -265,14 +264,14 @@ def main():
             raise SystemExit("Main receipt became unavailable during migration.")
     for family in REPLAY_VERSIONS:
         for mixed in ([False, True] if family == "community" else [False]):
-            new, legacy = replay_domains(candidate / "lean", family, mixed=mixed)
+            new, legacy = replay_domains(candidate / "lean", family, mixed=mixed, cache=cache)
             print(f"{family}{' + GRH' if mixed else ''} receipts: {new.hex()} "
                   f"({'legacy import available' if legacy is not None else 'canonical only'})")
     project = candidate / "lean"
     lib = project / ".lake/build/lib/lean"
     names = {n for g in contexts for n in g}
     available = {n for n in names if (lib / Path(module_path(n)).with_suffix(".olean")).is_file()}
-    pinned = pinned_inputs(project, available)
+    pinned = pinned_inputs(project, available, cache)
     suffix = kproof_suffix(project)
     migration = Migration(cache, args.apply)
     contexts = {tuple(sorted(set(g))) for g in contexts}

@@ -31,7 +31,7 @@ systemctl enable --now goldbach-catalogue.timer
 ```sh
 systemctl stop goldbach-ci-proof-merge.timer
 while systemctl show -p ActiveState --value goldbach-ci-proof-merge.service | grep -Eq '^(activating|active|deactivating)$'; do sleep 2; done
-install -m 0644 deploy/jenkins/merge_proofs.py deploy/jenkins/proof_git.py deploy/jenkins/github_app.py deploy/jenkins/kernel_replay_cache.py deploy/jenkins/lean_dep_cache.py deploy/jenkins/verdict_manifest.py /opt/goldbach-ci/controller/
+install -m 0644 deploy/jenkins/merge_proofs.py deploy/jenkins/proof_git.py deploy/jenkins/github_app.py deploy/jenkins/artifact_digests.py deploy/jenkins/kernel_replay_cache.py deploy/jenkins/lean_dep_cache.py deploy/jenkins/verdict_manifest.py /opt/goldbach-ci/controller/
 install -m 0644 deploy/jenkins/goldbach-ci-proof-merge.service deploy/jenkins/goldbach-ci-proof-merge.timer deploy/jenkins/goldbach-ci-proof-merge.path /etc/systemd/system/
 systemctl daemon-reload
 systemctl start goldbach-ci-proof-merge.timer

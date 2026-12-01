@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from artifact_digests import file_digest
 from lean_dep_cache import PinnedInputs, export_key
 from prepare_proof import guard
 from verdict_manifest import module_path, trusted_source
@@ -220,9 +221,9 @@ class KernelReplayIntegrationTests(unittest.TestCase):
         pinned = PinnedInputs.read(self.project, work)
         compiled = work / "compiled"
         dep_key = export_key(pinned, (), dep, dep_src.read_bytes(),
-                             (compiled / module_path(dep)).with_suffix(".olean"), {})
+                             file_digest((compiled / module_path(dep)).with_suffix(".olean")), {})
         leaf_key = export_key(pinned, (), leaf, (work / "proof.lean").read_bytes(),
-                              (compiled / module_path(leaf)).with_suffix(".olean"), {dep: dep_key})
+                              file_digest((compiled / module_path(leaf)).with_suffix(".olean")), {dep: dep_key})
         worker = KProofWorker(self.root / "stage")
         self.addCleanup(worker.close)
         for mode, statement in [("off", "True"), ("on", "True"), ("on", "True"), ("on", "False")]:

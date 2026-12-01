@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -9,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from artifact_digests import file_digest
 from kernel_replay_cache import snapshot_generation
 from lean_dep_cache import (
     LEGACY_CACHE_IMAGE, LOCK_FILES, PinnedInputs, cached_export, export_key, key as module_key, migrated_export_key,
@@ -16,7 +18,7 @@ from lean_dep_cache import (
 from migrate_replay_cache import Migration, main, main_record, pinned_inputs
 from stage_checker_snapshot import stage_checker
 from verdict_manifest import module_path
-from verify_proof import GRH_PROOF_CPUS, KProofWorker, PROOF_CPUS, compiled_key, module_threads
+from verify_proof import GRH_PROOF_CPUS, KProofWorker, PROOF_CPUS, compiled_key, module_threads, verify
 
 
 @unittest.skipUnless(os.name == "posix", "uses the Jenkins filesystem")
@@ -66,7 +68,7 @@ class MigrationTests(unittest.TestCase):
         for n in self.sources:
             artifact = self.cache / (self.new[n] + ".olean")
             self.assertTrue(artifact.samefile(self.cache / (self.old[n] + ".olean")))
-            exports[n] = export_key(self.pin, (), n, self.sources[n], artifact, exports)
+            exports[n] = export_key(self.pin, (), n, self.sources[n], file_digest(artifact), exports)
             migrated = migrated_export_key(self.new[n], exports[n])
             self.assertTrue((self.cache / (migrated + ".kproof")).samefile(self.cache / (self.old[n] + ".kproof")))
         dest = self.root / "out.kproof"
@@ -148,13 +150,51 @@ class MigrationTests(unittest.TestCase):
     def test_export_key_tracks_real_compiled_inputs(self):
         artifact = self.cache / (self.old[self.base] + ".olean")
         def key(name, source, parents):
-            return export_key(self.pin, (), name, source, artifact, parents)
+            return export_key(self.pin, (), name, source, file_digest(artifact), parents)
         base = key(self.base, self.sources[self.base], {})
         self.assertEqual(base, key(self.base, b"import Mathlib\n-- comment", {}))
         a = key(self.child, self.sources[self.child], {self.base: base})
         self.assertNotEqual(a, key(self.child, self.sources[self.child], {self.base: "0" * 64}))
         artifact.write_bytes(b"changed compiled module")
         self.assertNotEqual(base, key(self.base, self.sources[self.base], {}))
+
+    def test_submission_exports_the_checked_leaf_when_an_older_build_won_its_key(self):
+        work = self.root / "submission"
+        work.mkdir()
+        for name in LOCK_FILES:
+            (self.project / name).write_text(name)
+        checker = self.project / ".lake/build/bin/checklemma"
+        checker.parent.mkdir(parents=True)
+        checker.touch()
+        leaf = "Conjectures.Demo.Leaf"
+        source = f"theorem {leaf} : True := trivial\n"
+        for name, value in {"base-imports.txt": "", "outside-build-order.txt": "", "pr.module": leaf,
+                            "proof.lean": source, "statement.txt": "True"}.items():
+            (work / name).write_text(value)
+        pinned = PinnedInputs.read(self.project, work)
+        build = compiled_key(pinned, (), leaf, source.encode(), {})
+        stored = self.cache / (build + ".olean")
+        stored.write_bytes(b"older compiled leaf")
+        compiled = b"actual checked leaf"
+
+        def sandbox(args, **kwargs):
+            stdout = ""
+            if "-o" in args:
+                (work / "build/Leaf.olean").write_bytes(compiled)
+            elif "--export-kproof" in args:
+                (work / "build/Leaf.kproof").write_bytes(b"actual export")
+            elif "/input/statement.txt" in args:
+                stdout = f"MODULES {leaf}\nDEFS {leaf}\nACCEPTED (check): {leaf}; ok\n"
+            return subprocess.CompletedProcess(args, 0, stdout)
+
+        with patch.dict(os.environ, GOLDBACH_LEAN_DEP_CACHE=str(self.cache)), patch("verify_proof.os.chown"), \
+             patch("verify_proof.subprocess.run", side_effect=sandbox), \
+             patch("verify_proof.subprocess.check_output", return_value=str(self.project)):
+            verify("lean/" + module_path(leaf), work, self.project, self.root / "tc", self.root / "ownership")
+        actual = export_key(pinned, (), leaf, source.encode(), hashlib.sha256(compiled).digest(), {})
+        older = export_key(pinned, (), leaf, source.encode(), file_digest(stored), {})
+        self.assertEqual((self.cache / (actual + ".kproof")).read_bytes(), b"actual export")
+        self.assertFalse((self.cache / (older + ".kproof")).exists())
 
     def test_cli_preserves_existing_main_and_blocks_an_unexpected_cold_switch(self):
         old = self.project.parent
@@ -187,7 +227,7 @@ class MigrationTests(unittest.TestCase):
         (store / (key + ".receipt")).write_text(digest)
         (store / (digest + ".kernel")).write_bytes(blob)
         candidate = self.root / "candidate"
-        stage_checker(old, candidate, source, binary, tc, ())
+        stage_checker(old, candidate, source, binary, tc, (), cache=self.cache)
         def fake_guard(base, work, cmd, *args, **opts):
             if cmd == "cache-inventory":
                 (work / "cache-inventory.json").write_text(json.dumps({"scopes": {"Main": ["Main"]}, "skipped": []}))

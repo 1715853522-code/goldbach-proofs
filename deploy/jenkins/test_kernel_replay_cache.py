@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from artifact_digests import file_digest
 from kernel_replay_cache import (
     REPLAY_VERSIONS, inherit_proof_generation, prepare_grh, prepare_imports, prepare_kproof,
     replay_domains, snapshot_generation,
@@ -205,6 +206,10 @@ class ReplayCacheTests(unittest.TestCase):
             b.write_bytes(b"two")
             first = prepare_kproof(store, project, toolchain, [a, b], certify)
             self.assertEqual(prepare_kproof(store, project, toolchain, [a, b], certify), first)
+            digests = {p: file_digest(p) for p in (a, b)}
+            with patch("kernel_replay_cache.file_digest", wraps=file_digest) as reader:
+                self.assertEqual(prepare_kproof(store, project, toolchain, [a, b], certify, digests=digests), first)
+                self.assertTrue(all(call.args[0] not in digests for call in reader.call_args_list))
             self.assertNotEqual(prepare_kproof(store, project, toolchain, [b, a], certify), first)
             a.write_bytes(b"replacement")
             self.assertNotEqual(prepare_kproof(store, project, toolchain, [a, b], certify), first)
@@ -241,17 +246,20 @@ class ReplayCacheTests(unittest.TestCase):
             (output / "module.kernel").write_bytes(("kernel output " + name).encode())
             return True
 
-        def prepare(index, callback=certify):
+        def prepare(index, callback=certify, compiled_digests=None):
             work = self.root / str(index)
             work.mkdir()
             with patch("kernel_replay_cache.os.chown"):
                 return prepare_imports(store, work / "stage", project, toolchain, compiled, names,
-                                       pinned, scopes, callback, 120)
+                                       pinned, scopes, callback, 120, compiled_digests=compiled_digests)
 
         self.assertTrue(prepare(1))
         self.assertEqual(built, names)
         built.clear()
-        self.assertTrue(prepare(2))
+        olean_digests = {n: file_digest((compiled / module_path(n)).with_suffix(".olean")) for n in names}
+        with patch("kernel_replay_cache.file_digest", wraps=file_digest) as reader:
+            self.assertTrue(prepare(2, compiled_digests=olean_digests))
+            self.assertTrue(all(compiled not in call.args[0].parents for call in reader.call_args_list))
         self.assertEqual(built, [])
         (compiled / Path(module_path(base)).with_suffix(".olean")).write_bytes(b"different exact build")
         self.assertTrue(prepare(3))
