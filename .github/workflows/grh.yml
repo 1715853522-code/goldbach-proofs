@@ -9,6 +9,7 @@ on:
       - 'lean/CheckerSuite/GRHConsumer*'
       - 'lean/CheckLemma.lean'
       - 'lean/lake*'
+      - 'lean/lake-manifest.json'
       - 'lean/lean-toolchain'
       - '.github/workflows/grh.yml'
 permissions:
