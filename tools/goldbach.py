@@ -286,7 +286,13 @@ def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
                 message = str(message).replace(token, "[hidden]")
             if isinstance(data.get("token"), str):
                 message = str(message).replace(data["token"], "[hidden]")
-            raise DeskRefusal(action, error.code, message, details=body if isinstance(body, dict) else {}) from None
+            hint = ""
+            if isinstance(body, dict) and isinstance(body.get("reasons"), dict) and body["reasons"]:
+                items = [(str(k), str(v)) for k, v in body["reasons"].items()]
+                hint = "; ".join(f"{k}: {v}" for k, v in items[:5])
+                if len(items) > 5:
+                    hint += f"; +{len(items) - 5} more"
+            raise DeskRefusal(action, error.code, message, hint=hint, details=body if isinstance(body, dict) else {}) from None
         except (urllib.error.URLError, TimeoutError) as error:
             if attempt + 1 < attempts:
                 time.sleep(1)
@@ -1670,6 +1676,31 @@ def recover_lease(
     print(f"Recovered and returned {result.get('count', 0)} unsubmitted assignment(s) to the desk{suffix}.")
 
 
+def release_checkout_lease(path, state, reason):
+    """Release the checkout lease on the desk, cleaning up local state even if already terminal."""
+    terminal_reason = None
+    try:
+        desk("release", {"reason": reason}, state["token"], problem=state.get("problem", "goldbach"))
+    except DeskRefusal as refusal:
+        if refusal.reason in {"invalid_lease", "lease_released", "lease_expired", "lease_completed"}:
+            terminal_reason = refusal.reason
+        else:
+            raise
+    forget_user_lease(state["token"])
+    path.unlink(missing_ok=True)
+    if terminal_reason:
+        print(f"Cleared local checkout lease (desk reported: {terminal_reason}).")
+    else:
+        print("Unfinished assignment returned to the desk.")
+    gap = state.get("gap")
+    if isinstance(gap, dict) and isinstance(gap.get("file"), str):
+        stub = gap["file"]
+        if remove_released_stub(gap, state.get("kind", "prove")):
+            print(f"Removed the generated stub {stub}; the worktree can be claimed again.")
+        elif Path(stub).exists():
+            print(f"Note: {stub} was left in place (tracked or edited); remove it before claiming again.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="action", required=True)
@@ -1845,15 +1876,7 @@ def main():
         lease = response.get("lease", response)
         print("Lease renewed.", lease.get("expires_at", ""))
     elif args.action == "release":
-        desk("release", {"reason": args.reason}, state["token"], problem=state.get("problem", "goldbach"))
-        forget_user_lease(state["token"])
-        path.unlink()
-        print("Unfinished assignment returned to the desk.")
-        stub = state["gap"]["file"]
-        if remove_released_stub(state["gap"], state.get("kind", "prove")):
-            print(f"Removed the generated stub {stub}; the worktree can be claimed again.")
-        elif Path(stub).exists():
-            print(f"Note: {stub} was left in place (tracked or edited); remove it before claiming again.")
+        release_checkout_lease(path, state, args.reason)
     else:
         if args.pr is not None and args.pr < 1:
             parser.error("PR number must be positive")

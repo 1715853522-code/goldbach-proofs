@@ -206,5 +206,41 @@ class ReviewLookupTest(unittest.TestCase):
         self.assertIn("commit SHA", message)
 
 
+class ReleaseTerminalLeaseAndReasonsTest(unittest.TestCase):
+    """Terminal server leases must still clear locally, and claim reasons must surface."""
+
+    def test_release_clears_local_file_on_terminal_desk_refusal(self):
+        for reason in ("lease_completed", "lease_released", "lease_expired", "invalid_lease"):
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as tmp:
+                lease_path = pathlib.Path(tmp) / "goldbach-lease.json"
+                lease_path.write_text('{"token":"tok","gap":{"id":"L-x"}}', encoding="utf-8")
+                state = {"token": "tok", "gap": {"id": "L-x"}, "kind": "prove", "problem": "goldbach"}
+                out = io.StringIO()
+                with mock.patch.object(goldbach, "desk", side_effect=goldbach.DeskRefusal("release", 410, reason)), \
+                        mock.patch.object(goldbach, "forget_user_lease") as forget, \
+                        contextlib.redirect_stdout(out):
+                    goldbach.release_checkout_lease(lease_path, state, "abandoned")
+                self.assertFalse(lease_path.exists())
+                forget.assert_called_once_with("tok")
+                self.assertIn(reason, out.getvalue())
+
+    def test_desk_refusal_formats_candidate_reasons_hint(self):
+        payload = json.dumps({
+            "error": "no_available_gap",
+            "reasons": {"L-goldbach-cut-abc": "unknown_gap", "L-goldbach-cut-def": "cut_inactive"},
+        }).encode("utf-8")
+        http_err = urllib.error.HTTPError(
+            "https://www.goldbach.tech/api/desk/claim", 409, "Conflict", None, io.BytesIO(payload),
+        )
+        opener = mock.MagicMock()
+        opener.open.side_effect = http_err
+        with mock.patch.object(goldbach.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaises(goldbach.DeskRefusal) as caught:
+                goldbach.desk("claim", {"handle": "alice", "candidates": ["L-goldbach-cut-abc"]})
+        self.assertEqual(caught.exception.reason, "no_available_gap")
+        self.assertIn("L-goldbach-cut-abc: unknown_gap", str(caught.exception))
+        self.assertIn("L-goldbach-cut-def: cut_inactive", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
