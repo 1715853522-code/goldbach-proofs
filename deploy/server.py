@@ -1517,7 +1517,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "HEAD":
             return self.reply(405, b'{}')
         if self.command == "GET" and path == sponsors.DESK + "/upload-limit":
-            return self.oauth_response(path, sponsors.upload_error(self.language(urlsplit(self.path))))
+            return self.oauth_response(path, sponsors.upload_error(self.language(urlsplit(self.path)), kind=self.sponsor_kind()))
         if self.command == "POST" and path == sponsors.DESK + "/upload":
             return self.sponsor_upload(path)
         try:
@@ -1539,17 +1539,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, b'{}')
         return self.oauth_response(path, (status, headers, body))
 
+    def sponsor_kind(self):
+        # The form action names the section for the error pages raised before the body is parsed.
+        return sponsors.kind_param(parse_qs(urlsplit(self.path).query).get("kind", [""])[0])
+
     def sponsor_upload(self, path):
         lang = self.language(urlsplit(self.path))
+        kind = self.sponsor_kind()
         def notice(status, zh, en):
-            return self.oauth_response(path, sponsors.upload_notice(status, lang, zh if lang == "zh" else en))
+            return self.oauth_response(path, sponsors.upload_notice(status, lang, zh if lang == "zh" else en, kind))
 
         self.connection.settimeout(8)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if size > sponsors.LIMIT:
                 self.discard_upload(size)
-                return self.oauth_response(path, sponsors.upload_error(lang))
+                return self.oauth_response(path, sponsors.upload_error(lang, kind=kind))
             if self.headers.get("Origin") != sponsors.ORIGIN:
                 self.discard_upload(size)
                 return notice(403, "请从本站设置页重新提交。", "Resubmit from the site settings page.")
@@ -1558,7 +1563,7 @@ class Handler(BaseHTTPRequestHandler):
                 return notice(403, "登录已过期，请重新登录知乎后提交。", "Your session expired. Sign in with Zhihu and retry.")
             if not SPONSOR_UPLOAD_SLOT.acquire(blocking=False):
                 self.discard_upload(size)
-                return self.oauth_response(path, sponsors.upload_error(lang, busy=True))
+                return self.oauth_response(path, sponsors.upload_error(lang, busy=True, kind=kind))
             try:
                 raw = self.rfile.read(size) if size > 0 else b""
                 if len(raw) != size or self.headers.get_content_type() != "multipart/form-data":

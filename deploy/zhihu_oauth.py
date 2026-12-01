@@ -232,7 +232,7 @@ class ZhihuOAuth:
                 if not row:
                     if method == "POST" and path == sponsors.DESK + "/upload":
                         message = "Your session expired. Sign in with Zhihu and retry." if lang == "en" else "登录已过期，请重新登录知乎后提交。"
-                        return sponsors.upload_notice(403, lang, message)
+                        return sponsors.upload_notice(403, lang, message, sponsors.kind_param(params.get("kind", "")))
                     if method != "GET" or path != sponsors.DESK:
                         return err(403, "请先登录知乎", "Sign in with Zhihu")
                     fresh = self.session(db, lang)
@@ -266,7 +266,8 @@ class ZhihuOAuth:
                 db.execute("DELETE FROM sessions WHERE sid=?", (sid,))
                 sponsors.bootstrap(db, profile, os.environ.get("GOLDBACH_INITIAL_ADMIN_PROFILE"),
                                    os.environ.get("GOLDBACH_INITIAL_ADMIN_UID"))
-                dest = {"s": sponsors.DESK, "h": "/?lang="+lang,
+                dest = {**{code: url.format(lang=lang) for code, url in sponsors.SIGNIN_STEPS.values()},
+                        "h": "/?lang="+lang,
                         "c": self.destination("card", lang)}.get(row["state"].split(":")[0], BASE)
                 return redirect(dest, self.session(db, lang, profile))
             if method != "POST" or path not in (BASE+"/start", BASE+"/challenge", BASE+"/bind", BASE+"/unlink",
@@ -277,7 +278,8 @@ class ZhihuOAuth:
                 return err(403, "请重新打开绑定页面", "Reopen the account linking page")
             if path.endswith("/start"):
                 token = secrets.token_urlsafe(32)
-                prefix = {"sponsors": "s:", "home": "h:", "card": "c:"}.get(params.get("next"), "")
+                prefix = {**{step: code + ":" for step, (code, _) in sponsors.SIGNIN_STEPS.items()},
+                          "home": "h:", "card": "c:"}.get(params.get("next"), "")
                 db.execute("UPDATE sessions SET state=? WHERE sid=?", (prefix + digest(token), sid))
                 query = urlencode({"app_id": self.config["app_id"], "redirect_uri": CALLBACK,
                                    "response_type": "code", "state": token})

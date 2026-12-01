@@ -26,6 +26,8 @@
 
 右上角的知乎入口使用已登记的 www.goldbach.tech 回调域名。登录后从头像旁的「设置」投稿，管理员在同页审核或撤展。服务器用 Pillow 解码后重新生成静态 PNG。请在运行服务的 Python 环境安装 Pillow。投稿、审核人和状态保存在现有状态目录的 contributor-links.sqlite3。
 
+首页底部依次展示「参与单位」和「赞助单位」两块 logo 墙。两类投稿共用同一个管理页 `/auth/zhihu/sponsors`：参与单位墙的入口是「登记挂上参与单位logo」，赞助单位墙的入口是「申请成为赞助单位」（`?kind=sponsor`，页面标题随之变为「申请成为赞助单位」）。投稿表单里选分区（参与单位或赞助单位）；管理员在同一个列表里审核、撤展，审核行里可以改分区，列表可按分区筛选，展示排序按分区保存。表单提交到 `/auth/zhihu/sponsors/upload`（nginx 只为这个路径放行 5 MiB 请求体）。`sponsor_logos.kind` 在启动时自动补齐，升级前的 logo 归入参与单位。
+
 在 goldbach-web 的 systemd 环境中配置 `GOLDBACH_INITIAL_ADMIN_UID` 为经核实的知乎 OAuth 数字 UID。若尚待首次登录，也可指定 `GOLDBACH_INITIAL_ADMIN_PROFILE` 为已核实的完整知乎个人主页；只有知乎 OAuth 返回匹配主页时才会认领初始席位。首次匹配后权限绑定数据库中的 UID。昵称不参与授权。更多管理员须由运维将经核实的知乎 UID 加入 site_admins（slot 为 NULL），各管理员仍须通过知乎登录。
 
 ### 贡献者分享图

@@ -183,7 +183,7 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIn('href="https://www.bilibili.com/video/BV1wW1QzmE9x/',pending)
         self.assertNotIn("ifdian",pending)
         self.assertIn("B站 UP 充电",pending)
-        self.assertIn("可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）",pending)
+        self.assertIn("可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好单位名称，审核通过速度+10）",pending)
         self.assertNotIn("可选", pending)
         self.assertIn('class="tip-button"', pending)
         self.assertIn("前去给站长 UP 主充电", pending)
@@ -216,11 +216,13 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIn('loading="lazy" decoding="async"', sponsors.wall(self.app.db,"zh",""))
         self.assertEqual(self.request("POST",desk+"/upload",{**upload,"name":"Second Lab"},user)[0],303)
         self.assertEqual(self.request("POST",desk+"/review",{**decision,"csrf":token,"id":"2"},admin)[0],303)
-        sort = {"csrf":token,"original":"1,2","order":"2,1"}
+        sort = {"csrf":token,"original":"1,2","order":"2,1","kind":"participant"}
         self.assertNotIn(b'sponsor-sort-list',self.request("GET",desk,{"view":"approved"},user)[2])
-        self.assertIn(b'sponsor-sort-list',self.request("GET",desk,{"view":"approved"},admin)[2])
+        self.assertNotIn(b'sponsor-sort-list',self.request("GET",desk,{"view":"approved"},admin)[2])
+        self.assertIn(b'sponsor-sort-list',self.request("GET",desk,{"view":"approved","kind":"participant"},admin)[2])
         self.assertEqual(self.request("POST",desk+"/order",{**sort,"csrf":csrf},user)[0],403)
         self.assertEqual(self.request("POST",desk+"/order",{**sort,"order":"1,1"},admin)[0],400)
+        self.assertEqual(self.request("POST",desk+"/order",{**sort,"kind":""},admin)[0],400)
         self.assertEqual(self.request("POST",desk+"/order",sort,admin)[0],303)
         rendered = sponsors.wall(self.app.db,"zh","")
         self.assertLess(rendered.index("Second Lab"),rendered.index("Example &lt;Org&gt;"))
@@ -261,6 +263,140 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIsNone(sponsors.public_logo(self.app.db,1))
         self.assertEqual(self.request("POST",desk+"/logout",{"csrf":token},admin)[0],303)
         self.assertNotIn("设置",self.app.account_link({"Host":"www.goldbach.tech","Cookie":admin},"zh"))
+
+    def test_one_desk_selects_and_reviews_both_sections(self):
+        from PIL import Image
+        import sponsors
+        desk = sponsors.DESK
+        owner_url = "https://www.zhihu.com/people/cg-22-2"
+        self.enterContext(patch.dict("os.environ", {"GOLDBACH_INITIAL_ADMIN_PROFILE": owner_url, "GOLDBACH_INITIAL_ADMIN_UID": ""}))
+
+        # A signed-out visitor from the sponsor wall signs in and comes back to the sponsor section.
+        status, _, signin = self.request("GET", desk, {"kind": "sponsor"})
+        self.assertEqual(status, 200)
+        self.assertIn("申请成为赞助单位", signin.decode())
+        self.assertIn('name="next" value="sponsor-units"', signin.decode())
+        cookie, csrf = self.page()
+        status, headers, _ = self.request("POST", self.home + "/start", {"csrf": csrf, "next": "sponsor-units"}, cookie)
+        self.assertEqual(status, 303)
+        state = parse_qs(urlsplit(headers["Location"]).query)["state"][0]
+        status, headers, _ = self.request("GET", self.callback, {"state": state, "authorization_code": "code"}, cookie)
+        self.assertEqual((status, headers["Location"]), (303, desk + "?kind=sponsor&lang=zh"))
+        user, csrf = self.page(headers["Set-Cookie"].split(";", 1)[0])
+
+        png = io.BytesIO()
+        Image.new("RGB", (4, 2)).save(png, "PNG")
+        logo = png.getvalue()
+        status, headers, _ = self.request("POST", desk + "/upload", {"csrf": csrf, "name": "Participating Lab", "logo": logo}, user)
+        self.assertEqual((status, headers["Location"]), (303, desk + "?lang=zh"))
+        status, headers, _ = self.request("POST", desk + "/upload",
+                                          {"csrf": csrf, "name": "Sponsoring Co", "logo": logo, "kind": "sponsor"}, user)
+        self.assertEqual((status, headers["Location"]), (303, desk + "?kind=sponsor&lang=zh"))
+        self.assertEqual(self.request("POST", desk + "/upload",
+                                      {"csrf": csrf, "name": "Wrong Wall", "logo": logo, "kind": "other"}, user)[0], 400)
+
+        # One queue lists both sections, the form selects the section and the filter narrows the list.
+        page = self.request("GET", desk, {}, user)[2].decode()
+        self.assertIn("Participating Lab", page)
+        self.assertIn("Sponsoring Co", page)
+        self.assertIn('<span class="partition">参与单位</span>', page)
+        self.assertIn('<span class="partition">赞助单位</span>', page)
+        self.assertIn('<select name="kind"><option value="participant" selected>参与单位</option>', page)
+        self.assertIn("赞助时请备注好单位名称", page)
+        self.assertEqual(self.request("GET", desk + "/preview/1", {}, user)[0], 200)
+        self.assertEqual(self.request("GET", desk + "/preview/2", {}, user)[0], 200)
+        sponsor_entry = self.request("GET", desk, {"kind": "sponsor"}, user)[2].decode()
+        self.assertIn("<h1>申请成为赞助单位</h1>", sponsor_entry)
+        self.assertIn('<option value="sponsor" selected>赞助单位</option>', sponsor_entry)
+        self.assertIn("Sponsoring Co", sponsor_entry)
+        self.assertNotIn("Participating Lab", sponsor_entry)
+
+        # The home page shows the sponsor wall under the participating one, with its own application link.
+        wall = sponsors.wall(self.app.db, "zh", "")
+        self.assertIn("<h2>参与单位</h2>", wall)
+        self.assertIn("<h2>赞助单位</h2>", wall)
+        self.assertLess(wall.index("参与单位"), wall.index("赞助单位"))
+        self.assertIn(f'href="https://www.goldbach.tech{desk}?kind=sponsor&amp;lang=zh"', wall)
+        self.assertNotIn("Sponsoring Co", wall)
+        english = sponsors.wall(self.app.db, "en", "")
+        self.assertIn("<h2>Sponsoring organizations</h2>", english)
+        self.assertIn("Apply to become a sponsor", english)
+
+        self.exchange.reset_mock()
+        self.exchange.return_value.update(subject="456", profile_url=owner_url)
+        admin, token = self.login()
+        pending = self.request("GET", desk, {"view": "pending"}, admin)[2].decode()
+        self.assertIn("Participating Lab", pending)
+        self.assertIn("Sponsoring Co", pending)
+        self.assertIn('value="approved"', pending)
+        # Approving places the logo on the section chosen in the review row.
+        self.assertEqual(self.request("POST", desk + "/review",
+                                      {"csrf": token, "id": "2", "decision": "approved", "kind": "sponsor"}, admin)[0], 303)
+        self.assertEqual(self.request("POST", desk + "/review",
+                                      {"csrf": token, "id": "1", "decision": "approved", "kind": "sponsor"}, admin)[0], 303)
+        participating, sponsoring = sponsors.wall(self.app.db, "zh", "").split('id="sponsor-orgs"')
+        self.assertNotIn("Participating Lab", participating)
+        self.assertNotIn("Sponsoring Co", participating)
+        self.assertIn("Participating Lab", sponsoring)
+        self.assertIn("Sponsoring Co", sponsoring)
+        self.assertIsNotNone(sponsors.public_logo(self.app.db, 1))
+
+        # An approved logo can be moved between sections from the same queue.
+        move = {"csrf": token, "id": "1", "decision": "move", "kind": "participant"}
+        self.assertEqual(self.request("POST", desk + "/review", move, admin)[0], 303)
+        self.assertEqual(self.request("POST", desk + "/review", move, admin)[0], 409)
+        self.assertEqual(self.request("POST", desk + "/review", {**move, "kind": ""}, admin)[0], 400)
+        participating, sponsoring = sponsors.wall(self.app.db, "zh", "").split('id="sponsor-orgs"')
+        self.assertIn("Participating Lab", participating)
+        self.assertIn("Sponsoring Co", sponsoring)
+
+        # Display order stays per section.
+        self.assertEqual(self.request("POST", desk + "/upload",
+                                      {"csrf": csrf, "name": "Second Sponsor", "logo": logo, "kind": "sponsor"}, user)[0], 303)
+        self.assertEqual(self.request("POST", desk + "/review",
+                                      {"csrf": token, "id": "3", "decision": "approved", "kind": "sponsor"}, admin)[0], 303)
+        sort = {"csrf": token, "original": "2,3", "order": "3,2", "kind": "sponsor"}
+        self.assertEqual(self.request("POST", desk + "/order", {**sort, "kind": "participant"}, admin)[0], 409)
+        self.assertEqual(self.request("POST", desk + "/order", sort, admin)[0], 303)
+        wall = sponsors.wall(self.app.db, "zh", "")
+        self.assertLess(wall.index("Second Sponsor"), wall.index("Sponsoring Co"))
+
+    def test_existing_logo_database_keeps_its_logos_on_the_participating_wall(self):
+        import sqlite3
+        import sponsors
+        path = self.directory / "legacy.sqlite3"
+        db = sqlite3.connect(path)
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE sponsor_logos(
+                id INTEGER PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL, png BLOB,
+                state TEXT NOT NULL DEFAULT 'pending', submitted INTEGER NOT NULL,
+                reviewer TEXT, reviewed INTEGER, website TEXT NOT NULL DEFAULT '');
+            INSERT INTO sponsor_logos(owner,name,state,submitted) VALUES('u','Legacy Org','approved',1);
+        """)
+        sponsors.setup(db)
+        self.assertEqual(db.execute("SELECT kind FROM sponsor_logos").fetchone()[0], "participant")
+        wall = sponsors.wall(str(path), "zh", "")
+        self.assertLess(wall.index("Legacy Org"), wall.index('id="sponsor-orgs"'))
+
+    def test_multipart_upload_and_error_pages_follow_the_selected_section(self):
+        import sponsors
+        boundary = "----goldbach-test"
+        def form(**fields):
+            raw = b"".join((f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n').encode()
+                           + (value if isinstance(value, bytes) else value.encode()) + b"\r\n"
+                           for key, value in fields.items())
+            return f"multipart/form-data; boundary={boundary}", raw + f"--{boundary}--\r\n".encode()
+        content_type, raw = form(name="Org", csrf="token", logo=b"\x89PNG", kind="sponsor")
+        self.assertEqual(sponsors.upload_fields(content_type, raw)["kind"], "sponsor")
+        content_type, raw = form(name="Org", csrf="token", logo=b"\x89PNG")
+        self.assertNotIn("kind", sponsors.upload_fields(content_type, raw))
+        content_type, raw = form(name="Org", csrf="token", logo=b"\x89PNG", kind="other")
+        with self.assertRaises(ValueError):
+            sponsors.upload_fields(content_type, raw)
+        self.assertIn(f'href="{sponsors.DESK}?kind=sponsor&amp;lang=zh"', sponsors.upload_error("zh", kind="sponsor")[2].decode())
+        self.assertIn(f'href="{sponsors.DESK}?lang=zh"', sponsors.upload_error("zh")[2].decode())
+        self.assertIn(f'href="{sponsors.DESK}?lang=zh"', sponsors.upload_notice(403, "zh", "x", "other")[2].decode())
 
     def test_explicit_language_parameter_wins_over_session_language(self):
         import sponsors

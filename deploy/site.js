@@ -1825,8 +1825,7 @@ if (participation) {
   window.addEventListener('hashchange', openParticipationAnchor);
 }
 
-function initSponsorMarquee() {
-  const grid = document.querySelector('.sponsor-wall .sponsor-grid');
+function initSponsorMarquee(grid) {
   if (!grid) return;
   const originals = Array.from(grid.children).filter(node => node.tagName === 'FIGURE');
   if (originals.length < 4) return;
@@ -1965,9 +1964,10 @@ function initSponsorMarquee() {
     const nextStage = document.createElement('div');
     nextStage.className = 'sponsor-marquee-stage';
     nextStage.tabIndex = 0;
+    const heading = grid.closest('.sponsor-wall')?.querySelector('h2')?.textContent || '';
     nextStage.setAttribute('aria-label', lang === 'zh'
-      ? '赞助单位双行循环展示，支持拖动或横向滚轮控制'
-      : 'Sponsor logos in two looping rows; drag or scroll horizontally to browse');
+      ? heading + '双行循环展示，支持拖动或横向滚轮控制'
+      : (heading ? heading + ': ' : '') + 'logos in two looping rows; drag or scroll horizontally to browse');
 
     const nextTracks = [0, 1].map(() => {
       const row = document.createElement('div');
@@ -2124,19 +2124,20 @@ function initSponsorMarquee() {
 }
 
 function scheduleSponsorMarquee() {
-  const wall = document.querySelector('.sponsor-wall');
-  if (!wall) return;
+  const walls = [...document.querySelectorAll('.sponsor-wall')];
+  if (!walls.length) return;
+  const start = wall => initSponsorMarquee(wall.querySelector('.sponsor-grid'));
   if (typeof IntersectionObserver !== 'function') {
-    initSponsorMarquee();
+    walls.forEach(start);
     return;
   }
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
       observer.disconnect();
-      initSponsorMarquee();
+      walls.forEach(start);
     }
   }, {rootMargin: '350px 0px'});
-  observer.observe(wall);
+  walls.forEach(wall => observer.observe(wall));
 }
 
 for (const img of document.querySelectorAll('.author-avatar img')) {
@@ -2222,7 +2223,8 @@ document.addEventListener('visibilitychange', () => {
       farDown = !entry.isIntersecting;
       sync();
     }).observe(marker('150vh'));
-    const end = document.querySelector('.sponsor-wall') || document.querySelector('.footer');
+    const walls = document.querySelectorAll('.sponsor-wall');
+    const end = walls[walls.length - 1] || document.querySelector('.footer');
     if (end) {
       new IntersectionObserver(([entry]) => {
         nearEnd = entry.isIntersecting && window.innerWidth <= 640;

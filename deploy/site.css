@@ -723,6 +723,9 @@ button, a, input, select { -webkit-tap-highlight-color: transparent; }
 .hero-activity-link { margin-inline-start: .25rem; font-size: .9rem; color: var(--ink); }
 .sponsor-wall { padding-block: .85rem; border-block: 1px solid var(--line); }
 main > .sponsor-wall { width: 100%; margin-top: clamp(1.8rem, 3.5vw, 2.8rem); padding-block: 1.1rem .35rem; border-bottom: 0; }
+/* The sponsor wall follows the participating one; inside main the first wall has no bottom rule. */
+.sponsor-wall + .sponsor-wall { margin-top: 0; border-top: 0; }
+main > .sponsor-wall + .sponsor-wall { margin-top: .5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .account-link { display: inline-flex; align-items: center; justify-self: end; gap: .32rem; white-space: nowrap; padding: .25rem .48rem; border: 1px solid var(--line); border-radius: var(--r-sm); }
 .account-link img, .account-link b { width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; background: var(--line); text-align: center; }
 @media (max-width: 600px) {

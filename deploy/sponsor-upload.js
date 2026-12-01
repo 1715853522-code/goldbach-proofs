@@ -11,7 +11,7 @@ if (logoForm) {
     feedback.textContent = message;
     if (signIn) {
       const link = document.createElement('a');
-      link.href = '/auth/zhihu/sponsors?lang=' + (zh ? 'zh' : 'en');
+      link.href = logoForm.dataset.desk || '/auth/zhihu/sponsors?lang=' + (zh ? 'zh' : 'en');
       link.textContent = t('打开登录页', 'Open the sign-in page');
       feedback.append(' ', link);
     }
