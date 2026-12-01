@@ -1,0 +1,6 @@
+{
+  "id": "bv-endpoint-split",
+  "title": {"zh": "端点 BV 的小模数/顶端段拆分", "en": "Small-modulus / top-segment split of the endpoint BV premise"},
+  "description": {"zh": "把端点 q≤⌊√X⌋ 的 BV 前提拆为已验证的小模数段（roughFifthBV）与开放的顶端段；归约 T_top→P 已本地核验。", "en": "Split the endpoint q<=floor(sqrt X) BV premise into the verified small-modulus segment (roughFifthBV) and an open top segment; the reduction T_top -> P is locally verified."},
+  "feeds": ["modulus-certificates"]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-eleven-weighted-lower-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → ∃ c : ℕ → ℝ, (let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let W : ℝ := ∑ j ∈ Finset.Icc 2 11, c j * ∑ m : (Fin j → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 11)).card; let U : ℝ := ∑ j ∈ Finset.Ico 2 11, |c j| * (bad j : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ j; U < W)",
+  "plain_statement": {
+    "zh": "在 GRH 下，对每个偶数 N > 9.44·10²¹，存在实系数 c₂, …, c₁₁ 使 K = 11 的加权表示数 W 严格大于不可拆分上界 U（W、U 的定义与 L-goldbach-linnik-eleven-unsplit-upper 相同）。",
+    "en": "Under GRH, for every even N > 9.44·10²¹ there are real coefficients c₂, …, c₁₁ for which the K = 11 weighted representation count W strictly exceeds the unsplittable bound U (W and U as in L-goldbach-linnik-eleven-unsplit-upper)."
+  },
+  "brief": {
+    "zh": "圆法下界，沿用 L-goldbach-linnik-twelve-weighted-lower-grh 的全部解析输入，有三处改动。(1) 多项式：在 L = 70–77 与 L = 87 的块上，用线性规划在证书的大值多边形与主弧有理点上最小化 H_mult·H0 + vA，约束 P(1) = 1 且在 D(1/5, 4/5) 上 |P(z)/z²| ≤ 1；其余块仍用 z^{11−d}((z − 1/5)/(4/5))^d。次数 > 11 且系数 ≤ 0 的项在上界一侧免费，但实测对 H0 没有帮助。(2) Selberg 余项：用 L-goldbach-selberg-lambda-abs-sum-identity 得到的精确 ∑|λ_d| 代替 cnt(z)，C_Sel 从约 4.82 降到约 4.21，z 网格到 4·10⁶。(3) 尾部 L ≥ 140：用 L-goldbach-selberg-twin-g1-lower 与 ∑|λ_d| ≤ A_S·z/G1(z)（A_S = ∏_{p>2}(1 + 2/(p(p − 2))) ≤ 2.1408），尾部 margin 0.2143。数值证据（探索性重跑，不是零浮点证书）：每块 margin 都为正，L = 70–77 依次约为 0.025、0.033、0.046、0.057、0.053、0.059、0.039、0.053，L = 87 为 0.062，L = 78–139 的其余块用原多项式族即通过。",
+    "en": "Circle-method lower bound, reusing every analytic input of L-goldbach-linnik-twelve-weighted-lower-grh with three changes. (1) Polynomial: on the slabs L = 70–77 and L = 87 a linear program over the certificate's large-value polygons and the major-arc rational points minimises H_mult·H0 + vA subject to P(1) = 1 and |P(z)/z²| ≤ 1 on D(1/5, 4/5); the other slabs keep z^{11−d}((z − 1/5)/(4/5))^d. Terms of degree > 11 with coefficients ≤ 0 would be free on the upper-bound side, but they do not lower H0 in practice. (2) Selberg remainder: cnt(z) is replaced by the exact ∑|λ_d| from L-goldbach-selberg-lambda-abs-sum-identity, which lowers C_Sel from about 4.82 to about 4.21, with the z grid up to 4·10⁶. (3) Tail L ≥ 140: L-goldbach-selberg-twin-g1-lower together with ∑|λ_d| ≤ A_S·z/G1(z) (A_S = ∏_{p>2}(1 + 2/(p(p − 2))) ≤ 2.1408) gives tail margin 0.2143. Numerical evidence (exploratory reruns, not a zero-float certificate): every slab has positive margin; L = 70–77 give about 0.025, 0.033, 0.046, 0.057, 0.053, 0.059, 0.039, 0.053, L = 87 gives 0.062, and the remaining slabs L = 78–139 pass with the original polynomial family."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

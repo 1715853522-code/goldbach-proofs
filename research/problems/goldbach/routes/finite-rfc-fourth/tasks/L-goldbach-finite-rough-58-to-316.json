@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-finite-rough-58-to-316",
+  "statement": "∀ n : ℕ, 4 ≤ n → Even n → n ≤ 10 ^ 316 → ∃ p : ℕ, Nat.Prime p ∧ 2 ≤ n - p ∧ (n - p).primeFactorsList.length ≤ 58",
+  "plain_statement": {
+    "zh": "新路线 · 小偶数覆盖第四批 · FR-10002 · 对每个 4 ≤ n ≤ 10^316 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 58 个素因子。",
+    "en": "New route · Finite-range coverage IV · FR-10002 · Every even n with 4 ≤ n ≤ 10^316 has a prime p with n−p ≥ 2 and at most 58 prime factors in n−p, counted with multiplicity."
+  },
+  "brief": {
+    "zh": "有限范围上的逐点几乎素数表示，范围包含 RFC1.1 的切点。",
+    "en": "A pointwise almost-prime representation on a finite range that includes the RFC1.1 cutoff."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#rfc11-range",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

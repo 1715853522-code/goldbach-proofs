@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-eleven-binary-bridge",
+  "statement": "(∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 26 ≤ N → N ≤ (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "若每个偶数 4 ≤ n ≤ 4·10¹⁸ 都是两个素数之和，则每个偶数 26 ≤ N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸（约 9.44·10²¹）都是两个素数加恰好 11 个二的正整数次幂之和。",
+    "en": "If every even 4 ≤ n ≤ 4·10¹⁸ is a sum of two primes, then every even 26 ≤ N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸ (about 9.44·10²¹) is two primes plus exactly 11 positive powers of two."
+  },
+  "brief": {
+    "zh": "与 L-goldbach-linnik-twelve-binary-bridge 相同的二进制展开论证，取 K = 11。上游 binary_goldbach_bridge_of_K（1+1/OnePlusOne/Linnik/Reduction.lean）对 1 ≤ K ≤ 61 一般地证明了这一点。",
+    "en": "The binary-expansion argument of L-goldbach-linnik-twelve-binary-bridge with K = 11. Upstream binary_goldbach_bridge_of_K (1+1/OnePlusOne/Linnik/Reduction.lean) proves it for all 1 ≤ K ≤ 61."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-selberg-lambda-abs-sum-identity",
+  "statement": "∀ z : ℕ, ∑ d ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), (∏ p ∈ d.primeFactors, ((p : ℝ) - 1) / ((p : ℝ) - 2)) * ∑ m ∈ (Finset.range z).filter (fun m => m % 2 = 1 ∧ ∏ p ∈ m.primeFactors, p = m ∧ Nat.Coprime m d ∧ d * m < z), (1 : ℝ) / ∏ p ∈ m.primeFactors, ((p : ℝ) - 2) = ∑ k ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), ∏ p ∈ k.primeFactors, (p : ℝ) / ((p : ℝ) - 2)",
+  "plain_statement": {
+    "zh": "对每个 z，∑_{d<z 奇无平方因子} ∏_{p|d} (p − 1)/(p − 2) · ∑_{m 奇无平方因子，(m, d) = 1，dm < z} 1/∏_{p|m}(p − 2) 等于 ∑_{k<z 奇无平方因子} ∏_{p|k} p/(p − 2)。",
+    "en": "For every z, the sum over odd squarefree d < z of ∏_{p|d} (p − 1)/(p − 2) times the sum of 1/∏_{p|m}(p − 2) over odd squarefree m coprime to d with dm < z equals the sum over odd squarefree k < z of ∏_{p|k} p/(p − 2)."
+  },
+  "brief": {
+    "zh": "完全初等：令 k = dm，左边按 k 重排，对 k 的每个因子 d 求和 ∏_{p|d}(p − 1)，得到 ∏_{p|k}(1 + (p − 1)) = ∏_{p|k} p。用途：Goldbach 型一维 Selberg 筛的权重满足 |λ_d| = ∏_{p|d}(p − 1)/(p − 2) · G_d(z/d)/G1(z)，其中 G_d(y) = ∑_{m<y, (m,d)=1} 1/φ*(m)。所以这个恒等式给出 ∑_d |λ_d| = (右边)/G1(z)，可以代替 |λ_d| ≤ 1 带来的 cnt(z)。余项随之缩小 20–30 倍，K = 12 最差块 L = 71 的 margin 从 0.0255 升到 0.128。",
+    "en": "Elementary: put k = dm, regroup the left side by k and sum ∏_{p|d}(p − 1) over the divisors d of k, which gives ∏_{p|k}(1 + (p − 1)) = ∏_{p|k} p. Use: the Goldbach-type one-dimensional Selberg weights satisfy |λ_d| = ∏_{p|d}(p − 1)/(p − 2) · G_d(z/d)/G1(z) with G_d(y) = ∑_{m<y, (m,d)=1} 1/φ*(m), so the identity gives ∑_d |λ_d| = (right side)/G1(z) in place of the count cnt(z) coming from |λ_d| ≤ 1. The remainder shrinks by a factor of 20–30, and the worst K = 12 slab L = 71 goes from margin 0.0255 to 0.128."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

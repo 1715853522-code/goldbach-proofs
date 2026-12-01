@@ -1,0 +1,38 @@
+{
+  "id": "L-goldbach-frontier-grh-goldbach-transfer",
+  "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let minor := fun n : ℕ => intervalIntegral (fun t => (arcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let midArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let medCore := fun n : ℕ => intervalIntegral (fun t => (midArcs n \\ arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let medSkirt := fun n : ℕ => intervalIntegral (fun t => (wideArcs n \\ midArcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let deepMinor := fun n : ℕ => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → (∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n : ℝ)) ≤ (deepMinor n).re) → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 GRH 假设下并假定次深弧下界，则每个充分大的偶数都能写成两个素数之和。",
+    "en": "Under GRH and assuming the deep minor-arc floor, every sufficiently large even integer is a sum of two primes."
+  },
+  "brief": {
+    "zh": "主弧下界 c·n ≤ (major n).re 已证且无条件；把 GRH 下的次弧下界代入已证的弧预算转移即得二元哥德巴赫。该题把整条 GRH 链压缩到深弧一个输入，是弧预算路线的终点。",
+    "en": "The major-arc floor c·n ≤ (major n).re is verified and unconditional; feeding the GRH minor-arc floor into the verified arc-budget transfer gives binary Goldbach. The task compresses the whole GRH chain to the single deep-arc input and is the endpoint of the arc-budget route."
+  },
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "reductions": false,
+  "assumptions": [
+    "GRH",
+    "deep-minor-floor"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-three-zone-split",
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-frontier-grh-deep-equivalence",
+    "L-goldbach-arc-major-floor",
+    "L-goldbach-arc-budget-transfer"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FrontierThreeZoneSplit",
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.FrontierGrhDeepEquivalence",
+    "Conjectures.Goldbach.ArcMajorFloor",
+    "Conjectures.Goldbach.ArcBudgetTransfer"
+  ],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/frontier-grh-and-zero-chains/README.md",
+  "track": "frontier-grh-and-zero-chains",
+  "module": "Conjectures.Goldbach.FrontierGrhGoldbachTransfer",
+  "file": "lean/Conjectures/Goldbach/FrontierGrhGoldbachTransfer.lean"
+}

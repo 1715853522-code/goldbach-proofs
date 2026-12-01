@@ -1,0 +1,14 @@
+{
+  "id": "finite-rfc-fourth",
+  "title": {
+    "zh": "小偶数覆盖第四批",
+    "en": "Finite-range coverage IV"
+  },
+  "description": {
+    "zh": "改进两个原型区间的素因子数上界，并在截至 10^316 和 10^1303 的有限范围上给出逐偶数的几乎素数表示。",
+    "en": "Sharpen the factor bounds on both prototype ranges and give pointwise almost-prime representations through 10^316 and 10^1303."
+  },
+  "feeds": [
+    "representations"
+  ]
+}

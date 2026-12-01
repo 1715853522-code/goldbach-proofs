@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-selberg-twin-g1-lower",
+  "statement": "∀ z : ℕ, 10 ^ 8 ≤ z → Real.log (z : ℝ) ≤ 13204 / 10000 * ∑ d ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), (1 : ℝ) / ∏ p ∈ d.primeFactors, ((p : ℝ) - 2)",
+  "plain_statement": {
+    "zh": "记 G1(z) 为对所有奇的、无平方因子的 d < z 求和 1/∏_{p | d}(p − 2)。则对每个 z ≥ 10⁸，有 log z ≤ 1.3204·G1(z)。",
+    "en": "Let G1(z) be the sum of 1/∏_{p | d}(p − 2) over odd squarefree d < z. Then log z ≤ 1.3204·G1(z) for every z ≥ 10⁸."
+  },
+  "brief": {
+    "zh": "一维 Selberg 筛函数的显式下界。渐近上 2C₂·G1(z) = log z + c₀ + o(1)，2C₂ = 1.320323…，数值上 c₀ ≈ 1.263，所以这里留有充分余量。一种证法：把 μ²(n)·n/φ*(n) 写成 1 与一个乘性函数的 Dirichlet 卷积，用奇数调和和 ∑_{m<y, m 奇} 1/m ≥ ½ log y + 0.635 − 2/y（y ≥ 10⁴），把 d ≤ 10⁴ 的部分精确算出（∑_{d 奇无平方因子} ∏_{p|d} 1/(p(p − 2)) 的部分和 ≥ 1.5147，其极限为 1/C₂），其余部分用尾部估计控制。用途：替换上游尾部 selberg_C_sin2_tail 中的 G1(z) ≥ ½ log z；z = N^{1/5} ≥ 4·10⁸ 时，尾部主因子从 7.57 降到 5.00。",
+    "en": "An explicit lower bound for the one-dimensional Selberg sieve function. Asymptotically 2C₂·G1(z) = log z + c₀ + o(1) with 2C₂ = 1.320323… and numerically c₀ ≈ 1.263, so there is ample room. One route: write μ²(n)·n/φ*(n) as the Dirichlet convolution of 1 with a multiplicative function, use the odd harmonic sum ∑_{m<y, m odd} 1/m ≥ ½ log y + 0.635 − 2/y (y ≥ 10⁴), compute the part d ≤ 10⁴ exactly (the partial sum of ∏_{p|d} 1/(p(p − 2)) over odd squarefree d is ≥ 1.5147, with limit 1/C₂) and bound the rest by a tail estimate. Use: it replaces G1(z) ≥ ½ log z in the upstream tail bound selberg_C_sin2_tail; with z = N^{1/5} ≥ 4·10⁸ the tail main factor drops from 7.57 to 5.00."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

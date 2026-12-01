@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "d46b37606e4576c3fb1ed756e988f4028930e3c4",
+  "request_id": "linnik-six-forbidden-exponents-20261201",
+  "parent": {
+    "id": "L-goldbach-linnik-six-subpower-shift",
+    "statement_sha256": "0cd95fc009fbb585decfacdff1c23c6b9d8347dfac8b2d5a695a53b08a7aab7b"
+  },
+  "motivation": {
+    "zh": "量化六个二幂的表示对删除指数的敏感度，检验半个二进对数窗口还能缩短多少。",
+    "en": "Quantify the loss from forbidding exponent positions in six-power representations, including how far the half-logarithmic window can be shortened."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-linnik-six-forbidden-exponents",
+      "statement": "by\n  classical\n  exact let L := fun N : ℕ => Nat.log 2 N / 2\n    let W := fun (N : ℕ) (F : Finset ℕ) =>\n      ∑ t ∈ Fintype.piFinset (fun _ : Fin 6 => Finset.Icc 1 (L N) \\ F),\n        let s : ℕ := ∑ i : Fin 6, (2 : ℕ) ^ (t i)\n        ∑ p ∈ (Finset.Icc 2 (N - s)).filter (fun p => Nat.Prime p ∧ Nat.Prime (N - s - p)),\n          Real.log (p : ℝ) * Real.log ((N - s - p : ℕ) : ℝ)\n    (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (z : ℂ),\n      0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      ∀ F : Finset ℕ, F ⊆ Finset.Icc 1 (L N) →\n        (N : ℝ) * (L N : ℝ) ^ 6 / 500 - C * (F.card : ℝ) * (N : ℝ) * (L N : ℝ) ^ 5 ≤ W N F",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，六个二幂的指数取自半个二进对数窗口。对任意禁用指数集 F，两素数表示的对数权重至少为 NL⁶/500 减去常数倍的 |F|NL⁵。",
+        "en": "Under Dirichlet GRH, allow six powers with exponents in the half-logarithmic window. For every set F of forbidden exponents, the log-weighted prime-pair count is at least NL⁶/500 minus C|F|NL⁵."
+      },
+      "brief": {
+        "zh": "设 L=⌊log₂N⌋ div 2。六个正指数有序且允许重复，两个素数也按顺序计数。常数 C 和充分大阈值均独立于偶数 N 及禁用集 F。F 为空时得到半窗口的 NL⁶/500 下界，从而恢复 Johnston–Trudgian 定理 1 的六幂表示结论。允许 F 随 N 任意变化是新增情形。Li–Liu 定理 1.1 的定量结果使用更长的指数窗口与大素数截断。研究入口是 Task0a91116ada5cb3f110a24b13 证明中的半窗口下界、其五坐标奇异因子均值，以及 CentralSieveUpper 证明中的全域素数对筛界。固定一个禁用坐标后，需要对全部剩余五坐标一致控制损失。若成立，删去顶端小比例指数可将 L-goldbach-linnik-six-subpower-shift 的位移幂次降至 1/2 以下某个固定值。任意正幂次的范围仍待证明。",
+        "en": "Write L = floor(log₂ N) div 2. The six positive exponents are ordered and may repeat. Prime pairs are ordered. Both C and the threshold are uniform in the even target N and in the deleted set F. With F empty the half-window mass is at least NL⁶/500, recovering the six-power representation in Johnston–Trudgian, Theorem 1. The additional quantifier allows adversarial F depending on N. Li–Liu, Theorem 1.1, uses a longer exponent window and a large-prime cutoff for its quantitative conclusion. Inputs to investigate include the half-window lower bound inside Task0a91116ada5cb3f110a24b13, its five-coordinate singular-factor average, and the full-range sieve estimate inside CentralSieveUpper. A bound uniform in the fixed forbidden coordinate is needed. Deleting a small top band would yield a fixed exponent below 1/2 for L-goldbach-linnik-six-subpower-shift. The parent asks for every positive exponent."
+      },
+      "source": "https://arxiv.org/html/2605.17825v1#S1.SS1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-central-sieve-upper"
+      ],
+      "assumptions": [
+        "Dirichlet GRH, stated as the critical-line zero condition for Dirichlet L-functions."
+      ],
+      "route": "minor-truncation"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-six-forbidden-exponents"
+      ],
+      "output": "L-goldbach-linnik-six-subpower-shift",
+      "explanation": {
+        "zh": "若取足够小的固定 η>0，删除 ηL 个靠近上端的指数后仍有正对数权重。六项之和至多 6·2^((1−η)L+O(1))，因而存在固定 ε<1/2 使位移不超过 N^ε。更小的任意正 ε 仍是母题的缺口。",
+        "en": "Remove the highest ηL exponents for a sufficiently small fixed η>0. Positive remaining weight gives a correction of at most 6·2^((1−η)L+O(1)), hence at most N^ε for some fixed ε below 1/2. The remaining obstacle is to handle arbitrarily small positive ε."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "六幂次幂位移路线可通过删去指数的一致损失估计研究平方根附近的截断。",
+    "en": "A uniform bound for deleting exponent positions provides a way to study six-power truncation near the square-root scale."
+  }
+}

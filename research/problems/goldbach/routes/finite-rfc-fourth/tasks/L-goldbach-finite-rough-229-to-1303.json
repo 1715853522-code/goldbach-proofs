@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-finite-rough-229-to-1303",
+  "statement": "∀ n : ℕ, 4 ≤ n → Even n → n ≤ 10 ^ 1303 →\n      ∃ p : ℕ, Nat.Prime p ∧ 2 ≤ n - p ∧ (n - p).primeFactorsList.length ≤ 229",
+  "plain_statement": {
+    "zh": "新路线 · 小偶数覆盖第四批 · FR-10003 · 对每个 4 ≤ n ≤ 10^1303 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 229 个素因子。",
+    "en": "New route · Finite-range coverage IV · FR-10003 · Every even n with 4 ≤ n ≤ 10^1303 has a prime p with n−p ≥ 2 and at most 229 prime factors in n−p, counted with multiplicity."
+  },
+  "brief": {
+    "zh": "截至 10^1303 的有限范围上的逐点几乎素数表示。",
+    "en": "A pointwise almost-prime representation on the finite range through 10^1303."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#extended-range",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

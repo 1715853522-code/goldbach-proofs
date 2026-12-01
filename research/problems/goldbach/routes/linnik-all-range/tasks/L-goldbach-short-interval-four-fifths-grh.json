@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-short-interval-four-fifths-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ X : ℝ, 4 * 10 ^ 18 ≤ X → X ≤ 10 ^ 44 → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + 4 / 5 * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q",
+  "plain_statement": {
+    "zh": "在 GRH 下，对每个 4·10¹⁸ ≤ X ≤ 10⁴⁴，区间 [X, X + (4/5)(log X)²] 内都有一个偶数 n = p + q（p、q 为素数）。",
+    "en": "Under GRH, for every 4·10¹⁸ ≤ X ≤ 10⁴⁴ the interval [X, X + (4/5)(log X)²] contains an even n = p + q with p, q prime."
+  },
+  "brief": {
+    "zh": "实际只需要 RH。上游 Theorem 1B 在 C = 1 下对所有 X ≥ 4·10¹⁸ 成立。其零浮点证书 scripts/certify_exceptional_short.py 按单元给出所需常数：[4·10¹⁸, 10²²] 上 C1_req ≤ 0.7188，[10²², 10³⁰] 上 ≤ 0.7391，[10³⁰, 10¹⁰⁰] 上 ≤ 0.7868，都小于 4/5。所以只要把同一个 Fejér 加权正性论证在 C = 4/5 下重做一遍，限制在有界区间上即可。上游前提是 1+1/OnePlusOne/External/Premises.lean 中的 FejerShortIntervalPositivityPremise。",
+    "en": "Only RH is needed. Upstream Theorem 1B holds with C = 1 for all X ≥ 4·10¹⁸, and its zero-float certificate scripts/certify_exceptional_short.py reports the required constant per cell: C1_req ≤ 0.7188 on [4·10¹⁸, 10²²], ≤ 0.7391 on [10²², 10³⁰] and ≤ 0.7868 on [10³⁰, 10¹⁰⁰], all below 4/5. So the same Fejér-weighted positivity argument is to be rerun at C = 4/5 on the bounded range. Upstream premise: FejerShortIntervalPositivityPremise in 1+1/OnePlusOne/External/Premises.lean."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_exceptional_short.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

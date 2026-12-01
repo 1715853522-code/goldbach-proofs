@@ -13802,6 +13802,30 @@
       "route_source": "bilinear-minor-dispersion"
     },
     {
+      "id": "L-goldbach-bv-endpoint-split",
+      "statement": "let E := fun (X q a : ℕ) => |∑ n ∈ (Finset.Icc 1 X).filter (fun n => Nat.mod n q = Nat.mod a q), (ArithmeticFunction.vonMangoldt : ℕ → ℝ) n - (X : ℝ) / (q.totient : ℝ)|\n(∀ A : ℝ, 0 < A → ∀ b : ℝ, 0 < b → ∃ B : ℕ → ℝ, ∃ X0 : ℕ, ∀ X ≥ X0,\n  (∀ q ∈ Finset.Icc (⌊(X : ℝ) ^ (1 / 2 : ℝ) * (Real.log (X : ℝ)) ^ (-b)⌋₊ + 1) ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, ∀ a, Nat.Coprime a q → E X q a ≤ B q) ∧\n  ∑ q ∈ Finset.Icc (⌊(X : ℝ) ^ (1 / 2 : ℝ) * (Real.log (X : ℝ)) ^ (-b)⌋₊ + 1) ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, B q ≤ (X : ℝ) / Real.log (X : ℝ) ^ A) →\n∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 < C ∧ ∃ X0 : ℝ, ∀ X : ℕ, (X : ℝ) ≥ X0 →\n  ∃ B : ℕ → ℝ, (∀ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, ∀ a, Nat.Coprime a q → E X q a ≤ B q) ∧\n  ∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, B q ≤ C * (X : ℝ) / Real.log (X : ℝ) ^ A",
+      "plain_statement": {
+        "zh": "端点 BV 拆分 · 归约 · 顶端段（任意 b>0）推出端点 q≤⌊√X⌋ 的 BV 前提；小模数段由已验证 roughFifthBV 供给。",
+        "en": "Endpoint BV split · reduction · the top segment (for every b>0) implies the endpoint q<=floor(sqrt X) BV premise; the small-modulus segment is supplied by the verified roughFifthBV."
+      },
+      "brief": {
+        "zh": "把 [1,⌊√X] 拆成 [1,Qs] 与 (Qs,⌊√X]，Qs=⌊√X/(log X)^b⌋。小段用已验证 BV 的逐类上确界，顶段用前提 Bt；求和拆分+三角不等式得 C=M+1。",
+        "en": "Split [1,floor(sqrt X)] into [1,Qs] and (Qs,floor(sqrt X)] with Qs=floor(sqrt X/(log X)^b). The small part uses the verified BV per-class supremum, the top part uses the premise Bt; sum splitting + triangle inequality give C=M+1."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/bv-endpoint-split/README.md",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [
+        "Conjectures.TwinPrimes.UnconditionalShort"
+      ],
+      "module": "Conjectures.Goldbach.BvEndpointSplit",
+      "file": "lean/Conjectures/Goldbach/BvEndpointSplit.lean",
+      "track": "bv-endpoint-split",
+      "route_source": "bv-endpoint-split"
+    },
+    {
       "id": "L-goldbach-deep-even-fejer-local-energy",
       "file": "lean/Conjectures/Goldbach/DeepEvenFejerLocalEnergy.lean",
       "module": "Conjectures.Goldbach.DeepEvenFejerLocalEnergy",
@@ -14941,6 +14965,28 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-binary-shift-peripheral-desert",
+      "statement": "(∀ B H K X : ℕ, ∃ n : ℕ, X ≤ n ∧ Even n ∧ K ≤ ((Finset.range (n+1)).filter (fun p => p < n-p ∧ p.Prime ∧ (n-p).Prime)).card ∧ ∀ d ≤ H, ∀ p : ℕ, p.Prime → p ≤ B → ¬ (n-d-p).Prime ∧ ¬ (n+2-d-p).Prime) ∧ (∀ B H : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ X ≥ N, ∃ J : Finset ℕ, (X:ℝ) ≤ C*(J.card:ℝ)*(Real.log (X:ℝ))^2 ∧ ∀ n ∈ J, X ≤ n ∧ n ≤ 2*X ∧ Even n ∧ (X:ℝ) ≤ C*(((Finset.range (n+1)).filter (fun p => p < n-p ∧ n ≤ 3*p ∧ 3*p ≤ 2*n ∧ p.Prime ∧ (n-p).Prime)).card:ℝ)*(Real.log (X:ℝ))^2 ∧ ∀ d ≤ H, ∀ p : ℕ, p.Prime → p ≤ B → ¬ (n-d-p).Prime ∧ ¬ (n+2-d-p).Prime)",
+      "plain_statement": {
+        "zh": "每个充分大的二倍区间都有许多含大量中央素数分解的偶数，同时排除有界移位上的所有小素数见证",
+        "en": "Many even targets with many central prime pairs in every sufficiently large dyadic interval exclude all bounded prime witnesses on a fixed window"
+      },
+      "brief": {
+        "en": "Fix the prime bound B and shift window H. The unbounded conclusion allows any prescribed number K of distinct unequal prime pairs. Quantitatively, for all sufficiently large X, at least X/(C log² X) even targets in [X,2X] each have at least X/(C log² X) distinct unordered central representations, with both primes between n/3 and 2n/3. For every such target and every d≤H, no prime p≤B gives a prime complement in either n−d or n+2−d. The constant and threshold may depend on B and H. Count pairs in two disjoint blocks of primes congruent to −1 modulo (B+H+2)! using the prime number theorem in arithmetic progressions. A double count gives many large fibers.",
+        "zh": "固定小素数上界 B 与移位窗 H。无界结论允许预先指定任意多种不等素数无序分解。定量地，每个充分大的 [X,2X] 都有至少 X/(C log² X) 个偶数 n，各自有至少 X/(C log² X) 种中央素数分解，两个加数都在 [n/3,2n/3] 内。对这些 n 和每个 d≤H，两侧 n−d 和 n+2−d 都不能用任何 p≤B 的素数配对。常数和起点可依赖 B、H。用等差数列素数定理在模 (B+H+2)! 的 −1 类取两组素数，并按和的原像大小作双重计数。"
+      },
+      "source": "https://www.preprints.org/manuscript/202610.2486/v1",
+      "program": "exceptions",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.BinaryShiftPeripheralDesert",
+      "file": "lean/Conjectures/Goldbach/BinaryShiftPeripheralDesert.lean",
+      "track": "exceptions",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-binary-shift-shared-exponent",
       "statement": "let G := fun m : ℕ => ((Finset.range (m+1)).filter (fun p => Nat.Prime p ∧ Nat.Prime (m-p))).card; ∃ N : ℕ, ∀ n ≥ N, Even n → ∃ e : ℕ, 2 ≤ e ∧ (2^e)^2 ≤ n ∧ 0 < G (n-2^e) ∧ 0 < G (n+2-2^e)",
       "plain_statement": {
@@ -15352,6 +15398,32 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-cubic-shared-window-residue-mass",
+      "statement": "∀ (P : Polynomial ℤ), P.natDegree = 3 → 0 < P.leadingCoeff →\n  let c : ℕ → ℕ := fun n => (P.eval (n : ℤ)).toNat\n  let w : ℕ → ℝ := fun p => if p.Prime then Real.log (p : ℝ) else 0\n  ∃ K : ℝ, 0 < K ∧ ∀ᶠ x : ℝ in Filter.atTop,\n    let H : ℕ := Nat.floor ((2 * x) ^ (2 / 3 : ℝ))\n    (x ^ (2 / 3 : ℝ) / 2 ≤ (H : ℝ) ∧ (H : ℝ) ≤ 2 * x ^ (2 / 3 : ℝ)) ∧\n    (∀ n : ℕ, x ≤ (c n : ℝ) → (c n : ℝ) ≤ 3 * x / 2 →\n      n ^ 2 ≤ H ∧ (H : ℤ) ^ 3 ≤ (2 * P.eval (n : ℤ)) ^ 2) ∧\n    ∀ (q : ℕ) [NeZero q], (q : ℝ) ^ 2 ≤ x ^ (1 / 4 : ℝ) →\n      ∃ E : Finset ℕ,\n        (∀ n ∈ E, x ≤ (c n : ℝ) ∧ (c n : ℝ) ≤ 3 * x / 2) ∧\n        (E.card : ℝ) ≤ (q.totient : ℝ) * K * x ^ (1 / 3 : ℝ) / (Real.log x) ^ 18 ∧\n        ∀ n : ℕ, x ≤ (c n : ℝ) → (c n : ℝ) ≤ 3 * x / 2 → n ∉ E →\n          ∀ a : (ZMod q)ˣ,\n            (1 / (128 * (P.leadingCoeff : ℝ))) * x ^ (2 / 3 : ℝ) / (q.totient : ℝ) ≤\n              ((Finset.Icc (c n) (c n + H / 2)).filter\n                (fun p : ℕ => (p : ZMod q) = (a : ZMod q))).sum w",
+      "plain_statement": {
+        "zh": "设 P 为首项系数 A>0 的整系数三次多项式。对充分大的实数 x 取 H=⌊(2x)^(2/3)⌋。若 x≤P(n)≤3x/2，则 n²≤H 且 H³≤(2P(n))²。对每个 1≤q≤x^(1/8)，剔除至多 K φ(q) x^(1/3)/(log x)^18 个这样的指标 n 后，对每个模 q 可逆剩余类 a，区间 [P(n), P(n)+⌊H/2⌋] 内属于 a 的素数 p 的 log p 之和至少为 x^(2/3)/(128 A φ(q))。常数 K>0 只依赖 P，且 x^(2/3)/2≤H≤2x^(2/3)。",
+        "en": "For an integral cubic P with positive leading coefficient A, take H=floor((2x)^(2/3)) for sufficiently large real x. At centers x≤P(n)≤3x/2 we have n²≤H and H³≤(2P(n))². For each 1≤q≤x^(1/8), remove at most K φ(q) x^(1/3)/(log x)^18 such indices. For every remaining n, each unit class modulo q contributes at least x^(2/3)/(128 A φ(q)) in log-prime weight on [P(n), P(n)+floor(H/2)]. The constant K>0 depends only on P, and x^(2/3)/2≤H≤2x^(2/3)."
+      },
+      "brief": {
+        "zh": "为三次平衡哥德巴赫问题提供可供多个中心共用的窗口和各可逆剩余类的素数质量下界。例外集可依赖 x 和 q，对同一 q 的所有剩余类一致。此结果不推出关于 2P(n) 的反射素数配对。解析输入为已验证的短算术级数平均定理。",
+        "en": "For cubic balanced Goldbach estimates, this lemma provides a single admissible width throughout the shell and a lower bound for each unit residue class. The exceptional set may depend on x and q and is shared by all unit classes for that modulus. Pairing reflected primes at 2P(n) requires a separate estimate. The analytic input is the verified short-progression mean theorem."
+      },
+      "program": "exceptions",
+      "imports": [
+        "Conjectures.Goldbach.ShortProgressionsMeanTheta"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/1405.6592",
+      "track": "exceptions",
+      "role": "lemma",
+      "depends_on": [
+        "L-goldbach-short-progressions-mean-theta"
+      ],
+      "module": "Conjectures.Goldbach.CubicSharedWindowResidueMass",
+      "file": "lean/Conjectures/Goldbach/CubicSharedWindowResidueMass.lean",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-cubic-short-interval-rigidity",
       "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree=3 → ∃ C : ℕ, 0<C ∧ ∀ X H : ℕ, 1≤H → C*(H+1)^3 ≤ X → ∀ a b : Fin 3 → ℕ, (∀ i, a i ∈ Finset.Icc X (X+H) ∧ b i ∈ Finset.Icc X (X+H)) → (∑ i, P.eval ((a i):ℤ)) = (∑ i, P.eval ((b i):ℤ)) → ∃ σ : Equiv.Perm (Fin 3), ∀ i, a i=b (σ i)",
       "plain_statement": {
@@ -15444,6 +15516,35 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-digital-interior-sparse-layers",
+      "statement": "by\n  classical\n  exact\n    let S : ℕ → ℕ → ℕ → Finset ℕ := fun b k j =>\n      (Finset.range (b ^ k)).filter fun n =>\n        (∀ i < k, (n / b ^ i) % b ≤ 1) ∧\n        ((Finset.range k).filter fun i => (n / b ^ i) % b = 1).card = j\n    let G : ℕ → Prop := fun n => ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n\n    ∀ b : ℕ, 2 ≤ b →\n      (∀ a c : ℝ, 0 < a → a ≤ c → c < 1 →\n        ∃ δ C : ℝ, 0 < δ ∧ δ < 1 ∧ 0 < C ∧\n          ∀ k j : ℕ, a * (k : ℝ) ≤ (j : ℝ) → (j : ℝ) ≤ c * (k : ℝ) →\n            (((S b k j).filter fun n => Even n ∧ ¬ G n).card : ℝ) ≤\n              C * (1 + ((S b k j).card : ℝ)) ^ (1 - δ)) ∧\n      (∃ w : ℕ → ℕ, (∀ k, Even (w k)) ∧\n        Filter.Tendsto w Filter.atTop Filter.atTop ∧\n        Filter.Tendsto (fun k : ℕ => (w k : ℝ) / (k : ℝ)) Filter.atTop (nhds (0 : ℝ)) ∧\n        Filter.Tendsto (fun k : ℕ =>\n          (((S b k (w k)).filter fun n => Even n ∧ G n).card : ℝ) /\n            ((S b k (w k)).card : ℝ)) Filter.atTop (nhds (1 : ℝ)))",
+      "plain_statement": {
+        "zh": "在任意固定进制 b ≥ 2 中，只用 0、1 组成 k 位数字串（允许前导零）。对任意固定的 0 < a ≤ c < 1，在恰有 j 个 1 且 ak ≤ j ≤ ck 的每一层 S 中，未能表示为两素数之和的偶数至多有 C(1+|S|)^(1−δ) 个，其中 C > 0 和 0 < δ < 1 只依赖 b、a、c。另有一个偶值重量序列 w(k) → ∞、w(k)/k → 0，使每个相应层中可表示为两素数之和的偶数占全层的比例趋于 1。",
+        "en": "Fix a base b ≥ 2 and use only digits 0 and 1 in k positions, allowing leading zeros. For every fixed 0 < a ≤ c < 1, each layer S with exactly j ones and ak ≤ j ≤ ck has at most C(1+|S|)^(1−δ) even exceptions to representation as a sum of two primes, with C > 0 and 0 < δ < 1 depending only on b,a,c. There also exists an even-valued weight sequence w(k) → ∞ with w(k)/k → 0 along which the proportion of the whole layer consisting of even sums of two primes tends to one."
+      },
+      "brief": {
+        "zh": "先在任意固定内部区间上，按层的大小一致估计偶例外数。再让区间逐步趋近零，核对层的增长及奇偶分布；所得稀疏序列可依赖进制。",
+        "en": "Bound even exceptions relative to each layer's size uniformly on a fixed interior interval. For the sparse sequence, let the intervals approach zero and track layer growth and parity. The sequence may depend on the base."
+      },
+      "source": "https://doi.org/10.1017/S0004972724001096",
+      "track": "exceptions",
+      "program": "exceptions",
+      "role": "target",
+      "parallel": true,
+      "challenge_only": true,
+      "depends_on": [
+        "L-goldbach-continuous-parseval",
+        "L-goldbach-estermann-almost-all-polylog"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.ContinuousParseval",
+        "Conjectures.Goldbach.EstermannAlmostAllPolylog"
+      ],
+      "module": "Conjectures.Goldbach.DigitalInteriorSparseLayers",
+      "file": "lean/Conjectures/Goldbach/DigitalInteriorSparseLayers.lean",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-digital-mirror-exceptions",
       "statement": "by\n  classical\n  exact ∀ b : ℕ, 2≤b → ∀ D : Finset ℕ, D ⊆ Finset.range b → 2≤D.card → ∃ δ C : ℝ, 0<δ ∧ δ<1 ∧ 0<C ∧ ∀ k : ℕ, let S := (Finset.range (b^k)).filter (fun n : ℕ => ∀ i < k, (n/b^(i))%b ∈ D ∧ (n/b^(i))%b=(n/b^(k-1-i))%b); (((S).filter (fun n : ℕ => Even n ∧ ¬ (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n))).card:ℝ) ≤ C*(1+(S.card:ℝ))^(1-δ)",
       "plain_statement": {
@@ -15533,6 +15634,62 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/DigitalUnbalancedPrime.lean",
       "module": "Conjectures.Goldbach.DigitalUnbalancedPrime",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-exact-density-slow-exceptions",
+      "statement": "by\n  classical\n  exact ∀ α : ℝ, 0 < α → α ≤ 1/2 → ∀ ρ : ℕ → ℝ,\n    Filter.Tendsto ρ Filter.atTop (nhds 0) →\n    ∃ S : Set ℕ, (∀ p ∈ S, Nat.Prime p) ∧\n      (∀ q r : ℕ, 0 < q → r < q → Nat.Coprime r q →\n        Filter.Tendsto (fun N : ℕ =>\n          let P := (Finset.Icc 1 N).filter (fun p => Nat.Prime p ∧ p % q = r)\n          (((P.filter (fun p => p ∈ S)).card : ℝ) / (P.card : ℝ)))\n          Filter.atTop (nhds α)) ∧\n      ∃ T : ℕ, ∀ N ≥ T, (1/2 - α + ρ N) * (N : ℝ) ≤\n        (((Finset.Ioc N (2*N)).filter (fun n =>\n          Even n ∧ ¬ ∃ p ∈ S, ∃ q ∈ S, p+q=n)).card : ℝ)\n",
+      "plain_statement": {
+        "zh": "对任意 0<α≤1/2 和趋零速率 ρ(N)，构造素数子集 S，使它在每个固定既约剩余类内的相对密度极限恰为 α，且每个充分大的区间 (N,2N] 至少有 (1/2−α+ρ(N))N 个偶数不能表示为 S 中两个素数之和。S 可依赖 α、ρ。",
+        "en": "For every 0<α≤1/2 and real sequence ρ(N) tending to zero, construct a prime subset S with relative density limit exactly α in every fixed reduced residue class. Every sufficiently large shell (N,2N] must contain at least (1/2−α+ρ(N))N even integers outside S+S. The set may depend on α and ρ."
+      },
+      "brief": {
+        "zh": "待证。Alsetri–Shao 备注 1.3 给出局部下密度低于 1/2 的漏点构造。用素数无理旋转的等分布，把相位窗口的端点缓慢移向极限；用固定窗口夹逼各类密度，再按 ρ 对角选宽。α=1/2 时可据此检验仅凭真实局部密度可支持怎样的例外界。全站受信模块见 https://www.goldbach.tech/verified-imports.json 。",
+        "en": "Open. Remark 1.3 of Alsetri–Shao constructs missed sums below local half-density. Use equidistribution of an irrational rotation on primes to approach a limiting window slowly. Sandwich the local densities between fixed windows, then select the widths using the given tolerance sequence. At α=1/2 this tests what rate of decay exact local densities can support. Verified modules are indexed at https://www.goldbach.tech/verified-imports.json."
+      },
+      "source": "https://arxiv.org/html/2405.18576v2#S1",
+      "track": "exceptions",
+      "program": "exceptions",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.VinogradovPolylogMinorSaving",
+        "Conjectures.Goldbach.PrimeLocalCompatibleColors"
+      ],
+      "depends_on": [
+        "L-goldbach-vinogradov-polylog-minor-saving",
+        "L-goldbach-prime-local-compatible-colors"
+      ],
+      "module": "Conjectures.Goldbach.ExactDensitySlowExceptions",
+      "file": "lean/Conjectures/Goldbach/ExactDensitySlowExceptions.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-exceptional-zero-progressions",
+      "statement": "by\n  classical\n  let hit := fun {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (s b : ℝ) =>\n    s<b ∧ b<1 ∧ (χ ≠ 1 ∨ (b:ℂ) ≠ 1) ∧ DirichletCharacter.LFunction χ (b:ℂ)=0\n  exact ∃ k C : ℝ, 0<k ∧ 0<C ∧ ∀ x : ℝ, Real.exp 64≤x →\n    let u := Real.sqrt (Real.log x)\n    let s := 1-k/u\n    ∀ (Q : ℕ) [NeZero Q], (Q:ℝ)≤Real.exp u → ∃ (b : ℝ) (d : ℕ), d≤Q ∧\n    ∀ (q : ℕ) [NeZero q], q≤Q →\n      let S := @Finset.filter (DirichletCharacter ℂ q) (fun χ => hit χ s b)\n        (fun _ => Classical.propDecidable _) Finset.univ\n      S.card=(if d∣q then 1 else 0) ∧\n      (∀ χ ∈ S, χ.IsQuadratic ∧ χ ≠ 1 ∧ χ.conductor=d ∧\n        analyticOrderNatAt (DirichletCharacter.LFunction χ) (b:ℂ)=1) ∧\n      ∀ a : ℕ, a<q → a.Coprime q →\n        let ε := (∑ χ ∈ S, χ (a:ZMod q)⁻¹).re\n        let ψ := ∑ n ∈ (Finset.Ioc 0 ⌊x⌋₊).filter (fun n => n%q=a), ArithmeticFunction.vonMangoldt n\n        let R := |ψ-(x-ε*(x^b/b))/q.totient|\n        (if d∣q then ε=1 ∨ ε= -1 else ε=0) ∧ R≤C*x*Real.exp (-(k*u)) ∧\n        ((q:ℝ)≤Real.exp (k*u/2) → R≤C*(x/q.totient)*Real.exp (-(k*u/2)))",
+      "plain_statement": {
+        "zh": "带同一例外导子的等差数列素数定理与次指数模数上的统一误差",
+        "en": "A uniform prime number theorem in progressions with a common exceptional conductor"
+      },
+      "brief": {
+        "zh": "设 u=√log x。对 x≥exp(64)、Q≤exp(u)，存在同一实数 β 和整数 d≤Q。对每个正模数 q≤Q，Re s>1−k/u 处被选中的 β 恰在 d 整除 q 时由一个非主二次特征承载，且为单零点。对既约剩余类 a，ψ(x;q,a) 的主项为 (x−ε x^β/β)/φ(q)。ε 在承载层为该特征在 a 逆元的取值 ±1，在其他层为零。绝对误差至多 Cx exp(−ku)，当 q≤exp(ku/2) 时至多 C(x/φ(q))exp(−ku/2)。d=0 表示没有承载层。",
+        "en": "Put u=sqrt(log x). For x≥exp(64) and Q≤exp(u), choose one real beta and one conductor d≤Q. At each positive level q≤Q the selected zero above 1−k/u has one nonprincipal quadratic carrier precisely when d divides q, and has analytic order one. On every reduced residue class the main term of psi(x;q,a) is (x−epsilon x^beta/beta)/phi(q). The sign is the carrier evaluated at the inverse of a, and is zero on other levels. The error is at most Cx exp(−ku), improving to C(x/phi(q))exp(−ku/2) for q≤exp(ku/2). Set d=0 when no level carries the correction."
+      },
+      "source": "https://doi.org/10.1017/CBO9780511984030.011",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-deep-three-quarters-exceptional-zero-criterion",
+        "L-goldbach-estermann-almost-all-polylog"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.DeepThreeQuartersExceptionalZeroCriterion",
+        "Conjectures.Goldbach.EstermannAlmostAllPolylog"
+      ],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.ExceptionalZeroProgressions",
+      "file": "lean/Conjectures/Goldbach/ExceptionalZeroProgressions.lean",
+      "track": "exceptions",
       "route_source": "exceptions"
     },
     {
@@ -16650,6 +16807,33 @@
       "role": "conditional",
       "module": "Conjectures.Goldbach.WheelTwoShiftFloor",
       "file": "lean/Conjectures/Goldbach/WheelTwoShiftFloor.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-wide-major-all-height-far-zero-removal",
+      "statement": "by\n  classical\n  let wave (v : ℝ) := Complex.exp (((2*Real.pi*v : ℝ) : ℂ)*Complex.I)\n  let primeSum (X : ℕ) (t : ℝ) := ∑ k ∈ Finset.range (X+1),\n    (((if 0 < k then (if k.Prime then Real.log k else 0) else 0) : ℝ) : ℂ) * wave ((k:ℝ)*t)\n  let arcs (X P : ℕ) : Set ℝ := {t | ∃ q a : ℕ, 1≤q ∧ q≤P ∧ a≤q ∧ a.Coprime q ∧\n    |t-(a:ℝ)/q| ≤ (P:ℝ)/((q:ℝ)*X)}\n  let primeMajor (X P m : ℕ) := intervalIntegral ((arcs X P).indicator\n    (fun t => (primeSum X t)^2 * wave (-(m:ℝ)*t))) 0 1 MeasureTheory.volume\n  let lowerEndpoint (X : ℕ) : ℕ := ⌊(X:ℝ)^(99/100:ℝ)⌋₊\n  let boundary (Y X j : ℕ) := min X (1+2^j*(Y-1))\n  let pieces (Y X : ℕ) := (Finset.range (Nat.log 2 X+1)).filter\n    (fun j => boundary Y X j < boundary Y X (j+1))\n  let regular (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) : ℂ → ℂ :=\n    if χ = 1 then DirichletCharacter.LFunctionTrivChar₁ q else DirichletCharacter.LFunction χ\n  let zeros (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (H : ℝ) : Finset ℂ :=\n    let box := {z : ℂ | z ∈ Complex.reProdIm (Set.Icc (1/2) 2) (Set.Icc (-H) H) ∧ regular q χ z = 0}\n    if h : box.Finite then h.toFinset.filter (fun z => 1/2 < z.re) else ∅\n  let transform (a b θ : ℝ) (s : ℂ) := mellin (fun x : ℝ =>\n    ((max 0 (min (x-a) (min 1 (b+1-x))) : ℝ) : ℂ) * Complex.exp (((θ*x : ℝ) : ℂ)*Complex.I)) s\n  let weight (q : ℕ) [NeZero q] (u : ZMod q) (χ : DirichletCharacter ℂ q) : ℂ :=\n    starRingEnd ℂ (∑ r : ZMod q, starRingEnd ℂ (ZMod.stdAddChar (u*r))*χ r) / (q.totient:ℂ)\n  let survivingCharacter (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (Y X : ℕ) (d θ : ℝ) : ℂ :=\n    ∑ j ∈ pieces Y X, let a : ℝ := boundary Y X j\n      let b : ℝ := boundary Y X (j+1)\n      (if χ = 1 then (1:ℂ) else 0) * transform a b θ 1 -\n        ∑ z ∈ (zeros q χ ((2*a)^8)).filter (fun z =>\n          χ.primitiveCharacter=1 ∨ 1-d<z.re),\n          (analyticOrderNatAt (regular q χ) z : ℂ) * transform a b θ z\n  let retainedMajor (X P m : ℕ) (d : ℝ) : ℂ :=\n    let Y := lowerEndpoint X\n    ∑ q ∈ Finset.Icc 1 P, if h : q=0 then 0 else\n      let _ : NeZero q := ⟨h⟩\n      let R : ℝ := (P:ℝ)/((q:ℝ)*X)\n      ∑ u : (ZMod q)ˣ, intervalIntegral (fun t : ℝ =>\n        (∑ χ : DirichletCharacter ℂ q, survivingCharacter q χ Y X d (2*Real.pi*t) *\n          weight q (u:ZMod q) χ)^2 *\n          wave (-(m:ℝ)*(((u:ZMod q).val:ℝ)/q+t))) (-R) R MeasureTheory.volume\n  exact ∃ K : ℝ, 0<K ∧ ∀ᶠ X : ℕ in Filter.atTop, ∀ P : ℕ, 1≤P →\n    (P:ℝ)≤(X:ℝ)^(8/25:ℝ) → ∀ d : ℝ, 0≤d → d≤1/2 → ∀ m : ℕ,\n    ‖primeMajor X P m-retainedMajor X P m d‖ ≤\n      10*(X:ℝ)^(1-1/200:ℝ)*(Real.log X)^2 + K*(1+Real.log (X:ℝ))^23*(X:ℝ)^(1-d/40)",
+      "plain_statement": {
+        "zh": "在 P≤X^(8/25) 的宽主弧上，从显式公式的每段零点表里删去所有来自本原非主特征且实部不超过 1−d 的零点。对每个目标 m，一致控制与完整素数主弧系数之差。",
+        "en": "For major arcs of width P up to X^(8/25), delete every zero in each explicit-formula segment induced by a nonprincipal primitive character with real part at most 1−d. Bound the error against the full prime major-arc coefficient uniformly for every target m."
+      },
+      "brief": {
+        "zh": "取 Y=⌊X^0.99⌋。在每段 [a,b] 的完整显式公式列表 |Im ρ|≤(2a)^8 中，按原始特征和重数保留主特征的所有零点、非主特征的近一零点及极点。平方后比较系数，包含全部交叉项。误差上界为 10 X^0.995(log X)^2 + K(1+log X)^23 X^(1−d/40)，对 1≤P≤X^(8/25)、0≤d≤1/2 及所有自然数 m 一致。固定正 d 时为 o(X)。此估计服务于同时多表示数路线，解析背景见 Pintz 第一部分第 8 节。",
+        "en": "Take Y=floor(X^0.99). On each [a,b], use the full explicit-formula list up to (2a)^8, preserving the pole, all zeros of principal primitive origin, and near-one nonprincipal zeros with their original character multiplicities. Squaring retains every cross term. The error is at most 10 X^0.995 (log X)^2 + K(1+log X)^23 X^(1−d/40), uniformly for 1≤P≤X^(8/25), 0≤d≤1/2 and every natural target m. For each fixed positive d this is o(X). The estimate feeds the simultaneous many-representations route. See Pintz, Part I, section 8."
+      },
+      "source": "https://arxiv.org/abs/1804.05561",
+      "program": "exceptions",
+      "role": "target",
+      "challenge_only": true,
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.BinaryShiftExceptionUnion"
+      ],
+      "depends_on": [
+        "L-goldbach-binary-shift-exception-union"
+      ],
+      "track": "exceptions",
+      "module": "Conjectures.Goldbach.WideMajorAllHeightFarZeroRemoval",
+      "file": "lean/Conjectures/Goldbach/WideMajorAllHeightFarZeroRemoval.lean",
       "route_source": "exceptions"
     },
     {
@@ -18245,6 +18429,72 @@
       "route_source": "finite-and-ternary-bridges"
     },
     {
+      "id": "L-goldbach-finite-rough-229-to-1303",
+      "statement": "∀ n : ℕ, 4 ≤ n → Even n → n ≤ 10 ^ 1303 →\n      ∃ p : ℕ, Nat.Prime p ∧ 2 ≤ n - p ∧ (n - p).primeFactorsList.length ≤ 229",
+      "plain_statement": {
+        "zh": "新路线 · 小偶数覆盖第四批 · FR-10003 · 对每个 4 ≤ n ≤ 10^1303 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 229 个素因子。",
+        "en": "New route · Finite-range coverage IV · FR-10003 · Every even n with 4 ≤ n ≤ 10^1303 has a prime p with n−p ≥ 2 and at most 229 prime factors in n−p, counted with multiplicity."
+      },
+      "brief": {
+        "zh": "截至 10^1303 的有限范围上的逐点几乎素数表示。",
+        "en": "A pointwise almost-prime representation on the finite range through 10^1303."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#extended-range",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.FiniteRough229To1303",
+      "file": "lean/Conjectures/Goldbach/FiniteRough229To1303.lean",
+      "track": "finite-rfc-fourth",
+      "route_source": "finite-rfc-fourth"
+    },
+    {
+      "id": "L-goldbach-finite-rough-58-to-316",
+      "statement": "∀ n : ℕ, 4 ≤ n → Even n → n ≤ 10 ^ 316 → ∃ p : ℕ, Nat.Prime p ∧ 2 ≤ n - p ∧ (n - p).primeFactorsList.length ≤ 58",
+      "plain_statement": {
+        "zh": "新路线 · 小偶数覆盖第四批 · FR-10002 · 对每个 4 ≤ n ≤ 10^316 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 58 个素因子。",
+        "en": "New route · Finite-range coverage IV · FR-10002 · Every even n with 4 ≤ n ≤ 10^316 has a prime p with n−p ≥ 2 and at most 58 prime factors in n−p, counted with multiplicity."
+      },
+      "brief": {
+        "zh": "有限范围上的逐点几乎素数表示，范围包含 RFC1.1 的切点。",
+        "en": "A pointwise almost-prime representation on a finite range that includes the RFC1.1 cutoff."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#rfc11-range",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.FiniteRough58To316",
+      "file": "lean/Conjectures/Goldbach/FiniteRough58To316.lean",
+      "track": "finite-rfc-fourth",
+      "route_source": "finite-rfc-fourth"
+    },
+    {
+      "id": "L-goldbach-finite-rough-four-fourteen",
+      "statement": "∀ n : ℕ, 4≤n → Even n → (n:ℝ)<Real.exp (Real.exp 5) → ∃ p : ℕ, Nat.Prime p ∧ 2≤n-p ∧ (n-p).primeFactorsList.length≤14 ∧ ((n:ℝ)<Real.exp (Real.exp (19/5)) → (n-p).primeFactorsList.length≤4)",
+      "plain_statement": {
+        "zh": "新路线 · 小偶数覆盖第四批 · FR-10001 · 对每个 4 ≤ n < exp(exp 5) 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 14 个素因子。当 n < exp(exp(19/5)) 时，同一个 p 使余项至多有 4 个素因子。",
+        "en": "New route · Finite-range coverage IV · FR-10001 · Every even n with 4 ≤ n < exp(exp 5) has a prime p with n−p ≥ 2 and at most 14 prime factors in n−p, counted with multiplicity. If n < exp(exp(19/5)), the same p gives at most 4 factors."
+      },
+      "brief": {
+        "zh": "有限范围上的逐点几乎素数表示。与 FR-8005、FR-9006 同型，素因子数上界更强。",
+        "en": "A pointwise almost-prime representation on a finite range, with the common-witness form of FR-8005 and FR-9006 and sharper factor bounds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#prototype-ranges",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.FiniteRoughFourFourteen",
+      "file": "lean/Conjectures/Goldbach/FiniteRoughFourFourteen.lean",
+      "track": "finite-rfc-fourth",
+      "route_source": "finite-rfc-fourth"
+    },
+    {
       "id": "L-goldbach-finite-chen-distinct-factor-band-cap",
       "file": "lean/Conjectures/Goldbach/FiniteChenDistinctFactorBandCap.lean",
       "module": "Conjectures.Goldbach.FiniteChenDistinctFactorBandCap",
@@ -18506,6 +18756,40 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-finite-collar-signed-budget",
+      "statement": "(∀ (q a m : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → 8000000000 ≤ m →\n      |(∑ k ∈ (Finset.range (m+1)).filter (fun k => k%q=a%q), ArithmeticFunction.vonMangoldt k) -\n         (m:ℝ)/q.totient| ≤ (m:ℝ)/(840*Real.log (m:ℝ))) →\nlet arcs := fun (n : ℕ) (w : ℝ) => {t : ℝ | ∃ (q a : ℕ) (z : ℤ),\n  1≤q ∧ q≤105 ∧ a<q ∧ Nat.Coprime a q ∧ |t-((a:ℝ)/q+(z:ℝ))|≤w/((q:ℝ)*n)}\nlet E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\nlet S := fun (n : ℕ) (t : ℝ) => ∑ k∈Finset.Icc 1 n, (ArithmeticFunction.vonMangoldt k:ℂ)*E ((k:ℝ)*t)\nlet Z := fun (n : ℕ) (t : ℝ) => (S n t)^2*E (-(n:ℝ)*t)\nlet off := fun (n : ℕ) (w : ℝ) => (∫ t in Set.Icc (0:ℝ) 1 \\ arcs n w, Z n t).re\n∀ n : ℕ, 4000000000000000000≤n →\n  (∫ t in (Set.Icc (0:ℝ) 1 \\ arcs n 105) ∩ arcs n 140, ‖S n t‖^2) < (9/40:ℝ)*n ∧\n  -(9/40:ℝ)*n < (∫ t in (Set.Icc (0:ℝ) 1 \\ arcs n 105) ∩ arcs n 140, Z n t).re ∧\n  (-(63/40:ℝ)*n ≤ off n 140 → -(9/5:ℝ)*n ≤ off n 105)",
+      "plain_statement": {
+        "zh": "在原 BMOR 前提下将固定主弧 105 到 140 的薄带能量限制在 9n/40 以内",
+        "en": "Bound the energy on the fixed 105-to-140 major-arc collar by 9n/40 under the original BMOR estimate"
+      },
+      "brief": {
+        "zh": "分母仍为 1 至 105，半宽从 105/(qn) 扩到 140/(qn)。对所有 n≥4×10¹⁸，估计实际 von Mangoldt 和的薄带能量及其带符号积分。用小相位上的正弦下界改进几何和，再对各分母分别为模型与误差选择有理权。宽弧真补集的实部下界 −63n/40 足以恢复 FR-9015 的 −9n/5。可导入推荐的已验证模块。",
+        "en": "Keep denominators 1 through 105 and increase the half-width from 105/(qn) to 140/(qn). Bound the actual von Mangoldt energy and signed integral on the collar for every n ≥ 4×10¹⁸. Refine the geometric sum with a small-angle sine estimate and balance the model and error separately at each denominator using rational weights. A floor of −63n/40 on the complement of the wider arcs suffices for the −9n/5 floor in FR-9015. The recommended verified modules can be imported."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ffe27af00c8df03bd77f7afd279cd836b6cbb1ee/research/checkpoint/%E5%93%A5%E5%BE%B7%E5%B7%B4%E8%B5%AB%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md#L170-L194",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-finite-phase-abel-two-ranges",
+        "L-goldbach-finite-fixed-nonunit-mangoldt",
+        "L-goldbach-finite-fixed-chi-constant-mode",
+        "L-goldbach-discrete-parseval",
+        "L-goldbach-b13-bilateral-vaughan-reduction"
+      ],
+      "imports": [
+        "PEqualNP.Outside.L_goldbach_finite_phase_abel_two_ranges",
+        "PEqualNP.Outside.L_goldbach_finite_fixed_nonunit_mangoldt",
+        "PEqualNP.Outside.L_goldbach_finite_fixed_chi_constant_mode",
+        "PEqualNP.Outside.L_goldbach_discrete_parseval",
+        "Conjectures.Goldbach.B13BilateralVaughanReduction"
+      ],
+      "module": "Conjectures.Goldbach.FiniteCollarSignedBudget",
+      "file": "lean/Conjectures/Goldbach/FiniteCollarSignedBudget.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-finite-major-bmor-conditional-energy",
       "statement": "(∀ (q a m : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → 8000000000 ≤ m → |(∑ k ∈ (Finset.range (m+1)).filter (fun k => k % q = a % q), ArithmeticFunction.vonMangoldt k) - (m:ℝ)/Nat.totient q| ≤ (m:ℝ)/(840*Real.log (m:ℝ))) → let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let _J := fun (h : ℝ) (f : ℝ → ℂ) => intervalIntegral f (-h) h MeasureTheory.volume; let Jr := fun (h : ℝ) (f : ℝ → ℝ) => intervalIntegral f (-h) h MeasureTheory.volume; let V := fun (n : ℕ) (β : ℝ) => ∑ k ∈ Finset.Icc 1 n, E ((k:ℝ)*β); let S := fun (n : ℕ) (α : ℝ) => ∑ k ∈ Finset.Icc 1 n, (ArithmeticFunction.vonMangoldt k:ℂ)*E ((k:ℝ)*α); let M := fun (n q : ℕ) (β : ℝ) => ((ArithmeticFunction.moebius q:ℤ):ℂ)/(Nat.totient q:ℂ)*V n β; let H := fun (n q : ℕ) => (105:ℝ)/((q:ℝ)*(n:ℝ)); let Q := Finset.Icc (1:ℕ) 105; let A := fun (q : ℕ) => (Finset.range q).filter (fun a => Nat.Coprime a q); let U := fun (n : ℕ) => ∑ q ∈ Q, ∑ a ∈ A q, Jr (H n q) (fun β => ‖S n ((a:ℝ)/q+β)-M n q β‖^2); let c := fun (q : ℕ) => if q≤2 then (2:ℝ) else 1; let a := fun (q : ℕ) => c q/(840*42) + 1/(10^8:ℝ); let d := fun (q : ℕ) => c q*105*22/(7*840*34*(q:ℝ)); ∀ n : ℕ, 4000000000000000000≤n → (n:ℝ)<Real.exp (Real.exp (19/5)) → U n ≤ (n:ℝ) * ∑ q ∈ Q, 210*(Nat.totient q:ℝ) * ((a q)^2+a q*d q+(d q)^2/3) ∧ (∑ q ∈ Q, 210*(Nat.totient q:ℝ) * ((a q)^2+a q*d q+(d q)^2/3)) < (3/40:ℝ)",
       "plain_statement": {
@@ -18753,6 +19037,32 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-finite-paired-wheel-sifted-support",
+      "statement": "let small : Finset ℕ := {7,11,13,17,19,23,29}\nlet pairs : Finset (ℕ × ℕ) := {(31,37),(41,43),(47,53),(59,61),(67,71),(73,79),(83,89),(97,101),(103,107),(109,113)}\nlet singles : Finset ℕ := (Finset.Ico 114 7643).filter Nat.Prime\nlet row (H : Finset ℕ) : Finset ℕ := (Finset.Icc 30 1926574681).filter fun p =>\n  p.Prime ∧ ∀ q∈small, (q∈H ↔ q/2<p % q)\nlet one (S : Finset ℕ) (q : ℕ) : ℕ := (Finset.range q).sup fun a =>\n  (S.filter (fun p => p % q=a)).card\nlet two (S : Finset ℕ) (d : ℕ × ℕ) : ℕ := ((Finset.range d.1) ×ˢ (Finset.range d.2)).sup fun ab =>\n  (S.filter (fun p => p % d.1=ab.1 ∨ p % d.2=ab.2)).card\nlet balance (H : Finset ℕ) : ℕ := (row H).card -\n  ((∑ q∈singles,one (row H) q)+(∑ d∈pairs,two (row H) d))\nlet separate (H : Finset ℕ) : ℕ := (row H).card -\n  ((∑ q∈singles,one (row H) q)+(∑ d∈pairs,(one (row H) d.1+one (row H) d.2)))\nlet floor : ℕ := small.powerset.inf' (Finset.powerset_nonempty small) balance\nlet individual : ℕ := small.powerset.inf' (Finset.powerset_nonempty small) separate\nlet evenSmall : Finset ℕ := {3,5,7,11,13,17,19}\nlet evenSingles : Finset ℕ := (Finset.Ico 20 1721).filter Nat.Prime\nlet evenRow (H : Finset ℕ) : Finset ℕ := (Finset.Icc 20 100000000).filter fun p =>\n  p.Prime ∧ ∀ q∈evenSmall, (q∈H ↔ q/2<p % q)\nlet evenBalance (H : Finset ℕ) : ℕ := (evenRow H).card - ∑ q∈evenSingles,one (evenRow H) q\nlet evenFloor : ℕ := evenSmall.powerset.inf' (Finset.powerset_nonempty evenSmall) evenBalance\nindividual≤floor ∧\n(∀ n : ℕ, 100000002≤n → Even n →\n  ∃ T : Finset ℕ, evenFloor≤T.card ∧ ∀ p∈T, p.Prime ∧ p≤100000000 ∧ 2≤n-p ∧\n    ∀ q : ℕ, q.Prime → q∣n-p → 1721≤q) ∧\n(∀ n : ℕ, 1926574683≤n → 30∣n →\n  ∃ T : Finset ℕ, floor≤T.card ∧ ∀ p∈T, p.Prime ∧ p≤1926574681 ∧ 2≤n-p ∧\n    ∀ q : ℕ, q.Prime → q∣n-p → 7643≤q) ∧\n(∀ n : ℕ, 4000000000000000000<n → 30∣n → (n:ℝ)<Real.exp (Real.exp (19/5)) →\n  ∃ T : Finset ℕ, floor-4≤T.card ∧ ∀ p∈T, p.Prime ∧ p≤1926574681 ∧ ¬p∣n ∧ 2≤n-p ∧\n    (n-p).primeFactorsList.length≤4 ∧ ((Finset.Ico 2 7643).filter\n      (fun q => Nat.Prime q ∧ q∣n-p))=∅)",
+      "plain_statement": {
+        "zh": "将有限筛中的障碍成对计数，给出 FR-9018 四因子候选数的下界",
+        "en": "Pair residue obstructions to lower-bound the four-factor support of the FR-9018 sieve"
+      },
+      "brief": {
+        "zh": "对任意大偶数和 FR-9018 的 30 倍数分别使用 128 张按小素数余数分半的表。用固定表上的最小值给出一致候选数。对 31 至 113 的十对素数，取两个禁用纤维之并的最大基数。证明这在每张表上均不劣于分开收费，并在 D* 扣去至多四个整除 n 的素数。两个外部程序将偶数表和配对表的最小值分别算为 1504、2045。冻结声明保留精确有限公式，数值重放单列。可直接导入已验证的粗数因子界。",
+        "en": "Partition the actual bounded primes into 128 tables using the upper and lower halves of their residues at small primes. Take the least remaining count over the tables. For the multiples of 30 in FR-9018, charge the maximum union of the two forbidden fibers for each of ten prime pairs from 31 through 113. Compare it with separate charges and remove at most four summands dividing n on D*. Independent replays give minima 1504 on the all-even tables and 2045 on the paired tables. The frozen statement retains the exact finite expressions. The verified rough-factor bound is available as an import."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ffe27af00c8df03bd77f7afd279cd836b6cbb1ee/research/checkpoint/%E5%93%A5%E5%BE%B7%E5%B7%B4%E8%B5%AB%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md#L125-L165",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-finite-rough-factor-power"
+      ],
+      "imports": [
+        "PEqualNP.Outside.L_goldbach_finite_rough_factor_power"
+      ],
+      "module": "Conjectures.Goldbach.FinitePairedWheelSiftedSupport",
+      "file": "lean/Conjectures/Goldbach/FinitePairedWheelSiftedSupport.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-finite-post-boundary-through-32768",
       "statement": "∀ j : ℕ, 65 ≤ j → j ≤ 16384 → let n : ℕ := 4000000000000000000 + 2*j; ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n",
       "plain_statement": {
@@ -18894,6 +19204,32 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/FiniteSharedLucasCertificates.lean",
       "module": "Conjectures.Goldbach.FiniteSharedLucasCertificates",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
+      "id": "L-goldbach-finite-sifted-square-cost-handoff",
+      "statement": "∀ n : ℕ, 4000000000000000000<n → (n:ℝ)<Real.exp (Real.exp (19/5)) →\nlet z := ⌈(n:ℝ)^((1:ℝ)/5)⌉₊\nlet y := max ⌈(n:ℝ)^((1:ℝ)/3)⌉₊ ⌈Real.sqrt ((n:ℝ)/(z:ℝ))⌉₊\nlet A := (Finset.range (n+1)).filter (fun p => p.Prime ∧ ¬p∣n ∧\n  ((Finset.Ico 2 z).filter (fun q => q.Prime ∧ q∣n-p))=∅)\nlet B := A.filter (fun p => 2≤n-p)\nlet P := (Finset.Ico z y).filter Nat.Prime\nlet W (s : ℕ) : ℤ := 2-((P.filter (fun q => q∣s)).card:ℤ)-\n  ((P.filter (fun q => q^2∣s)).card:ℤ)\n2<z ∧ z<y ∧ n≤y^3 ∧ n≤z*y^2 ∧\n(∑ q∈P, ((B.filter (fun p => q^2∣n-p)).card:ℝ)) < (n:ℝ)/(100*(Real.log n)^2) ∧\n((n:ℝ)/(100*(Real.log n)^2) ≤ 2*(B.card:ℝ)-\n  (∑ q∈P, ((B.filter (fun p => q∣n-p)).card:ℝ)) →\n  0<(∑ p∈B,W (n-p)))",
+      "plain_statement": {
+        "zh": "把原加权筛中素数平方整除的损失压到百分之一",
+        "en": "Bound repeated prime-square divisibility by one hundredth of the normalized sieve budget"
+      },
+      "brief": {
+        "zh": "沿用 F09 的五次根 z 和 y 以及原筛集。若 q² 整除余项 n−p，正整数 m=(n−p)/q² 与 30030 互素。用模 30030 的 5760 个单位剩余类作单射计数，再求和；同一个余项上的不同素数平方分别计费。给出原带符号整数和为正的充分条件。",
+        "en": "Use the F09 fifth-root parameters and the original sifted summands. For each square divisor q² of n−p, the positive cofactor is coprime to 30030. Counting quotient blocks and the 5760 unit residues bounds every square incidence. Sum over q with multiplicity and apply the verified signed-sieve identity."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ffe27af00c8df03bd77f7afd279cd836b6cbb1ee/research/checkpoint/%E5%93%A5%E5%BE%B7%E5%B7%B4%E8%B5%AB%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md#L175-L199",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-finite-weighted-sieve-supported-region"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FiniteWeightedSieveSupportedRegion"
+      ],
+      "module": "Conjectures.Goldbach.FiniteSiftedSquareCostHandoff",
+      "file": "lean/Conjectures/Goldbach/FiniteSiftedSquareCostHandoff.lean",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19467,6 +19803,32 @@
       "route_source": "finite-rfc-third"
     },
     {
+      "id": "L-goldbach-rfc12-cutpoint-million-double-cover",
+      "statement": "((∀ n : ℕ, 10^316 ≤ n → n < 10^316 + 2097152 → Even n → ∃ q r : ℕ, q < r ∧ r ≤ 2712663 ∧ q.Prime ∧ r.Prime ∧ (n-q).Prime ∧ (n-r).Prime) ∧ (let G := fun m : ℕ => ((Finset.range (m+1)).filter (fun p => Nat.Prime p ∧ Nat.Prime (m-p))).card; ∀ n : ℕ, 10^316 + 1048576 ≤ n → n < 10^316 + 2097152 → Even n → ∀ e : ℕ, 2 ≤ e → e ≤ 20 → (2^e)^2 ≤ n ∧ 2 ≤ G (n-2^e) ∧ 2 ≤ G (n+2-2^e))) ∧ (∀ S : Finset ℕ, (∀ t ∈ S, t ≤ 2712663 ∧ (10^316-t).Prime) → (∀ k : ℕ, k < 1048576 → 2 ≤ ((([25787, 23073, 28121, 30291, 29519, 51747, 29183, 30693, 46539, 27299, 55077, 35117, 58401, 48851, 29673, 44813, 22041, 52193, 40623, 35561, 59667, 54623, 31341, 41939, 42603, 49467, 57963, 12377, 33269, 18117, 18191, 42833, 46341, 38403, 48893, 1821, 8307, 14831, 15039, 60269, 71799, 73059, 66447] : List ℕ).toFinset ∪ S).filter (fun t => (t+2*k).Prime)).card) → 8 ≤ S.card)",
+      "plain_statement": {
+        "zh": "在 10^316 起的连续 1048576 个偶数上建立双重素数覆盖和共同移位界",
+        "en": "Certify two Goldbach decompositions throughout the first million even targets at the RFC1.2 cutoff"
+      },
+      "brief": {
+        "zh": "令 T=10^316。对 [T,T+2097152) 内每个偶数 n，找出不同的小素数 q<r≤2712663，使 n−q 和 n−r 同为素数。对上半段内的每个偶数和 2 至 20 的每个指数 e，同时证明 (2^e)^2≤n 且 n−2^e 与 n+2−2^e 各至少有两种表示。用 V11 的 43 个大素数锚和 57 个新锚，可以逐个偶数重放。 同时证明，在偏移不超过 2712663 的限制下，任何能为整个区间补足双重覆盖的附加素数锚集至少有八项；模 105 的两组障碍分别要求四项。",
+        "en": "Put T=10^316. For every even n in [T,T+2097152), exhibit distinct primes q<r≤2712663 with both complements prime. On the upper half, prove for each exponent from 2 through 20 that its squared shift is at most n and that both shifted targets have at least two representations. A finite replay uses the 43 V11 primes and 57 new prime anchors. Also prove that any set of extra prime anchors with offsets at most 2712663 that repairs the entire original bank to double coverage has at least eight elements. Two groups of residue obstructions modulo 105 each require four."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ffe27af00c8df03bd77f7afd279cd836b6cbb1ee/research/checkpoint/%E5%93%A5%E5%BE%B7%E5%B7%B4%E8%B5%AB%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%864.md#L291-L300",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rfc11-top316-anchor-bank"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.Rfc11Top316AnchorBank"
+      ],
+      "module": "Conjectures.Goldbach.Rfc12CutpointMillionDoubleCover",
+      "file": "lean/Conjectures/Goldbach/Rfc12CutpointMillionDoubleCover.lean",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
       "id": "L-goldbach-binary-shift-fourier-fourth",
       "statement": "let T := fun (L : ℕ) (t : ℝ) => ∑ j ∈ Finset.range L, Complex.exp (((2*Real.pi*(2:ℝ)^(j+1)*t:ℝ):ℂ)*Complex.I); ∀ L : ℕ, intervalIntegral (fun t => ‖T L t‖^4) (0:ℝ) 1 MeasureTheory.volume = 2*(L:ℝ)^2-(L:ℝ)",
       "plain_statement": {
@@ -19530,6 +19892,112 @@
       "module": "Conjectures.Goldbach.OddCharacterMixedMoment",
       "file": "lean/Conjectures/Goldbach/OddCharacterMixedMoment.lean",
       "route_source": "fourier"
+    },
+    {
+      "id": "L-goldbach-frontier-grh-goldbach-transfer",
+      "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let minor := fun n : ℕ => intervalIntegral (fun t => (arcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let midArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let medCore := fun n : ℕ => intervalIntegral (fun t => (midArcs n \\ arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let medSkirt := fun n : ℕ => intervalIntegral (fun t => (wideArcs n \\ midArcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let deepMinor := fun n : ℕ => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → (∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n : ℝ)) ≤ (deepMinor n).re) → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n",
+      "plain_statement": {
+        "zh": "在 GRH 假设下并假定次深弧下界，则每个充分大的偶数都能写成两个素数之和。",
+        "en": "Under GRH and assuming the deep minor-arc floor, every sufficiently large even integer is a sum of two primes."
+      },
+      "brief": {
+        "zh": "主弧下界 c·n ≤ (major n).re 已证且无条件；把 GRH 下的次弧下界代入已证的弧预算转移即得二元哥德巴赫。该题把整条 GRH 链压缩到深弧一个输入，是弧预算路线的终点。",
+        "en": "The major-arc floor c·n ≤ (major n).re is verified and unconditional; feeding the GRH minor-arc floor into the verified arc-budget transfer gives binary Goldbach. The task compresses the whole GRH chain to the single deep-arc input and is the endpoint of the arc-budget route."
+      },
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "reductions": false,
+      "assumptions": [
+        "GRH",
+        "deep-minor-floor"
+      ],
+      "depends_on": [
+        "L-goldbach-frontier-three-zone-split",
+        "L-goldbach-frontier-grh-medium-zones",
+        "L-goldbach-frontier-grh-deep-equivalence",
+        "L-goldbach-arc-major-floor",
+        "L-goldbach-arc-budget-transfer"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FrontierThreeZoneSplit",
+        "Conjectures.Goldbach.FrontierGrhMediumZones",
+        "Conjectures.Goldbach.FrontierGrhDeepEquivalence",
+        "Conjectures.Goldbach.ArcMajorFloor",
+        "Conjectures.Goldbach.ArcBudgetTransfer"
+      ],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/frontier-grh-and-zero-chains/README.md",
+      "track": "frontier-grh-and-zero-chains",
+      "module": "Conjectures.Goldbach.FrontierGrhGoldbachTransfer",
+      "file": "lean/Conjectures/Goldbach/FrontierGrhGoldbachTransfer.lean",
+      "route_source": "frontier-grh-and-zero-chains"
+    },
+    {
+      "id": "L-goldbach-frontier-grh-medium-residual-floor",
+      "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let minor := fun n : ℕ => intervalIntegral (fun t => (arcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let midArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let medCore := fun n : ℕ => intervalIntegral (fun t => (midArcs n \\ arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let medSkirt := fun n : ℕ => intervalIntegral (fun t => (wideArcs n \\ midArcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let deepMinor := fun n : ℕ => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n : ℝ)) ≤ (minor n).re - (deepMinor n).re",
+      "plain_statement": {
+        "zh": "在 GRH 假设下，次弧去掉它的深弧部分以后，剩余部分的带符号实部对所有充分大的偶数仍不小于 −εn。",
+        "en": "Under GRH, the minor arc with its deep part removed still has signed real part at least −εn for every sufficiently large even n."
+      },
+      "brief": {
+        "zh": "三区分割 minor n = (medCore n + medSkirt n) + deepMinor n 与 GRH 下的中带下界 (medCore + medSkirt) ≥ −εn 相减即得。它说明在 GRH 下中带部分已被完全控制，次弧的全部风险都集中在深弧。",
+        "en": "Subtract the GRH medium-zone floor (medCore + medSkirt) ≥ −εn from the verified three-zone split minor n = (medCore n + medSkirt n) + deepMinor n. It shows that under GRH the medium zone is fully controlled and the whole risk of the minor arc is concentrated in the deep zone."
+      },
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "reductions": false,
+      "assumptions": [
+        "GRH"
+      ],
+      "depends_on": [
+        "L-goldbach-frontier-three-zone-split",
+        "L-goldbach-frontier-grh-medium-zones"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FrontierThreeZoneSplit",
+        "Conjectures.Goldbach.FrontierGrhMediumZones"
+      ],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/frontier-grh-and-zero-chains/README.md",
+      "track": "frontier-grh-and-zero-chains",
+      "module": "Conjectures.Goldbach.FrontierGrhMediumResidualFloor",
+      "file": "lean/Conjectures/Goldbach/FrontierGrhMediumResidualFloor.lean",
+      "route_source": "frontier-grh-and-zero-chains"
+    },
+    {
+      "id": "L-goldbach-frontier-grh-minor-floor",
+      "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let minor := fun n : ℕ => intervalIntegral (fun t => (arcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let midArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let medCore := fun n : ℕ => intervalIntegral (fun t => (midArcs n \\ arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let medSkirt := fun n : ℕ => intervalIntegral (fun t => (wideArcs n \\ midArcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; let deepMinor := fun n : ℕ => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → (∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n : ℝ)) ≤ (deepMinor n).re) → ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n : ℝ)) ≤ (minor n).re",
+      "plain_statement": {
+        "zh": "在 GRH 假设下，只要次深弧 deepMinor 的带符号实部对所有充分大的偶数不小于 −εn，整条次弧 minor 的带符号实部对所有充分大的偶数也不小于 −εn。",
+        "en": "Under GRH, if the signed real part of the deep minor arc is at least −εn for every sufficiently large even n, then the signed real part of the whole minor arc is at least −εn for every sufficiently large even n."
+      },
+      "brief": {
+        "zh": "已证的 GRH 中带下界给出 (medCore + medSkirt) ≥ −εn，已证的三区分割给出 minor n = (medCore n + medSkirt n) + deepMinor n，已证的总区桥接把两者相加。结论是 GRH 下整条次弧的下界只剩深弧一个输入。",
+        "en": "The verified GRH medium-zone floor gives (medCore + medSkirt) ≥ −εn, the verified three-zone split gives minor n = (medCore n + medSkirt n) + deepMinor n, and the verified master zone bridge adds the two. The conclusion says that under GRH the minor-arc bound has exactly one remaining input, the deep zone."
+      },
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "reductions": false,
+      "assumptions": [
+        "GRH",
+        "deep-minor-floor"
+      ],
+      "depends_on": [
+        "L-goldbach-frontier-three-zone-split",
+        "L-goldbach-frontier-grh-medium-zones",
+        "L-goldbach-frontier-grh-deep-equivalence"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FrontierThreeZoneSplit",
+        "Conjectures.Goldbach.FrontierGrhMediumZones",
+        "Conjectures.Goldbach.FrontierGrhDeepEquivalence"
+      ],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/frontier-grh-and-zero-chains/README.md",
+      "track": "frontier-grh-and-zero-chains",
+      "module": "Conjectures.Goldbach.FrontierGrhMinorFloor",
+      "file": "lean/Conjectures/Goldbach/FrontierGrhMinorFloor.lean",
+      "route_source": "frontier-grh-and-zero-chains"
     },
     {
       "id": "L-goldbach-antispike-optimal-weight",
@@ -19871,8 +20339,8 @@
       "imports": [
         "Conjectures.Goldbach.B22ExtendedExteriorReduction"
       ],
-      "module": "Conjectures.Goldbach.B22TerminalPrimeReduction",
       "file": "lean/Conjectures/Goldbach/B22TerminalPrimeReduction.lean",
+      "module": "Conjectures.Goldbach.B22TerminalPrimeReduction",
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
@@ -19964,6 +20432,32 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-frontier-type2-b2-b3-short-step",
+      "statement": "let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\nlet S := fun (n : ℕ) (u : ℕ → ℂ) (t : ℝ) =>\n  Finset.sum (Finset.range (n + 1)) (fun m => u m * E ((m : ℝ) * t))\nlet U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\nlet B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\nlet B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\nlet M := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\nlet H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\nlet W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n  |t - (a : ℝ) / q| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\nlet Λ := ArithmeticFunction.vonMangoldt\nlet μ : ℕ → ℤ := ArithmeticFunction.moebius\nlet P := fun n m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => B₁ n < a ∧ a ≤ B₂ n ∧ U n < m / a))\n  (fun a => (Finset.sum ((Nat.divisors a).filter (fun d => U n < d)) (fun d => (μ d : ℝ))) * Λ (m / a))\nlet R := fun n lo hi cap m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => lo < a ∧ U n < m / a))\n  (fun a => Finset.sum\n    ((Nat.divisors a).filter (fun d => d ≤ U n ∧ d * (m / a) ≤ min cap (M n) ∧ a ≤ hi))\n    (fun d => -(μ d : ℂ) * (Λ (m / a) : ℂ)))\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ lo hi cap : ℕ,\n  ‖intervalIntegral\n    (fun t => (W n)ᶜ.indicator\n      (fun x => S n (fun m => (P n m : ℂ)) x * S n (R n lo hi cap) x * E (-(n : ℝ) * x)) t)\n    (0 : ℝ) 1 MeasureTheory.volume‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "固定原第二带的左权。设 U=⌊n^(1/16)⌋，M=U·⌊n^(111/256)⌋。对任意自然数 lo、hi、cap，右权在 lo<a≤hi、b=m/a>U 上保留 d∣a、d≤U、db≤min(cap,M) 的 −μ(d)Λ(b) 项。在原深次弧与相位下，交叉积分的复范数对这三个参数一致为 o(n)，适用于所有充分大的自然数 n。",
+        "en": "Keep the original second-band left weight. Set U=floor(n^(1/16)) and M=U·floor(n^(111/256)). For arbitrary natural numbers lo, hi and cap, use the signed right weight with summands −μ(d)Λ(b) for lo<a≤hi, b=m/a>U, d|a, d≤U and db≤min(cap,M). On the original deep minor arcs with the original phase, the norm of the complex cross integral is o(n) uniformly over the three parameters, for all sufficiently large natural numbers n."
+      },
+      "brief": {
+        "zh": "按右侧步长 db 展开成有限几何级数，分别控制远离步长共振处和共振邻域。可复用已核验 (2,4) 的宽弧几何和最大公因数求和工具。取 lo=⌊n^(1/3)⌋、hi=⌊n^(2/3)⌋、cap=M，用 Möbius 补和将第三带原右权分成短步和长步，得到短步部分的一致 o(n) 界。父题仍需控制 db>M 的部分。",
+        "en": "Expand by the right-hand step db into finite geometric sums, then estimate the portions away from and near the step resonances. The verified (2,4) proof supplies wide-arc geometry and gcd summation tools. Taking lo=floor(n^(1/3)), hi=floor(n^(2/3)) and cap=M, split the third-band weight using Möbius complementation. This bounds its short-step part uniformly by o(n). The parent still requires control of the terms with db>M."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b4",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-frontier-type2-b2-b4"
+      ],
+      "role": "lemma",
+      "track": "frontier-type2-dyadic-matrix",
+      "imports": [
+        "Conjectures.Goldbach.FrontierType2B2B4"
+      ],
+      "module": "Conjectures.Goldbach.FrontierType2B2B3ShortStep",
+      "file": "lean/Conjectures/Goldbach/FrontierType2B2B3ShortStep.lean",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
       "id": "L-goldbach-mixed-b13-short-even-mean",
       "statement": "have x1 : ℕ → ℝ → ℕ := fun (x1 : ℕ) (x2 : ℝ) => ⌊(↑x1 : ℝ) ^ x2⌋₊; have x2 : ℕ → ℕ := fun (x2 : ℕ) => x1 x2 (1 / 16 : ℝ); have x3 : ℝ → ℂ := fun (x3 : ℝ) => Complex.exp ((↑((2 : ℝ) * Real.pi * x3) : ℂ) * Complex.I); have x4 : ℕ → ℕ → ℕ → ℕ → ℝ := fun (x4 x5 x6 x7 : ℕ) => ∑ x8 ∈ x7.divisors with x5 < x8 ∧ x8 ≤ x6 ∧ x2 x4 < x7 / x8, (∑ x9 ∈ x8.divisors with x2 x4 < x9, (↑((ArithmeticFunction.moebius : ℕ → ℤ) x9) : ℝ)) * (ArithmeticFunction.vonMangoldt : ℕ → ℝ) (x7 / x8); have x5 : ℕ → ℕ → ℕ → ℝ → ℂ := fun (x5 x6 x7 : ℕ) (x8 : ℝ) => ∑ x9 ∈ Finset.range (x5 + (1 : ℕ)), (↑(x4 x5 x6 x7 x9) : ℂ) * x3 ((↑x9 : ℝ) * x8); have x6 : ℕ → Set ℝ := fun (x6 : ℕ) => {x7 : ℝ | ∃ (x8 : ℕ) (x9 : ℕ), (1 : ℕ) ≤ x8 ∧ x8 ≤ x1 x6 (1 / 3 : ℝ) ∧ x9 ≤ x8 ∧ x9.Coprime x8 ∧ |x7 - (↑x9 : ℝ) / (↑x8 : ℝ)| ≤ (↑((256 : ℕ) * x1 x6 (1 / 3 : ℝ) * Nat.log (2 : ℕ) (x6 + (2 : ℕ)) ^ (2 : ℕ)) : ℝ) / ((↑x8 : ℝ) * (↑x6 : ℝ))}; have x7 : ℕ → ℂ := fun (x7 : ℕ) => ∫ (x8 : ℝ) in (0 : ℝ)..(1 : ℝ), (x6 x7)ᶜ.indicator (fun (x9 : ℝ) => x5 x7 (x2 x7) (x1 x7 (1 / 4 : ℝ)) x9 * x5 x7 (x1 x7 (1 / 3 : ℝ)) (x1 x7 (2 / 3 : ℝ)) x9 * x3 (-(↑x7 : ℝ) * x9)) x8; have x8 : ℕ → ℝ := fun (x8 : ℕ) => (‖x7 x8‖ / (↑x8 : ℝ)) ^ (2 : ℕ); have x9 : ℕ → ℕ → ℝ := fun (x9 x10 : ℕ) => (∑ x11 ∈ Finset.range (x10 + (1 : ℕ)), x8 (x9 + (2 : ℕ) * x11)) / (↑(x10 + (1 : ℕ)) : ℝ); ∃ C : ℝ, 0 < C ∧ ∃ T : ℕ, ∀ n H : ℕ, T ≤ n → Even n → n ≤ H^2 → H ≤ n → x9 n H ≤ C*(n : ℝ)^(-(13/512 : ℝ))",
       "plain_statement": {
@@ -20028,6 +20522,32 @@
       "depends_on": [],
       "module": "Conjectures.Goldbach.RectangularDivisorBudget",
       "file": "lean/Conjectures/Goldbach/RectangularDivisorBudget.lean",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-type2-close-pair-divisor-mass",
+      "statement": "∀ (n B D T : ℕ) (P : Finset ℕ) (c : ℕ → ℕ → ℂ) (M : ℝ), (∀ m : ℕ, 0 < m → m ≤ B*D → m.divisors.card ≤ T) → (∀ p : ℕ, c p 0 = 0) → (∀ p ∈ P, ∀ a ≤ B, ‖c p a‖ ≤ M) → let e := fun (k : ℤ) (t : ℝ) => Complex.exp (((k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) * (t : ℂ)); let R := fun (p : ℕ) (t : ℝ) => ∑ j ∈ Finset.range (B+1), c p j * e (j : ℤ) ((p : ℝ)*t); let pairs := (P.product P).filter (fun z : ℕ × ℕ => |(z.1 : ℤ) - z.2| ≤ D); ‖intervalIntegral (fun t => (∑ z ∈ pairs, R z.1 t * R z.2 t) * e (-(n : ℤ)) t) (0 : ℝ) 1 MeasureTheory.volume‖ ≤ ((min (B^2*(2*D+1)) (B^2 + 2*B*(2*D+1)*T) : ℕ) : ℝ) * M^2",
+      "plain_statement": {
+        "zh": "用因子数控制 Type-II 全圆系数中相距至多 D 的余因子对",
+        "en": "Bound close cofactor pairs in a full-circle Type-II coefficient by divisor counts"
+      },
+      "brief": {
+        "zh": "对每个固定 n，令正短因子 a,b≤B，余因子 p,q 来自同一有限集，且 |p−q|≤D。T 控制 1 到 BD 内各整数的因子个数。在已有 B²(2D+1)M² 界外，证明同一系数还至多为 (B²+2B(2D+1)T)M²。对角 p=q 单独计数。对 p≠q 固定 s=a+b 及 p，则 p 距 ⌊n/s⌋ 至多 D，且 b 是非零整数 |n−sp| 的因子。第一带中可取 D=⌊n^(5/8)⌋。可引用全站已验模块。",
+        "en": "Fix the target n, positive short factors a,b≤B, and cofactors p,q in the same finite set with |p−q|≤D. Let T bound divisor counts on [1,BD]. In addition to the existing B²(2D+1)M² bound, prove (B²+2B(2D+1)T)M² for the same coefficient. Count p=q separately. For p≠q, fix s=a+b and p. The endpoint p is within D of floor(n/s), and b divides the nonzero integer |n−sp|. The first band admits D=floor(n^(5/8)). Verified modules from any desk may be used."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/35c37addd4a46ffcef40c7c4b91ae538d24a86db/lean/Conjectures/Goldbach/Type2FixedTargetReciprocalError.lean#L1815",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-type2-fixed-target-reciprocal-error"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.Type2FixedTargetReciprocalError"
+      ],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.Type2ClosePairDivisorMass",
+      "file": "lean/Conjectures/Goldbach/Type2ClosePairDivisorMass.lean",
+      "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
@@ -20225,6 +20745,28 @@
       "route_source": "large-sieve-dispersion"
     },
     {
+      "id": "L-goldbach-linnik-short-interval-bridge",
+      "statement": "∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 1) - 2) → (N : ℝ) - (2 ^ (K + 1) - 2) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 1) - 2 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)",
+      "plain_statement": {
+        "zh": "设对 X₀ ≤ X ≤ X₁ 的每个实数 X，区间 [X, X + C(log X)²] 内都有一个偶数 n = p + q（p、q 为素数），其中 C > 0、X₀ ≥ 1。则每个偶数 N，只要 X₀ ≤ N − (2^{K+1} − 2) ≤ X₁ 且 C(ln N)² ≤ 2^{K+1} − 2 − 2K，就是两个素数加恰好 K 个二的正整数次幂之和。",
+        "en": "Suppose C > 0, X₀ ≥ 1, and for every real X₀ ≤ X ≤ X₁ the interval [X, X + C(log X)²] contains an even n = p + q with p, q prime. Then every even N with X₀ ≤ N − (2^{K+1} − 2) ≤ X₁ and C(ln N)² ≤ 2^{K+1} − 2 − 2K is two primes plus exactly K positive powers of two."
+      },
+      "brief": {
+        "zh": "完全初等。取 X = N − (2^{K+1} − 2)，得到 n，令 m = N − n。由 1 ≤ X ≤ N 有 C(log X)² ≤ C(ln N)²，所以 m 是 [2K, 2^{K+1} − 2] 中的偶数。t = m/2 ∈ [K, 2^K − 1] 的二进制位数至多 K 且 t ≥ K，反复用 2^e = 2^{e−1} + 2^{e−1} 拆分，就得到恰好 K 个 2 的幂，于是 m = ∑ 2^{b_i + 1}。可用 Mathlib 的 Nat.bitIndices 与 Nat.sum_map_two_pow_bitIndices。任何短区间哥德巴赫结果都能经它直接转成 Linnik 表示；取 K = 12、C = 4/5 时覆盖到 N ≤ 7·10⁴³。",
+        "en": "Elementary. Put X = N − (2^{K+1} − 2), take the n it provides and set m = N − n. Since 1 ≤ X ≤ N, C(log X)² ≤ C(ln N)², so m is even and lies in [2K, 2^{K+1} − 2]. Then t = m/2 ∈ [K, 2^K − 1] has at most K binary ones and t ≥ K, so splitting 2^e = 2^{e−1} + 2^{e−1} repeatedly writes t as exactly K powers of two, and m = ∑ 2^{b_i + 1}. Mathlib's Nat.bitIndices and Nat.sum_map_two_pow_bitIndices help. It turns any short-interval Goldbach result directly into Linnik representations; K = 12, C = 4/5 covers N ≤ 7·10⁴³."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikShortIntervalBridge",
+      "file": "lean/Conjectures/Goldbach/LinnikShortIntervalBridge.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-twelve-all-even-grh",
       "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 28 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))",
       "plain_statement": {
@@ -20335,6 +20877,50 @@
       "route_source": "linnik-all-range"
     },
     {
+      "id": "L-goldbach-linnik-twelve-short-bridge-reduction",
+      "statement": "(∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 1) - 2) → (N : ℝ) - (2 ^ (K + 1) - 2) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 1) - 2 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)) → ((∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 28 ≤ N → N ≤ (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ X : ℝ, 4 * 10 ^ 18 ≤ X → X ≤ 10 ^ 44 → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + 4 / 5 * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 7 * 10 ^ 43 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 28 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1)))",
+      "plain_statement": {
+        "zh": "组合引理：短区间桥、K = 12 二进制桥、GRH 下的 4/5 短区间结果与 N > 7·10⁴³ 的尾部高区四题合起来推出 L-goldbach-linnik-twelve-all-even-grh。",
+        "en": "Composition: the short-interval bridge, the K = 12 binary bridge, the GRH 4/5 short-interval result and the tail range N > 7·10⁴³ together imply L-goldbach-linnik-twelve-all-even-grh."
+      },
+      "brief": {
+        "zh": "这是 L-goldbach-linnik-twelve-all-range-reduction 之外的另一条拆法，把 1.89·10²² < N ≤ 7·10⁴³ 交给短区间桥（K = 12、C = 4/5、X₀ = 4·10¹⁸、X₁ = 10⁴⁴）。需要验证 N − 8190 ≥ 4·10¹⁸，以及 (4/5)(ln(7·10⁴³))² < 8154 ≤ 8166 = 2¹³ − 2 − 24。",
+        "en": "An alternative to L-goldbach-linnik-twelve-all-range-reduction that hands 1.89·10²² < N ≤ 7·10⁴³ to the short-interval bridge (K = 12, C = 4/5, X₀ = 4·10¹⁸, X₁ = 10⁴⁴), checking N − 8190 ≥ 4·10¹⁸ and (4/5)(ln(7·10⁴³))² < 8154 ≤ 8166 = 2¹³ − 2 − 24."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTwelveShortBridgeReduction",
+      "file": "lean/Conjectures/Goldbach/LinnikTwelveShortBridgeReduction.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-twelve-tail-range-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 7 * 10 ^ 43 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 GRH 下，每个偶数 N > 7·10⁴³ 都是两个素数加恰好 12 个二的正整数次幂之和。",
+        "en": "Under GRH, every even N > 7·10⁴³ is two primes plus exactly 12 positive powers of two."
+      },
+      "brief": {
+        "zh": "比 L-goldbach-linnik-twelve-high-range-grh 弱得多：N > 7·10⁴³ 时 L = ⌊log₂(101N/800)⌋ ≥ 142，只落在上游证书 L ≥ 140 的统一尾部（margin 0.1245），69 个有限块都不需要。配合 L-goldbach-linnik-twelve-short-bridge-reduction 使用；若再用 L-goldbach-selberg-twin-g1-lower 与精确 ∑|λ_d| 的尾部界，尾部 margin 升到 0.342。",
+        "en": "Much weaker than L-goldbach-linnik-twelve-high-range-grh: for N > 7·10⁴³ one has L = ⌊log₂(101N/800)⌋ ≥ 142, so only the upstream uniform tail L ≥ 140 is needed (margin 0.1245) and none of the 69 finite slabs. Used by L-goldbach-linnik-twelve-short-bridge-reduction. With L-goldbach-selberg-twin-g1-lower and the exact ∑|λ_d| tail bound the tail margin rises to 0.342."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTwelveTailRangeGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikTwelveTailRangeGrh.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-twelve-unsplit-upper",
       "statement": "∀ N d : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → 7 ≤ d → d ≤ 10 → ¬ (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1)) → let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let c : ℕ → ℝ := fun r => (Nat.choose d r : ℝ) * (-1 / 5 : ℝ) ^ r / (4 / 5 : ℝ) ^ d; let W : ℝ := ∑ r ∈ Finset.range (d + 1), c r * ∑ m : (Fin (12 - r) → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 12)).card; let U : ℝ := ∑ r ∈ Finset.Icc 1 d, |c r| * (bad (12 - r) : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ (12 - r); |W| ≤ U",
       "plain_statement": {
@@ -20377,6 +20963,226 @@
       "module": "Conjectures.Goldbach.LinnikTwelveWeightedLowerGrh",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-short-interval-four-fifths-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ X : ℝ, 4 * 10 ^ 18 ≤ X → X ≤ 10 ^ 44 → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + 4 / 5 * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q",
+      "plain_statement": {
+        "zh": "在 GRH 下，对每个 4·10¹⁸ ≤ X ≤ 10⁴⁴，区间 [X, X + (4/5)(log X)²] 内都有一个偶数 n = p + q（p、q 为素数）。",
+        "en": "Under GRH, for every 4·10¹⁸ ≤ X ≤ 10⁴⁴ the interval [X, X + (4/5)(log X)²] contains an even n = p + q with p, q prime."
+      },
+      "brief": {
+        "zh": "实际只需要 RH。上游 Theorem 1B 在 C = 1 下对所有 X ≥ 4·10¹⁸ 成立。其零浮点证书 scripts/certify_exceptional_short.py 按单元给出所需常数：[4·10¹⁸, 10²²] 上 C1_req ≤ 0.7188，[10²², 10³⁰] 上 ≤ 0.7391，[10³⁰, 10¹⁰⁰] 上 ≤ 0.7868，都小于 4/5。所以只要把同一个 Fejér 加权正性论证在 C = 4/5 下重做一遍，限制在有界区间上即可。上游前提是 1+1/OnePlusOne/External/Premises.lean 中的 FejerShortIntervalPositivityPremise。",
+        "en": "Only RH is needed. Upstream Theorem 1B holds with C = 1 for all X ≥ 4·10¹⁸, and its zero-float certificate scripts/certify_exceptional_short.py reports the required constant per cell: C1_req ≤ 0.7188 on [4·10¹⁸, 10²²], ≤ 0.7391 on [10²², 10³⁰] and ≤ 0.7868 on [10³⁰, 10¹⁰⁰], all below 4/5. So the same Fejér-weighted positivity argument is to be rerun at C = 4/5 on the bounded range. Upstream premise: FejerShortIntervalPositivityPremise in 1+1/OnePlusOne/External/Premises.lean."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_exceptional_short.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.ShortIntervalFourFifthsGrh",
+      "file": "lean/Conjectures/Goldbach/ShortIntervalFourFifthsGrh.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-all-even-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 26 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 Dirichlet L 函数的 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，每个偶数 N ≥ 26 都可写成 N = p + q + 2^{k₁} + … + 2^{k₁₁}，p、q 为素数，k_i ≥ 1（允许重复）。",
+        "en": "Assuming GRH for Dirichlet L-functions and binary Goldbach for even n ≤ 4·10¹⁸, every even N ≥ 26 equals p + q + 2^{k₁} + … + 2^{k₁₁} with primes p, q and k_i ≥ 1 (repetitions allowed)."
+      },
+      "brief": {
+        "zh": "比 L-goldbach-linnik-twelve-all-even-grh 少一个二幂。L-goldbach-linnik-eleven-all-range-reduction 把它拆成二进制桥 L-goldbach-linnik-eleven-binary-bridge（N ≤ 9.44·10²¹）和高区 L-goldbach-linnik-eleven-high-range-grh。N = 26 是最小的偶数 2 + 2 + 11·2。",
+        "en": "One power fewer than L-goldbach-linnik-twelve-all-even-grh. L-goldbach-linnik-eleven-all-range-reduction splits it into the binary bridge L-goldbach-linnik-eleven-binary-bridge (N ≤ 9.44·10²¹) and the high range L-goldbach-linnik-eleven-high-range-grh. N = 26 = 2 + 2 + 11·2 is the smallest admissible even number."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/manuscript/linnik_goldbach_all_range.pdf",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenAllEvenGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenAllEvenGrh.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-all-range-reduction",
+      "statement": "((∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 26 ≤ N → N ≤ (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 26 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1)))",
+      "plain_statement": {
+        "zh": "组合引理：K = 11 二进制桥与 GRH 高区合起来推出 L-goldbach-linnik-eleven-all-even-grh。",
+        "en": "Composition: the K = 11 binary bridge and the GRH high range together imply L-goldbach-linnik-eleven-all-even-grh."
+      },
+      "brief": {
+        "zh": "对偶数 N ≥ 26 按 N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸ 与否分两种情形。",
+        "en": "Split even N ≥ 26 according to whether N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenAllRangeReduction",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenAllRangeReduction.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-binary-bridge",
+      "statement": "(∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 26 ≤ N → N ≤ (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "若每个偶数 4 ≤ n ≤ 4·10¹⁸ 都是两个素数之和，则每个偶数 26 ≤ N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸（约 9.44·10²¹）都是两个素数加恰好 11 个二的正整数次幂之和。",
+        "en": "If every even 4 ≤ n ≤ 4·10¹⁸ is a sum of two primes, then every even 26 ≤ N ≤ (2¹² − 2)·2⁶¹ + 4·10¹⁸ (about 9.44·10²¹) is two primes plus exactly 11 positive powers of two."
+      },
+      "brief": {
+        "zh": "与 L-goldbach-linnik-twelve-binary-bridge 相同的二进制展开论证，取 K = 11。上游 binary_goldbach_bridge_of_K（1+1/OnePlusOne/Linnik/Reduction.lean）对 1 ≤ K ≤ 61 一般地证明了这一点。",
+        "en": "The binary-expansion argument of L-goldbach-linnik-twelve-binary-bridge with K = 11. Upstream binary_goldbach_bridge_of_K (1+1/OnePlusOne/Linnik/Reduction.lean) proves it for all 1 ≤ K ≤ 61."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenBinaryBridge",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenBinaryBridge.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-high-range-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 GRH 下，每个偶数 N > (2¹² − 2)·2⁶¹ + 4·10¹⁸（约 9.44·10²¹）都是两个素数加恰好 11 个二的正整数次幂之和。",
+        "en": "Under GRH, every even N > (2¹² − 2)·2⁶¹ + 4·10¹⁸ (about 9.44·10²¹) is two primes plus exactly 11 positive powers of two."
+      },
+      "brief": {
+        "zh": "解析核心，由 L-goldbach-linnik-eleven-high-range-reduction 拆成上下界两题。按 L = ⌊log₂(101N/800)⌋ 分块，从 L = 70 开始。数值证据见 L-goldbach-linnik-eleven-weighted-lower-grh。",
+        "en": "The analytic core; L-goldbach-linnik-eleven-high-range-reduction splits it into an upper and a lower bound. Slabs are indexed by L = ⌊log₂(101N/800)⌋ starting at L = 70; see L-goldbach-linnik-eleven-weighted-lower-grh for the numerical evidence."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenHighRangeGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenHighRangeGrh.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-high-range-reduction",
+      "statement": "(∀ (N : ℕ) (c : ℕ → ℝ), (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → ¬ (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1)) → let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let W : ℝ := ∑ j ∈ Finset.Icc 2 11, c j * ∑ m : (Fin j → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 11)).card; let U : ℝ := ∑ j ∈ Finset.Ico 2 11, |c j| * (bad j : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ j; |W| ≤ U) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → ∃ c : ℕ → ℝ, (let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let W : ℝ := ∑ j ∈ Finset.Icc 2 11, c j * ∑ m : (Fin j → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 11)).card; let U : ℝ := ∑ j ∈ Finset.Ico 2 11, |c j| * (bad j : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ j; U < W)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1)))",
+      "plain_statement": {
+        "zh": "组合引理：K = 11 的不可拆分上界与 GRH 加权下界合起来推出 L-goldbach-linnik-eleven-high-range-grh。",
+        "en": "Composition: the K = 11 unsplittable upper bound and GRH weighted lower bound together imply L-goldbach-linnik-eleven-high-range-grh."
+      },
+      "brief": {
+        "zh": "反证：若 N 无表示，下界给出系数 c 使 U < W，上界对同一个 c 给出 W ≤ |W| ≤ U，矛盾。",
+        "en": "By contradiction: if N has no representation, the lower bound supplies coefficients c with U < W, while the upper bound for the same c gives W ≤ |W| ≤ U."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/notes/LINNIK_GOLDBACH_SPEC.md",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenHighRangeReduction",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenHighRangeReduction.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-unsplit-upper",
+      "statement": "∀ (N : ℕ) (c : ℕ → ℝ), (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → ¬ (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 11 → ℕ, N = p + q + ∑ i : Fin 11, 2 ^ (a i + 1)) → let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let W : ℝ := ∑ j ∈ Finset.Icc 2 11, c j * ∑ m : (Fin j → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 11)).card; let U : ℝ := ∑ j ∈ Finset.Ico 2 11, |c j| * (bad j : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ j; |W| ≤ U",
+      "plain_statement": {
+        "zh": "对任意实系数 c₂, …, c₁₁，令 P(z) = ∑ c_j z^j，W 为 P 在 Fejér-3 二幂和上展开后的素数加权表示数，U 为只计不可拆分元组（∑ 2^{m_i−1} < 11）的平凡上界。若 N > 9.44·10²¹ 不是两个素数加 11 个正二幂之和，则 |W| ≤ U。",
+        "en": "For any real coefficients c₂, …, c₁₁ let P(z) = ∑ c_j z^j, let W be the prime-weighted representation count obtained by expanding P over the Fejér-3 sum of powers of two, and let U be the trivial bound counting only unsplittable tuples (∑ 2^{m_i−1} < 11). If N > 9.44·10²¹ is not two primes plus 11 positive powers of two, then |W| ≤ U."
+      },
+      "brief": {
+        "zh": "完全初等，是 L-goldbach-linnik-twelve-unsplit-upper 的推广：那里的 P(z) = z^{K−d}((z − 1/5)/(4/5))^d 只是一个特例。论证不依赖系数：长度为 11 的元组若有素数权重，就直接给出表示；长度 j < 11 的元组若可拆分（∑ 2^{m_i−1} ≥ 11），用 2^e = 2^{e−1} + 2^{e−1} 补足为恰好 11 个正二幂。所以在 N 无表示时，只剩不可拆分元组，其分量至多为 4（2⁴ > 11），每个的素数权重平凡地不超过 N(log N)²。",
+        "en": "Elementary; a generalisation of L-goldbach-linnik-twelve-unsplit-upper, whose P(z) = z^{K−d}((z − 1/5)/(4/5))^d is a special case. The argument does not depend on the coefficients: a length-11 tuple with nonzero prime weight is itself a representation, and a length-j tuple with j < 11 that is splittable (∑ 2^{m_i−1} ≥ 11) is completed to exactly 11 positive powers using 2^e = 2^{e−1} + 2^{e−1}. So when N has no representation only unsplittable tuples remain; their entries are at most 4 (2⁴ > 11) and each prime weight is trivially at most N(log N)²."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenUnsplitUpper",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenUnsplitUpper.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-eleven-weighted-lower-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 12 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → ∃ c : ℕ → ℝ, (let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let W : ℝ := ∑ j ∈ Finset.Icc 2 11, c j * ∑ m : (Fin j → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 11)).card; let U : ℝ := ∑ j ∈ Finset.Ico 2 11, |c j| * (bad j : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ j; U < W)",
+      "plain_statement": {
+        "zh": "在 GRH 下，对每个偶数 N > 9.44·10²¹，存在实系数 c₂, …, c₁₁ 使 K = 11 的加权表示数 W 严格大于不可拆分上界 U（W、U 的定义与 L-goldbach-linnik-eleven-unsplit-upper 相同）。",
+        "en": "Under GRH, for every even N > 9.44·10²¹ there are real coefficients c₂, …, c₁₁ for which the K = 11 weighted representation count W strictly exceeds the unsplittable bound U (W and U as in L-goldbach-linnik-eleven-unsplit-upper)."
+      },
+      "brief": {
+        "zh": "圆法下界，沿用 L-goldbach-linnik-twelve-weighted-lower-grh 的全部解析输入，有三处改动。(1) 多项式：在 L = 70–77 与 L = 87 的块上，用线性规划在证书的大值多边形与主弧有理点上最小化 H_mult·H0 + vA，约束 P(1) = 1 且在 D(1/5, 4/5) 上 |P(z)/z²| ≤ 1；其余块仍用 z^{11−d}((z − 1/5)/(4/5))^d。次数 > 11 且系数 ≤ 0 的项在上界一侧免费，但实测对 H0 没有帮助。(2) Selberg 余项：用 L-goldbach-selberg-lambda-abs-sum-identity 得到的精确 ∑|λ_d| 代替 cnt(z)，C_Sel 从约 4.82 降到约 4.21，z 网格到 4·10⁶。(3) 尾部 L ≥ 140：用 L-goldbach-selberg-twin-g1-lower 与 ∑|λ_d| ≤ A_S·z/G1(z)（A_S = ∏_{p>2}(1 + 2/(p(p − 2))) ≤ 2.1408），尾部 margin 0.2143。数值证据（探索性重跑，不是零浮点证书）：每块 margin 都为正，L = 70–77 依次约为 0.025、0.033、0.046、0.057、0.053、0.059、0.039、0.053，L = 87 为 0.062，L = 78–139 的其余块用原多项式族即通过。",
+        "en": "Circle-method lower bound, reusing every analytic input of L-goldbach-linnik-twelve-weighted-lower-grh with three changes. (1) Polynomial: on the slabs L = 70–77 and L = 87 a linear program over the certificate's large-value polygons and the major-arc rational points minimises H_mult·H0 + vA subject to P(1) = 1 and |P(z)/z²| ≤ 1 on D(1/5, 4/5); the other slabs keep z^{11−d}((z − 1/5)/(4/5))^d. Terms of degree > 11 with coefficients ≤ 0 would be free on the upper-bound side, but they do not lower H0 in practice. (2) Selberg remainder: cnt(z) is replaced by the exact ∑|λ_d| from L-goldbach-selberg-lambda-abs-sum-identity, which lowers C_Sel from about 4.82 to about 4.21, with the z grid up to 4·10⁶. (3) Tail L ≥ 140: L-goldbach-selberg-twin-g1-lower together with ∑|λ_d| ≤ A_S·z/G1(z) (A_S = ∏_{p>2}(1 + 2/(p(p − 2))) ≤ 2.1408) gives tail margin 0.2143. Numerical evidence (exploratory reruns, not a zero-float certificate): every slab has positive margin; L = 70–77 give about 0.025, 0.033, 0.046, 0.057, 0.053, 0.059, 0.039, 0.053, L = 87 gives 0.062, and the remaining slabs L = 78–139 pass with the original polynomial family."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikElevenWeightedLowerGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikElevenWeightedLowerGrh.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-selberg-lambda-abs-sum-identity",
+      "statement": "∀ z : ℕ, ∑ d ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), (∏ p ∈ d.primeFactors, ((p : ℝ) - 1) / ((p : ℝ) - 2)) * ∑ m ∈ (Finset.range z).filter (fun m => m % 2 = 1 ∧ ∏ p ∈ m.primeFactors, p = m ∧ Nat.Coprime m d ∧ d * m < z), (1 : ℝ) / ∏ p ∈ m.primeFactors, ((p : ℝ) - 2) = ∑ k ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), ∏ p ∈ k.primeFactors, (p : ℝ) / ((p : ℝ) - 2)",
+      "plain_statement": {
+        "zh": "对每个 z，∑_{d<z 奇无平方因子} ∏_{p|d} (p − 1)/(p − 2) · ∑_{m 奇无平方因子，(m, d) = 1，dm < z} 1/∏_{p|m}(p − 2) 等于 ∑_{k<z 奇无平方因子} ∏_{p|k} p/(p − 2)。",
+        "en": "For every z, the sum over odd squarefree d < z of ∏_{p|d} (p − 1)/(p − 2) times the sum of 1/∏_{p|m}(p − 2) over odd squarefree m coprime to d with dm < z equals the sum over odd squarefree k < z of ∏_{p|k} p/(p − 2)."
+      },
+      "brief": {
+        "zh": "完全初等：令 k = dm，左边按 k 重排，对 k 的每个因子 d 求和 ∏_{p|d}(p − 1)，得到 ∏_{p|k}(1 + (p − 1)) = ∏_{p|k} p。用途：Goldbach 型一维 Selberg 筛的权重满足 |λ_d| = ∏_{p|d}(p − 1)/(p − 2) · G_d(z/d)/G1(z)，其中 G_d(y) = ∑_{m<y, (m,d)=1} 1/φ*(m)。所以这个恒等式给出 ∑_d |λ_d| = (右边)/G1(z)，可以代替 |λ_d| ≤ 1 带来的 cnt(z)。余项随之缩小 20–30 倍，K = 12 最差块 L = 71 的 margin 从 0.0255 升到 0.128。",
+        "en": "Elementary: put k = dm, regroup the left side by k and sum ∏_{p|d}(p − 1) over the divisors d of k, which gives ∏_{p|k}(1 + (p − 1)) = ∏_{p|k} p. Use: the Goldbach-type one-dimensional Selberg weights satisfy |λ_d| = ∏_{p|d}(p − 1)/(p − 2) · G_d(z/d)/G1(z) with G_d(y) = ∑_{m<y, (m,d)=1} 1/φ*(m), so the identity gives ∑_d |λ_d| = (right side)/G1(z) in place of the count cnt(z) coming from |λ_d| ≤ 1. The remainder shrinks by a factor of 20–30, and the worst K = 12 slab L = 71 goes from margin 0.0255 to 0.128."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.SelbergLambdaAbsSumIdentity",
+      "file": "lean/Conjectures/Goldbach/SelbergLambdaAbsSumIdentity.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "L-goldbach-selberg-twin-g1-lower",
+      "statement": "∀ z : ℕ, 10 ^ 8 ≤ z → Real.log (z : ℝ) ≤ 13204 / 10000 * ∑ d ∈ (Finset.range z).filter (fun d => d % 2 = 1 ∧ ∏ p ∈ d.primeFactors, p = d), (1 : ℝ) / ∏ p ∈ d.primeFactors, ((p : ℝ) - 2)",
+      "plain_statement": {
+        "zh": "记 G1(z) 为对所有奇的、无平方因子的 d < z 求和 1/∏_{p | d}(p − 2)。则对每个 z ≥ 10⁸，有 log z ≤ 1.3204·G1(z)。",
+        "en": "Let G1(z) be the sum of 1/∏_{p | d}(p − 2) over odd squarefree d < z. Then log z ≤ 1.3204·G1(z) for every z ≥ 10⁸."
+      },
+      "brief": {
+        "zh": "一维 Selberg 筛函数的显式下界。渐近上 2C₂·G1(z) = log z + c₀ + o(1)，2C₂ = 1.320323…，数值上 c₀ ≈ 1.263，所以这里留有充分余量。一种证法：把 μ²(n)·n/φ*(n) 写成 1 与一个乘性函数的 Dirichlet 卷积，用奇数调和和 ∑_{m<y, m 奇} 1/m ≥ ½ log y + 0.635 − 2/y（y ≥ 10⁴），把 d ≤ 10⁴ 的部分精确算出（∑_{d 奇无平方因子} ∏_{p|d} 1/(p(p − 2)) 的部分和 ≥ 1.5147，其极限为 1/C₂），其余部分用尾部估计控制。用途：替换上游尾部 selberg_C_sin2_tail 中的 G1(z) ≥ ½ log z；z = N^{1/5} ≥ 4·10⁸ 时，尾部主因子从 7.57 降到 5.00。",
+        "en": "An explicit lower bound for the one-dimensional Selberg sieve function. Asymptotically 2C₂·G1(z) = log z + c₀ + o(1) with 2C₂ = 1.320323… and numerically c₀ ≈ 1.263, so there is ample room. One route: write μ²(n)·n/φ*(n) as the Dirichlet convolution of 1 with a multiplicative function, use the odd harmonic sum ∑_{m<y, m odd} 1/m ≥ ½ log y + 0.635 − 2/y (y ≥ 10⁴), compute the part d ≤ 10⁴ exactly (the partial sum of ∏_{p|d} 1/(p(p − 2)) over odd squarefree d is ≥ 1.5147, with limit 1/C₂) and bound the rest by a tail estimate. Use: it replaces G1(z) ≥ ½ log z in the upstream tail bound selberg_C_sin2_tail; with z = N^{1/5} ≥ 4·10⁸ the tail main factor drops from 7.57 to 5.00."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.SelbergTwinG1Lower",
+      "file": "lean/Conjectures/Goldbach/SelbergTwinG1Lower.lean",
+      "track": "linnik-eleven-all-range",
+      "route_source": "linnik-eleven-all-range"
     },
     {
       "id": "L-goldbach-divisor-indicator-covariance",
@@ -21002,6 +21808,33 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/LinnikFiveUnconditional.lean",
       "module": "Conjectures.Goldbach.LinnikFiveUnconditional",
+      "route_source": "minor-truncation"
+    },
+    {
+      "id": "L-goldbach-linnik-six-forbidden-exponents",
+      "statement": "by\n  classical\n  exact let L := fun N : ℕ => Nat.log 2 N / 2\n    let W := fun (N : ℕ) (F : Finset ℕ) =>\n      ∑ t ∈ Fintype.piFinset (fun _ : Fin 6 => Finset.Icc 1 (L N) \\ F),\n        let s : ℕ := ∑ i : Fin 6, (2 : ℕ) ^ (t i)\n        ∑ p ∈ (Finset.Icc 2 (N - s)).filter (fun p => Nat.Prime p ∧ Nat.Prime (N - s - p)),\n          Real.log (p : ℝ) * Real.log ((N - s - p : ℕ) : ℝ)\n    (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (z : ℂ),\n      0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      ∀ F : Finset ℕ, F ⊆ Finset.Icc 1 (L N) →\n        (N : ℝ) * (L N : ℝ) ^ 6 / 500 - C * (F.card : ℝ) * (N : ℝ) * (L N : ℝ) ^ 5 ≤ W N F",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，六个二幂的指数取自半个二进对数窗口。对任意禁用指数集 F，两素数表示的对数权重至少为 NL⁶/500 减去常数倍的 |F|NL⁵。",
+        "en": "Under Dirichlet GRH, allow six powers with exponents in the half-logarithmic window. For every set F of forbidden exponents, the log-weighted prime-pair count is at least NL⁶/500 minus C|F|NL⁵."
+      },
+      "brief": {
+        "zh": "设 L=⌊log₂N⌋ div 2。六个正指数有序且允许重复，两个素数也按顺序计数。常数 C 和充分大阈值均独立于偶数 N 及禁用集 F。F 为空时得到半窗口的 NL⁶/500 下界，从而恢复 Johnston–Trudgian 定理 1 的六幂表示结论。允许 F 随 N 任意变化是新增情形。Li–Liu 定理 1.1 的定量结果使用更长的指数窗口与大素数截断。研究入口是 Task0a91116ada5cb3f110a24b13 证明中的半窗口下界、其五坐标奇异因子均值，以及 CentralSieveUpper 证明中的全域素数对筛界。固定一个禁用坐标后，需要对全部剩余五坐标一致控制损失。若成立，删去顶端小比例指数可将 L-goldbach-linnik-six-subpower-shift 的位移幂次降至 1/2 以下某个固定值。任意正幂次的范围仍待证明。",
+        "en": "Write L = floor(log₂ N) div 2. The six positive exponents are ordered and may repeat. Prime pairs are ordered. Both C and the threshold are uniform in the even target N and in the deleted set F. With F empty the half-window mass is at least NL⁶/500, recovering the six-power representation in Johnston–Trudgian, Theorem 1. The additional quantifier allows adversarial F depending on N. Li–Liu, Theorem 1.1, uses a longer exponent window and a large-prime cutoff for its quantitative conclusion. Inputs to investigate include the half-window lower bound inside Task0a91116ada5cb3f110a24b13, its five-coordinate singular-factor average, and the full-range sieve estimate inside CentralSieveUpper. A bound uniform in the fixed forbidden coordinate is needed. Deleting a small top band would yield a fixed exponent below 1/2 for L-goldbach-linnik-six-subpower-shift. The parent asks for every positive exponent."
+      },
+      "source": "https://arxiv.org/html/2605.17825v1#S1.SS1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-central-sieve-upper"
+      ],
+      "track": "minor-truncation",
+      "role": "conditional",
+      "imports": [
+        "Conjectures.Goldbach.CentralSieveUpper",
+        "Conjectures.Cuts.Task0a91116ada5cb3f110a24b13"
+      ],
+      "module": "Conjectures.Goldbach.LinnikSixForbiddenExponents",
+      "file": "lean/Conjectures/Goldbach/LinnikSixForbiddenExponents.lean",
       "route_source": "minor-truncation"
     },
     {
@@ -22893,8 +23726,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RatiosPrescribedClasses",
       "file": "lean/Conjectures/Goldbach/RatiosPrescribedClasses.lean",
+      "module": "Conjectures.Goldbach.RatiosPrescribedClasses",
       "route_source": "progressions"
     },
     {
@@ -24142,6 +24975,28 @@
       "route_source": "representations"
     },
     {
+      "id": "L-goldbach-fixed-ap-bmor-classical",
+      "statement": "∃ (C c X : ℝ), 0 < C ∧ 0 < c ∧ 0 < X ∧ ∀ (q a n : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → ⌈X⌉₊ ≤ n → |(∑ k ∈ (Finset.range (n + 1)).filter (fun k => k % q = a % q), ArithmeticFunction.vonMangoldt k) - (n : ℝ) / (Nat.totient q : ℝ)| ≤ C * (n : ℝ) * Real.exp (-(c * Real.sqrt (Real.log (n : ℝ))))",
+      "plain_statement": {
+        "zh": "BMOR 特化的无条件经典误差形状（对 n/φ(q) 给出 O(n·exp(-c√log n))）",
+        "en": "The unconditional classical-error shape of the BMOR specialization (O(n·exp(-c√log n)) error toward n/φ(q))"
+      },
+      "brief": {
+        "zh": "把冻结题 L-goldbach-fixed-ap-bmor-psi 的误差形状从 n/(840·log n) 放宽到经典 Siegel–Walfisz 形状 C·n·exp(-c√log n)，常数与阈值存在量化。此形式已经是机器核验的定理：由已移植的 Siegel–Walfisz（kimihiro64/bombieri-vinogradov，Apache-2.0，730 个模块、2.87 MiB 源码）经本项目已验证的装配层直接得到，`#print axioms` 仅 propext/Classical.choice/Quot.sound。证明的依赖闭包为 2.87 MiB，是单文件 2 MiB 上限的 1.44 倍，故本任务需要 imports 白名单（参考 lean-eval #1971 的 vendored-closure 先例与 #3815 的 imports 机制）。冻结题本身（1/840、n ≥ 8·10⁹）仍受数值证书约束，见 Discussion #3817。",
+        "en": "Relax the frozen task's error shape from n/(840·log n) to the classical Siegel–Walfisz shape C·n·exp(-c√log n), with existentially quantified constants and threshold. This form is already a machine-checked theorem: it follows from a ported Siegel–Walfisz formalization (kimihiro64/bombieri-vinogradov, Apache-2.0; 730 modules, 2.87 MiB of source) through our verified assembly layer, with `#print axioms` = propext/Classical.choice/Quot.sound. The proof's import closure is 2.87 MiB, 1.44x the single-file 2 MiB limit, so this task needs an imports whitelist (cf. the vendored-closure precedent in lean-eval #1971 and the imports mechanism in #3815). The frozen task itself (1/840, n ≥ 8·10⁹) remains certificate-bound; see Discussion #3817."
+      },
+      "source": "https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.FixedApBmorClassical",
+      "file": "lean/Conjectures/Goldbach/FixedApBmorClassical.lean",
+      "route_source": "representations"
+    },
+    {
       "id": "L-goldbach-fixed-ap-bmor-psi",
       "statement": "∀ (q a n : ℕ), 3 ≤ q → q ≤ 105 → a < q → Nat.Coprime a q → 8000000000 ≤ n → |(∑ k ∈ (Finset.range (n+1)).filter (fun k => k % q = a % q), ArithmeticFunction.vonMangoldt k) - (n:ℝ)/Nat.totient q| ≤ (n:ℝ)/(840 * Real.log (n:ℝ))",
       "plain_statement": {
@@ -24979,6 +25834,75 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueReduction.lean",
       "module": "Conjectures.Goldbach.B13NondividingResidueReduction",
+      "track": "signed-factor-windows",
+      "route_source": "signed-factor-windows"
+    },
+    {
+      "id": "L-goldbach-b13-residual-dyadic-mean-square",
+      "statement": "let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let H := fun n : ℕ => 256 * Q₁ n * Q n\n    let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let Λ := ArithmeticFunction.vonMangoldt\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n:ℝ)^(2/3:ℝ)⌋₊\n    let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let τ₃ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume\n    let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n    let PL := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 96 : ℝ)⌋₊\n    let PR := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 256 : ℝ)⌋₊\n    let K := fun n : ℕ => ⌊(n : ℝ) ^ (33 / 64 : ℝ)⌋₊\n    let Lcap := fun n : ℕ => ⌊(n : ℝ) ^ (3 / 10 : ℝ)⌋₊\n    let split := fun n : ℕ => ⌊(n : ℝ) ^ (7 / 12 : ℝ)⌋₊\n    let stepCap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n    let FPrime := fun (P m : ℕ) => ∑ x ∈ Nat.divisorsAntidiagonal m,\n      (M x.1 - (if x.1 ≤ P then M x.1 else 0)) *\n        @ite ℝ (P<x.2 ∧ x.2.Prime)\n          (@instDecidableAnd (P<x.2) x.2.Prime\n            (Nat.decLt P x.2) (Classical.propDecidable _))\n          (Λ x.2) 0\n    let u := fun i : ℕ × ℕ => i.1 * i.2\n    let vl := fun j : (Σ _ : ℕ, ℕ) => j.2 * j.1\n    let vh := fun j : (Σ _ : ℕ, ℕ × ℕ) => j.1 * j.2.1 * j.2.2\n    let X := fun n : ℕ => (((Finset.Ioc (U n) (B₁ n) ×ˢ Finset.Icc 1 n).filter (fun i => Lcap n < u i)).filter (fun i => u i ≤ n))\n    let Y := fun n : ℕ => (Finset.Ioc (U n) (min n (K n))).sigma (fun b => Finset.Icc 1 (min (U n) (n / b)))\n    let Z := fun n : ℕ => ((Finset.Icc 1 (U n)).sigma (fun d => Finset.Ioc (B₂ n / d) (min (split n / d) (n / (K n + 1) / d)) ×ˢ Finset.Icc 1 n)).filter (fun j => vh j ≤ n)\n    let geo := fun (g a b : ℕ) (t : ℝ) => ∑ s ∈ Finset.Ioc a b, E (((g * s : ℕ) : ℝ) * t)\n    let w := fun (n : ℕ) (i : ℕ × ℕ) => ((∑ d ∈ (Nat.divisors i.1).filter (fun d => U n < d), μ d : ℝ) : ℂ) * (FPrime (PL n) i.2 : ℂ)\n    let ramp := fun (m : ℕ) (r : ℤ) => ((m : ℝ)-1)/(2*(m : ℝ))-((r%(m : ℤ) : ℤ) : ℝ)/(m : ℝ)\n    let symmetric := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let g := u/d\n      let h := v/d\n      let z : ℤ := (n/d : ℕ)\n      if d ∣ n ∧ v*p<n then\n        ramp h (z*Nat.gcdA g h-1)+ramp g (z*Nat.gcdA h g-p-1)\n      else 0\n    let countMain := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let a := u/d\n      let b := v/d\n      let t := n/d\n      if d ∣ n ∧ v*p<n then\n        ((t : ℝ)-(b : ℝ)*p)/((a : ℝ)*b)-1/(2*(a : ℝ))-1/(2*(b : ℝ))\n      else 0\n    let integral := fun (n g h p : ℕ) =>\n      (symmetric n g h p : ℂ) + ((countMain n g h p : ℂ) -\n        intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h p (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let lowExteriorWindow := fun (n g h : ℕ) =>\n      (symmetric n g h 0 : ℂ) +\n        ((if g.gcd h ∣ n ∧ 0 < n then\n            Complex.ofReal ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))-1/(2*(h : ℝ))))\n          else 0)-intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h 0 (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let inverseRamp := fun (n u v : ℕ) =>\n      let d := u.gcd v\n      ramp (v/d) ((((n/d : ℕ) : ℤ)*Nat.gcdA (u/d) (v/d))-1)\n    let expandedCap := fun n : ℕ => ⌊(n : ℝ)^(511/768 : ℝ)⌋₊\n    let productCap := fun n : ℕ => 2*⌊(n : ℝ)^(4097/4096 : ℝ)⌋₊\n    let originalInside := fun (n u v : ℕ) =>\n      (((stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n) ∧ productCap n < u*v) ∧\n        ⌊(n : ℝ)^(8191/8192 : ℝ)⌋₊ < u*v ∧ u.gcd v ≤ ⌊(n : ℝ)^(1/4096 : ℝ)⌋₊ ∧\n        v.gcd n ≤ ⌊(n : ℝ)^(1/128 : ℝ)⌋₊) ∧ u.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let moved := fun (n u v : ℕ) => v ≤ ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊ ∧ u*v ≤ 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let extended := fun n : ℕ => ⌊(n : ℝ)^(21/32 : ℝ)⌋₊\n    let modulusLow := fun n : ℕ => ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊\n    let modulusMiddle := fun n : ℕ => ⌊(n : ℝ)^(133/256 : ℝ)⌋₊\n    let modulusWider := fun n : ℕ => ⌊(n : ℝ)^(535/1024 : ℝ)⌋₊\n    let widerProduct := fun n : ℕ => 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let belowTarget := fun (n v : ℕ) => v.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let between := fun (lo hi : ℕ → ℕ) (n u v : ℕ) =>\n      u ≤ extended n ∧ lo n < v ∧ v ≤ hi n ∧ u*v ≤ widerProduct n\n    let largeSquares := fun n : ℕ => (Finset.Icc 1 n).filter\n      (fun m => ∃ h ∈ Finset.Ioc ⌊(n : ℝ)^(1/768 : ℝ)⌋₊ n, h^2 ∣ m)\n    let squareFree := fun (n m : ℕ) => m ∉ largeSquares n\n    let keepLow := fun (n u v : ℕ) =>\n      (¬moved n u v ∧ ¬between modulusLow modulusMiddle n u v ∧ ¬between modulusMiddle modulusWider n u v) ∧\n        belowTarget n v\n    let keepHigh := fun (n u v : ℕ) =>\n      ((¬moved n u v ∧ belowTarget n v) ∧ ¬between modulusLow modulusMiddle n u v) ∧\n        ¬between modulusMiddle modulusWider n u v\n    let keepSquare := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) =>\n      (keep n u v ∧ squareFree n u) ∧ squareFree n v\n    let inside := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => originalInside n u v ∧ keep n u v\n    let insideDecision := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => @instDecidableAnd\n      (originalInside n u v) (keep n u v) (Classical.propDecidable _) (Classical.propDecidable _)\n    let outside := fun (n u v : ℕ) =>\n      (stepCap n^2 < u*v ∧ u.gcd v ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n)) ∧ ¬(u ≤ expandedCap n ∧ v ≤ expandedCap n)\n    let longLow := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ) (fun j => ¬vl j ≤ stepCap n)\n        (fun j => @instDecidableNot (vl j ≤ stepCap n) (Classical.propDecidable _))\n        ((Y n).filter (fun j => j.1.Prime ∧ ¬j.1 ∣ n))\n    let keepLowSquare := fun n u v => keepLow n u v ∧ squareFree n u\n    let narrowProduct := fun n : ℕ => 2*⌊(n : ℝ)^(1+3/8192 : ℝ)⌋₊\n    let near := fun (n : ℕ) (i : ℕ × ℕ) (v : ℕ) =>\n      modulusWider n < v ∧ u i ≤ extended n ∧ u i ≤ v ∧ u i*v ≤ narrowProduct n ∧\n        i.1 ≤ ⌊(n : ℝ)^((32 : ℝ)/256)⌋₊\n    let lowKept := fun (n g h : ℕ) =>\n      g ≤ expandedCap n ∧ ⌊(n : ℝ)^(27/64 : ℝ)⌋₊ < g ∧\n        originalInside n g h ∧ keepLow n g h ∧ squareFree n g\n    let insideLow := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (near n i (vl j) ∧ (u i).gcd (vl j) ∣ n)\n              (@instDecidableAnd (near n i (vl j)) ((u i).gcd (vl j) ∣ n)\n                (Classical.propDecidable _) (((u i).gcd (vl j)).decidable_dvd n))\n              (inverseRamp n (vl j) (u i) : ℂ) (symmetric n (u i) (vl j) 0 : ℂ))) 0\n    let longHigh := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ × ℕ) (fun j => ¬vh j ≤ stepCap n)\n        (fun j => @instDecidableNot (vh j ≤ stepCap n) (Classical.propDecidable _)) (Z n)\n    let insideHigh := fun n : ℕ =>\n      ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n      ∑ j ∈ (longHigh n).filter (fun j => vh j ≤ expandedCap n),\n        @ite ℂ (inside (keepSquare keepHigh) n (u i) (vh j)) (insideDecision (keepSquare keepHigh) n (u i) (vh j)) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          (symmetric n (u i) (vh j) (K n/j.2.2) : ℂ)) 0\n    let targetCut := fun n : ℕ => ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let clipTarget := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => (step i).gcd n ≤ targetCut n) (fun _ => Classical.propDecidable _) F\n    let clipSquare := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => squareFree n (step i)) (fun _ => Classical.propDecidable _) F\n    let outsideLow := fun n : ℕ =>\n      ∑ i ∈ (clipSquare n (clipTarget n (X n) u) u).filter (fun i => expandedCap n < u i),\n      ∑ j ∈ (longLow n).filter (fun j => j.2.gcd n ≤ targetCut n),\n        if stepCap n^2 < u i*vl j ∧ (u i).gcd (vl j) ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n) then\n          w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*lowExteriorWindow n (u i) (vl j)\n        else 0\n    let outsideHigh := fun n : ℕ =>\n      ∑ i ∈ clipSquare n (clipTarget n (X n) u) u, ∑ j ∈ clipSquare n (clipTarget n (longHigh n) vh) vh,\n        @ite ℂ (outside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          integral n (u i) (vh j) (K n/j.2.2)) 0\n    let reverseExtra := fun (n g h q : ℕ) =>\n      g ≤ ⌊(n : ℝ)^(1/2 : ℝ)⌋₊ ∧ g ≤ extended n ∧ modulusWider n < h ∧ g ≤ h ∧\n        g*h ≤ narrowProduct n ∧ ⌊(n : ℝ)^(1/24 : ℝ)⌋₊ < q\n    let reverseCorrection := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j) ∧ reverseExtra n (u i) (vl j) j.2 ∧ (u i).gcd (vl j) ∣ n)\n          (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (inverseRamp n (vl j) (u i) : ℂ)) 0\n    let edge := fun n : ℕ => ⌊(n : ℝ)^(63/64 : ℝ)⌋₊\n    let C := fun (n g h : ℕ) => ((Finset.Icc 1 (n-1)).filter\n      (fun t => g ∣ t ∧ h ∣ n-t ∧ edge n < t ∧ edge n < n-t)).card\n    let diagonal := fun (n g h : ℕ) =>\n      g ≤ h+⌊(n : ℝ)^(2/5 : ℝ)⌋₊ ∧ h ≤ g+⌊(n : ℝ)^(2/5 : ℝ)⌋₊\n    let farCount := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        let g := u i\n        let h := vl j\n        @ite ℂ (lowKept n g h ∧ g.gcd h ∣ n ∧ ¬(g*h ≤ narrowProduct n)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (diagonal n g h) (Classical.propDecidable _) 0\n              (if g ≤ ⌊(n : ℝ)^(217/512 : ℝ)⌋₊ then 0 else\n                (C n g h : ℂ) - ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))) : ℂ)))) 0\n    let residual := fun n : ℕ => (farCount n + insideHigh n) + (outsideLow n + outsideHigh n)\n    let energy := fun n : ℕ => (‖residual n‖/(n : ℝ))^2\n    let mean := fun (n H : ℕ) =>\n      (∑ j ∈ Finset.range (H+1), energy (n+2*j))/((H+1 : ℕ) : ℝ)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      mean n n ≤ e",
+      "plain_statement": {
+        "zh": "待证 · B13 削减后总余项的倍区间均方",
+        "en": "Open · Dyadic-scale mean square of the reduced B13 residual"
+      },
+      "brief": {
+        "zh": "中高难度。把四块带符号余项相加后再取归一化平方，在 n,n+2,…,3n 上取均值，证明该均值趋于零。可尝试冻结移动截断后做 Parseval 和分散估计，保留混合交叉项。",
+        "en": "Medium-high difficulty. Add the four signed residuals, take the normalized squared norm and average over n,n+2,…,3n. Show that the average tends to zero. One approach is to freeze moving cutoffs and use Parseval and dispersion while accounting for mixed terms."
+      },
+      "source": "https://github.com/skayla2007/goldbach-proofs/blob/c45ecc5249e8e961e334a34888cc05c26cd41267/research/evidence/b13-post-noon/lean/Conjectures/Goldbach/B13FrozenIffThreeEnergyEstimates.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.B13ResidualDyadicMeanSquare",
+      "file": "lean/Conjectures/Goldbach/B13ResidualDyadicMeanSquare.lean",
+      "track": "signed-factor-windows",
+      "route_source": "signed-factor-windows"
+    },
+    {
+      "id": "L-goldbach-b13-residual-point-concentration",
+      "statement": "let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let H := fun n : ℕ => 256 * Q₁ n * Q n\n    let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let Λ := ArithmeticFunction.vonMangoldt\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n:ℝ)^(2/3:ℝ)⌋₊\n    let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let τ₃ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume\n    let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n    let PL := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 96 : ℝ)⌋₊\n    let PR := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 256 : ℝ)⌋₊\n    let K := fun n : ℕ => ⌊(n : ℝ) ^ (33 / 64 : ℝ)⌋₊\n    let Lcap := fun n : ℕ => ⌊(n : ℝ) ^ (3 / 10 : ℝ)⌋₊\n    let split := fun n : ℕ => ⌊(n : ℝ) ^ (7 / 12 : ℝ)⌋₊\n    let stepCap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n    let FPrime := fun (P m : ℕ) => ∑ x ∈ Nat.divisorsAntidiagonal m,\n      (M x.1 - (if x.1 ≤ P then M x.1 else 0)) *\n        @ite ℝ (P<x.2 ∧ x.2.Prime)\n          (@instDecidableAnd (P<x.2) x.2.Prime\n            (Nat.decLt P x.2) (Classical.propDecidable _))\n          (Λ x.2) 0\n    let u := fun i : ℕ × ℕ => i.1 * i.2\n    let vl := fun j : (Σ _ : ℕ, ℕ) => j.2 * j.1\n    let vh := fun j : (Σ _ : ℕ, ℕ × ℕ) => j.1 * j.2.1 * j.2.2\n    let X := fun n : ℕ => (((Finset.Ioc (U n) (B₁ n) ×ˢ Finset.Icc 1 n).filter (fun i => Lcap n < u i)).filter (fun i => u i ≤ n))\n    let Y := fun n : ℕ => (Finset.Ioc (U n) (min n (K n))).sigma (fun b => Finset.Icc 1 (min (U n) (n / b)))\n    let Z := fun n : ℕ => ((Finset.Icc 1 (U n)).sigma (fun d => Finset.Ioc (B₂ n / d) (min (split n / d) (n / (K n + 1) / d)) ×ˢ Finset.Icc 1 n)).filter (fun j => vh j ≤ n)\n    let geo := fun (g a b : ℕ) (t : ℝ) => ∑ s ∈ Finset.Ioc a b, E (((g * s : ℕ) : ℝ) * t)\n    let w := fun (n : ℕ) (i : ℕ × ℕ) => ((∑ d ∈ (Nat.divisors i.1).filter (fun d => U n < d), μ d : ℝ) : ℂ) * (FPrime (PL n) i.2 : ℂ)\n    let ramp := fun (m : ℕ) (r : ℤ) => ((m : ℝ)-1)/(2*(m : ℝ))-((r%(m : ℤ) : ℤ) : ℝ)/(m : ℝ)\n    let symmetric := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let g := u/d\n      let h := v/d\n      let z : ℤ := (n/d : ℕ)\n      if d ∣ n ∧ v*p<n then\n        ramp h (z*Nat.gcdA g h-1)+ramp g (z*Nat.gcdA h g-p-1)\n      else 0\n    let countMain := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let a := u/d\n      let b := v/d\n      let t := n/d\n      if d ∣ n ∧ v*p<n then\n        ((t : ℝ)-(b : ℝ)*p)/((a : ℝ)*b)-1/(2*(a : ℝ))-1/(2*(b : ℝ))\n      else 0\n    let integral := fun (n g h p : ℕ) =>\n      (symmetric n g h p : ℂ) + ((countMain n g h p : ℂ) -\n        intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h p (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let lowExteriorWindow := fun (n g h : ℕ) =>\n      (symmetric n g h 0 : ℂ) +\n        ((if g.gcd h ∣ n ∧ 0 < n then\n            Complex.ofReal ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))-1/(2*(h : ℝ))))\n          else 0)-intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h 0 (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let inverseRamp := fun (n u v : ℕ) =>\n      let d := u.gcd v\n      ramp (v/d) ((((n/d : ℕ) : ℤ)*Nat.gcdA (u/d) (v/d))-1)\n    let expandedCap := fun n : ℕ => ⌊(n : ℝ)^(511/768 : ℝ)⌋₊\n    let productCap := fun n : ℕ => 2*⌊(n : ℝ)^(4097/4096 : ℝ)⌋₊\n    let originalInside := fun (n u v : ℕ) =>\n      (((stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n) ∧ productCap n < u*v) ∧\n        ⌊(n : ℝ)^(8191/8192 : ℝ)⌋₊ < u*v ∧ u.gcd v ≤ ⌊(n : ℝ)^(1/4096 : ℝ)⌋₊ ∧\n        v.gcd n ≤ ⌊(n : ℝ)^(1/128 : ℝ)⌋₊) ∧ u.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let moved := fun (n u v : ℕ) => v ≤ ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊ ∧ u*v ≤ 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let extended := fun n : ℕ => ⌊(n : ℝ)^(21/32 : ℝ)⌋₊\n    let modulusLow := fun n : ℕ => ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊\n    let modulusMiddle := fun n : ℕ => ⌊(n : ℝ)^(133/256 : ℝ)⌋₊\n    let modulusWider := fun n : ℕ => ⌊(n : ℝ)^(535/1024 : ℝ)⌋₊\n    let widerProduct := fun n : ℕ => 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let belowTarget := fun (n v : ℕ) => v.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let between := fun (lo hi : ℕ → ℕ) (n u v : ℕ) =>\n      u ≤ extended n ∧ lo n < v ∧ v ≤ hi n ∧ u*v ≤ widerProduct n\n    let largeSquares := fun n : ℕ => (Finset.Icc 1 n).filter\n      (fun m => ∃ h ∈ Finset.Ioc ⌊(n : ℝ)^(1/768 : ℝ)⌋₊ n, h^2 ∣ m)\n    let squareFree := fun (n m : ℕ) => m ∉ largeSquares n\n    let keepLow := fun (n u v : ℕ) =>\n      (¬moved n u v ∧ ¬between modulusLow modulusMiddle n u v ∧ ¬between modulusMiddle modulusWider n u v) ∧\n        belowTarget n v\n    let keepHigh := fun (n u v : ℕ) =>\n      ((¬moved n u v ∧ belowTarget n v) ∧ ¬between modulusLow modulusMiddle n u v) ∧\n        ¬between modulusMiddle modulusWider n u v\n    let keepSquare := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) =>\n      (keep n u v ∧ squareFree n u) ∧ squareFree n v\n    let inside := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => originalInside n u v ∧ keep n u v\n    let insideDecision := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => @instDecidableAnd\n      (originalInside n u v) (keep n u v) (Classical.propDecidable _) (Classical.propDecidable _)\n    let outside := fun (n u v : ℕ) =>\n      (stepCap n^2 < u*v ∧ u.gcd v ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n)) ∧ ¬(u ≤ expandedCap n ∧ v ≤ expandedCap n)\n    let longLow := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ) (fun j => ¬vl j ≤ stepCap n)\n        (fun j => @instDecidableNot (vl j ≤ stepCap n) (Classical.propDecidable _))\n        ((Y n).filter (fun j => j.1.Prime ∧ ¬j.1 ∣ n))\n    let keepLowSquare := fun n u v => keepLow n u v ∧ squareFree n u\n    let narrowProduct := fun n : ℕ => 2*⌊(n : ℝ)^(1+3/8192 : ℝ)⌋₊\n    let near := fun (n : ℕ) (i : ℕ × ℕ) (v : ℕ) =>\n      modulusWider n < v ∧ u i ≤ extended n ∧ u i ≤ v ∧ u i*v ≤ narrowProduct n ∧\n        i.1 ≤ ⌊(n : ℝ)^((32 : ℝ)/256)⌋₊\n    let lowKept := fun (n g h : ℕ) =>\n      g ≤ expandedCap n ∧ ⌊(n : ℝ)^(27/64 : ℝ)⌋₊ < g ∧\n        originalInside n g h ∧ keepLow n g h ∧ squareFree n g\n    let insideLow := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (near n i (vl j) ∧ (u i).gcd (vl j) ∣ n)\n              (@instDecidableAnd (near n i (vl j)) ((u i).gcd (vl j) ∣ n)\n                (Classical.propDecidable _) (((u i).gcd (vl j)).decidable_dvd n))\n              (inverseRamp n (vl j) (u i) : ℂ) (symmetric n (u i) (vl j) 0 : ℂ))) 0\n    let longHigh := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ × ℕ) (fun j => ¬vh j ≤ stepCap n)\n        (fun j => @instDecidableNot (vh j ≤ stepCap n) (Classical.propDecidable _)) (Z n)\n    let insideHigh := fun n : ℕ =>\n      ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n      ∑ j ∈ (longHigh n).filter (fun j => vh j ≤ expandedCap n),\n        @ite ℂ (inside (keepSquare keepHigh) n (u i) (vh j)) (insideDecision (keepSquare keepHigh) n (u i) (vh j)) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          (symmetric n (u i) (vh j) (K n/j.2.2) : ℂ)) 0\n    let targetCut := fun n : ℕ => ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let clipTarget := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => (step i).gcd n ≤ targetCut n) (fun _ => Classical.propDecidable _) F\n    let clipSquare := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => squareFree n (step i)) (fun _ => Classical.propDecidable _) F\n    let outsideLow := fun n : ℕ =>\n      ∑ i ∈ (clipSquare n (clipTarget n (X n) u) u).filter (fun i => expandedCap n < u i),\n      ∑ j ∈ (longLow n).filter (fun j => j.2.gcd n ≤ targetCut n),\n        if stepCap n^2 < u i*vl j ∧ (u i).gcd (vl j) ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n) then\n          w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*lowExteriorWindow n (u i) (vl j)\n        else 0\n    let outsideHigh := fun n : ℕ =>\n      ∑ i ∈ clipSquare n (clipTarget n (X n) u) u, ∑ j ∈ clipSquare n (clipTarget n (longHigh n) vh) vh,\n        @ite ℂ (outside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          integral n (u i) (vh j) (K n/j.2.2)) 0\n    let reverseExtra := fun (n g h q : ℕ) =>\n      g ≤ ⌊(n : ℝ)^(1/2 : ℝ)⌋₊ ∧ g ≤ extended n ∧ modulusWider n < h ∧ g ≤ h ∧\n        g*h ≤ narrowProduct n ∧ ⌊(n : ℝ)^(1/24 : ℝ)⌋₊ < q\n    let reverseCorrection := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j) ∧ reverseExtra n (u i) (vl j) j.2 ∧ (u i).gcd (vl j) ∣ n)\n          (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (inverseRamp n (vl j) (u i) : ℂ)) 0\n    let edge := fun n : ℕ => ⌊(n : ℝ)^(63/64 : ℝ)⌋₊\n    let C := fun (n g h : ℕ) => ((Finset.Icc 1 (n-1)).filter\n      (fun t => g ∣ t ∧ h ∣ n-t ∧ edge n < t ∧ edge n < n-t)).card\n    let diagonal := fun (n g h : ℕ) =>\n      g ≤ h+⌊(n : ℝ)^(2/5 : ℝ)⌋₊ ∧ h ≤ g+⌊(n : ℝ)^(2/5 : ℝ)⌋₊\n    let farCount := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        let g := u i\n        let h := vl j\n        @ite ℂ (lowKept n g h ∧ g.gcd h ∣ n ∧ ¬(g*h ≤ narrowProduct n)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (diagonal n g h) (Classical.propDecidable _) 0\n              (if g ≤ ⌊(n : ℝ)^(217/512 : ℝ)⌋₊ then 0 else\n                (C n g h : ℂ) - ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))) : ℂ)))) 0\n    let residual := fun n : ℕ => (farCount n + insideHigh n) + (outsideLow n + outsideHigh n)\n    let energy := fun n : ℕ => (‖residual n‖/(n : ℝ))^2\n    let mean := fun (n H : ℕ) =>\n      (∑ j ∈ Finset.range (H+1), energy (n+2*j))/((H+1 : ℕ) : ℝ)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      energy n ≤ mean n n.sqrt + e",
+      "plain_statement": {
+        "zh": "待证 · B13 总余项的逐点尖峰与根号窗比较",
+        "en": "Open · Comparing point spikes to the B13 square-root window"
+      },
+      "brief": {
+        "zh": "高难度。证明每个充分大的偶数处的归一化平方至多比其根号窗均值大 o(1)，允许一个在全窗持续的共同贡献。可先固定长左步长的同余行，再分析目标由 n 移到 n+2j 时的过界与公因数变化。",
+        "en": "High difficulty. Show that at each sufficiently large even target the normalized square exceeds its square-root-window mean by at most o(1), allowing a contribution that persists across the window. One approach is to start with long-left congruence rows and analyze boundary crossings and gcd changes as n moves to n+2j."
+      },
+      "source": "https://github.com/skayla2007/goldbach-proofs/blob/c45ecc5249e8e961e334a34888cc05c26cd41267/research/evidence/b13-post-noon/lean/Conjectures/Goldbach/B13FrozenIffThreeEnergyEstimates.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.B13ResidualPointConcentration",
+      "file": "lean/Conjectures/Goldbach/B13ResidualPointConcentration.lean",
+      "track": "signed-factor-windows",
+      "route_source": "signed-factor-windows"
+    },
+    {
+      "id": "L-goldbach-b13-residual-short-window-concentration",
+      "statement": "let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let H := fun n : ℕ => 256 * Q₁ n * Q n\n    let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let Λ := ArithmeticFunction.vonMangoldt\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n:ℝ)^(2/3:ℝ)⌋₊\n    let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let τ₃ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n    let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume\n    let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n    let PL := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 96 : ℝ)⌋₊\n    let PR := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 256 : ℝ)⌋₊\n    let K := fun n : ℕ => ⌊(n : ℝ) ^ (33 / 64 : ℝ)⌋₊\n    let Lcap := fun n : ℕ => ⌊(n : ℝ) ^ (3 / 10 : ℝ)⌋₊\n    let split := fun n : ℕ => ⌊(n : ℝ) ^ (7 / 12 : ℝ)⌋₊\n    let stepCap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n    let FPrime := fun (P m : ℕ) => ∑ x ∈ Nat.divisorsAntidiagonal m,\n      (M x.1 - (if x.1 ≤ P then M x.1 else 0)) *\n        @ite ℝ (P<x.2 ∧ x.2.Prime)\n          (@instDecidableAnd (P<x.2) x.2.Prime\n            (Nat.decLt P x.2) (Classical.propDecidable _))\n          (Λ x.2) 0\n    let u := fun i : ℕ × ℕ => i.1 * i.2\n    let vl := fun j : (Σ _ : ℕ, ℕ) => j.2 * j.1\n    let vh := fun j : (Σ _ : ℕ, ℕ × ℕ) => j.1 * j.2.1 * j.2.2\n    let X := fun n : ℕ => (((Finset.Ioc (U n) (B₁ n) ×ˢ Finset.Icc 1 n).filter (fun i => Lcap n < u i)).filter (fun i => u i ≤ n))\n    let Y := fun n : ℕ => (Finset.Ioc (U n) (min n (K n))).sigma (fun b => Finset.Icc 1 (min (U n) (n / b)))\n    let Z := fun n : ℕ => ((Finset.Icc 1 (U n)).sigma (fun d => Finset.Ioc (B₂ n / d) (min (split n / d) (n / (K n + 1) / d)) ×ˢ Finset.Icc 1 n)).filter (fun j => vh j ≤ n)\n    let geo := fun (g a b : ℕ) (t : ℝ) => ∑ s ∈ Finset.Ioc a b, E (((g * s : ℕ) : ℝ) * t)\n    let w := fun (n : ℕ) (i : ℕ × ℕ) => ((∑ d ∈ (Nat.divisors i.1).filter (fun d => U n < d), μ d : ℝ) : ℂ) * (FPrime (PL n) i.2 : ℂ)\n    let ramp := fun (m : ℕ) (r : ℤ) => ((m : ℝ)-1)/(2*(m : ℝ))-((r%(m : ℤ) : ℤ) : ℝ)/(m : ℝ)\n    let symmetric := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let g := u/d\n      let h := v/d\n      let z : ℤ := (n/d : ℕ)\n      if d ∣ n ∧ v*p<n then\n        ramp h (z*Nat.gcdA g h-1)+ramp g (z*Nat.gcdA h g-p-1)\n      else 0\n    let countMain := fun (n u v p : ℕ) =>\n      let d := u.gcd v\n      let a := u/d\n      let b := v/d\n      let t := n/d\n      if d ∣ n ∧ v*p<n then\n        ((t : ℝ)-(b : ℝ)*p)/((a : ℝ)*b)-1/(2*(a : ℝ))-1/(2*(b : ℝ))\n      else 0\n    let integral := fun (n g h p : ℕ) =>\n      (symmetric n g h p : ℂ) + ((countMain n g h p : ℂ) -\n        intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h p (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let lowExteriorWindow := fun (n g h : ℕ) =>\n      (symmetric n g h 0 : ℂ) +\n        ((if g.gcd h ∣ n ∧ 0 < n then\n            Complex.ofReal ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))-1/(2*(h : ℝ))))\n          else 0)-intervalIntegral (fun x => (wideArcs n).indicator\n          (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g 0 (n/g) t * geo h 0 (n/h) t)) x)\n          (0 : ℝ) 1 MeasureTheory.volume)\n    let inverseRamp := fun (n u v : ℕ) =>\n      let d := u.gcd v\n      ramp (v/d) ((((n/d : ℕ) : ℤ)*Nat.gcdA (u/d) (v/d))-1)\n    let expandedCap := fun n : ℕ => ⌊(n : ℝ)^(511/768 : ℝ)⌋₊\n    let productCap := fun n : ℕ => 2*⌊(n : ℝ)^(4097/4096 : ℝ)⌋₊\n    let originalInside := fun (n u v : ℕ) =>\n      (((stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n) ∧ productCap n < u*v) ∧\n        ⌊(n : ℝ)^(8191/8192 : ℝ)⌋₊ < u*v ∧ u.gcd v ≤ ⌊(n : ℝ)^(1/4096 : ℝ)⌋₊ ∧\n        v.gcd n ≤ ⌊(n : ℝ)^(1/128 : ℝ)⌋₊) ∧ u.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let moved := fun (n u v : ℕ) => v ≤ ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊ ∧ u*v ≤ 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let extended := fun n : ℕ => ⌊(n : ℝ)^(21/32 : ℝ)⌋₊\n    let modulusLow := fun n : ℕ => ⌊(n : ℝ)^(515/1024 : ℝ)⌋₊\n    let modulusMiddle := fun n : ℕ => ⌊(n : ℝ)^(133/256 : ℝ)⌋₊\n    let modulusWider := fun n : ℕ => ⌊(n : ℝ)^(535/1024 : ℝ)⌋₊\n    let widerProduct := fun n : ℕ => 2*⌊(n : ℝ)^(513/512 : ℝ)⌋₊\n    let belowTarget := fun (n v : ℕ) => v.gcd n ≤ ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let between := fun (lo hi : ℕ → ℕ) (n u v : ℕ) =>\n      u ≤ extended n ∧ lo n < v ∧ v ≤ hi n ∧ u*v ≤ widerProduct n\n    let largeSquares := fun n : ℕ => (Finset.Icc 1 n).filter\n      (fun m => ∃ h ∈ Finset.Ioc ⌊(n : ℝ)^(1/768 : ℝ)⌋₊ n, h^2 ∣ m)\n    let squareFree := fun (n m : ℕ) => m ∉ largeSquares n\n    let keepLow := fun (n u v : ℕ) =>\n      (¬moved n u v ∧ ¬between modulusLow modulusMiddle n u v ∧ ¬between modulusMiddle modulusWider n u v) ∧\n        belowTarget n v\n    let keepHigh := fun (n u v : ℕ) =>\n      ((¬moved n u v ∧ belowTarget n v) ∧ ¬between modulusLow modulusMiddle n u v) ∧\n        ¬between modulusMiddle modulusWider n u v\n    let keepSquare := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) =>\n      (keep n u v ∧ squareFree n u) ∧ squareFree n v\n    let inside := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => originalInside n u v ∧ keep n u v\n    let insideDecision := fun (keep : ℕ → ℕ → ℕ → Prop) (n u v : ℕ) => @instDecidableAnd\n      (originalInside n u v) (keep n u v) (Classical.propDecidable _) (Classical.propDecidable _)\n    let outside := fun (n u v : ℕ) =>\n      (stepCap n^2 < u*v ∧ u.gcd v ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n)) ∧ ¬(u ≤ expandedCap n ∧ v ≤ expandedCap n)\n    let longLow := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ) (fun j => ¬vl j ≤ stepCap n)\n        (fun j => @instDecidableNot (vl j ≤ stepCap n) (Classical.propDecidable _))\n        ((Y n).filter (fun j => j.1.Prime ∧ ¬j.1 ∣ n))\n    let keepLowSquare := fun n u v => keepLow n u v ∧ squareFree n u\n    let narrowProduct := fun n : ℕ => 2*⌊(n : ℝ)^(1+3/8192 : ℝ)⌋₊\n    let near := fun (n : ℕ) (i : ℕ × ℕ) (v : ℕ) =>\n      modulusWider n < v ∧ u i ≤ extended n ∧ u i ≤ v ∧ u i*v ≤ narrowProduct n ∧\n        i.1 ≤ ⌊(n : ℝ)^((32 : ℝ)/256)⌋₊\n    let lowKept := fun (n g h : ℕ) =>\n      g ≤ expandedCap n ∧ ⌊(n : ℝ)^(27/64 : ℝ)⌋₊ < g ∧\n        originalInside n g h ∧ keepLow n g h ∧ squareFree n g\n    let insideLow := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (near n i (vl j) ∧ (u i).gcd (vl j) ∣ n)\n              (@instDecidableAnd (near n i (vl j)) ((u i).gcd (vl j) ∣ n)\n                (Classical.propDecidable _) (((u i).gcd (vl j)).decidable_dvd n))\n              (inverseRamp n (vl j) (u i) : ℂ) (symmetric n (u i) (vl j) 0 : ℂ))) 0\n    let longHigh := fun n : ℕ =>\n      @Finset.filter (Σ _ : ℕ, ℕ × ℕ) (fun j => ¬vh j ≤ stepCap n)\n        (fun j => @instDecidableNot (vh j ≤ stepCap n) (Classical.propDecidable _)) (Z n)\n    let insideHigh := fun n : ℕ =>\n      ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n      ∑ j ∈ (longHigh n).filter (fun j => vh j ≤ expandedCap n),\n        @ite ℂ (inside (keepSquare keepHigh) n (u i) (vh j)) (insideDecision (keepSquare keepHigh) n (u i) (vh j)) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          (symmetric n (u i) (vh j) (K n/j.2.2) : ℂ)) 0\n    let targetCut := fun n : ℕ => ⌊(n : ℝ)^(1/2048 : ℝ)⌋₊\n    let clipTarget := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => (step i).gcd n ≤ targetCut n) (fun _ => Classical.propDecidable _) F\n    let clipSquare := fun {α : Type} (n : ℕ) (F : Finset α) (step : α → ℕ) =>\n      @Finset.filter α (fun i => squareFree n (step i)) (fun _ => Classical.propDecidable _) F\n    let outsideLow := fun n : ℕ =>\n      ∑ i ∈ (clipSquare n (clipTarget n (X n) u) u).filter (fun i => expandedCap n < u i),\n      ∑ j ∈ (longLow n).filter (fun j => j.2.gcd n ≤ targetCut n),\n        if stepCap n^2 < u i*vl j ∧ (u i).gcd (vl j) ≤ min ⌊(n : ℝ)^(1/1024 : ℝ)⌋₊ (stepCap n) then\n          w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*lowExteriorWindow n (u i) (vl j)\n        else 0\n    let outsideHigh := fun n : ℕ =>\n      ∑ i ∈ clipSquare n (clipTarget n (X n) u) u, ∑ j ∈ clipSquare n (clipTarget n (longHigh n) vh) vh,\n        @ite ℂ (outside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(FPrime (PR n) j.2.2 : ℂ))*\n          integral n (u i) (vh j) (K n/j.2.2)) 0\n    let reverseExtra := fun (n g h q : ℕ) =>\n      g ≤ ⌊(n : ℝ)^(1/2 : ℝ)⌋₊ ∧ g ≤ extended n ∧ modulusWider n < h ∧ g ≤ h ∧\n        g*h ≤ narrowProduct n ∧ ⌊(n : ℝ)^(1/24 : ℝ)⌋₊ < q\n    let reverseCorrection := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        @ite ℂ (lowKept n (u i) (vl j) ∧ reverseExtra n (u i) (vl j) j.2 ∧ (u i).gcd (vl j) ∣ n)\n          (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (inverseRamp n (vl j) (u i) : ℂ)) 0\n    let edge := fun n : ℕ => ⌊(n : ℝ)^(63/64 : ℝ)⌋₊\n    let C := fun (n g h : ℕ) => ((Finset.Icc 1 (n-1)).filter\n      (fun t => g ∣ t ∧ h ∣ n-t ∧ edge n < t ∧ edge n < n-t)).card\n    let diagonal := fun (n g h : ℕ) =>\n      g ≤ h+⌊(n : ℝ)^(2/5 : ℝ)⌋₊ ∧ h ≤ g+⌊(n : ℝ)^(2/5 : ℝ)⌋₊\n    let farCount := fun n : ℕ =>\n      ∑ i ∈ X n, ∑ j ∈ longLow n,\n        let g := u i\n        let h := vl j\n        @ite ℂ (lowKept n g h ∧ g.gcd h ∣ n ∧ ¬(g*h ≤ narrowProduct n)) (Classical.propDecidable _)\n          (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n            (@ite ℂ (diagonal n g h) (Classical.propDecidable _) 0\n              (if g ≤ ⌊(n : ℝ)^(217/512 : ℝ)⌋₊ then 0 else\n                (C n g h : ℂ) - ((g.gcd h : ℝ)*((n : ℝ)/((g : ℝ)*(h : ℝ))) : ℂ)))) 0\n    let residual := fun n : ℕ => (farCount n + insideHigh n) + (outsideLow n + outsideHigh n)\n    let energy := fun n : ℕ => (‖residual n‖/(n : ℝ))^2\n    let mean := fun (n H : ℕ) =>\n      (∑ j ∈ Finset.range (H+1), energy (n+2*j))/((H+1 : ℕ) : ℝ)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      mean n n.sqrt ≤ mean n n + e",
+      "plain_statement": {
+        "zh": "待证 · B13 总余项根号窗均方的集中",
+        "en": "Open · Square-root-window concentration for the B13 residual"
+      },
+      "brief": {
+        "zh": "高难度。证明根号窗的归一化均方至多比倍区间均方大 o(1)，允许两种均方都有共同基线。可先冻结外区遮罩的移动，再估算两窗差核和内区模数变化。",
+        "en": "High difficulty. Show that the normalized mean square in the square-root window exceeds the dyadic-scale mean by at most o(1), allowing a common baseline. One approach is to freeze moving exterior masks and estimate the difference of the window kernels and the variations in the interior moduli."
+      },
+      "source": "https://github.com/skayla2007/goldbach-proofs/blob/c45ecc5249e8e961e334a34888cc05c26cd41267/research/evidence/b13-post-noon/lean/Conjectures/Goldbach/B13FrozenIffThreeEnergyEstimates.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.B13ResidualShortWindowConcentration",
+      "file": "lean/Conjectures/Goldbach/B13ResidualShortWindowConcentration.lean",
       "track": "signed-factor-windows",
       "route_source": "signed-factor-windows"
     },
@@ -26170,6 +27094,21 @@
       "route_source": "bilinear-minor-dispersion"
     },
     {
+      "id": "bv-endpoint-split",
+      "title": {
+        "zh": "端点 BV 的小模数/顶端段拆分",
+        "en": "Small-modulus / top-segment split of the endpoint BV premise"
+      },
+      "description": {
+        "zh": "把端点 q≤⌊√X⌋ 的 BV 前提拆为已验证的小模数段（roughFifthBV）与开放的顶端段；归约 T_top→P 已本地核验。",
+        "en": "Split the endpoint q<=floor(sqrt X) BV premise into the verified small-modulus segment (roughFifthBV) and an open top segment; the reduction T_top -> P is locally verified."
+      },
+      "feeds": [
+        "modulus-certificates"
+      ],
+      "route_source": "bv-endpoint-split"
+    },
+    {
       "id": "character-arc-windows",
       "title": {
         "zh": "特征与分母扩窗",
@@ -26365,6 +27304,21 @@
       "route_source": "finite-and-ternary-bridges"
     },
     {
+      "id": "finite-rfc-fourth",
+      "title": {
+        "zh": "小偶数覆盖第四批",
+        "en": "Finite-range coverage IV"
+      },
+      "description": {
+        "zh": "改进两个原型区间的素因子数上界，并在截至 10^316 和 10^1303 的有限范围上给出逐偶数的几乎素数表示。",
+        "en": "Sharpen the factor bounds on both prototype ranges and give pointwise almost-prime representations through 10^316 and 10^1303."
+      },
+      "feeds": [
+        "representations"
+      ],
+      "route_source": "finite-rfc-fourth"
+    },
+    {
       "id": "finite-rfc-second",
       "title": {
         "zh": "小偶数覆盖续批",
@@ -26423,6 +27377,21 @@
         "minor-truncation"
       ],
       "route_source": "linnik-all-range"
+    },
+    {
+      "id": "linnik-eleven-all-range",
+      "title": {
+        "zh": "全范围显式 Linnik–Goldbach（K = 11）",
+        "en": "All-range explicit Linnik–Goldbach (K = 11)"
+      },
+      "description": {
+        "zh": "在 GRH 与已发表的 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 26 都是两个素数加恰好 11 个二的正整数次幂之和，比 linnik-all-range 少一个二幂。拆法与 linnik-all-range 相同：N ≤ 9.44·10²¹ 用二进制桥，其余交给高区圆法，高区再拆成初等的不可拆分上界和 GRH 下的加权下界。和 K = 12 相比，圆法输入有三处变化：多项式权重放开为一般系数（按块优化）；Selberg 余项用精确的 ∑|λ_d| 恒等式代替 |λ_d| ≤ 1，筛法水平 z 取到 4·10⁶；尾部用显式的 G1 下界。",
+        "en": "Under GRH and the published binary Goldbach verification up to 4·10¹⁸, show that every even N ≥ 26 is two primes plus exactly 11 positive powers of two, one power fewer than linnik-all-range. The split is the same as in linnik-all-range: a binary-expansion bridge for N ≤ 9.44·10²¹ and a high-range circle-method input, split further into an elementary unsplittable-tuple upper bound and a GRH lower bound for a weighted count. Compared with K = 12 the circle-method inputs change in three places: the polynomial weight has general (per-slab optimised) coefficients, the Selberg remainder uses an exact identity for ∑|λ_d| instead of |λ_d| ≤ 1 with sieve level z up to 4·10⁶, and the tail uses an explicit lower bound for G1."
+      },
+      "feeds": [
+        "minor-truncation"
+      ],
+      "route_source": "linnik-eleven-all-range"
     },
     {
       "id": "liouville-dilation",

@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-twelve-tail-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 7 * 10 ^ 43 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 N > 7·10⁴³ 都是两个素数加恰好 12 个二的正整数次幂之和。",
+    "en": "Under GRH, every even N > 7·10⁴³ is two primes plus exactly 12 positive powers of two."
+  },
+  "brief": {
+    "zh": "比 L-goldbach-linnik-twelve-high-range-grh 弱得多：N > 7·10⁴³ 时 L = ⌊log₂(101N/800)⌋ ≥ 142，只落在上游证书 L ≥ 140 的统一尾部（margin 0.1245），69 个有限块都不需要。配合 L-goldbach-linnik-twelve-short-bridge-reduction 使用；若再用 L-goldbach-selberg-twin-g1-lower 与精确 ∑|λ_d| 的尾部界，尾部 margin 升到 0.342。",
+    "en": "Much weaker than L-goldbach-linnik-twelve-high-range-grh: for N > 7·10⁴³ one has L = ⌊log₂(101N/800)⌋ ≥ 142, so only the upstream uniform tail L ≥ 140 is needed (margin 0.1245) and none of the 69 finite slabs. Used by L-goldbach-linnik-twelve-short-bridge-reduction. With L-goldbach-selberg-twin-g1-lower and the exact ∑|λ_d| tail bound the tail margin rises to 0.342."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

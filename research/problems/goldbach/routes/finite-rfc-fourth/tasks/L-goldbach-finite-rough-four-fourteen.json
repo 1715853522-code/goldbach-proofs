@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-finite-rough-four-fourteen",
+  "statement": "∀ n : ℕ, 4≤n → Even n → (n:ℝ)<Real.exp (Real.exp 5) → ∃ p : ℕ, Nat.Prime p ∧ 2≤n-p ∧ (n-p).primeFactorsList.length≤14 ∧ ((n:ℝ)<Real.exp (Real.exp (19/5)) → (n-p).primeFactorsList.length≤4)",
+  "plain_statement": {
+    "zh": "新路线 · 小偶数覆盖第四批 · FR-10001 · 对每个 4 ≤ n < exp(exp 5) 的偶数，存在素数 p 使 n−p ≥ 2 且按重数计至多有 14 个素因子。当 n < exp(exp(19/5)) 时，同一个 p 使余项至多有 4 个素因子。",
+    "en": "New route · Finite-range coverage IV · FR-10001 · Every even n with 4 ≤ n < exp(exp 5) has a prime p with n−p ≥ 2 and at most 14 prime factors in n−p, counted with multiplicity. If n < exp(exp(19/5)), the same p gives at most 4 factors."
+  },
+  "brief": {
+    "zh": "有限范围上的逐点几乎素数表示。与 FR-8005、FR-9006 同型，素因子数上界更强。",
+    "en": "A pointwise almost-prime representation on a finite range, with the common-witness form of FR-8005 and FR-9006 and sharper factor bounds."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-fourth/README.md#prototype-ranges",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

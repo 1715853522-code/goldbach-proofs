@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-frontier-type2-b2-b3-short-step",
+  "statement": "let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\nlet S := fun (n : ℕ) (u : ℕ → ℂ) (t : ℝ) =>\n  Finset.sum (Finset.range (n + 1)) (fun m => u m * E ((m : ℝ) * t))\nlet U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\nlet B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\nlet B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\nlet M := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\nlet H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\nlet W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n  |t - (a : ℝ) / q| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\nlet Λ := ArithmeticFunction.vonMangoldt\nlet μ : ℕ → ℤ := ArithmeticFunction.moebius\nlet P := fun n m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => B₁ n < a ∧ a ≤ B₂ n ∧ U n < m / a))\n  (fun a => (Finset.sum ((Nat.divisors a).filter (fun d => U n < d)) (fun d => (μ d : ℝ))) * Λ (m / a))\nlet R := fun n lo hi cap m : ℕ => Finset.sum\n  ((Nat.divisors m).filter (fun a => lo < a ∧ U n < m / a))\n  (fun a => Finset.sum\n    ((Nat.divisors a).filter (fun d => d ≤ U n ∧ d * (m / a) ≤ min cap (M n) ∧ a ≤ hi))\n    (fun d => -(μ d : ℂ) * (Λ (m / a) : ℂ)))\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ lo hi cap : ℕ,\n  ‖intervalIntegral\n    (fun t => (W n)ᶜ.indicator\n      (fun x => S n (fun m => (P n m : ℂ)) x * S n (R n lo hi cap) x * E (-(n : ℝ) * x)) t)\n    (0 : ℝ) 1 MeasureTheory.volume‖ ≤ e * (n : ℝ)",
+  "plain_statement": {
+    "zh": "固定原第二带的左权。设 U=⌊n^(1/16)⌋，M=U·⌊n^(111/256)⌋。对任意自然数 lo、hi、cap，右权在 lo<a≤hi、b=m/a>U 上保留 d∣a、d≤U、db≤min(cap,M) 的 −μ(d)Λ(b) 项。在原深次弧与相位下，交叉积分的复范数对这三个参数一致为 o(n)，适用于所有充分大的自然数 n。",
+    "en": "Keep the original second-band left weight. Set U=floor(n^(1/16)) and M=U·floor(n^(111/256)). For arbitrary natural numbers lo, hi and cap, use the signed right weight with summands −μ(d)Λ(b) for lo<a≤hi, b=m/a>U, d|a, d≤U and db≤min(cap,M). On the original deep minor arcs with the original phase, the norm of the complex cross integral is o(n) uniformly over the three parameters, for all sufficiently large natural numbers n."
+  },
+  "brief": {
+    "zh": "按右侧步长 db 展开成有限几何级数，分别控制远离步长共振处和共振邻域。可复用已核验 (2,4) 的宽弧几何和最大公因数求和工具。取 lo=⌊n^(1/3)⌋、hi=⌊n^(2/3)⌋、cap=M，用 Möbius 补和将第三带原右权分成短步和长步，得到短步部分的一致 o(n) 界。父题仍需控制 db>M 的部分。",
+    "en": "Expand by the right-hand step db into finite geometric sums, then estimate the portions away from and near the step resonances. The verified (2,4) proof supplies wide-arc geometry and gcd summation tools. Taking lo=floor(n^(1/3)), hi=floor(n^(2/3)) and cap=M, split the third-band weight using Möbius complementation. This bounds its short-step part uniformly by o(n). The parent still requires control of the terms with db>M."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b4",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-frontier-type2-b2-b4"
+  ],
+  "role": "lemma",
+  "track": "frontier-type2-dyadic-matrix",
+  "imports": [
+    "Conjectures.Goldbach.FrontierType2B2B4"
+  ]
+}

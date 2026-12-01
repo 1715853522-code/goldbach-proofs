@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-digital-interior-sparse-layers",
+  "statement": "by\n  classical\n  exact\n    let S : ℕ → ℕ → ℕ → Finset ℕ := fun b k j =>\n      (Finset.range (b ^ k)).filter fun n =>\n        (∀ i < k, (n / b ^ i) % b ≤ 1) ∧\n        ((Finset.range k).filter fun i => (n / b ^ i) % b = 1).card = j\n    let G : ℕ → Prop := fun n => ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n\n    ∀ b : ℕ, 2 ≤ b →\n      (∀ a c : ℝ, 0 < a → a ≤ c → c < 1 →\n        ∃ δ C : ℝ, 0 < δ ∧ δ < 1 ∧ 0 < C ∧\n          ∀ k j : ℕ, a * (k : ℝ) ≤ (j : ℝ) → (j : ℝ) ≤ c * (k : ℝ) →\n            (((S b k j).filter fun n => Even n ∧ ¬ G n).card : ℝ) ≤\n              C * (1 + ((S b k j).card : ℝ)) ^ (1 - δ)) ∧\n      (∃ w : ℕ → ℕ, (∀ k, Even (w k)) ∧\n        Filter.Tendsto w Filter.atTop Filter.atTop ∧\n        Filter.Tendsto (fun k : ℕ => (w k : ℝ) / (k : ℝ)) Filter.atTop (nhds (0 : ℝ)) ∧\n        Filter.Tendsto (fun k : ℕ =>\n          (((S b k (w k)).filter fun n => Even n ∧ G n).card : ℝ) /\n            ((S b k (w k)).card : ℝ)) Filter.atTop (nhds (1 : ℝ)))",
+  "plain_statement": {
+    "zh": "在任意固定进制 b ≥ 2 中，只用 0、1 组成 k 位数字串（允许前导零）。对任意固定的 0 < a ≤ c < 1，在恰有 j 个 1 且 ak ≤ j ≤ ck 的每一层 S 中，未能表示为两素数之和的偶数至多有 C(1+|S|)^(1−δ) 个，其中 C > 0 和 0 < δ < 1 只依赖 b、a、c。另有一个偶值重量序列 w(k) → ∞、w(k)/k → 0，使每个相应层中可表示为两素数之和的偶数占全层的比例趋于 1。",
+    "en": "Fix a base b ≥ 2 and use only digits 0 and 1 in k positions, allowing leading zeros. For every fixed 0 < a ≤ c < 1, each layer S with exactly j ones and ak ≤ j ≤ ck has at most C(1+|S|)^(1−δ) even exceptions to representation as a sum of two primes, with C > 0 and 0 < δ < 1 depending only on b,a,c. There also exists an even-valued weight sequence w(k) → ∞ with w(k)/k → 0 along which the proportion of the whole layer consisting of even sums of two primes tends to one."
+  },
+  "brief": {
+    "zh": "先在任意固定内部区间上，按层的大小一致估计偶例外数。再让区间逐步趋近零，核对层的增长及奇偶分布；所得稀疏序列可依赖进制。",
+    "en": "Bound even exceptions relative to each layer's size uniformly on a fixed interior interval. For the sparse sequence, let the intervals approach zero and track layer growth and parity. The sequence may depend on the base."
+  },
+  "source": "https://doi.org/10.1017/S0004972724001096",
+  "track": "exceptions",
+  "program": "exceptions",
+  "role": "target",
+  "parallel": true,
+  "challenge_only": true,
+  "depends_on": [
+    "L-goldbach-continuous-parseval",
+    "L-goldbach-estermann-almost-all-polylog"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.ContinuousParseval",
+    "Conjectures.Goldbach.EstermannAlmostAllPolylog"
+  ]
+}
