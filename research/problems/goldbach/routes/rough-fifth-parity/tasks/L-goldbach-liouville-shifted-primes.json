@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-liouville-shifted-primes",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.liouville (p + 2) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+  "plain_statement": {
+    "zh": "无条件证明 ∑_{p≤x} λ(p+2) = o(π(x))，其中 λ 是 Liouville 函数。",
+    "en": "Prove unconditionally that Σ_{p≤x} λ(p+2) = o(π(x)), where λ is the Liouville function."
+  },
+  "brief": {
+    "zh": "对标 Lü–Wang–Wu arXiv:2610.20242v2 定理 1（无条件 ∑_{p≤x} μ(p+2)=o(π(x))）与注 1：作者指出该方法可推广到满足 Bombieri–Vinogradov 型条件的有界乘性函数，例如 Liouville 函数，但未在文中证明。本题把 Liouville 版本写成正式命题，与 μ 版本不比较强弱（两者是不同的函数）。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对补数 N−p 的 Liouville 和给出 (2/5−η) 的一侧界，λ 的差形式抵消是它的模型。剩余缺口：固定差形式换成固定和（反射）形式，并在同一粗筛集上给出显式一侧预算；大偏移尺度另见 L-goldbach-moebius-shifted-primes-large-shift（准 RH，μ）。",
+    "en": "Compare Theorem 1 of Lü–Wang–Wu, arXiv:2610.20242v2, which proves Σ_{p≤x} μ(p+2) = o(π(x)) unconditionally, and its Remark 1: the method extends to bounded multiplicative functions satisfying a Bombieri–Vinogradov type condition, such as the Liouville function, but the generalization is not carried out. This task states the Liouville version; no strength comparison with the Möbius version is claimed, since the two functions differ. Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound (2/5−η) for the Liouville sum of the complements N−p on the 5-rough sifted set, and difference-form cancellation for λ is its model. Remaining gap: pass from the fixed-difference form to the fixed-sum (reflected) form and prove the explicit one-sided budget on the same sifted set; the large-shift scale is covered separately by L-goldbach-moebius-shifted-primes-large-shift (quasi-RH, Möbius)."
+  },
+  "source": "https://arxiv.org/abs/2610.20242",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

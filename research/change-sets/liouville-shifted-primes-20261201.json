@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "507f0f12b5c965f5e9833cb1bab23eaa339e3618",
+  "request_id": "liouville-shifted-primes-20261201",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "statement_sha256": "d4a11bfa5a366a6ac93cb4b75955fc3c7aeccc510dd55eac774a22369521654c"
+  },
+  "motivation": {
+    "zh": "把 Lü–Wang–Wu 的 Möbius 差形式抵消推广到父题实际使用的 Liouville 函数。",
+    "en": "Extend the difference-form Möbius cancellation of Lü–Wang–Wu to the Liouville function actually used by the parent."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-liouville-shifted-primes",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.liouville (p + 2) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+      "plain_statement": {
+        "zh": "无条件证明 ∑_{p≤x} λ(p+2) = o(π(x))，其中 λ 是 Liouville 函数。",
+        "en": "Prove unconditionally that Σ_{p≤x} λ(p+2) = o(π(x)), where λ is the Liouville function."
+      },
+      "brief": {
+        "zh": "对标 Lü–Wang–Wu arXiv:2610.20242v2 定理 1（无条件 ∑_{p≤x} μ(p+2)=o(π(x))）与注 1：作者指出该方法可推广到满足 Bombieri–Vinogradov 型条件的有界乘性函数，例如 Liouville 函数，但未在文中证明。本题把 Liouville 版本写成正式命题，与 μ 版本不比较强弱（两者是不同的函数）。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对补数 N−p 的 Liouville 和给出 (2/5−η) 的一侧界，λ 的差形式抵消是它的模型。剩余缺口：固定差形式换成固定和（反射）形式，并在同一粗筛集上给出显式一侧预算；大偏移尺度另见 L-goldbach-moebius-shifted-primes-large-shift（准 RH，μ）。",
+        "en": "Compare Theorem 1 of Lü–Wang–Wu, arXiv:2610.20242v2, which proves Σ_{p≤x} μ(p+2) = o(π(x)) unconditionally, and its Remark 1: the method extends to bounded multiplicative functions satisfying a Bombieri–Vinogradov type condition, such as the Liouville function, but the generalization is not carried out. This task states the Liouville version; no strength comparison with the Möbius version is claimed, since the two functions differ. Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound (2/5−η) for the Liouville sum of the complements N−p on the 5-rough sifted set, and difference-form cancellation for λ is its model. Remaining gap: pass from the fixed-difference form to the fixed-sum (reflected) form and prove the explicit one-sided budget on the same sifted set; the large-shift scale is covered separately by L-goldbach-moebius-shifted-primes-large-shift (quasi-RH, Möbius)."
+      },
+      "source": "https://arxiv.org/abs/2610.20242",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-liouville-shifted-primes"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "本题给出固定差形式下 λ(p+2) 的无条件抵消。父题要求在 5-粗筛集 C(N) 上对 λ(N−p) 给出 (2/5−η)|C(N)| 的一侧界；剩余缺口是固定和（反射）形式与同一粗筛集上的显式一侧预算。",
+        "en": "The task gives unconditional cancellation for λ(p+2) in fixed-difference form. The parent asks for a one-sided bound (2/5−η)|C(N)| for λ(N−p) over the 5-rough sifted set C(N); the remaining gap is the fixed-sum (reflected) form together with the explicit one-sided budget on the same sifted set."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "粗筛一侧路线当前最缺的输入是固定和（反射）形式下的 Liouville 抵消；固定差形式的无条件版本由本题给出，大偏移版本见 L-goldbach-moebius-shifted-primes-large-shift。",
+    "en": "The missing input on the rough-sieve route is Liouville cancellation in fixed-sum (reflected) form; the unconditional fixed-difference version is given by this task and the large-shift version by L-goldbach-moebius-shifted-primes-large-shift."
+  }
+}

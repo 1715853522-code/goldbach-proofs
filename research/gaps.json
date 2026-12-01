@@ -22845,8 +22845,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RatiosUniformPrimePairs",
       "file": "lean/Conjectures/Goldbach/RatiosUniformPrimePairs.lean",
+      "module": "Conjectures.Goldbach.RatiosUniformPrimePairs",
       "route_source": "ratios-conditional"
     },
     {
@@ -24190,6 +24190,28 @@
       "route_source": "representations"
     },
     {
+      "id": "L-goldbach-short-window-improved-density",
+      "statement": "by\n  classical\n  exact ∃ δ : ℝ, 0 < δ ∧ δ < 13 / 225 ∧ ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    (((Finset.Icc x (x + ⌊(x : ℝ) ^ (13 / 225 - δ)⌋₊)).filter (fun n : ℕ => Even n ∧ ¬ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n)).card : ℝ) ≤ ε * (x : ℝ) ^ (13 / 225 - δ)",
+      "plain_statement": {
+        "zh": "存在 δ>0，使区间 [x, x+x^(13/225−δ)] 中几乎所有偶数都是两个素数之和。",
+        "en": "There exists δ > 0 such that almost every even integer in [x, x + x^(13/225−δ)] is a sum of two primes."
+      },
+      "brief": {
+        "zh": "对标 Li arXiv:2308.04458v8 定理 6（[x, x+x^(13/225)] 中几乎所有偶数是哥德巴赫数）。本题要求存在 δ>0 使同一结论在更短窗上成立。依据：Li arXiv:2610.18923v2 定理 1、2 用新的 γ*(θ) 改进 BHP 三线性估计（对每个 1/2<θ<1），并明确指出 [7] 中定义的 LB(θ)、UB(θ) 也随之改进；该文没有给出哥德巴赫短窗的新指数，所以 δ 的存在性是已知推论，而显式指数与完整推导尚无文献。切入口：把 [7] 定理 6 的推导里 LB(0.52)、UB(0.52) 换成新 γ* 下的值，重做依赖 θ 的数值优化。用途：父题 L-goldbach-binary-pointwise-positivity 的短窗例外集路线把 13/225 门槛降到 13/225−δ；逐点正性仍缺。",
+        "en": "Compare Theorem 6 of Li, arXiv:2308.04458v8, which shows that almost every even integer in [x, x + x^(13/225)] is a Goldbach number. The task asks for some δ > 0 with the same conclusion on the shorter window. Basis: Theorems 1 and 2 of Li, arXiv:2610.18923v2, improve the Baker–Harman–Pintz trilinear estimate for every 1/2 < θ < 1 through the new γ*(θ), and the paper states that the functions LB(θ) and UB(θ) defined in [7] are improved as well; no new Goldbach window exponent is given there, so the existence of δ is a known corollary while the explicit exponent and the full derivation are not in the literature. Attack: replace LB(0.52) and UB(0.52) in the proof of Theorem 6 of [7] by their values under the new γ* and redo the θ-dependent numerical optimization. Use: the short-window exception route toward the parent L-goldbach-binary-pointwise-positivity drops the 13/225 threshold to 13/225 − δ; pointwise positivity remains open."
+      },
+      "source": "https://arxiv.org/abs/2610.18923",
+      "track": "representations",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ShortWindowImprovedDensity",
+      "file": "lean/Conjectures/Goldbach/ShortWindowImprovedDensity.lean",
+      "route_source": "representations"
+    },
+    {
       "id": "L-goldbach-short-window-power-exceptions",
       "statement": "∀ ε : ℝ, 0 < ε → ∃ δ C : ℝ, 0 < δ ∧ δ < 1 ∧ 0 < C ∧ ∃ N : ℕ, ∀ X H : ℕ, N ≤ X → H ≤ X → (X:ℝ)^((7:ℝ)/120 + ε) < (H:ℝ) → ((((Finset.Icc (X-H) X).filter (fun n => 4 ≤ n ∧ Even n ∧ ∀ p ∈ Finset.range (n+1), ¬ (Nat.Prime p ∧ Nat.Prime (n-p)))).card):ℝ) ≤ C*(H:ℝ)^(1-δ)",
       "plain_statement": {
@@ -24343,6 +24365,28 @@
       "route_source": "rh-moving-weights"
     },
     {
+      "id": "L-goldbach-liouville-shifted-primes",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.liouville (p + 2) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+      "plain_statement": {
+        "zh": "无条件证明 ∑_{p≤x} λ(p+2) = o(π(x))，其中 λ 是 Liouville 函数。",
+        "en": "Prove unconditionally that Σ_{p≤x} λ(p+2) = o(π(x)), where λ is the Liouville function."
+      },
+      "brief": {
+        "zh": "对标 Lü–Wang–Wu arXiv:2610.20242v2 定理 1（无条件 ∑_{p≤x} μ(p+2)=o(π(x))）与注 1：作者指出该方法可推广到满足 Bombieri–Vinogradov 型条件的有界乘性函数，例如 Liouville 函数，但未在文中证明。本题把 Liouville 版本写成正式命题，与 μ 版本不比较强弱（两者是不同的函数）。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对补数 N−p 的 Liouville 和给出 (2/5−η) 的一侧界，λ 的差形式抵消是它的模型。剩余缺口：固定差形式换成固定和（反射）形式，并在同一粗筛集上给出显式一侧预算；大偏移尺度另见 L-goldbach-moebius-shifted-primes-large-shift（准 RH，μ）。",
+        "en": "Compare Theorem 1 of Lü–Wang–Wu, arXiv:2610.20242v2, which proves Σ_{p≤x} μ(p+2) = o(π(x)) unconditionally, and its Remark 1: the method extends to bounded multiplicative functions satisfying a Bombieri–Vinogradov type condition, such as the Liouville function, but the generalization is not carried out. This task states the Liouville version; no strength comparison with the Möbius version is claimed, since the two functions differ. Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound (2/5−η) for the Liouville sum of the complements N−p on the 5-rough sifted set, and difference-form cancellation for λ is its model. Remaining gap: pass from the fixed-difference form to the fixed-sum (reflected) form and prove the explicit one-sided budget on the same sifted set; the large-shift scale is covered separately by L-goldbach-moebius-shifted-primes-large-shift (quasi-RH, Möbius)."
+      },
+      "source": "https://arxiv.org/abs/2610.20242",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiouvilleShiftedPrimes",
+      "file": "lean/Conjectures/Goldbach/LiouvilleShiftedPrimes.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-moebius-shifted-primes-large-shift",
       "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 1 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x → ∀ h : ℕ, x ≤ h → h ≤ 2 * x →\n      |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.moebius (p + h) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
       "plain_statement": {
@@ -24360,8 +24404,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.MoebiusShiftedPrimesLargeShift",
       "file": "lean/Conjectures/Goldbach/MoebiusShiftedPrimesLargeShift.lean",
+      "module": "Conjectures.Goldbach.MoebiusShiftedPrimesLargeShift",
       "route_source": "rough-fifth-parity"
     },
     {

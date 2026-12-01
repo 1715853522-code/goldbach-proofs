@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "507f0f12b5c965f5e9833cb1bab23eaa339e3618",
+  "request_id": "short-window-improved-density-20261201",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "用 Li 的新三线性估计把短窗几乎全部哥德巴赫数的门槛从 13/225 压低，缩短逐点路线上的窗口尺度。",
+    "en": "Use Li's new trilinear estimate to push the almost-all-Goldbach window threshold below 13/225, shortening the window scale on the pointwise route."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-short-window-improved-density",
+      "statement": "by\n  classical\n  exact ∃ δ : ℝ, 0 < δ ∧ δ < 13 / 225 ∧ ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    (((Finset.Icc x (x + ⌊(x : ℝ) ^ (13 / 225 - δ)⌋₊)).filter (fun n : ℕ => Even n ∧ ¬ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n)).card : ℝ) ≤ ε * (x : ℝ) ^ (13 / 225 - δ)",
+      "plain_statement": {
+        "zh": "存在 δ>0，使区间 [x, x+x^(13/225−δ)] 中几乎所有偶数都是两个素数之和。",
+        "en": "There exists δ > 0 such that almost every even integer in [x, x + x^(13/225−δ)] is a sum of two primes."
+      },
+      "brief": {
+        "zh": "对标 Li arXiv:2308.04458v8 定理 6（[x, x+x^(13/225)] 中几乎所有偶数是哥德巴赫数）。本题要求存在 δ>0 使同一结论在更短窗上成立。依据：Li arXiv:2610.18923v2 定理 1、2 用新的 γ*(θ) 改进 BHP 三线性估计（对每个 1/2<θ<1），并明确指出 [7] 中定义的 LB(θ)、UB(θ) 也随之改进；该文没有给出哥德巴赫短窗的新指数，所以 δ 的存在性是已知推论，而显式指数与完整推导尚无文献。切入口：把 [7] 定理 6 的推导里 LB(0.52)、UB(0.52) 换成新 γ* 下的值，重做依赖 θ 的数值优化。用途：父题 L-goldbach-binary-pointwise-positivity 的短窗例外集路线把 13/225 门槛降到 13/225−δ；逐点正性仍缺。",
+        "en": "Compare Theorem 6 of Li, arXiv:2308.04458v8, which shows that almost every even integer in [x, x + x^(13/225)] is a Goldbach number. The task asks for some δ > 0 with the same conclusion on the shorter window. Basis: Theorems 1 and 2 of Li, arXiv:2610.18923v2, improve the Baker–Harman–Pintz trilinear estimate for every 1/2 < θ < 1 through the new γ*(θ), and the paper states that the functions LB(θ) and UB(θ) defined in [7] are improved as well; no new Goldbach window exponent is given there, so the existence of δ is a known corollary while the explicit exponent and the full derivation are not in the literature. Attack: replace LB(0.52) and UB(0.52) in the proof of Theorem 6 of [7] by their values under the new γ* and redo the θ-dependent numerical optimization. Use: the short-window exception route toward the parent L-goldbach-binary-pointwise-positivity drops the 13/225 threshold to 13/225 − δ; pointwise positivity remains open."
+      },
+      "source": "https://arxiv.org/abs/2610.18923",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-short-window-improved-density"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "对每个 ε>0，窗 [x, x+x^(13/225−δ)] 内的例外偶数至多 ε·x^(13/225−δ)，即更短窗上的例外集为 o(窗长)。剩余缺口：逐点正性，以及把同一缩短后的窗长搬到带平方根加数限制的题目上。",
+        "en": "For every ε > 0 the window [x, x + x^(13/225−δ)] contains at most ε·x^(13/225−δ) exceptional even integers, so the exceptional set is o(window length) on a shorter window. Remaining gap: pointwise positivity, and transferring the shortened window to the tasks with a square-root summand restriction."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "representations 路线当前最缺的输入仍是受限加数（平方根带）版本在更短窗上的估计；无限制基线已由本题压到 13/225−δ。",
+    "en": "The missing input on the representations route remains the restricted-summand (square-root band) estimate on shorter windows; the unrestricted baseline is pushed to 13/225 − δ by this task."
+  }
+}
