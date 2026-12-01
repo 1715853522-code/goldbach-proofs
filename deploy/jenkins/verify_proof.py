@@ -191,6 +191,11 @@ def stage_source_replay(store, staging, work, project, toolchain, compiled, depe
     return (None, 0) if wait else fallback
 
 
+def _sanitize_tail(text, limit=500):
+    cleaned = " ".join("".join(c if c.isprintable() else " " for c in (text or "")).split())
+    return cleaned[-limit:] if len(cleaned) > limit else cleaned
+
+
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
     kind = mode_for(work)
     check_cache(project, work)
@@ -265,15 +270,29 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(seconds),
             "/toolchain/bin/lean", f"--threads={lim.cpus}", "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
         ], capture=submission)
-        if submission:
+        if submission and result.returncode != 0:
+            logging.warning("Submission compilation exited %s for %s: %s",
+                            result.returncode, source, _sanitize_tail(result.stdout, 800))
             if result.returncode == 124:
                 raise ProofRejected(f"REJECTED (timeout): Lean compilation exceeded the {seconds // 60}-minute time limit")
             if result.returncode == 137:
                 raise ProofRejected(f"REJECTED (memory): Lean compilation exceeded the {lim.memory} memory or time limit")
+            if result.returncode == 153:
+                raise ProofRejected("REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit")
+            out_stripped = (result.stdout or "").lstrip()
+            is_docker_err = out_stripped.startswith(("docker:", "Error response from daemon:", "Unable to find image"))
             if result.returncode == 1 and re.search(
                     rf"^/input/{re.escape(source)}:[0-9]+:[0-9]+: error(?:\[[^]]+\])?:",
                     result.stdout or "", re.MULTILINE):
                 raise ProofRejected("Lean reported a compilation error in the submitted file")
+            if result.returncode == 1 and not is_docker_err:
+                short = _sanitize_tail(result.stdout, 400)
+                detail = f": {short}" if short else ""
+                raise ProofRejected(f"REJECTED (compile): Lean exited with status 1{detail}")
+            if result.returncode == 2 and not is_docker_err:
+                short = _sanitize_tail(result.stdout, 400)
+                detail = f": {short}" if short else ""
+                raise ProofRejected(f"REJECTED (compiler-abort): Lean exited with status 2{detail}")
         result.check_returncode()
         subprocess.run([
             "bash", str(ownership_check), str(out), str(marker), str(out / artifact), "0", "1000",
@@ -346,6 +365,10 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         verification = check(cached_args)
         if cached_args == ["--check-with-mixed"] and verification.returncode == 4:
             # A community delta may be unusable while the GRH-only path still works.
+            logging.warning(
+                "Kernel cache --check-with-mixed returned 4 for %s (%.1fs), retrying --check-with-grh: %s",
+                module, time.monotonic() - started, _sanitize_tail(verification.stdout, 400),
+            )
             cached_args = ["--check-with-grh"]
             count = sum(bool(GRH_MODULE.fullmatch(n)) for n in pinned_inputs.modules)
             started = time.monotonic()
@@ -353,6 +376,12 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         if cached_args:
             cached_seconds = time.monotonic() - started
             if replay_mode == "shadow" or verification.returncode not in {0, 1, 124, 137}:
+                if replay_mode != "shadow":
+                    logging.warning(
+                        "Kernel cache %s unavailable for %s (rc=%s, %.1fs), falling back to full replay: %s",
+                        cached_args, module, verification.returncode, cached_seconds,
+                        _sanitize_tail(verification.stdout, 500),
+                    )
                 cached = verification
                 started = time.monotonic()
                 verification = check([])

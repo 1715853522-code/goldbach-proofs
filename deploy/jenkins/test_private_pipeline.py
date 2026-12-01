@@ -487,6 +487,64 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(entered, ["throttled"])
 
+            # Case 5: Stage-2 fsize / compiler-abort after Stage-1 pass triggers resource strike, never tamper!
+            for idx, (job_id, reason) in enumerate((
+                (5, "REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit"),
+                (6, "REJECTED (compiler-abort): Lean exited with status 2: internal error"),
+            ), start=5):
+                sub_id = str(idx) * 40
+                setup_bundle(job_id, sub_id)
+                wdir = root / f"w{job_id}"
+                wdir.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_kernel_verified", return_value={"throttled": False}), \
+                     patch("formal_proof.report_moderation", return_value={"strikes": 1, "action": "warn"}) as rep_mod_res, \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", side_effect=ProofRejected(reason)):
+                    judge(
+                        db, None, job_id, wdir, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions, kproof_worker=kp_worker2,
+                        slow_slots=BoundedSemaphore(2),
+                    )
+                rep_mod_res.assert_called_once()
+                self.assertEqual(rep_mod_res.call_args.kwargs["kind"], "stage2_resource_limit")
+
+            # Case 6: GRH slow bundle enters both slow_slots and grh_slots, and invokes on_bundle.
+            sub7 = "7" * 40
+            setup_bundle(7, sub7, with_kproof=False)
+            work7 = root / "w7"
+            work7.mkdir()
+            entered_grh = []
+            seen_bundles = []
+
+            class TrackedSlot2:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_grh.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify", return_value=accepted_manifest):
+                judge(
+                    db, None, 7, work7, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker2,
+                    slow_slots=TrackedSlot2("slow"),
+                    grh_slots=TrackedSlot2("grh"),
+                    on_bundle=lambda h, g, s: seen_bundles.append((h, g, s)),
+                )
+            self.assertEqual(entered_grh, ["slow", "grh"])
+            self.assertEqual(seen_bundles, [("alice", "L-goldbach-demo", sub7)])
+
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
