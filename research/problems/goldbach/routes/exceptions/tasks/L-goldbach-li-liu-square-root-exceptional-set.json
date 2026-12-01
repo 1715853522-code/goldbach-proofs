@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-square-root-exceptional-set",
+  "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 11 / 12 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      (((Finset.Icc 4 N).filter (fun n : ℕ => Even n ∧ ¬ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n)).card : ℝ) ≤ C * Real.sqrt (N : ℝ) * (Real.log (N : ℝ)) ^ 100",
+  "plain_statement": {
+    "zh": "在准黎曼假设 (Q_Θ)、1/2≤Θ<11/12 下，证明 4 至 N 之间不能写成两素数之和的偶数个数至多 C·N^(1/2)·(log N)^100。",
+    "en": "Assume quasi-RH (Q_Θ) with 1/2 ≤ Θ < 11/12. Prove that the number of even integers between 4 and N that are not sums of two primes is at most C·N^(1/2)·(log N)^100."
+  },
+  "brief": {
+    "zh": "对标 Li–Liu arXiv:2610.26756v1 定理 2 的和式部分（E₊(N) ≪_Θ N^(1/2)(log N)^100）。GRH 前提可由 grh_show_term 直接 import Main 解除（取 Θ=1/2），故本题给出无条件的平方根例外集界。用途：父题 L-goldbach-binary-pointwise-positivity 的例外集路线目前只有已证但空真的 4/7 桥（负能量输入已被核验反证），本题给出可核验的平方根界。切入口：该文定理 1 的深次弧四阶矩（见 L-goldbach-li-liu-deep-fourth-moment）、主弧下界与 Bessel/Parseval（该文式 (2)）。剩余缺口：逐点正性；把对数幂 100 压到 O(1) 或无对数损失。反向核对：Hardy–Littlewood 1924 在 GRH 下给出 X^(1/2+ε)，Goldston 1992 给出 X^(1/2)(log X)³；本题的常数依赖 Θ 且只给对数幂 100。",
+    "en": "Compare the sum part of Theorem 2 of Li–Liu, arXiv:2610.26756v1 (E₊(N) ≪_Θ N^(1/2)(log N)^100). GRH is discharged by importing Main from grh_show_term (take Θ = 1/2), so the task yields an unconditional square-root exceptional-set bound. Use: the exceptional-set route toward the parent L-goldbach-binary-pointwise-positivity currently has only the vacuous four-sevenths bridge (its negative-energy input has a verified refutation); this task supplies a checkable square-root bound. Attack: the deep-minor fourth moment of Theorem 1 there (see L-goldbach-li-liu-deep-fourth-moment), a major-arc floor and Bessel/Parseval (equation (2) there). Remaining gap: pointwise positivity, and reducing the log power 100 to O(1) or removing it. Reverse check: Hardy–Littlewood 1924 give X^(1/2+ε) under GRH and Goldston 1992 gives X^(1/2)(log X)³; the constant here depends on Θ and only the log power 100 is asserted."
+  },
+  "source": "https://arxiv.org/abs/2610.26756",
+  "track": "exceptions",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

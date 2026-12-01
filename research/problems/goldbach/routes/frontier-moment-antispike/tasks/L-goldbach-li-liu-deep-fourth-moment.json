@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-deep-fourth-moment",
+  "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 11 / 12 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ w : ℝ → ℝ,\n      (∀ j : ℕ, ContDiff ℝ j w) ∧\n      (∀ u : ℝ, 0 ≤ w u ∧ w u ≤ 1) ∧\n      (∀ u : ℝ, w u ≠ 0 → 0 < u ∧ u < 1) ∧\n      (∀ u : ℝ, 1 / 8 ≤ u → u ≤ 7 / 8 → w u = 1) ∧\n      (∃ C₀ C₁ : ℝ, 0 < C₀ ∧ 0 < C₁ ∧ ∀ j : ℕ, ∀ v : ℝ, |iteratedDeriv j (fun t : ℝ => w (Real.exp t)) v| ≤ C₀ * C₁ ^ j * ((Nat.factorial j : ℝ) ^ 2)) ∧\n      ∃ κ : ℝ, 4 / 9 < κ ∧ κ < 9 / 20 ∧ ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n        let arcs : Set ℝ := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ (X : ℝ) ^ κ ∧ a < q ∧ Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (X : ℝ) ^ κ / ((q : ℝ) * (X : ℝ))}\n        intervalIntegral (fun t : ℝ => arcsᶜ.indicator (fun u : ℝ => ‖(∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime, ((Real.log (p : ℝ) : ℂ) * (w ((p : ℝ) / (X : ℝ)) : ℂ) * Complex.exp (((2 * Real.pi * (p : ℝ) * u : ℝ) : ℂ) * Complex.I)))‖ ^ 4) t) 0 1 MeasureTheory.volume ≤ C * (X : ℝ) ^ (5 / 2) * (Real.log (X : ℝ)) ^ 100",
+  "plain_statement": {
+    "zh": "在准黎曼假设 (Q_Θ)、1/2≤Θ<11/12 下，证明存在 Gevrey 2 阶权 w 与 κ∈(4/9,9/20)，使光滑素数指数和 S_w 在次弧 m(X^κ) 上的四次积分至多 C·X^(5/2)·(log X)^100。",
+    "en": "Assume quasi-RH (Q_Θ) with 1/2 ≤ Θ < 11/12. Prove that there are a Gevrey-2 weight w and κ ∈ (4/9, 9/20) for which the smoothed prime exponential sum satisfies ∫_{m(X^κ)} |S_w|^4 ≤ C·X^(5/2)·(log X)^100."
+  },
+  "brief": {
+    "zh": "对标 Li–Liu arXiv:2610.26756v1 定理 1。权 w 按该文第 2 节：支集在 (0,1)、0≤w≤1、在 [1/8,7/8] 上为 1，且 g(v)=w(e^v) 满足 ‖g^(j)‖_∞ ≤ C₀C₁^j(j!)²；次弧为分母 q≤X^κ、宽度 X^κ/(qX) 的 Farey 弧的补集。GRH 前提可由 grh_show_term 直接 import Main 解除（取 Θ=1/2），故本题给出无条件的 X^(5/2) 对数幂界。用途：父题 L-goldbach-frontier-deep-fourth-moment-conjecture 要求更强的 n^(2+η)；本题是文献中已证的最强深次弧四阶矩，是父题的已知输入与对照。切入口：该文第 5–13 节（差能量、因子矩、大值质量）。与已证的 L-goldbach-minor-sup-fourth-moment（Bessel 步）和主弧下界合用，可按该文式 (2) 推出例外集的平方根界，见 L-goldbach-li-liu-square-root-exceptional-set。",
+    "en": "Compare Theorem 1 of Li–Liu, arXiv:2610.26756v1. The weight w follows Section 2 there: supported in (0,1), 0 ≤ w ≤ 1, equal to one on [1/8,7/8], with g(v) = w(e^v) satisfying ‖g^(j)‖_∞ ≤ C₀C₁^j(j!)²; the minor arcs are the complement of the Farey arcs with denominators q ≤ X^κ and width X^κ/(qX). GRH is discharged by importing Main from grh_show_term (take Θ = 1/2), so the task yields an unconditional X^(5/2) bound up to log powers. Use: the parent L-goldbach-frontier-deep-fourth-moment-conjecture asks for the sharper n^(2+η); this is the strongest proved deep-minor fourth moment and serves as the parent's known input and reference point. Attack: Sections 5–13 of that paper (difference energy, factor moments, large-value mass). Combined with the verified L-goldbach-minor-sup-fourth-moment (Bessel step) and a major-arc floor it yields the square-root exceptional-set bound via equation (2) there; see L-goldbach-li-liu-square-root-exceptional-set."
+  },
+  "source": "https://arxiv.org/abs/2610.26756",
+  "track": "frontier-moment-antispike",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
