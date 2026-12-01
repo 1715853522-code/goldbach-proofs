@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-major-arc-asymptotic",
+  "statement": "by\n  classical\n  exact let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t)\n    let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume\n    let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun n : ℕ => 2 * C₀ * ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → Even n → |(major n).re - SS n * (n : ℝ)| ≤ ε * (n : ℝ)",
+  "plain_statement": {
+    "zh": "在冻结的对数平方分母主弧上，证明主弧积分实部等于奇异级数主项：Re(major n) = 𝔖(n)·n + o(n)，对所有充分大偶数成立。",
+    "en": "On the frozen logarithmic-squared major arcs, prove that the real part of the major-arc integral equals the singular-series main term: Re(major n) = 𝔖(n)·n + o(n) for every sufficiently large even n."
+  },
+  "brief": {
+    "zh": "对标 Bhowmik–Grimmelt arXiv:2607.27282v2 的显式主弧公式与经典 Siegel–Walfisz 主弧近似，在冻结弧（分母 ≤(log₂ n)²、宽度 Q/(qn)）上给出相对 o(1) 的主弧渐近。分母上限只有对数平方，奇异级数截断误差约 n/(log n)^{1/2}，因此结论只能是相对 o(1)，不能要求幂节省。用途：已证的 L-goldbach-minor-saving-iff-major-upper 把逐点次弧下界等价于 Re(major n) ≤ conv n + εn；在 Ratios 条件路线（conv n = 𝔖(n)n + O(n^(1−ω_D+ε))，见 L-goldbach-ratios-conditional-pointwise）下，本题给出 Re(major n) ≤ 𝔖(n)n + εn，从而在 GRH + RC_D 下得到父题 L-goldbach-arc-minor-saving。剩余缺口：Ratios 猜想未证；无条件下逐点次弧下界仍缺。已证的 L-goldbach-arc-major-floor 只给下界，本题补上带奇异级数主项的上侧渐近。",
+    "en": "Compare the explicit major-arc formula of Bhowmik–Grimmelt, arXiv:2607.27282v2, and the classical Siegel–Walfisz major-arc approximation, specialized to the frozen arcs (denominators ≤ (log₂ n)², width Q/(qn)), with relative error o(1). Because the denominator cutoff is only logarithmic, the singular-series truncation costs about n/(log n)^{1/2}, so only a relative o(1) statement is possible, not a power saving. Use: the verified L-goldbach-minor-saving-iff-major-upper equates the pointwise signed minor-arc bound with Re(major n) ≤ conv n + εn; on the Ratios-conditional route (conv n = 𝔖(n)n + O(n^(1−ω_D+ε)), see L-goldbach-ratios-conditional-pointwise) this task supplies Re(major n) ≤ 𝔖(n)n + εn and therefore the parent L-goldbach-arc-minor-saving under GRH + RC_D. Remaining gap: the Ratios Conjecture is unproved, and the unconditional pointwise minor-arc bound is still missing. The verified L-goldbach-arc-major-floor gives only the lower bound; this task adds the upper asymptotic with the singular-series main term."
+  },
+  "source": "https://arxiv.org/abs/2607.27282",
+  "track": "arc-budget",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
