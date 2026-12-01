@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "59636a9b4e7c8b97af2c2f57e75ee5873aa85ef4",
+  "request_id": "ratios-prime-conductor-pointwise-20261201",
+  "parent": {
+    "id": "L-goldbach-dyadic-correlation-floor",
+    "statement_sha256": "1359bbab58ccec062accd45ac2d6f08364022ca19cb15638368d631ade33d2bd"
+  },
+  "motivation": {
+    "zh": "检验 Gou–Wang–Xu 的结论是否只需要素数导子的 Ratios 猜想：若成立，则该条件路线的前提比原文更弱。",
+    "en": "Test whether the conclusion of Gou–Wang–Xu needs only the Ratios Conjecture for prime conductors: if so, the conditional route rests on a weaker hypothesis than the published one."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-ratios-prime-conductor-pointwise",
+      "statement": "by\n  classical\n  exact let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun N : ℕ => 2 * C₀ * ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let ζq := fun (q : ℕ) (s : ℂ) => riemannZeta s * ∏ p ∈ q.primeFactors, (1 - (p : ℂ) ^ (-s))\n    let Aq := fun (q : ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Zq := fun (q : ℕ) (a b c d : ℂ) => ζq q (a + b) * ζq q (c + d) / (ζq q (a + d) * ζq q (b + c)) * Aq q a b c d\n    let prim := fun (q : ℕ) [NeZero q] => Finset.univ.filter (fun χ : DirichletCharacter ℂ q => χ.IsPrimitive)\n    let Me := fun (q : ℕ) [NeZero q] (e : ℕ) => ((prim q).filter (fun χ => χ (-1 : ZMod q) = (-1 : ℂ) ^ e)).card\n    let Xqe := fun (q e : ℕ) (s : ℂ) => ((q : ℂ) / (Real.pi : ℂ)) ^ (1 / 2 - s) * Complex.Gamma ((1 - s + (e : ℂ)) / 2) / Complex.Gamma ((s + (e : ℂ)) / 2)\n    let Hq := fun (q : ℕ) [NeZero q] (a b : ℂ) => (Me q 0 : ℂ) * Xqe q 0 a * Xqe q 0 b + (Me q 1 : ℂ) * Xqe q 1 a * Xqe q 1 b\n    let Mq := fun (q : ℕ) [NeZero q] (a b s t : ℂ) => ((prim q).card : ℂ) * Zq q a b s t + Hq q a b * Zq q (1 - b) (1 - a) s t\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∃ η₀ : ℝ, 0 < η₀ ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ η : ℝ, 0 < η → η < η₀ → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n        ∀ (q : ℕ) [NeZero q], Nat.Prime q → ∀ (a b s t : ℂ), a.re = 1 / 2 → b.re = 1 / 2 → s.re = 1 / 2 + η → t.re = 1 / 2 + η →\n          max (max |a.im| |b.im|) (max |s.im| |t.im|) ≤ 100 * Real.log (2 * (q : ℝ)) →\n          ‖(∑ χ ∈ prim q, DirichletCharacter.LFunction χ a * DirichletCharacter.LFunction (star χ) b /\n              (DirichletCharacter.LFunction χ s * DirichletCharacter.LFunction (star χ) t)) - Mq q a b s t‖ ≤\n            C * (q : ℝ) ^ (1 - ω + ε) * (1 + max (max |a.im| |b.im|) (max |s.im| |t.im|)) ^ B) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n        |(∑ m ∈ Finset.range (N + 1), (ArithmeticFunction.vonMangoldt m : ℝ) * (ArithmeticFunction.vonMangoldt (N - m) : ℝ)) - (N : ℝ) * SS N| ≤ C * (N : ℝ) ^ (1 - ω + ε)",
+      "plain_statement": {
+        "zh": "把 Gou–Wang–Xu 定理 1.1 的前提 RC_D(ω_D) 限制为素数导子（q 为素数），结论不变：GRH + 素数导子版 RC_D(ω_D) 给出每个充分大偶数的冯·芒戈尔特卷积幂节省渐近。",
+        "en": "Restrict the hypothesis RC_D(ω_D) of Theorem 1.1 of Gou–Wang–Xu to prime conductors q; the conclusion is unchanged: GRH plus the prime-conductor Ratios Conjecture gives the power-saving von Mangoldt convolution asymptotic at every sufficiently large even target."
+      },
+      "brief": {
+        "zh": "对标 arXiv:2611.18825v1 定理 1.1 与假设 1.1。该文要求 RC_D(ω_D) 对所有导子（含合数）成立，并指出 Wang–Xu 的原始形式只对素数导子表述。本题把前提限制为 Nat.Prime q，结论不变；若成立，这是比定理 1.1 更强的定理（更弱前提、相同结论）；若不成立，则说明合数导子的 Ratios 信息不可省，否定命题同样推进。GRH 前提可由 grh_show_term 直接 import Main 解除。切入口：该文第 3 节对原始导子求和的投影恒等式（命题 2.1）需要所有 q|N 的贡献，需用素数导子信息重建或控制合数导子项。剩余缺口：父题 L-goldbach-dyadic-correlation-floor 仍需无条件输入。",
+        "en": "Compare Theorem 1.1 and Hypothesis 1.1 of arXiv:2611.18825v1. The paper assumes RC_D(ω_D) for all conductors, composite ones included, and notes that Wang–Xu state their conjecture for prime conductors only. This task restricts the hypothesis to Nat.Prime q and keeps the conclusion; if true it is a stronger theorem than Theorem 1.1 (weaker hypothesis, same conclusion), and if false it shows that composite-conductor ratios information cannot be dispensed with, so a refutation is progress as well. GRH is discharged by importing Main from grh_show_term. Attack: the projection identity over primitive conductors (Proposition 2.1) needs the contribution of every q dividing N, so the composite-conductor terms must be reconstructed or bounded from prime-conductor data. Remaining gap: the parent L-goldbach-dyadic-correlation-floor still needs an unconditional input."
+      },
+      "source": "https://arxiv.org/abs/2611.18825",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "GRH for Dirichlet L-functions, available unconditionally from the verified grh_show_term module",
+        "Ratios Conjecture RC_D(ω_D) restricted to prime conductors, a restriction of Hypothesis 1.1 of arXiv:2611.18825v1"
+      ],
+      "depends_on": [],
+      "route": "ratios-conditional"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-ratios-prime-conductor-pointwise"
+      ],
+      "output": "L-goldbach-dyadic-correlation-floor",
+      "explanation": {
+        "zh": "在 GRH 与素数导子版 RC_D(ω_D) 下，Λ∗Λ(N) = N·𝔖(N) + O_ε(N^(1−ω_D+ε))；扣掉真素数幂并用 𝔖(N) ≥ 2C₀ 即得父题的线性下界。若前提不足，否定命题说明合数导子信息不可省。反向推导在 Ratios 猜想处中断。",
+        "en": "Under GRH and the prime-conductor RC_D(ω_D), Λ∗Λ(N) = N·𝔖(N) + O_ε(N^(1−ω_D+ε)); removing proper prime powers and using 𝔖(N) ≥ 2C₀ gives the parent's linear floor. If the hypothesis is insufficient, a refutation shows that composite-conductor information cannot be dropped. The reverse derivation stops at the Ratios Conjecture."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Ratios 条件路线当前最缺的输入仍是 RC_D 本身；本题检验能否把前提缩到素数导子。",
+    "en": "The missing input on the Ratios-conditional route remains RC_D itself; this task tests whether the hypothesis can be reduced to prime conductors."
+  }
+}

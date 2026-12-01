@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-unitary-moebius-sign-patterns",
+  "statement": "by\n  classical\n  exact ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ s t : ℤ, (s = 1 ∨ s = -1) → (t = 1 ∨ t = -1) →\n    (N : ℝ) ≤ 128 * (Real.log (N : ℝ)) ^ 3 * (((Finset.Icc 1 (N - 1)).filter (fun a : ℕ => (-1 : ℤ) ^ ((a.primeFactors).card) = s ∧ (-1 : ℤ) ^ (((N - a).primeFactors).card) = t)).card : ℝ)",
+  "plain_statement": {
+    "zh": "对 g(n)=(−1)^{ω(n)}（ω 为不同素因子个数），证明每个充分大整数 N 的每种有序符号模式 (g(a), g(N−a))=(s,t)、s,t∈{±1} 至少出现 N/(128(log N)³) 次。",
+    "en": "For g(n) = (−1)^{ω(n)} with ω the number of distinct prime factors, prove that for every sufficiently large N each ordered sign pattern (g(a), g(N−a)) = (s,t) with s,t ∈ {±1} occurs at least N/(128 (log N)³) times."
+  },
+  "brief": {
+    "zh": "对标 Tian–Yang arXiv:2611.10499v1 定理 1 的逐字形式化（无条件）。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对 λ(N−p) 给出 (2/5−η) 的一侧界；本题是同一条反射（固定和）形式下已证的符号模式结果，但函数不同（按重数计的 Liouville λ 对按不同素因子计的 g），且 a 不限素数、不带筛集。剩余缺口：换成本题父题所用的 λ 与素数限制 a=p，并在同一粗筛集上给出显式一侧预算。差形式的模型另见 L-goldbach-liouville-shifted-primes 与 L-goldbach-moebius-shifted-primes-large-shift。",
+    "en": "A verbatim formalization of Theorem 1 of Tian–Yang, arXiv:2611.10499v1 (unconditional). Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound (2/5−η) for λ(N−p) on the 5-rough sifted set; this is a proved sign-pattern result in the same reflected (fixed-sum) form, but for a different function (Liouville λ counted with multiplicity versus g counted with distinct primes), with no primality restriction on a and no sifted support. Remaining gap: switch to λ, restrict a to primes and prove the explicit one-sided budget on the same sifted set. Difference-form models are L-goldbach-liouville-shifted-primes and L-goldbach-moebius-shifted-primes-large-shift."
+  },
+  "source": "https://arxiv.org/abs/2611.10499",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

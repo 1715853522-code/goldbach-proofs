@@ -15587,8 +15587,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuSquareRootExceptionalSet",
       "file": "lean/Conjectures/Goldbach/LiLiuSquareRootExceptionalSet.lean",
+      "module": "Conjectures.Goldbach.LiLiuSquareRootExceptionalSet",
       "route_source": "exceptions"
     },
     {
@@ -19684,8 +19684,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuDeepFourthMoment",
       "file": "lean/Conjectures/Goldbach/LiLiuDeepFourthMoment.lean",
+      "module": "Conjectures.Goldbach.LiLiuDeepFourthMoment",
       "route_source": "frontier-moment-antispike"
     },
     {
@@ -22872,6 +22872,28 @@
       "route_source": "ratios-conditional"
     },
     {
+      "id": "L-goldbach-ratios-prime-conductor-pointwise",
+      "statement": "by\n  classical\n  exact let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun N : ℕ => 2 * C₀ * ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let ζq := fun (q : ℕ) (s : ℂ) => riemannZeta s * ∏ p ∈ q.primeFactors, (1 - (p : ℂ) ^ (-s))\n    let Aq := fun (q : ℕ) (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p ∧ ¬ p ∣ q then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Zq := fun (q : ℕ) (a b c d : ℂ) => ζq q (a + b) * ζq q (c + d) / (ζq q (a + d) * ζq q (b + c)) * Aq q a b c d\n    let prim := fun (q : ℕ) [NeZero q] => Finset.univ.filter (fun χ : DirichletCharacter ℂ q => χ.IsPrimitive)\n    let Me := fun (q : ℕ) [NeZero q] (e : ℕ) => ((prim q).filter (fun χ => χ (-1 : ZMod q) = (-1 : ℂ) ^ e)).card\n    let Xqe := fun (q e : ℕ) (s : ℂ) => ((q : ℂ) / (Real.pi : ℂ)) ^ (1 / 2 - s) * Complex.Gamma ((1 - s + (e : ℂ)) / 2) / Complex.Gamma ((s + (e : ℂ)) / 2)\n    let Hq := fun (q : ℕ) [NeZero q] (a b : ℂ) => (Me q 0 : ℂ) * Xqe q 0 a * Xqe q 0 b + (Me q 1 : ℂ) * Xqe q 1 a * Xqe q 1 b\n    let Mq := fun (q : ℕ) [NeZero q] (a b s t : ℂ) => ((prim q).card : ℂ) * Zq q a b s t + Hq q a b * Zq q (1 - b) (1 - a) s t\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∃ η₀ : ℝ, 0 < η₀ ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ η : ℝ, 0 < η → η < η₀ → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n        ∀ (q : ℕ) [NeZero q], Nat.Prime q → ∀ (a b s t : ℂ), a.re = 1 / 2 → b.re = 1 / 2 → s.re = 1 / 2 + η → t.re = 1 / 2 + η →\n          max (max |a.im| |b.im|) (max |s.im| |t.im|) ≤ 100 * Real.log (2 * (q : ℝ)) →\n          ‖(∑ χ ∈ prim q, DirichletCharacter.LFunction χ a * DirichletCharacter.LFunction (star χ) b /\n              (DirichletCharacter.LFunction χ s * DirichletCharacter.LFunction (star χ) t)) - Mq q a b s t‖ ≤\n            C * (q : ℝ) ^ (1 - ω + ε) * (1 + max (max |a.im| |b.im|) (max |s.im| |t.im|)) ^ B) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n        |(∑ m ∈ Finset.range (N + 1), (ArithmeticFunction.vonMangoldt m : ℝ) * (ArithmeticFunction.vonMangoldt (N - m) : ℝ)) - (N : ℝ) * SS N| ≤ C * (N : ℝ) ^ (1 - ω + ε)",
+      "plain_statement": {
+        "zh": "把 Gou–Wang–Xu 定理 1.1 的前提 RC_D(ω_D) 限制为素数导子（q 为素数），结论不变：GRH + 素数导子版 RC_D(ω_D) 给出每个充分大偶数的冯·芒戈尔特卷积幂节省渐近。",
+        "en": "Restrict the hypothesis RC_D(ω_D) of Theorem 1.1 of Gou–Wang–Xu to prime conductors q; the conclusion is unchanged: GRH plus the prime-conductor Ratios Conjecture gives the power-saving von Mangoldt convolution asymptotic at every sufficiently large even target."
+      },
+      "brief": {
+        "zh": "对标 arXiv:2611.18825v1 定理 1.1 与假设 1.1。该文要求 RC_D(ω_D) 对所有导子（含合数）成立，并指出 Wang–Xu 的原始形式只对素数导子表述。本题把前提限制为 Nat.Prime q，结论不变；若成立，这是比定理 1.1 更强的定理（更弱前提、相同结论）；若不成立，则说明合数导子的 Ratios 信息不可省，否定命题同样推进。GRH 前提可由 grh_show_term 直接 import Main 解除。切入口：该文第 3 节对原始导子求和的投影恒等式（命题 2.1）需要所有 q|N 的贡献，需用素数导子信息重建或控制合数导子项。剩余缺口：父题 L-goldbach-dyadic-correlation-floor 仍需无条件输入。",
+        "en": "Compare Theorem 1.1 and Hypothesis 1.1 of arXiv:2611.18825v1. The paper assumes RC_D(ω_D) for all conductors, composite ones included, and notes that Wang–Xu state their conjecture for prime conductors only. This task restricts the hypothesis to Nat.Prime q and keeps the conclusion; if true it is a stronger theorem than Theorem 1.1 (weaker hypothesis, same conclusion), and if false it shows that composite-conductor ratios information cannot be dispensed with, so a refutation is progress as well. GRH is discharged by importing Main from grh_show_term. Attack: the projection identity over primitive conductors (Proposition 2.1) needs the contribution of every q dividing N, so the composite-conductor terms must be reconstructed or bounded from prime-conductor data. Remaining gap: the parent L-goldbach-dyadic-correlation-floor still needs an unconditional input."
+      },
+      "source": "https://arxiv.org/abs/2611.18825",
+      "track": "ratios-conditional",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RatiosPrimeConductorPointwise",
+      "file": "lean/Conjectures/Goldbach/RatiosPrimeConductorPointwise.lean",
+      "route_source": "ratios-conditional"
+    },
+    {
       "id": "L-goldbach-ratios-uniform-prime-pairs",
       "statement": "by\n  classical\n  exact let SS := fun h : ℕ => ∏' p : ℕ, if Nat.Prime p then (if p ∣ h then (p : ℝ) / ((p : ℝ) - 1) else (p : ℝ) * ((p : ℝ) - 2) / ((p : ℝ) - 1) ^ 2) else 1\n    let A₁ := fun (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Z₁ := fun (a b c d : ℂ) => riemannZeta (a + b) * riemannZeta (c + d) / (riemannZeta (a + d) * riemannZeta (b + c)) * A₁ a b c d\n    let χζ := fun s : ℂ => (Real.pi : ℂ) ^ (s - 1 / 2) * Complex.Gamma ((1 - s) / 2) / Complex.Gamma (s / 2)\n    let MZ := fun (Q : ℝ) (a b u v : ℂ) =>\n      (Q : ℂ) * Z₁ (1 / 2 + a + u) (1 / 2 + b + v) (1 / 2 + a) (1 / 2 + b) +\n        Z₁ (1 - (1 / 2 + b) - v) (1 - (1 / 2 + a) - u) (1 / 2 + a) (1 / 2 + b) *\n          intervalIntegral (fun y : ℝ => χζ (1 / 2 + a + u + (y : ℂ) * Complex.I) * χζ (1 / 2 + b + v - (y : ℂ) * Complex.I)) 0 Q MeasureTheory.volume\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (Q : ℝ) (a b u v : ℂ), 2 ≤ Q →\n        1 / Real.log Q ≤ a.re → a.re ≤ 1 / 16 → 1 / Real.log Q ≤ b.re → b.re ≤ 1 / 16 →\n        max |a.im| |b.im| ≤ Real.sqrt Q →\n        ‖u‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) → ‖v‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) →\n        ‖intervalIntegral (fun y : ℝ => riemannZeta (1 / 2 + a + u + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b + v - (y : ℂ) * Complex.I) /\n            (riemannZeta (1 / 2 + a + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b - (y : ℂ) * Complex.I))) 0 Q MeasureTheory.volume - MZ Q a b u v‖ ≤\n          C * Q ^ (1 - ω + ε)) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ ε : ℝ, 0 < ε → ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ h : ℕ, 1 ≤ h → (h : ℝ) ≤ (X : ℝ) ^ (1 - δ) →\n        |(∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.vonMangoldt n : ℝ) * (ArithmeticFunction.vonMangoldt (n + h) : ℝ)) - SS h * (X : ℝ)| ≤ C * (X : ℝ) ^ (1 - ω + ε)",
       "plain_statement": {
@@ -24555,6 +24577,28 @@
       "role": "target",
       "module": "Conjectures.Goldbach.RoughFifthTriples",
       "file": "lean/Conjectures/Goldbach/RoughFifthTriples.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-unitary-moebius-sign-patterns",
+      "statement": "by\n  classical\n  exact ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → ∀ s t : ℤ, (s = 1 ∨ s = -1) → (t = 1 ∨ t = -1) →\n    (N : ℝ) ≤ 128 * (Real.log (N : ℝ)) ^ 3 * (((Finset.Icc 1 (N - 1)).filter (fun a : ℕ => (-1 : ℤ) ^ ((a.primeFactors).card) = s ∧ (-1 : ℤ) ^ (((N - a).primeFactors).card) = t)).card : ℝ)",
+      "plain_statement": {
+        "zh": "对 g(n)=(−1)^{ω(n)}（ω 为不同素因子个数），证明每个充分大整数 N 的每种有序符号模式 (g(a), g(N−a))=(s,t)、s,t∈{±1} 至少出现 N/(128(log N)³) 次。",
+        "en": "For g(n) = (−1)^{ω(n)} with ω the number of distinct prime factors, prove that for every sufficiently large N each ordered sign pattern (g(a), g(N−a)) = (s,t) with s,t ∈ {±1} occurs at least N/(128 (log N)³) times."
+      },
+      "brief": {
+        "zh": "对标 Tian–Yang arXiv:2611.10499v1 定理 1 的逐字形式化（无条件）。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对 λ(N−p) 给出 (2/5−η) 的一侧界；本题是同一条反射（固定和）形式下已证的符号模式结果，但函数不同（按重数计的 Liouville λ 对按不同素因子计的 g），且 a 不限素数、不带筛集。剩余缺口：换成本题父题所用的 λ 与素数限制 a=p，并在同一粗筛集上给出显式一侧预算。差形式的模型另见 L-goldbach-liouville-shifted-primes 与 L-goldbach-moebius-shifted-primes-large-shift。",
+        "en": "A verbatim formalization of Theorem 1 of Tian–Yang, arXiv:2611.10499v1 (unconditional). Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound (2/5−η) for λ(N−p) on the 5-rough sifted set; this is a proved sign-pattern result in the same reflected (fixed-sum) form, but for a different function (Liouville λ counted with multiplicity versus g counted with distinct primes), with no primality restriction on a and no sifted support. Remaining gap: switch to λ, restrict a to primes and prove the explicit one-sided budget on the same sifted set. Difference-form models are L-goldbach-liouville-shifted-primes and L-goldbach-moebius-shifted-primes-large-shift."
+      },
+      "source": "https://arxiv.org/abs/2611.10499",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.UnitaryMoebiusSignPatterns",
+      "file": "lean/Conjectures/Goldbach/UnitaryMoebiusSignPatterns.lean",
       "route_source": "rough-fifth-parity"
     },
     {
