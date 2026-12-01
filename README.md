@@ -18,6 +18,7 @@ Mathematicians guide the research and review formal statements. Anyone can bring
 - [权威验证 / Authoritative verification](deploy/README.md#jenkins-生产-ci)
 - [网站源码与部署 / Website source and deployment](deploy/README.md)
 - [研究路线与命题发布技能](.agents/skills/goldbach-research-tasks/SKILL.md) · 调用 `$goldbach-research-tasks` 拆解、验证和发布任务
+- [多智能体攻克困难命题技能](.agents/skills/goldbach-proof-teams/SKILL.md) · 调用 `$goldbach-proof-teams` 评估可达命题，搭骨架并行证明，独立核验后提交
 - [研究成果核对与卡片技能](.agents/skills/goldbach-result-cards/SKILL.md) · 调用 `$goldbach-result-cards` 核对 Lean 裁决并制作带网站二维码的成果卡片
 - [部署更新技能 / Deployment skill](.agents/skills/goldbach-deploy/SKILL.md) · 在支持仓库技能的 Codex 中用 `$goldbach-deploy` 调用
 
