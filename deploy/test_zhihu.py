@@ -361,6 +361,14 @@ class ZhihuLinkTests(unittest.TestCase):
         wall = sponsors.wall(self.app.db, "zh", "")
         self.assertLess(wall.index("Second Sponsor"), wall.index("Sponsoring Co"))
 
+        # The co-initiator lockup keeps the Zhihu Science logo whichever wall it is shown on.
+        self.assertEqual(self.request("POST", desk + "/upload",
+                                      {"csrf": token, "name": "知乎科学", "logo": logo, "kind": "sponsor"}, admin)[0], 303)
+        self.assertEqual(self.request("POST", desk + "/review",
+                                      {"csrf": token, "id": "4", "decision": "approved", "kind": "sponsor"}, admin)[0], 303)
+        self.assertIn('src="sponsors/logo/4.png"', sponsors.author_colophon(self.app.db, "zh", ""))
+        self.assertIn('src="sponsors/logo/4.png"', sponsors.footer_credit(self.app.db, "zh", ""))
+
     def test_existing_logo_database_keeps_its_logos_on_the_participating_wall(self):
         import sqlite3
         import sponsors

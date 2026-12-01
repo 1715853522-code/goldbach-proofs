@@ -240,8 +240,8 @@ def coinitiator_lockup(path, lang, prefix):
         try:
             with closing(sqlite3.connect(path)) as db:
                 row = db.execute(
-                    f"SELECT id, website FROM sponsor_logos WHERE state='approved' AND kind='participant' "
-                    f"AND name='知乎科学' ORDER BY {DISPLAY_ORDER} LIMIT 1"
+                    f"SELECT id, website FROM sponsor_logos WHERE state='approved' AND name='知乎科学' "
+                    f"ORDER BY {DISPLAY_ORDER} LIMIT 1"
                 ).fetchone()
                 if row:
                     logo_id, website = row
