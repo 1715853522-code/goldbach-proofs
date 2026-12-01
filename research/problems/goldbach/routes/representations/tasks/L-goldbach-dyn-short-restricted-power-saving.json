@@ -20,7 +20,6 @@
   "module": "Conjectures.Goldbach.DynShortRestrictedPowerSaving",
   "file": "lean/Conjectures/Goldbach/DynShortRestrictedPowerSaving.lean",
   "imports": [
-    "Mathlib",
     "Conjectures.Goldbach.DynExceptionEnergy",
     "Conjectures.Goldbach.DynBlockFirstMass",
     "Conjectures.Goldbach.DynBlockCollisionBudget"
