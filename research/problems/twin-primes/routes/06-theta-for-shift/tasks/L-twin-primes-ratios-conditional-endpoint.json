@@ -1,0 +1,19 @@
+{
+  "id": "L-twin-primes-ratios-conditional-endpoint",
+  "statement": "by\n  classical\n  exact let A₁ := fun (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Z₁ := fun (a b c d : ℂ) => riemannZeta (a + b) * riemannZeta (c + d) / (riemannZeta (a + d) * riemannZeta (b + c)) * A₁ a b c d\n    let χζ := fun s : ℂ => (Real.pi : ℂ) ^ (s - 1 / 2) * Complex.Gamma ((1 - s) / 2) / Complex.Gamma (s / 2)\n    let MZ := fun (Q : ℝ) (a b u v : ℂ) =>\n      (Q : ℂ) * Z₁ (1 / 2 + a + u) (1 / 2 + b + v) (1 / 2 + a) (1 / 2 + b) +\n        Z₁ (1 - (1 / 2 + b) - v) (1 - (1 / 2 + a) - u) (1 / 2 + a) (1 / 2 + b) *\n          intervalIntegral (fun y : ℝ => χζ (1 / 2 + a + u + (y : ℂ) * Complex.I) * χζ (1 / 2 + b + v - (y : ℂ) * Complex.I)) 0 Q MeasureTheory.volume\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (Q : ℝ) (a b u v : ℂ), 2 ≤ Q →\n        1 / Real.log Q ≤ a.re → a.re ≤ 1 / 16 → 1 / Real.log Q ≤ b.re → b.re ≤ 1 / 16 →\n        max |a.im| |b.im| ≤ Real.sqrt Q →\n        ‖u‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) → ‖v‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) →\n        ‖intervalIntegral (fun y : ℝ => riemannZeta (1 / 2 + a + u + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b + v - (y : ℂ) * Complex.I) /\n            (riemannZeta (1 / 2 + a + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b - (y : ℂ) * Complex.I))) 0 Q MeasureTheory.volume - MZ Q a b u v‖ ≤\n          C * Q ^ (1 - ω + ε)) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ B : ℕ, ∃ p : ℕ, B < p ∧ Nat.Prime p ∧ Nat.Prime (p + 2)",
+  "plain_statement": {
+    "zh": "Ratios 条件终点：在 ζ 的黎曼猜想与 Ratios 猜想 RC_Z(ω_Z) 下，证明存在无穷多对差恰为二的素数。",
+    "en": "Ratios-conditional endpoint: assuming RH for ζ and the Ratios Conjecture RC_Z(ω_Z), prove that there are infinitely many primes p with p+2 prime."
+  },
+  "brief": {
+    "zh": "对标 Gou–Wang–Xu arXiv:2611.18825v1 定理 1.2（h=2 的素数对渐近 ∑_{n≤X} Λ(n)Λ(n+2) = 𝔖(2)X + O_ε(X^(1−ω_Z+ε))）与 Lee 的公告（在该猜想下证明孪生素数猜想）。前提 RC_Z(ω_Z) 逐字取自该文假设 1.2：ζ 的 2/2 比值积分等于显式主项 ℳ_Z^ex（式 (2.14)，含 χ_ζ 的 Gamma 因子积分）加 O_ε(Q^(1−ω_Z+ε))，位移范围 1/log Q ≤ Re a,Re b ≤ 1/16、|Im a|,|Im b| ≤ Q^(1/2)、|u|,|v| ≤ min{1/100, Re a/2, Re b/2}。GRH 前提可由 grh_show_term 直接 import Main 解除。成功即父题 L-twin-primes-endpoint 的结论（任意界外都有差二素数对）。剩余缺口：Ratios 猜想未证；父题的无条件版本仍开放。切入口：该文第 5 节对固定差的 Fourier 反演。",
+    "en": "Compare Theorem 1.2 of Gou–Wang–Xu, arXiv:2611.18825v1 (the h = 2 prime-pair asymptotic Σ_{n≤X} Λ(n)Λ(n+2) = 𝔖(2)X + O_ε(X^(1−ω_Z+ε))) and Lee's announcement of the twin prime conjecture under the Ratios Conjecture. The hypothesis RC_Z(ω_Z) is taken verbatim from Hypothesis 1.2 there: the 2/2 zeta ratios integral equals the explicit main term M_Z^ex of (2.14), including the gamma-factor integral of χ_ζ, up to O_ε(Q^(1−ω_Z+ε)), for 1/log Q ≤ Re a, Re b ≤ 1/16, |Im a|, |Im b| ≤ Q^(1/2) and |u|, |v| ≤ min{1/100, Re a/2, Re b/2}. GRH is discharged by importing Main from grh_show_term. Success gives the conclusion of the parent L-twin-primes-endpoint (a gap-two prime pair beyond every bound). Remaining gap: the Ratios Conjecture is unproved, and the unconditional version of the parent stays open. Attack: the fixed-difference Fourier inversion of Section 5 of that paper."
+  },
+  "source": "https://arxiv.org/abs/2611.18825",
+  "track": "06-theta-for-shift",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
