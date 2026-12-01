@@ -383,6 +383,33 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             payload1b = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1b,)).fetchone()[0])
             self.assertEqual(payload1b["verdict"], "REJECTED")
 
+            sub1c = "c" * 40
+            setup_bundle(12, sub1c)
+            kp_worker1c = MagicMock()
+            kp_worker1c.verify_kproof.side_effect = subprocess.CalledProcessError(124, ["timeout"])
+            work1c = root / "w1c"
+            work1c.mkdir()
+            fallback_manifest = {"rests_on": [], "defs": []}
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic") as fallback_diag, \
+                 patch("formal_proof.verify", return_value=fallback_manifest) as fallback_verify:
+                run1c = judge(
+                    db, None, 12, work1c, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker1c,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            fallback_verify.assert_called_once()
+            fallback_diag.assert_any_call(
+                "https://desk.example", SECRET,
+                gap="L-goldbach-demo", head=sub1c, run_id=run1c,
+                diagnostic=unittest.mock.ANY,
+            )
+            payload1c = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1c,)).fetchone()[0])
+            self.assertEqual(payload1c["verdict"], "ACCEPTED")
+
             # Case 2: Stage-1 KProof passes -> Stage-2 hits 124 timeout -> stage2_resource_limit strike!
             sub2 = "2" * 40
             bdir2 = setup_bundle(2, sub2)

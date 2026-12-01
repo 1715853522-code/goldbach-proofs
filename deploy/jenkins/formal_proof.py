@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -20,7 +21,7 @@ from desk_verdict import (
 from event_jobs import desk_run_id
 from github_revision import REPO, StaleDelivery, pull_request
 from prepare_proof import ProofRefused, prepare, prepare_bundle
-from verify_proof import ProofRejected, classify_kproof_rejection, verify
+from verify_proof import ProofCancelled, ProofRejected, classify_kproof_rejection, verify
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})")
@@ -137,6 +138,16 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                          "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
             return run_id
+        except ProofCancelled:
+            raise
+        except (OSError, RuntimeError, TimeoutError, subprocess.SubprocessError) as err:
+            reason = f"Fast-Track KProof unavailable; continuing with standard verification: {err}"
+            logging.warning("Stage-1 KProof failed for %s: %s", head, err)
+            if desk_url:
+                _safe_desk_call(
+                    report_diagnostic, desk_url, secret,
+                    gap=gap, head=head, run_id=run_id, diagnostic=reason,
+                )
         finally:
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
