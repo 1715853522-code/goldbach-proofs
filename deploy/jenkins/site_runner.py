@@ -14,7 +14,8 @@ from threading import BoundedSemaphore, Event, Lock, Thread
 
 from assemble import poll as poll_assemblies
 
-from desk_outbox import clear_active_job, mark_active_job
+from desk_outbox import clear_active_job, initialize, mark_active_job
+from event_jobs import desk_run_id
 from formal_proof import judge
 from github_app import GitHubApp
 from prepare_proof import ProofRefused, grh_enabled, prepare
@@ -230,6 +231,35 @@ def check_proof(number, head):
     return 0
 
 
+def report_unjudged_run(database, job_id):
+    """Queue the desk notice for a run the runner could not judge.
+
+    A run that ends without a Lean verdict writes no outbox record of its own, so without this
+    notice the task desk keeps the registered submission in verification forever. The queued
+    ERROR record is delivered as a check failure, which finishes the lease so the author can
+    register the submission again.
+    """
+    try:
+        with closing(sqlite3.connect(database, timeout=15)) as db:
+            initialize(db)
+            row = db.execute(
+                "SELECT pr, sha FROM ci_jobs WHERE id=? AND kind='authoritative'", (job_id,),
+            ).fetchone()
+            if row is None:
+                return
+            pr, head = row
+            run = desk_run_id(db, job_id)
+            payload = json.dumps({"pr": pr, "head_sha": head, "run_id": run, "run_attempt": 1,
+                                  "verdict": "ERROR"}, sort_keys=True, separators=(",", ":")).encode()
+            with db:
+                db.execute(
+                    "INSERT OR IGNORE INTO desk_outbox (run, attempt, payload) VALUES (?, 1, ?)",
+                    (run, payload),
+                )
+    except Exception:
+        logging.warning("Could not queue the unjudged run of job %s", job_id, exc_info=True)
+
+
 def check_formal(job_id):
     database = os.environ.get("GOLDBACH_CI_DATABASE")
     desk_url = os.environ.get("GOLDBACH_DESK_URL")
@@ -264,6 +294,9 @@ def check_formal(job_id):
                         throttled_slots=THROTTLED_FORMAL_SLOTS,
                     )
                 row = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run,)).fetchone()
+                if row is None:
+                    report_unjudged_run(database, job_id)
+                    return 3
                 return {"ACCEPTED": 0, "REJECTED": 1, "ERROR": 3}[json.loads(row[0])["verdict"]]
             finally:
                 clear_active_job(db, job_id)
@@ -272,9 +305,11 @@ def check_formal(job_id):
         return 1
     except ProofCancelled as error:
         logging.info("Cancelled superseded formal proof check for job %s: %s", job_id, error)
+        report_unjudged_run(database, job_id)
         return 3
     except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError):
         logging.exception("Formal proof infrastructure error for job %s", job_id)
+        report_unjudged_run(database, job_id)
         return 3
 
 

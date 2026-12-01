@@ -2,13 +2,21 @@
 
 import logging
 import os
+import time
 from urllib.error import HTTPError, URLError
+
+# Jenkins confirms an enqueue with a queue item and then a build. A dispatch that never
+# reaches either would hold its slot forever, so an unconfirmed dispatch expires after this.
+UNCONFIRMED_TTL = 8 * 3600
 
 
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatches (
         job_id INTEGER PRIMARY KEY, jenkins_job TEXT NOT NULL,
         queue_id INTEGER, build_number INTEGER, result TEXT
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_times (
+        job_id INTEGER PRIMARY KEY, dispatched_at INTEGER NOT NULL
     )""")
 
 
@@ -85,6 +93,11 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1):
                 "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job) VALUES (?,?)",
                 (job_id, name),
             ).rowcount
+            if claimed:
+                db.execute(
+                    "INSERT OR REPLACE INTO jenkins_dispatch_times (job_id,dispatched_at) VALUES (?,?)",
+                    (job_id, int(time.time())),
+                )
         if not claimed:
             continue
         if is_fast_auth:
@@ -115,9 +128,11 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1):
 
 
 def collect(db, client):
-    rows = db.execute("""SELECT job_id,jenkins_job,queue_id,build_number FROM jenkins_dispatches
-                         WHERE queue_id IS NOT NULL AND result IS NULL ORDER BY job_id""").fetchall()
-    for job_id, name, queue, build in rows:
+    rows = db.execute("""SELECT d.job_id,d.jenkins_job,d.queue_id,d.build_number,t.dispatched_at
+                         FROM jenkins_dispatches d
+                         LEFT JOIN jenkins_dispatch_times t ON t.job_id=d.job_id
+                         WHERE d.queue_id IS NOT NULL AND d.result IS NULL ORDER BY d.job_id""").fetchall()
+    for job_id, name, queue, build, dispatched_at in rows:
         if build is None:
             try:
                 item = client.queued(queue)
@@ -128,6 +143,11 @@ def collect(db, client):
                 builds = client.get(f"{client.job_path(name)}/api/json?tree=builds[number,queueId]")["builds"]
                 build = next((entry["number"] for entry in builds if entry["queueId"] == queue), None)
                 if build is None:
+                    if dispatched_at is not None and time.time() - dispatched_at > UNCONFIRMED_TTL:
+                        # The queue item and its build are both gone; release the slot.
+                        with db:
+                            db.execute("UPDATE jenkins_dispatches SET result='ABORTED' WHERE job_id=?",
+                                       (job_id,))
                     continue
             else:
                 if item.get("cancelled"):
@@ -150,8 +170,14 @@ def collect(db, client):
 
 
 def reconcile(db, client):
-    rows = db.execute("""SELECT d.job_id,d.jenkins_job,j.sha,j.pr,j.trigger
+    with db:
+        # Rows recorded before dispatch times existed start their expiry window now.
+        db.execute("""INSERT OR IGNORE INTO jenkins_dispatch_times (job_id, dispatched_at)
+                      SELECT job_id, ? FROM jenkins_dispatches WHERE queue_id IS NULL""",
+                   (int(time.time()),))
+    rows = db.execute("""SELECT d.job_id,d.jenkins_job,j.sha,j.pr,j.trigger,t.dispatched_at
                          FROM jenkins_dispatches d JOIN ci_jobs j ON j.id=d.job_id
+                         LEFT JOIN jenkins_dispatch_times t ON t.job_id=d.job_id
                          WHERE d.queue_id IS NULL ORDER BY d.job_id""").fetchall()
     if not rows:
         return
@@ -163,7 +189,7 @@ def reconcile(db, client):
                   for param in action.get("parameters", ())}
         return all(params.get(key) == value for key, value in expected.items())
 
-    for job_id, name, sha, pr, trigger in rows:
+    for job_id, name, sha, pr, trigger, dispatched_at in rows:
         expected = {"CI_JOB_ID": str(job_id), "CI_HEAD": sha, "CI_PR": str(pr), "CI_TRIGGER": trigger}
         queues = {item["id"] for item in queued
                   if item.get("task", {}).get("name") == name and matches(item, expected)}
@@ -175,3 +201,8 @@ def reconcile(db, client):
             with db:
                 db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=? AND queue_id IS NULL",
                            (queues.pop(), job_id))
+        elif dispatched_at is not None and time.time() - dispatched_at > UNCONFIRMED_TTL:
+            # Jenkins never confirmed this enqueue and holds no build for it; release the slot.
+            with db:
+                db.execute("""UPDATE jenkins_dispatches SET result='ABORTED'
+                              WHERE job_id=? AND queue_id IS NULL""", (job_id,))
