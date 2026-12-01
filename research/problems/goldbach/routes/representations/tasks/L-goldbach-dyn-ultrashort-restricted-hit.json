@@ -15,9 +15,7 @@
   "parallel": true,
   "module": "Conjectures.Goldbach.DynUltrashortRestrictedHit",
   "file": "lean/Conjectures/Goldbach/DynUltrashortRestrictedHit.lean",
-  "imports": [
-    "Mathlib"
-  ],
+  "imports": [],
   "track": "representations",
   "role": "target"
 }

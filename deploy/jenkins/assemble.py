@@ -46,7 +46,7 @@ def prepare_assembly(plan, base, work):
 def assemble(plan, base, work, toolchain, ownership_check):
     key, file, source = prepare_assembly(plan, base, work)
     os.chown(work, 1000, 1000)
-    guard(base, work, "assembly-closure", "/base", "/input/imports.json", file, "/input")
+    guard(base, work, "assembly-closure", "/base", "/input/imports.json", file, "/input", timeout=120)
     manifest = verify(file, work, base / "lean", toolchain, ownership_check)
     return {"parent": plan["parent"], "run": plan["run"], "plan_hash": key,
             "source": source, "manifest": manifest}
@@ -54,6 +54,7 @@ def assemble(plan, base, work, toolchain, ownership_check):
 
 def poll(slots, base, root, url, secret_file):
     cursor = ["", 0]
+    failures = 0
     while True:
         delay = 30
         try:
@@ -66,6 +67,9 @@ def poll(slots, base, root, url, secret_file):
                     result = assemble(plan, base.resolve(strict=True), Path(temporary),
                                       root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh")
                 signed_post(url + "/assembly-complete", secret, json.dumps(result).encode(), {"status": "stored"})
+            failures = 0
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.SubprocessError):
-            logging.exception("Deferred cut assembly at %s", cursor)
+            failures = min(failures + 1, 4)
+            delay = min(300, 30 * (2 ** (failures - 1)))
+            logging.exception("Deferred cut assembly at %s (retry in %ss)", cursor, delay)
         time.sleep(delay)

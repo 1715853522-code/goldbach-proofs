@@ -382,6 +382,7 @@ def maxExprs : Nat := 50000000
 def maxConstants : Nat := 200000
 def maxListLen : Nat := 100000
 def maxStrBytes : Nat := 4194304
+def maxBigNatBytes : Nat := 2097152
 
 partial def putVarNat (b : ByteArray) (n : Nat) : ByteArray :=
   if n < 128 then
@@ -547,8 +548,13 @@ unsafe def internExpr (root : Expr) : StateM ExportState (Except String Nat) := 
         let bidx ← lookupChild b
         nodeBuf := putBool (putVarNat (putVarNat (putVarNat (putVarNat (putByte nodeBuf 6) nidx) tidx) vidx) bidx) nd
       | .lit (.natVal k) =>
+        let start := nodeBuf.size + 1
         nodeBuf := putVarNat (putByte nodeBuf 7) k
+        if nodeBuf.size - start > maxBigNatBytes then
+          return .error s!"nat literal exceeds kproof varint limit ({maxBigNatBytes} bytes)"
       | .lit (.strVal s) =>
+        if s.utf8ByteSize > maxStrBytes then
+          return .error s!"string literal exceeds kproof byte limit ({maxStrBytes} bytes)"
         nodeBuf := putStr (putByte nodeBuf 8) s
       | .proj tn idx s =>
         let tnidx ← internName tn
@@ -680,7 +686,7 @@ def readCount (bs : ByteArray) (limit : Nat) : DecodeM Nat := do
   return n
 
 def readBigNat (bs : ByteArray) : DecodeM Nat :=
-  readVarNatBounded bs 65536
+  readVarNatBounded bs maxBigNatBytes
 
 def readStr (bs : ByteArray) : DecodeM String := do
   let len ← readCount bs maxStrBytes

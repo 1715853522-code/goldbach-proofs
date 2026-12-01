@@ -527,16 +527,24 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
         print("Building local CheckLemma kernel verifier...", file=sys.stderr)
         built = subprocess.run(
             ["lake", "build", "checklemma"],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if built.returncode != 0:
             return False, "local checklemma binary lacks KProof support or failed to build"
 
     module = gap["module"]
+    # The helper target is not the user's proof: if it is missing or broken, fall back to a
+    # source-only submission instead of blaming the file for a toolchain failure.
+    defs_res = subprocess.run(
+        ["lake", "build", "ResearchSupport.Defs"],
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+    )
+    if defs_res.returncode != 0:
+        return False, "the local ResearchSupport.Defs target did not build"
     print(f"Compiling {module} locally for Fast-Track kernel verification...", file=sys.stderr)
     compile_res = subprocess.run(
-        ["lake", "build", "ResearchSupport.Defs", module],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        ["lake", "build", module],
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if compile_res.returncode != 0:
         sys.stderr.write(compile_res.stdout or "")
@@ -549,7 +557,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     try:
         verify_res = subprocess.run(
             ["lake", "env", str(checklemma_bin), module, str(stmt_path), mode],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if verify_res.returncode != 0:
             sys.stderr.write(verify_res.stdout or "")
@@ -559,7 +567,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
 
     export_res = subprocess.run(
         ["lake", "env", str(checklemma_bin), "--export-kproof", module, str(out_path)],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if export_res.returncode != 0 or not out_path.is_file():
         return False, "checklemma --export-kproof unavailable"
@@ -709,6 +717,24 @@ def save(path, state):
         Path(temporary).unlink(missing_ok=True)
 
 
+def load_lease(path):
+    """Read the lease state, explaining a corrupt file instead of raising JSONDecodeError."""
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        why = f"{type(error).__name__}: {error}"
+    else:
+        if isinstance(state, dict) and {"token", "gap"} <= set(state):
+            return state
+        why = "it is missing the token/gap fields"
+    raise SystemExit(
+        f"The local lease file {path} cannot be used ({why}).\n"
+        "It records the token of an unsubmitted claim, so keep it if you can repair it.\n"
+        "Otherwise delete the file and return the orphaned lease with:\n"
+        "  python tools/goldbach.py release --recover"
+    )
+
+
 def current_branch():
     return command("git", "branch", "--show-current")
 
@@ -835,7 +861,14 @@ def _lookup_gap_file(gap_id):
     problem = infer_problem_for_gap(gap_id, None)
     prefix = "" if problem == "goldbach" else f"/problems/{problem}"
     opener = urllib.request.build_opener(NoRedirect())
-    detail = load_public_json(opener, f"{SITE}{prefix}/api/task?lemma={urllib.parse.quote(gap_id)}")
+    url = f"{SITE}{prefix}/api/task?lemma={urllib.parse.quote(gap_id)}"
+    try:
+        detail = load_public_json(opener, url)
+    except (urllib.error.HTTPError, urllib.error.URLError, OSError) as error:
+        raise SystemExit(
+            f"Could not look up lemma '{gap_id}' on the desk ({error}).\n"
+            "Pass the module name (Conjectures...) or the 40-character commit SHA instead."
+        ) from None
     if isinstance(detail, dict) and isinstance(detail.get("file"), str):
         return detail["file"]
     raise SystemExit(f"Could not find registered proof file for lemma '{gap_id}'.")
@@ -1001,7 +1034,8 @@ def matching_task(gap, expected, kind, problem):
     return gap.get("file") == "lean/" + module.replace(".", "/") + ".lean"
 
 
-def write_template(gap, kind):
+def template_text(gap, kind):
+    """The stub `claim` writes for kinds that need a hand-written file."""
     imports = ["Mathlib", *gap.get("imports", [])]
     header = "".join(f"import {name}\n" for name in imports)
     statement = "(" + gap["statement"] + ")"
@@ -1013,10 +1047,40 @@ def write_template(gap, kind):
         binders = " (h₁ : True) (h₂ : True)"
     elif kind == "refute":
         statement = "¬ " + statement
+    return f"{header}\ntheorem {gap['module']}{binders} : {statement} := by\n  sorry\n"
+
+
+def write_template(gap, kind):
     file = Path(gap["file"])
     file.parent.mkdir(parents=True, exist_ok=True)
     with file.open("x", encoding="utf-8") as stream:
-        stream.write(f"{header}\ntheorem {gap['module']}{binders} : {statement} := by\n  sorry\n")
+        stream.write(template_text(gap, kind))
+
+
+def remove_released_stub(gap, kind):
+    """Drop the pristine stub `claim` generated when its lease is released.
+
+    A released claim leaves `lean/.../Task<hex>.lean` untracked, and the next
+    `claim` then refuses to run on a dirty worktree with no clue why. Only the
+    untouched stub is removed: a tracked file, or any local edit, stays.
+    """
+    file = Path(gap["file"])
+    try:
+        if not file.is_file():
+            return False
+        status = command("git", "status", "--porcelain", "--untracked-files=all", "--", str(file))
+        if not status.startswith("??"):
+            return False
+        if file.read_text(encoding="utf-8") != template_text(gap, kind):
+            return False
+        file.unlink()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    try:
+        file.parent.rmdir()  # only succeeds when the claim created the directory
+    except OSError:
+        pass
+    return True
 
 
 def claim(path, requested, problem, kind="prove", candidates=None):
@@ -1024,8 +1088,17 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         raise SystemExit("Use either one explicit gap or up to 32 candidates.")
     if path.exists():
         raise SystemExit("This checkout already has a task. Finish it or use a fresh checkout.")
-    if command("git", "status", "--porcelain", "--untracked-files=all"):
-        raise SystemExit("Use a clean, dedicated clone of the upstream Goldbach repository.")
+    dirty = command("git", "status", "--porcelain", "--untracked-files=all")
+    if dirty:
+        lines = dirty.splitlines()
+        shown = "\n".join("  " + line for line in lines[:10])
+        rest = "" if len(lines) <= 10 else f"\n  … and {len(lines) - 10} more"
+        raise SystemExit(
+            "claim needs a clean worktree.\n"
+            f"git status --porcelain reports:\n{shown}{rest}\n"
+            "Commit, stash (-u), or delete these paths and retry; a released claim leaves its "
+            "generated stub behind, so check `git status` for an untracked Task*.lean first."
+        )
     base = command("git", "rev-parse", "HEAD")
     if problem not in (None, "goldbach") or (requested and not requested.startswith("L-goldbach-")):
         problems = json.loads(command("git", "show", f"{base}:research/problems.json"))
@@ -1312,10 +1385,31 @@ def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_
     }, ensure_ascii=False, indent=2))
 
 
-def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
+_RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+def poll_status(state, *, attempts=2, delay=10):
+    """Fetch /status, riding out transient desk outages instead of dropping the wait."""
     problem = state.get("problem", "goldbach")
+    for attempt in range(1, attempts + 1):
+        try:
+            return desk("status", {}, state["token"], problem=problem)
+        except DeskRefusal as refusal:
+            if refusal.status not in _RETRYABLE_STATUS or attempt == attempts:
+                raise
+            note = str(refusal)
+        except SystemExit as failure:  # desk() reports an unreachable host this way
+            if attempt == attempts:
+                raise
+            note = str(failure)
+        pause = min(delay * 2 ** (attempt - 1), 120)
+        print(f"Note: {note}; retrying in {pause}s", file=sys.stderr)
+        time.sleep(pause)
+
+
+def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
     while True:
-        info = desk("status", {}, state["token"], problem=problem)
+        info = poll_status(state, attempts=6 if wait else 2)
         if not wait or info.get("state") in {"accepted", "rejected", "released", "expired", "error"}:
             break
         time.sleep(max(3, poll_seconds))
@@ -1741,7 +1835,7 @@ def main():
                 )
                 return
         parser.error("no lease in this checkout; run claim first (or `release --recover` to reclaim a lost checkout)")
-    state = json.loads(path.read_text(encoding="utf-8"))
+    state = load_lease(path)
     if args.action == "open-pr":
         open_pr(state)
     elif args.action == "status":
@@ -1755,6 +1849,11 @@ def main():
         forget_user_lease(state["token"])
         path.unlink()
         print("Unfinished assignment returned to the desk.")
+        stub = state["gap"]["file"]
+        if remove_released_stub(state["gap"], state.get("kind", "prove")):
+            print(f"Removed the generated stub {stub}; the worktree can be claimed again.")
+        elif Path(stub).exists():
+            print(f"Note: {stub} was left in place (tracked or edited); remove it before claiming again.")
     else:
         if args.pr is not None and args.pr < 1:
             parser.error("PR number must be positive")

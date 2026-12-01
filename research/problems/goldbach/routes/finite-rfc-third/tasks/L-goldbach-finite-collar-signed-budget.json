@@ -21,10 +21,6 @@
     "L-goldbach-b13-bilateral-vaughan-reduction"
   ],
   "imports": [
-    "PEqualNP.Outside.L_goldbach_finite_phase_abel_two_ranges",
-    "PEqualNP.Outside.L_goldbach_finite_fixed_nonunit_mangoldt",
-    "PEqualNP.Outside.L_goldbach_finite_fixed_chi_constant_mode",
-    "PEqualNP.Outside.L_goldbach_discrete_parseval",
     "Conjectures.Goldbach.B13BilateralVaughanReduction",
     "Conjectures.Goldbach.FinitePhaseAbelTwoRanges",
     "Conjectures.Goldbach.FiniteFixedNonunitMangoldt",

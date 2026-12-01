@@ -1,6 +1,7 @@
 """Repository-scoped GitHub App authentication for trusted CI processes."""
 
 import base64
+import gzip
 import json
 import subprocess
 import time
@@ -93,6 +94,7 @@ class GitHubApp:
             headers={
                 "Authorization": f"Bearer {credential}",
                 "Accept": "application/vnd.github+json",
+                "Accept-Encoding": "gzip",
                 "Content-Type": "application/json",
                 "User-Agent": "goldbach-ci",
             },
@@ -107,6 +109,9 @@ class GitHubApp:
         try:
             with urlopen(request, timeout=15) as response:
                 body = response.read()
+                headers = getattr(response, "headers", None)
+                if body and headers is not None and "gzip" in (headers.get("Content-Encoding") or "").lower():
+                    body = gzip.decompress(body)
                 return json.loads(body) if body else None
         except HTTPError as error:
             if error.code not in (403, 429):
@@ -116,8 +121,14 @@ class GitHubApp:
             retry_after = headers.get("Retry-After", "")
             reset = headers.get("X-RateLimit-Reset", "")
             exhausted = headers.get("X-RateLimit-Remaining") == "0"
+            raw_err = error.read(8192)
+            if raw_err and "gzip" in (headers.get("Content-Encoding") or "").lower():
+                try:
+                    raw_err = gzip.decompress(raw_err)
+                except OSError:
+                    pass
             if not (error.code == 429 or retry_after or exhausted
-                    or b"secondary rate limit" in error.read(8192).lower()):
+                    or b"secondary rate limit" in raw_err.lower()):
                 raise
             retry_at = now + (int(retry_after) if retry_after.isdecimal() else 60)
             if exhausted and reset.isdecimal():

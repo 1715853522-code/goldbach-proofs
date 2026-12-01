@@ -29,10 +29,12 @@ SOCKET = Path("/run/goldbach-ci-site/runner.sock")
 MAX_PARALLEL_CHECKS = int(os.environ.get("GOLDBACH_MAX_PARALLEL_CHECKS", "13"))
 MAX_SLOW_FORMAL_CHECKS = int(os.environ.get("GOLDBACH_MAX_SLOW_FORMAL_CHECKS", "9"))
 MAX_THROTTLED_FORMAL_CHECKS = 2
+MAX_GRH_FORMAL_CHECKS = int(os.environ.get("GOLDBACH_MAX_GRH_FORMAL_CHECKS", "3"))
 HEARTBEAT_SECONDS = 15.0
 PROOF_GITHUB = GitHubApp("/etc/goldbach-ci/github-app.pem", request_interval=0.25)
 SLOW_FORMAL_SLOTS = BoundedSemaphore(MAX_SLOW_FORMAL_CHECKS)
 THROTTLED_FORMAL_SLOTS = BoundedSemaphore(MAX_THROTTLED_FORMAL_CHECKS)
+GRH_FORMAL_SLOTS = BoundedSemaphore(MAX_GRH_FORMAL_CHECKS)
 KPROOF_WORKER = KProofWorker(Path(os.environ.get("GOLDBACH_KPROOF_STAGE_DIR", "/run/goldbach-ci-site/kproof-stage")))
 
 
@@ -56,11 +58,28 @@ class ActiveProofRegistry:
             subprocess.run(["docker", "rm", "-f", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
+    def register_bundle(self, handle, gap, current_head):
+        if not handle or not gap or not current_head:
+            return
+        stale = []
+        key = (handle.casefold(), gap)
+        with self._lock:
+            for entry in self._runs.values():
+                if entry["pr"] == 0 and entry["head"] == current_head:
+                    entry["bundle_key"] = key
+                elif entry.get("bundle_key") == key and entry["head"] != current_head:
+                    entry["cancelled"].set()
+                    stale.extend(entry["containers"])
+        for name in stale:
+            logging.info("Cancelling superseded bundle container %s for %s on %s", name, handle, gap)
+            subprocess.run(["docker", "rm", "-f", name],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+
     @contextmanager
     def track(self, pr, head):
         token = object()
         cancelled = Event()
-        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": set()}
+        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": set(), "bundle_key": None}
         with self._lock:
             self._runs[token] = entry
 
@@ -288,10 +307,12 @@ def check_formal(job_id):
                         desk_url=desk_url, secret=Path(secret_file).read_bytes().strip(),
                         on_revision=ACTIVE_PROOFS.supersede,
                         on_container=on_container, cancelled=cancelled,
+                        on_bundle=ACTIVE_PROOFS.register_bundle,
                         submissions_dir=submissions_dir,
                         kproof_worker=KPROOF_WORKER,
                         slow_slots=SLOW_FORMAL_SLOTS,
                         throttled_slots=THROTTLED_FORMAL_SLOTS,
+                        grh_slots=GRH_FORMAL_SLOTS,
                     )
                 row = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run,)).fetchone()
                 if row is None:
@@ -314,6 +335,7 @@ def check_formal(job_id):
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(name)s:%(message)s")
     with RunnerServer(str(SOCKET), Handler) as server:
         os.chown(SOCKET, 0, 1000)
         SOCKET.chmod(0o660)

@@ -13,7 +13,7 @@ Run it on the delivered bytes, by someone who did not write the proof. Steps
   4. a scratch copy compiles under the pinned toolchain with two lines appended: an `example`
      that restates the frozen statement and closes it with the theorem, and `#print axioms`.
      Required: exit code 0, no error, no placeholder warning, axioms within
-     propext, Classical.choice, Quot.sound.
+     propext, Classical.choice, Quot.sound (or none at all).
 
 `--header-file` gives the complete header up to `:= by` (copy it from the stub of the claimed
 task) instead of `--statement-file`. `--no-compile` stops after step 3.
@@ -38,6 +38,8 @@ LEAN = ROOT / "lean"
 MAX_COMMUNITY_DEPS = 16
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 AXIOM_RE = re.compile(r"depends on axioms: \[(.*?)\]", re.S)
+# Lean prints this instead of the list form when nothing at all is used, e.g. a `rfl` proof.
+NO_AXIOM_RE = re.compile(r"'[^']*' does not depend on any axioms")
 TOP_LEVEL_RE = re.compile(
     r"^(theorem|lemma|def|abbrev|instance|example|namespace|section|end|open|noncomputable|variable|universe)\b"
 )
@@ -63,6 +65,21 @@ def restatement(header: str, module: str) -> str | None:
     if not header.startswith(prefix) or not header.endswith(":= by"):
         return None
     return "example :" + header[len(prefix):-len(":= by")] + ":= " + module
+
+
+def parse_axioms(output: str) -> set[str] | None:
+    """Axioms reported by `#print axioms`, or None when the output carries no verdict.
+
+    Lean prints a list only when something is used. A proof that needs nothing at all
+    prints `'NAME' does not depend on any axioms`, which is the strongest outcome and
+    must map to the empty set rather than to a missing report.
+    """
+    match = AXIOM_RE.search(output)
+    if match:
+        return {a.strip() for a in match.group(1).replace("\n", " ").split(",") if a.strip()}
+    if NO_AXIOM_RE.search(output):
+        return set()
+    return None
 
 
 def check_header(text: str, module: str, header: str) -> bool:
@@ -173,16 +190,15 @@ def check_compile(path: pathlib.Path, module: str, header: str, timeout: int) ->
         return False
     print(f"PASS compile: exit 0, {out.count(': warning')} warnings"
           + ("" if extra else " (statement not restated: header has an unexpected shape)"))
-    match = AXIOM_RE.search(out)
-    if not match:
+    used = parse_axioms(out)
+    if used is None:
         print("FAIL axioms: no `#print axioms` output found")
         return False
-    used = {a.strip() for a in match.group(1).replace("\n", " ").split(",") if a.strip()}
     bad = sorted(used - ALLOWED_AXIOMS)
     if bad:
         print("FAIL axioms: " + ", ".join(bad))
         return False
-    print("PASS axioms: " + ", ".join(sorted(used)))
+    print("PASS axioms: " + (", ".join(sorted(used)) or "none"))
     return True
 
 

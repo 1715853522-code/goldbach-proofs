@@ -500,6 +500,63 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             self.assertIsNone(note)
             self.assertEqual(out_path.read_bytes(), b"KPRF\x01ok")
 
+    def test_try_export_local_kproof_decodes_utf8_diagnostics(self):
+        real_run = subprocess.run
+        diagnostic = "∀ n : ℕ, n ≤ n\n"
+        child = "import os, sys; os.write(2, bytes.fromhex(sys.argv[1])); sys.exit(int(sys.argv[2]))"
+        for fail, expected in (
+            ("checker", (False, "local checklemma binary lacks KProof support or failed to build")),
+            ("defs", (False, "the local ResearchSupport.Defs target did not build")),
+            ("compile", "Local Lean compilation failed; fix the errors above before submitting."),
+            ("verify", "Local kernel statement/axiom check failed; fix the proof before submitting."),
+            ("export", (False, "checklemma --export-kproof unavailable")),
+            (None, (True, None)),
+        ):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                lean = root / "lean"
+                cache = lean / ".lake/build/lib/lean/Mathlib.olean"
+                cache.parent.mkdir(parents=True)
+                cache.touch()
+                (lean / "lean-toolchain").touch()
+                out = root / "proof.kproof"
+                errors = io.StringIO()
+
+                def run_lake(cmd, **kwargs):
+                    if cmd[:2] == ["lake", "build"]:
+                        if cmd[2] == "checklemma":
+                            stage = "checker"
+                        elif cmd[2] == "ResearchSupport.Defs":
+                            stage = "defs"
+                        else:
+                            stage = "compile"
+                    else:
+                        stage = "export" if "--export-kproof" in cmd else "verify"
+                    if stage == "export" and not fail:
+                        out.write_bytes(b"KPRF\x00\xff")
+                    # Model a non-UTF-8 locale only when the caller requests locale-dependent text.
+                    if kwargs.get("text") and not kwargs.get("encoding"):
+                        kwargs["encoding"] = "ascii"
+                    raw = diagnostic.encode("utf-8") if fail in (None, stage) else b""
+                    if stage == fail == "verify":
+                        raw += b"detail: \xff\n"  # native tools can also emit an undecodable byte
+                    return real_run([sys.executable, "-c", child, raw.hex(), str(int(stage == fail))], **kwargs)
+
+                with patch.object(cli.shutil, "which", return_value="lake"), \
+                     patch.object(cli.subprocess, "check_output", return_value="Lean 4.36.0"), \
+                     patch.object(cli.subprocess, "run", side_effect=run_lake), contextlib.redirect_stderr(errors):
+                    if isinstance(expected, str):
+                        with self.assertRaises(SystemExit) as exit_error:
+                            cli.try_export_local_kproof(root, SAMPLE_GAPS[0], "prove", out)
+                        self.assertEqual(str(exit_error.exception), expected)
+                        self.assertIn(diagnostic, errors.getvalue())
+                        if fail == "verify":
+                            self.assertIn("detail: \ufffd\n", errors.getvalue())
+                    else:
+                        self.assertEqual(cli.try_export_local_kproof(root, SAMPLE_GAPS[0], "prove", out), expected)
+                        if fail is None:
+                            self.assertEqual(out.read_bytes(), b"KPRF\x00\xff")
+
     def test_try_export_local_kproof_uses_windows_executable(self):
         for cached in (True, False):
             with self.subTest(cached=cached), tempfile.TemporaryDirectory() as folder:

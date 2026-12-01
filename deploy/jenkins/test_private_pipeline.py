@@ -487,6 +487,177 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(entered, ["throttled"])
 
+            # Case 5: Stage-2 fsize / compiler-abort after Stage-1 pass triggers resource strike, never tamper!
+            for idx, (job_id, reason) in enumerate((
+                (5, "REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit"),
+                (6, "REJECTED (compiler-abort): Lean exited with status 2: internal error"),
+            ), start=5):
+                sub_id = str(idx) * 40
+                setup_bundle(job_id, sub_id)
+                wdir = root / f"w{job_id}"
+                wdir.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_kernel_verified", return_value={"throttled": False}), \
+                     patch("formal_proof.report_moderation", return_value={"strikes": 1, "action": "warn"}) as rep_mod_res, \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", side_effect=ProofRejected(reason)):
+                    judge(
+                        db, None, job_id, wdir, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions, kproof_worker=kp_worker2,
+                        slow_slots=BoundedSemaphore(2),
+                    )
+                rep_mod_res.assert_called_once()
+                self.assertEqual(rep_mod_res.call_args.kwargs["kind"], "stage2_resource_limit")
+
+            # Case 6: GRH slow bundle enters both slow_slots and grh_slots, and invokes on_bundle.
+            sub7 = "7" * 40
+            setup_bundle(7, sub7, with_kproof=False)
+            work7 = root / "w7"
+            work7.mkdir()
+            entered_grh = []
+            seen_bundles = []
+
+            class TrackedSlot2:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_grh.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify", return_value=accepted_manifest):
+                judge(
+                    db, None, 7, work7, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker2,
+                    slow_slots=TrackedSlot2("slow"),
+                    grh_slots=TrackedSlot2("grh"),
+                    on_bundle=lambda h, g, s: seen_bundles.append((h, g, s)),
+                )
+            self.assertEqual(entered_grh, ["slow", "grh"])
+            self.assertEqual(seen_bundles, [("alice", "L-goldbach-demo", sub7)])
+
+            # Case 7: Stage-1 KProof varint/count decoder limit -> falls back to slow-lane Stage-2 without ban!
+            sub8 = "8" * 40
+            setup_bundle(8, sub8)
+            work8 = root / "w8"
+            work8.mkdir()
+            kp_worker_limit = MagicMock()
+            kp_worker_limit.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: varint exceeds byte limit in kproof"
+            )
+            entered_fallback = []
+
+            class TrackedSlot3:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_fallback.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_kernel_verified") as rep_kv8, \
+                 patch("formal_proof.report_moderation") as rep_mod8, \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.verify", return_value=accepted_manifest) as stage2_verify8:
+                run8 = judge(
+                    db, None, 8, work8, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_limit,
+                    slow_slots=TrackedSlot3("slow"),
+                )
+            rep_kv8.assert_not_called()
+            rep_mod8.assert_not_called()
+            stage2_verify8.assert_called_once()
+            self.assertEqual(entered_fallback, ["slow"])
+            payload8 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run8,)).fetchone()[0])
+            self.assertEqual(payload8["verdict"], "ACCEPTED")
+
+            # Case 8: Other malformed kproof artifact -> ordinary rejection diagnostic, NO permanent ban!
+            sub9 = "9" * 40
+            setup_bundle(9, sub9)
+            work9 = root / "w9"
+            work9.mkdir()
+            kp_worker_malformed = MagicMock()
+            kp_worker_malformed.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: unexpected end of kproof stream"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod9, \
+                 patch("formal_proof.report_diagnostic") as rep_diag9, \
+                 patch("formal_proof.verify") as stage2_verify9:
+                run9 = judge(
+                    db, None, 9, work9, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_malformed,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify9.assert_not_called()
+            rep_mod9.assert_not_called()
+            rep_diag9.assert_called_once()
+            payload9 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run9,)).fetchone()[0])
+            self.assertEqual(payload9["verdict"], "REJECTED")
+
+            # Case 9: Module-mismatch kproof -> STILL triggers tamper moderation ban!
+            sub10 = "c" * 40
+            setup_bundle(12, sub10)
+            work10 = root / "w10"
+            work10.mkdir()
+            kp_worker_mismatch = MagicMock()
+            kp_worker_mismatch.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): kproof declares module Conjectures.Goldbach.Other, expected Conjectures.Goldbach.Demo"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod10, \
+                 patch("formal_proof.verify") as stage2_verify10:
+                judge(
+                    db, None, 12, work10, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_mismatch,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify10.assert_not_called()
+            rep_mod10.assert_called_once()
+            self.assertEqual(rep_mod10.call_args.kwargs["kind"], "tamper")
+
+            # Case 10: Unexpected Stage-2 infrastructure failure reports a sanitized diagnostic
+            # instead of leaving diagnostic=None on state:error.
+            sub11 = "d" * 40
+            setup_bundle(13, sub11, with_kproof=False)
+            work11 = root / "w11"
+            work11.mkdir()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod11, \
+                 patch("formal_proof.report_diagnostic") as rep_diag11, \
+                 patch("formal_proof.verify", side_effect=subprocess.CalledProcessError(143, ["docker"])):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    judge(
+                        db, None, 13, work11, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions,
+                        slow_slots=BoundedSemaphore(2),
+                    )
+            rep_mod11.assert_not_called()
+            rep_diag11.assert_called_once()
+            self.assertIn("INFRASTRUCTURE ERROR:", rep_diag11.call_args.kwargs["diagnostic"])
+
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

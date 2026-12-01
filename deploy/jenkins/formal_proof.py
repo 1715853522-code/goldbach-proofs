@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -20,7 +21,13 @@ from desk_verdict import (
 from event_jobs import desk_run_id
 from github_revision import REPO, StaleDelivery, pull_request
 from prepare_proof import ProofRefused, prepare, prepare_bundle
-from verify_proof import ProofRejected, classify_kproof_rejection, verify
+from verify_proof import (
+    ProofRejected,
+    classify_kproof_rejection,
+    grh_reached,
+    is_kproof_limit_fallback,
+    verify,
+)
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})")
@@ -55,7 +62,7 @@ def record_refusal(db, job_id, reason):
 
 def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_check, *,
                   desk_url, secret, submissions_dir, kproof_worker, slow_slots,
-                  throttled_slots, on_container, cancelled):
+                  throttled_slots, on_container, cancelled, grh_slots=None, on_bundle=None):
     bundle_dir = Path(submissions_dir) / head
     if not bundle_dir.is_dir():
         raise ValueError(f"Missing private submission bundle directory for {head}")
@@ -98,6 +105,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     statement = (work / "statement.txt").read_bytes()
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
+    if on_bundle is not None:
+        on_bundle(handle, gap, head)
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
                   run_id=run_id, statement=statement, kind=kind, module=module)
@@ -117,36 +126,45 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     throttled = bool(ticket.get("throttled"))
     has_kproof = (work / "proof.kproof").is_file()
     if has_kproof and kproof_worker is not None:
+        kproof_fallback = False
         try:
             kproof_worker.verify_kproof(file, work, base / "lean", toolchain, ownership_check)
         except ProofRejected as err:
             reason = str(err)
-            if desk_url:
-                if classify_kproof_rejection(reason) == "tamper":
-                    _safe_desk_call(
-                        report_moderation, desk_url, secret,
-                        kind="tamper", handle=handle, github_uid=github_uid,
-                        run_id=run_id, gap=gap, head=head, detail=reason,
-                    )
-                else:
-                    _safe_desk_call(
-                        report_diagnostic, desk_url, secret,
-                        gap=gap, head=head, run_id=run_id, diagnostic=reason,
-                    )
-            shutil.rmtree(bundle_dir, ignore_errors=True)
-            enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
-                         "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
-            return run_id
+            if is_kproof_limit_fallback(reason):
+                logging.warning(
+                    "Stage-1 KProof hit decoder limit for %s (%s); falling back to clean-room source verification: %s",
+                    module, head[:12], reason,
+                )
+                kproof_fallback = True
+            else:
+                if desk_url:
+                    if classify_kproof_rejection(reason) == "tamper":
+                        _safe_desk_call(
+                            report_moderation, desk_url, secret,
+                            kind="tamper", handle=handle, github_uid=github_uid,
+                            run_id=run_id, gap=gap, head=head, detail=reason,
+                        )
+                    else:
+                        _safe_desk_call(
+                            report_diagnostic, desk_url, secret,
+                            gap=gap, head=head, run_id=run_id, diagnostic=reason,
+                        )
+                shutil.rmtree(bundle_dir, ignore_errors=True)
+                enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
+                             "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
+                return run_id
         finally:
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
-        stage1_passed = True
-        if desk_url:
-            kv = _safe_desk_call(report_kernel_verified, desk_url, secret, run_id=run_id, gap=gap, head=head)
-            if isinstance(kv, dict) and kv.get("throttled"):
-                throttled = True
-        fast_track = not throttled
+        if not kproof_fallback:
+            stage1_passed = True
+            if desk_url:
+                kv = _safe_desk_call(report_kernel_verified, desk_url, secret, run_id=run_id, gap=gap, head=head)
+                if isinstance(kv, dict) and kv.get("throttled"):
+                    throttled = True
+            fast_track = not throttled
     else:
         (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
@@ -159,7 +177,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         slot_guard = slow_slots
     else:
         slot_guard = nullcontext()
-    with slot_guard:
+    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
+    with slot_guard, grh_guard:
         try:
             manifest = verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
@@ -171,6 +190,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     is_resource = (
                         reason.startswith("REJECTED (timeout):")
                         or reason.startswith("REJECTED (memory):")
+                        or reason.startswith("REJECTED (fsize):")
+                        or reason.startswith("REJECTED (compiler-abort):")
                     )
                     if is_resource:
                         mod = _safe_desk_call(
@@ -198,6 +219,17 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                         gap=gap, head=head, run_id=run_id, diagnostic=reason,
                     )
             shutil.rmtree(bundle_dir, ignore_errors=True)
+        except (ValueError, OSError, subprocess.SubprocessError) as err:
+            if desk_url:
+                _safe_desk_call(
+                    report_diagnostic, desk_url, secret,
+                    gap=gap, head=head, run_id=run_id,
+                    diagnostic=(
+                        f"INFRASTRUCTURE ERROR: clean-room verification did not complete "
+                        f"({type(err).__name__}); no strike was recorded."
+                    ),
+                )
+            raise
         else:
             verdict = "ACCEPTED"
             if desk_url:
@@ -214,7 +246,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
 
 def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, secret,
           on_revision=None, on_container=None, cancelled=None,
-          submissions_dir=None, kproof_worker=None, slow_slots=None, throttled_slots=None):
+          submissions_dir=None, kproof_worker=None, slow_slots=None, throttled_slots=None,
+          grh_slots=None, on_bundle=None):
     row = db.execute(
         "SELECT sha,pr,trigger FROM ci_jobs WHERE id=? AND kind='authoritative'", (job_id,),
     ).fetchone()
@@ -243,6 +276,7 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
             kproof_worker=kproof_worker, slow_slots=slow_slots,
             throttled_slots=throttled_slots,
             on_container=on_container, cancelled=cancelled,
+            grh_slots=grh_slots, on_bundle=on_bundle,
         )
 
     if not trigger.isascii() or not trigger.isdecimal() or int(trigger) < 1:
@@ -309,7 +343,8 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
         record_refusal(db, job_id, reason)
         raise ProofRefused(reason) from None
     slot_guard = nullcontext() if slow_slots is None else slow_slots
-    with slot_guard:
+    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
+    with slot_guard, grh_guard:
         try:
             manifest = verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
