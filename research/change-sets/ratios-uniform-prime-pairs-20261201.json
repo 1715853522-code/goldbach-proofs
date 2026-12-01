@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "3825e5b613300a4218639d0ddd83f468d0ab7de3",
+  "request_id": "ratios-uniform-prime-pairs-20261201",
+  "parent": {
+    "id": "L-goldbach-selberg-theta-single-log",
+    "statement_sha256": "c48084f54fea14491c4b47c3367daeb55761066d5c930fa7a041d78fcc65a8e1"
+  },
+  "motivation": {
+    "zh": "把 Gou–Wang–Xu 的 ζ-Ratios 条件路线接到短窗方差瓶颈：一致于 1≤h≤X^(1−δ) 的素数对渐近正是 Selberg 方差非对角项所需的输入。",
+    "en": "Wire the zeta-ratios conditional route of Gou–Wang–Xu into the short-interval variance bottleneck: the prime-pair asymptotic uniform on 1 ≤ h ≤ X^(1−δ) is exactly the input needed for the off-diagonal part of the Selberg variance."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-ratios-uniform-prime-pairs",
+      "statement": "by\n  classical\n  exact let SS := fun h : ℕ => ∏' p : ℕ, if Nat.Prime p then (if p ∣ h then (p : ℝ) / ((p : ℝ) - 1) else (p : ℝ) * ((p : ℝ) - 2) / ((p : ℝ) - 1) ^ 2) else 1\n    let A₁ := fun (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Z₁ := fun (a b c d : ℂ) => riemannZeta (a + b) * riemannZeta (c + d) / (riemannZeta (a + d) * riemannZeta (b + c)) * A₁ a b c d\n    let χζ := fun s : ℂ => (Real.pi : ℂ) ^ (s - 1 / 2) * Complex.Gamma ((1 - s) / 2) / Complex.Gamma (s / 2)\n    let MZ := fun (Q : ℝ) (a b u v : ℂ) =>\n      (Q : ℂ) * Z₁ (1 / 2 + a + u) (1 / 2 + b + v) (1 / 2 + a) (1 / 2 + b) +\n        Z₁ (1 - (1 / 2 + b) - v) (1 - (1 / 2 + a) - u) (1 / 2 + a) (1 / 2 + b) *\n          intervalIntegral (fun y : ℝ => χζ (1 / 2 + a + u + (y : ℂ) * Complex.I) * χζ (1 / 2 + b + v - (y : ℂ) * Complex.I)) 0 Q MeasureTheory.volume\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (Q : ℝ) (a b u v : ℂ), 2 ≤ Q →\n        1 / Real.log Q ≤ a.re → a.re ≤ 1 / 16 → 1 / Real.log Q ≤ b.re → b.re ≤ 1 / 16 →\n        max |a.im| |b.im| ≤ Real.sqrt Q →\n        ‖u‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) → ‖v‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) →\n        ‖intervalIntegral (fun y : ℝ => riemannZeta (1 / 2 + a + u + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b + v - (y : ℂ) * Complex.I) /\n            (riemannZeta (1 / 2 + a + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b - (y : ℂ) * Complex.I))) 0 Q MeasureTheory.volume - MZ Q a b u v‖ ≤\n          C * Q ^ (1 - ω + ε)) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ ε : ℝ, 0 < ε → ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ h : ℕ, 1 ≤ h → (h : ℝ) ≤ (X : ℝ) ^ (1 - δ) →\n        |(∑ n ∈ Finset.Icc 1 X, (ArithmeticFunction.vonMangoldt n : ℝ) * (ArithmeticFunction.vonMangoldt (n + h) : ℝ)) - SS h * (X : ℝ)| ≤ C * (X : ℝ) ^ (1 - ω + ε)",
+      "plain_statement": {
+        "zh": "在 ζ 的黎曼猜想与 Ratios 猜想 RC_Z(ω_Z) 下，把素数对渐近 ∑_{n≤X} Λ(n)Λ(n+h) = 𝔖(h)X + O_ε(X^(1−ω_Z+ε)) 一致地推广到 1≤h≤X^(1−δ)，常数不依赖 h。",
+        "en": "Assume RH for ζ and the Ratios Conjecture RC_Z(ω_Z). Prove the prime-pair asymptotic Σ_{n≤X} Λ(n)Λ(n+h) = 𝔖(h)X + O_ε(X^(1−ω_Z+ε)) uniformly for 1 ≤ h ≤ X^(1−δ), with a constant independent of h."
+      },
+      "brief": {
+        "zh": "对标 arXiv:2611.18825v1 定理 1.2（固定偏移 h 的素数对渐近，误差常数依赖 h）。本题要求同一渐近对 1≤h≤X^(1−δ) 一致成立；固定 h 即收回原定理。前提 RC_Z(ω_Z) 逐字取自该文假设 1.2：ζ 的 2/2 比值积分 ∫_0^Q ζ(s+u+iy)ζ(t₀+v−iy)/(ζ(s+iy)ζ(t₀−iy))dy 等于显式主项 ℳ_Z^ex（式 (2.14)，含 χ_ζ 的 Gamma 因子积分）加 O_ε(Q^(1−ω_Z+ε))，位移范围 1/log Q ≤ Re a,Re b ≤ 1/16，|Im a|,|Im b| ≤ Q^(1/2)，|u|,|v| ≤ min{1/100, Re a/2, Re b/2}。GRH 前提可由 grh_show_term 直接 import Main 解除。成功后：Selberg 短窗方差 J_ψ(x,δ) 的非对角项可按 1≤|h|≤δx 逐 h 求和，误差总和 δX·X^(1−ω_Z+ε)=o(δX²)，主项给出 δ·log(1/δ)·x² 量级，从而在 RH+RC_Z 下得到父题 L-goldbach-selberg-theta-single-log 的单对数界。剩余缺口：RC_Z 未证，且父题只假设 RH，故本题只是条件性探索，不给出父题的无条件证明。",
+        "en": "Compare Theorem 1.2 of arXiv:2611.18825v1, which gives the prime-pair asymptotic for a fixed shift h with an h-dependent constant. The task asks for the same asymptotic uniformly on 1 ≤ h ≤ X^(1−δ); fixing h recovers the published statement. The hypothesis RC_Z(ω_Z) is taken verbatim from Hypothesis 1.2 there: the 2/2 zeta ratios integral over [0,Q] equals the explicit main term M_Z^ex of (2.14), including the gamma-factor integral of χ_ζ, up to O_ε(Q^(1−ω_Z+ε)), for 1/log Q ≤ Re a, Re b ≤ 1/16, |Im a|, |Im b| ≤ Q^(1/2) and |u|, |v| ≤ min{1/100, Re a/2, Re b/2}. GRH is discharged by importing Main from grh_show_term. On success the off-diagonal part of the Selberg short-interval variance J_ψ(x,δ) can be summed over 1 ≤ |h| ≤ δx with total error δX·X^(1−ω_Z+ε) = o(δX²), and the main term has size δ·log(1/δ)·x², giving the single-logarithm bound of the parent L-goldbach-selberg-theta-single-log under RH + RC_Z. Remaining gap: RC_Z is unproved and the parent assumes only RH, so this is a conditional exploration, not an unconditional proof of the parent."
+      },
+      "source": "https://arxiv.org/abs/2611.18825",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "RH for ζ, available unconditionally from the verified grh_show_term module",
+        "Ratios Conjecture RC_Z(ω_Z) for the Riemann zeta function, Hypothesis 1.2 of arXiv:2611.18825v1"
+      ],
+      "depends_on": [],
+      "route": "ratios-conditional"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-ratios-uniform-prime-pairs"
+      ],
+      "output": "L-goldbach-selberg-theta-single-log",
+      "explanation": {
+        "zh": "在 RH 与 RC_Z(ω_Z) 下，对 1≤|h|≤δx 逐 h 代入素数对渐近，误差总和为 δX·X^(1−ω_Z+ε)=o(δX²)，主项给出 δ·log(1/δ)·x² 量级，即父题的单对数界。反向推导在 RC_Z 处中断：父题只假设 RH，故本题不给出父题的无条件证明。",
+        "en": "Under RH and RC_Z(ω_Z), inserting the prime-pair asymptotic for each 1 ≤ |h| ≤ δx gives a total error δX·X^(1−ω_Z+ε) = o(δX²) and a main term of size δ·log(1/δ)·x², which is the single-logarithm bound of the parent. The reverse derivation stops at RC_Z, since the parent assumes only RH, so this task does not prove the parent unconditionally."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Ratios 条件路线当前最缺的输入是 RC_D(ω_D)（原始 Dirichlet L 函数）与 RC_Z(ω_Z)（ζ）；GRH 已由 grh_show_term 无条件给出。",
+    "en": "The missing inputs on the Ratios-conditional route are RC_D(ω_D) for primitive Dirichlet L-functions and RC_Z(ω_Z) for ζ; GRH is already supplied unconditionally by grh_show_term."
+  }
+}

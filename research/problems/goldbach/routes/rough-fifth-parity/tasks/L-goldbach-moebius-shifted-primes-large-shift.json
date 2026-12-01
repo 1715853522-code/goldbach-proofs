@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-moebius-shifted-primes-large-shift",
+  "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 1 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x → ∀ h : ℕ, x ≤ h → h ≤ 2 * x →\n      |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.moebius (p + h) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 Dirichlet L 函数的准黎曼假设（存在固定 Θ∈[1/2,1)，本原 L 函数的非平凡零点实部 ≤Θ）下，对所有 x≤h≤2x 一致证明 ∑_{p≤x} μ(p+h) = o(π(x))。",
+    "en": "Assume quasi-RH for Dirichlet L-functions (a fixed Θ ∈ [1/2,1) bounds the real parts of nontrivial zeros of primitive L-functions). Prove Σ_{p≤x} μ(p+h) = o(π(x)) uniformly for x ≤ h ≤ 2x."
+  },
+  "brief": {
+    "zh": "对标 arXiv:2610.20242v2 定理 1（无条件证明 ∑_{p≤x} μ(p+2)=o(π(x))）及其注 3：作者指出偏移可推广到 h₁≍x，但需要 Dirichlet L 函数的准 RH，并明确留给读者。本题把注 3 写成正式命题。范围 x≤h≤2x 不含 h=2，故不与原定理比较强弱；原定理的无条件结论保持不变。Lichtman arXiv:2611.28392 给出 h=2 的定量版本，同样不含大偏移。下游：父题 L-goldbach-rough-fifth-liouville 需要在 5-粗筛集上对补数 N−p 的 Liouville 和给出一侧界，其中偏移 N−p≍N 正是本题的尺度；本题只处理固定差形式且不带筛集。剩余缺口：把固定差形式换成固定和（反射）形式，并在同一粗筛集上给出 (2/5−η) 的一侧预算；Lü–Wang–Wu 注 1 指出方法可推广到 Liouville 函数，可作为同一模板的参考，但不单独发题。",
+    "en": "Compare Theorem 1 of arXiv:2610.20242v2, which proves Σ_{p≤x} μ(p+2) = o(π(x)) unconditionally, and its Remark 3: the authors state that the shift can be generalized to h₁ ≍ x under quasi-RH for Dirichlet L-functions and leave the details to the reader. This task turns Remark 3 into a formal statement. The range x ≤ h ≤ 2x excludes h = 2, so no strength comparison with the published theorem is claimed. The quantitative h = 2 bound of Lichtman, arXiv:2611.28392, also does not cover large shifts. Downstream: the parent L-goldbach-rough-fifth-liouville needs a one-sided bound for the Liouville sum of the complements N−p on the 5-rough sifted set, where the shift N−p ≍ N is exactly the scale of this task; the task treats only the fixed-difference form without the sifted support. Remaining gap: pass from the fixed-difference form to the fixed-sum (reflected) form and prove the one-sided (2/5−η) budget on the same sifted set. Remark 1 of Lü–Wang–Wu notes that the method extends to the Liouville function; that analogue is a reference for the same template and is not published as a separate task."
+  },
+  "source": "https://arxiv.org/abs/2610.20242",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
