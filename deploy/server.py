@@ -770,7 +770,7 @@ def accepts_gzip(value):
 
 TASK_DETAIL_FIELDS = (
     "id", "statement", "brief", "source", "file", "imports", "cuts", "cut_origin",
-    "takes_cuts", "cut_reason", "depth", "reductions_live", "refutation", "assembly",
+    "takes_cuts", "cut_reason", "claims_closed_reason", "depth", "reductions_live", "refutation", "assembly",
 )
 BOARD_TASK_FIELDS = (
     "plain_statement", "route_id", "route_parent", "track", "program", "role", "depends_on",
@@ -817,15 +817,14 @@ def task_detail(desk, gap_id):
 def available_tasks(desk, limit, offset=0):
     with desk.transaction() as conn:
         now = int(time.time())
-        catalogue = reductions.catalogue(conn, desk.gaps)
         resolved = desk.resolved_gaps(conn) | reductions.inactive_tasks(conn)
         assignments = desk.claim_counts(conn, now)
-        available = [gap for key, gap in catalogue.items()
-                     if key not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
-                     and (key not in assignments or gap.get("parallel") is True)]
+        available = [gap for gap in desk.research_gaps(conn)
+                     if gap["id"] not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
+                     and (gap["id"] not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only")
+    fields = ("id", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -946,7 +945,7 @@ def available_tasks_cached(desk, limit, offset=0):
         if gap["id"] not in assignments or gap.get("parallel") is True
     ]
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only")
+    fields = ("id", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}

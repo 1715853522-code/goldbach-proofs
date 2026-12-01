@@ -1647,6 +1647,28 @@ class Desk:
                 secrets.randbits(32) if shortlist else 0,
             ), default=None)
             if selected is None:
+                inspected = (requested_gap,) if requested_gap is not None else tuple(shortlist or ())
+                if inspected:
+                    reasons = {}
+                    for g in inspected:
+                        if g not in gaps:
+                            reasons[g] = "unknown_gap"
+                        elif (why := unavailable(g)):
+                            reasons[g] = why
+                        elif shortlist is not None and (
+                            g in reductions.CUT_CLAIMS_EXPLICIT
+                            or (self.slug == "twin-primes" and gaps[g].get("challenge_only"))
+                        ):
+                            reasons[g] = "explicit_claim_only"
+                        elif g in proved:
+                            reasons[g] = "already_resolved"
+                        elif fleet is None and owned and g == owned[0]["gap"]:
+                            reasons[g] = "already_claimed_by_handle"
+                        elif load[g] and gaps[g].get("parallel") is not True:
+                            reasons[g] = "already_claimed"
+                        else:
+                            reasons[g] = "unavailable"
+                    return 409, {"error": "no_available_gap", "reasons": reasons}
                 return error(409, "no_available_gap")
 
             token = supplied_token or secrets.token_urlsafe(32)
@@ -2482,11 +2504,13 @@ class Desk:
                    "reductions_live": live, "cuts": entries}
             if key in inactive:
                 gap["claims_closed"] = True
+                gap["claims_closed_reason"] = "cut_inactive"
             if key in refs:
                 gap["refutation"] = refs[key]
             if key in assemblies:
                 gap["assembly"] = json.loads(assemblies[key])
             gap["cut_reason"] = ("settled" if gap.get("refutation") or gap.get("assembly") else
+                                 "cut_inactive" if key in inactive else
                                  "claims_closed" if gap.get("claims_closed") else reason)
             gap["takes_cuts"] = gap["cut_reason"] is None
             yield gap

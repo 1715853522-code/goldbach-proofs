@@ -161,9 +161,12 @@ class DeskTests(unittest.TestCase):
         token = receipt["lease"]["token"]
         self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
                          (409, {"error": "claims_closed"}))
-        for selection in ({}, {"candidates": [closed]}, {"candidates": [challenge]}):
-            self.assertEqual(self.request("claim", {"handle": "bob", **selection}),
-                             (409, {"error": "no_available_gap"}))
+        self.assertEqual(self.request("claim", {"handle": "bob"}),
+                         (409, {"error": "no_available_gap"}))
+        self.assertEqual(self.request("claim", {"handle": "bob", "candidates": [closed]}),
+                         (409, {"error": "no_available_gap", "reasons": {closed: "claims_closed"}}))
+        self.assertEqual(self.request("claim", {"handle": "bob", "candidates": [challenge]}),
+                         (409, {"error": "no_available_gap", "reasons": {challenge: "explicit_claim_only"}}))
         code, explicit = self.request("claim", {"handle": "bob", "gap": challenge})
         self.assertEqual(code, 201, explicit)
         self.assertIs(explicit["gap"]["challenge_only"], True)
@@ -201,6 +204,30 @@ class DeskTests(unittest.TestCase):
         self.record(102, closed, "ACCEPTED")
         self.assertEqual(self.desk.progress()[:2], (1, 4))
 
+    def test_claim_reports_exact_reasons_for_unknown_inactive_and_resolved_candidates(self):
+        orphan = "L-goldbach-cut-deadbeefdeadbeefdeadbeef"
+        with self.desk.transaction(write=True) as conn:
+            gap = reductions.target({"id": orphan, "statement": "2 = 2"}, "Conjectures.Cuts.Taskdeadbeefdeadbeefdeadbeef")
+            conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (orphan, json.dumps(gap)))
+            detail = next(self.desk.research_gaps(conn, orphan))
+            self.assertIs(detail["claims_closed"], True)
+            self.assertEqual(detail["claims_closed_reason"], "cut_inactive")
+            self.assertEqual(detail["cut_reason"], "cut_inactive")
+        self.record(201, GAPS[0]["id"], "ACCEPTED")
+        missing = "L-goldbach-cut-000000000000000000000000"
+        self.assertEqual(
+            self.request("claim", {"handle": "alice", "kind": "refute", "candidates": [missing, orphan, GAPS[0]["id"]]}),
+            (409, {"error": "no_available_gap", "reasons": {
+                missing: "unknown_gap",
+                orphan: "cut_inactive",
+                GAPS[0]["id"]: "already_resolved",
+            }}),
+        )
+        self.assertEqual(
+            self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"]}),
+            (409, {"error": "no_available_gap", "reasons": {GAPS[0]["id"]: "already_resolved"}}),
+        )
+
     def test_twin_primes_challenges_and_closed_generated_claims(self):
         parent = {"id": "L-twin-primes-endpoint", "statement": "True", "challenge_only": True}
         closed = "L-twin-primes-cut-eab152a8e7bb4b1e20729adb"
@@ -222,9 +249,16 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(code, 201, receipt)
         self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
                          (409, {"error": "claims_closed"}))
-        for selection in ({}, {"candidates": [parent["id"], closed, challenge]}):
-            self.assertEqual(self.request("claim", {"handle": "bob", **selection}),
-                             (409, {"error": "no_available_gap"}))
+        self.assertEqual(self.request("claim", {"handle": "bob"}),
+                         (409, {"error": "no_available_gap"}))
+        self.assertEqual(
+            self.request("claim", {"handle": "bob", "candidates": [parent["id"], closed, challenge]}),
+            (409, {"error": "no_available_gap", "reasons": {
+                parent["id"]: "explicit_claim_only",
+                closed: "claims_closed",
+                challenge: "explicit_claim_only",
+            }}),
+        )
         for handle, gap_id in (("bob", challenge), ("carol", parent["id"])):
             code, explicit = self.request("claim", {"handle": handle, "gap": gap_id})
             self.assertEqual(code, 201, explicit)
