@@ -2378,9 +2378,18 @@ class Desk:
             ).fetchone()
             if lease is None:
                 return error(409, "no_accepted_run")
+            # One merge commit can publish several accepted proofs. The authorized-head index
+            # is unique per (pr, head), so only the first lease of a commit may take the commit
+            # as its head; the others keep their registered head and still record the publication.
             conn.execute(
-                "UPDATE goldbach_leases SET published_sha = ?, head = ? WHERE token_hash = ?",
-                (commit_sha, commit_sha, lease["token_hash"]),
+                """UPDATE goldbach_leases SET published_sha = ?,
+                          head = CASE WHEN EXISTS (
+                              SELECT 1 FROM goldbach_leases
+                              WHERE pr = ? AND head = ? AND run_id IS NOT NULL AND token_hash != ?
+                          ) THEN head ELSE ? END
+                   WHERE token_hash = ?""",
+                (commit_sha, lease["pr"], commit_sha, lease["token_hash"], commit_sha,
+                 lease["token_hash"]),
             )
             conn.execute(
                 "UPDATE cut_tasks SET descriptor = json_set(descriptor, '$.cut_origin.head', ?) "

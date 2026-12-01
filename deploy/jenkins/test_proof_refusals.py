@@ -14,7 +14,7 @@ from desk_verdict import DeskRefused, precheck, signed_request
 from formal_proof import judge
 from desk_outbox import clear_active_job, drain, enqueue, enqueue_runner_failures, initialize, mark_active_job
 from prepare_proof import ProofRefused, generated_task, guard, report_guard_result
-from site_runner import ActiveProofRegistry, check_proof, run_with_keepalive
+from site_runner import ActiveProofRegistry, check_proof, report_unjudged_run, run_with_keepalive
 from verify_proof import ProofCancelled, ProofRejected, verifier_manifest
 
 
@@ -78,6 +78,34 @@ class ProofRefusalTests(unittest.TestCase):
                 rejected,
             ])
             self.assertEqual(jobs.execute("SELECT job_id FROM desk_runs ORDER BY job_id").fetchall(), [(1,), (2,)])
+
+    def test_runner_failure_queues_a_check_failure_without_replacing_a_verdict(self):
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deliveries.db"
+            with closing(sqlite3.connect(path)) as jobs, jobs:
+                jobs.executescript("""
+                    CREATE TABLE ci_jobs (id INTEGER PRIMARY KEY, kind TEXT, sha TEXT, pr INTEGER,
+                                          trigger TEXT, source_delivery TEXT);
+                    CREATE TABLE desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
+                    INSERT INTO ci_jobs VALUES (5, 'authoritative', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                                                0, 'bundle:slow:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'upload:5');
+                    INSERT INTO desk_runs VALUES (5, 9001);
+                """)
+            report_unjudged_run(str(path), 5)
+            with closing(sqlite3.connect(path)) as jobs:
+                rows = jobs.execute("SELECT run, attempt, payload FROM desk_outbox").fetchall()
+            self.assertEqual([(row[0], row[1]) for row in rows], [(9001, 1)])
+            self.assertEqual(json.loads(rows[0][2]), {
+                "pr": 0, "head_sha": "a" * 40, "run_id": 9001, "run_attempt": 1, "verdict": "ERROR"})
+            # A verdict the runner already queued for the run is never replaced.
+            with closing(sqlite3.connect(path)) as jobs, jobs:
+                jobs.execute("UPDATE desk_outbox SET payload=? WHERE run=9001",
+                             (json.dumps({"verdict": "REJECTED"}).encode(),))
+            report_unjudged_run(str(path), 5)
+            with closing(sqlite3.connect(path)) as jobs:
+                stored = jobs.execute("SELECT payload FROM desk_outbox WHERE run=9001").fetchone()
+            self.assertEqual(json.loads(stored[0]), {"verdict": "REJECTED"})
 
     def test_modulo_refusal_suggests_explicit_arithmetic_only(self):
         self.assertIn("Nat.mod p 30", refusal_summary('line 64: "p%" is not allowed in a proof file'))

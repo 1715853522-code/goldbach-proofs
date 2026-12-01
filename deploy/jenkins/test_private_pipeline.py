@@ -279,6 +279,31 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 os.environ["GOLDBACH_PR_BACKLOG_SLOTS"] = previous
             importlib.reload(jenkins_dispatch)
 
+    def test_unconfirmed_dispatch_expires_and_releases_its_slot(self):
+        db = sqlite3.connect(":memory:")
+        event_jobs.initialize(db)
+        jenkins_dispatch.initialize(db)
+        with db:
+            for idx, head in ((1, "a" * 40), (2, "b" * 40)):
+                db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                           (idx, head, f"bundle:slow:{head}", f"upload:{idx}"))
+                db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'goldbach-formal-isolated', NULL, NULL, NULL)",
+                           (idx,))
+        with db:
+            db.execute("INSERT INTO jenkins_dispatch_times VALUES (1, ?)",
+                       (int(time.time()) - jenkins_dispatch.UNCONFIRMED_TTL - 60,))
+        client = MagicMock()
+        client.get.return_value = {"items": [], "builds": []}
+        jenkins_dispatch.reconcile(db, client)
+        results = dict(db.execute("SELECT job_id, result FROM jenkins_dispatches"))
+        # The stale enqueue is abandoned so it stops holding a slot; the fresh one is still pending.
+        self.assertEqual(results[1], "ABORTED")
+        self.assertIsNone(results[2])
+        # A legacy row without a recorded time starts its window instead of expiring at once.
+        started = db.execute("SELECT dispatched_at FROM jenkins_dispatch_times WHERE job_id=2").fetchone()
+        self.assertIsNotNone(started)
+        db.close()
+
     def test_two_stage_formal_judge_kproof_short_circuit_and_moderation(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
