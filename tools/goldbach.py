@@ -261,7 +261,7 @@ def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
     payload = json.dumps(data).encode()
     if action == "claim" and isinstance(data.get("token"), str):
         attempts = 2
-    elif action == "recover":
+    elif action in {"recover", "auth-device-start"}:
         attempts = 3
     else:
         attempts = 1
@@ -369,15 +369,37 @@ def authorize_contributor_device(problem, handle):
             or type(expires) is not int or not 0 < expires - int(time.time()) <= 1800):
         raise SystemExit("The Goldbach desk returned an invalid GitHub authorization request.")
     print(f"Open {device_url}, enter {code}, and approve Goldbach as @{handle}.", file=sys.stderr, flush=True)
+    transient_errors = 0
+    delay = grant.get("retry_after")
     while True:
-        delay = grant.get("retry_after")
         if type(delay) is not int or not 1 <= delay <= 1800:
             raise SystemExit("The Goldbach desk returned an invalid authorization interval.")
         if time.time() + delay >= expires:
             raise SystemExit("GitHub authorization expired. Run `python tools/goldbach.py auth` to retry.")
         time.sleep(delay)
-        grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        try:
+            grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        except DeskRefusal as refusal:
+            if refusal.status in _RETRYABLE_STATUS and transient_errors < 6:
+                transient_errors += 1
+                print(
+                    f"Note: {refusal}; retrying authorization poll in {delay}s ({transient_errors}/6).",
+                    file=sys.stderr, flush=True,
+                )
+                continue
+            raise
+        except SystemExit as failure:
+            if transient_errors < 6:
+                transient_errors += 1
+                print(
+                    f"Note: {failure}; retrying authorization poll in {delay}s ({transient_errors}/6).",
+                    file=sys.stderr, flush=True,
+                )
+                continue
+            raise
+        transient_errors = 0
         if grant.get("state") == "authorization_pending":
+            delay = grant.get("retry_after")
             continue
         authorized_handle = grant.get("handle")
         if (not isinstance(authorized_handle, str) or authorized_handle.casefold() != handle.casefold()

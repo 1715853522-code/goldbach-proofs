@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import logging
 import re
 import secrets
 import sqlite3
@@ -10,7 +11,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 from hashlib import sha256
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 PROOF_FILENAME = "goldbach-identity.txt"
 HANDLE = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -54,24 +55,40 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 GITHUB_DEVICE_URL = "https://github.com/login/device"
+_RETRYABLE_GITHUB_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 
-def github_json(url, *, form=None, token=None):
+def github_json(url, *, form=None, token=None, attempts=3, timeout=10):
     headers = {"Accept": "application/json", "User-Agent": "Goldbach-Research-Identity"}
     if form is not None:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
     if token is not None:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, data=urlencode(form).encode() if form is not None else None,
-                                     headers=headers)
-    try:
-        with urllib.request.build_opener(_NoRedirect()).open(request, timeout=6) as response:
-            raw = response.read(MAX_BYTES + 1)
-        result = json.loads(raw) if len(raw) <= MAX_BYTES else None
-        if isinstance(result, dict):
-            return result
-    except (OSError, http.client.HTTPException, ValueError, RecursionError):
-        pass
+    data = urlencode(form).encode() if form is not None else None
+    parsed = urlsplit(url)
+    endpoint = f"{parsed.netloc}{parsed.path}"
+    for attempt in range(attempts):
+        request = urllib.request.Request(url, data=data, headers=headers)
+        try:
+            with urllib.request.build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
+                raw = response.read(MAX_BYTES + 1)
+            result = json.loads(raw) if len(raw) <= MAX_BYTES else None
+            if isinstance(result, dict):
+                return result
+            logging.warning("GitHub %s returned unexpected JSON payload (attempt %d/%d)", endpoint, attempt + 1, attempts)
+            break
+        except urllib.error.HTTPError as exc:
+            logging.warning("GitHub %s returned HTTP %s (attempt %d/%d)", endpoint, exc.code, attempt + 1, attempts)
+            if exc.code not in _RETRYABLE_GITHUB_STATUSES or attempt + 1 >= attempts:
+                break
+        except (OSError, http.client.HTTPException) as exc:
+            logging.warning("GitHub %s failed with %s (attempt %d/%d)", endpoint, type(exc).__name__, attempt + 1, attempts)
+            if attempt + 1 >= attempts:
+                break
+        except (ValueError, RecursionError) as exc:
+            logging.warning("GitHub %s response parse failed with %s (attempt %d/%d)", endpoint, type(exc).__name__, attempt + 1, attempts)
+            break
+        time.sleep(0.5 * (attempt + 1))
     raise GithubProofError("github_unavailable", 503)
 
 
@@ -102,8 +119,13 @@ class GithubDeviceAuth:
             ).fetchone()
             if starts >= 120 or per_network >= 8:
                 raise GithubProofError("github_device_rate_limit", 429)
-            db.execute("INSERT INTO device_starts VALUES (?,?)", (network, now))
-        data = github_json(GITHUB_DEVICE_URL + "/code", form={"client_id": self.client_id})
+            start_rowid = db.execute("INSERT INTO device_starts VALUES (?,?)", (network, now)).lastrowid
+        try:
+            data = github_json(GITHUB_DEVICE_URL + "/code", form={"client_id": self.client_id})
+        except GithubProofError:
+            with closing(sqlite3.connect(self.path)) as db, db:
+                db.execute("DELETE FROM device_starts WHERE rowid=?", (start_rowid,))
+            raise
         device_code, user_code = data.get("device_code"), data.get("user_code")
         lifetime, interval = data.get("expires_in"), data.get("interval")
         if (not isinstance(device_code, str) or not re.fullmatch(r"[A-Za-z0-9_-]{20,128}", device_code)

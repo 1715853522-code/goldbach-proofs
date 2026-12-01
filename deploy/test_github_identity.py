@@ -87,6 +87,43 @@ class GithubOwnershipTests(unittest.TestCase):
                 identity.verify_gist(self.url, self.challenge, "example", purpose="zhihu_link")
             self.assertEqual(caught.exception.status, 422)
 
+    def test_github_json_retries_transient_errors_and_logs_without_secrets(self):
+        secret_tok = "gho_super_secret_token_value"
+        secret_code = "device_code_super_secret_value"
+        with (patch.object(identity.urllib.request, "build_opener") as opener,
+              patch.object(identity.time, "sleep") as sleep,
+              self.assertLogs(level="WARNING") as logs):
+            opener.return_value.open.side_effect = [
+                TimeoutError("timed out"),
+                HTTPError("https://github.com/login/device/code", 502, "Bad Gateway", {}, None),
+                io.BytesIO(b'{"ok": true}'),
+            ]
+            res = identity.github_json(
+                "https://github.com/login/device/code",
+                form={"device_code": secret_code},
+                token=secret_tok,
+            )
+        self.assertEqual(res, {"ok": True})
+        self.assertEqual(opener.return_value.open.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+        joined = "\n".join(logs.output)
+        self.assertIn("github.com/login/device/code", joined)
+        self.assertIn("TimeoutError", joined)
+        self.assertIn("HTTP 502", joined)
+        self.assertNotIn(secret_tok, joined)
+        self.assertNotIn(secret_code, joined)
+
+        with (patch.object(identity.urllib.request, "build_opener") as opener,
+              patch.object(identity.time, "sleep") as sleep,
+              self.assertLogs(level="WARNING")):
+            opener.return_value.open.side_effect = HTTPError(
+                "https://github.com/login/device/code", 400, "Bad Request", {}, None,
+            )
+            with self.assertRaisesRegex(identity.GithubProofError, "github_unavailable"):
+                identity.github_json("https://github.com/login/device/code")
+        self.assertEqual(opener.return_value.open.call_count, 1)
+        sleep.assert_not_called()
+
 class GithubDeviceTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
@@ -135,3 +172,33 @@ class GithubDeviceTests(unittest.TestCase):
         self.assertEqual([item.args[0] for item in desk.call_args_list],
                          ["auth-device-start", "auth-device-poll", "auth-device-poll"])
         save.assert_called_once_with("alice", "site-fixture", 23, 8000)
+
+    def test_failed_start_refunds_rate_limit_slot(self):
+        self.github.side_effect = identity.GithubProofError("github_unavailable", 503)
+        for _ in range(10):
+            with self.assertRaisesRegex(identity.GithubProofError, "github_unavailable"):
+                self.auth.start("contributor:goldbach", "net-retry", "alice")
+        self.github.side_effect = None
+        self.github.return_value = {"device_code": "b" * 40, "user_code": "EFGH-5678",
+                                    "expires_in": 900, "interval": 5}
+        started = self.auth.start("contributor:goldbach", "net-retry", "alice")
+        self.assertEqual(started["user_code"], "EFGH-5678")
+
+    def test_cli_device_poll_rides_out_transient_503(self):
+        receipt = {"handle": "alice", "github_uid": 23, "expires_at": 8000, "contributor_pass": "site-fixture"}
+        start = {"state": "authorization_pending", "ticket": self.ticket, "user_code": "ABCD-1234",
+                 "verification_uri": identity.GITHUB_DEVICE_URL, "expires_at": 1900, "retry_after": 8}
+        with (patch.object(cli, "desk", side_effect=[
+                  start,
+                  cli.DeskRefusal("auth-device-poll", 503, "github_unavailable"),
+                  cli.DeskRefusal("auth-device-poll", 503, "github_unavailable"),
+                  {"state": "authorization_pending", "retry_after": 8},
+                  receipt,
+              ]) as desk,
+              patch.object(cli.time, "time", return_value=1000),
+              patch.object(cli.time, "sleep"),
+              patch("sys.stderr", new_callable=io.StringIO) as err):
+            result = cli.authorize_contributor_device("goldbach", "alice")
+        self.assertEqual(result, receipt)
+        self.assertEqual(desk.call_count, 5)
+        self.assertIn("retrying authorization poll", err.getvalue())
