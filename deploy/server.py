@@ -451,7 +451,7 @@ SHARE_COPY = {
         "lemmas_total": "共 {0} 条",
         "points_unit": "分",
         "locale": "zh-CN",
-        "achievements_title": "已攻克的难题",
+        "achievements_title": "本次活动中Goldbach proof 和 our proof 团队的群友们抽出的一些“金卡”",
         "achievements_tag": "形式化证明",
         "achievements": (
             {"badge": "1+2", "title": "全体偶数下的 1+2", "status": "完成形式化证明",
@@ -478,7 +478,7 @@ SHARE_COPY = {
         "lemmas_total": "{0} in total",
         "points_unit": "pts",
         "locale": "en-GB",
-        "achievements_title": "Hard results already proved",
+        "achievements_title": "Gold cards drawn by Goldbach Proof and the Our Proof team in this event",
         "achievements_tag": "Formalised in Lean",
         "achievements": (
             {"badge": "1+2", "title": "1+2 for every even number", "status": "Formal proof complete",
@@ -545,7 +545,8 @@ def share_card_payload(desk, identity, lang):
         "kicker": copy["kicker"],
         "headline": copy["headline"],
         "profile": {"name": name, "label": copy["name_prefix"] + name, "handle": identity["handle"],
-                    "initial": name[:1], "avatar_url": None},
+                    "initial": name[:1], "avatar_url": identity["avatar_url"] or None,
+                    "github_id": identity["github_id"]},
         "stats": [
             {"label": copy["stats"][0], "accent": True,
              "value": copy["rank"].format(position) if position else copy["unranked"]},

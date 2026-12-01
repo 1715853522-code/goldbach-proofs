@@ -49,7 +49,8 @@ class ShareIdentityTests(unittest.TestCase):
         self.link()
         state, identity = self.app.share_identity({**HOST, "Cookie": self.session("123")})
         self.assertEqual(state, "ready")
-        self.assertEqual(identity, {"handle": "alice", "name": "测试昵称", "avatar_url": "", "profile_url": ""})
+        self.assertEqual(identity, {"handle": "alice", "name": "测试昵称", "avatar_url": "", "profile_url": "",
+                                     "github_id": 77})
 
     def test_expired_other_host_and_unconfigured_states(self):
         self.link()
@@ -96,8 +97,9 @@ with DESK.transaction(write=True) as conn:
                        claimed_at, expires_at, absolute_expires_at, run_id, finished_at, verdict, points)
                        VALUES (?, ?, 'hash', ?, 'net', 0, 0, 0, ?, ?, 'ACCEPTED', ?)''',
                      (token, gap, handle, run, now - 60, points))
-identity = {"handle": "alice", "name": "爱丽丝", "avatar_url": "", "profile_url": ""}
-stranger = {"handle": "carol", "name": "卡罗尔", "avatar_url": "", "profile_url": ""}
+identity = {"handle": "alice", "name": "爱丽丝", "avatar_url": "https://picx.zhimg.com/avatar.jpg",
+            "profile_url": "", "github_id": 77}
+stranger = {"handle": "carol", "name": "卡罗尔", "avatar_url": "", "profile_url": "", "github_id": 78}
 print(json.dumps({"gap": gap, "zh": share_card_payload(DESK, identity, "zh"),
                   "en": share_card_payload(DESK, identity, "en"),
                   "none": share_card_payload(DESK, stranger, "zh")}, ensure_ascii=False))
@@ -123,6 +125,10 @@ print(json.dumps({"gap": gap, "zh": share_card_payload(DESK, identity, "zh"),
         self.assertEqual(zh["state"], "ready")
         self.assertEqual(zh["profile"]["name"], "爱丽丝")
         self.assertEqual(zh["profile"]["handle"], "alice")
+        self.assertEqual((zh["profile"]["avatar_url"], zh["profile"]["github_id"]),
+                         ("https://picx.zhimg.com/avatar.jpg", 77))
+        self.assertEqual((none["profile"]["avatar_url"], none["profile"]["github_id"]), (None, 78))
+        self.assertEqual(zh["achievements_title"], "本次活动中Goldbach proof 和 our proof 团队的群友们抽出的一些“金卡”")
         self.assertEqual([cell["value"] for cell in zh["stats"]], ["第 1 名", "+7", "1 条"])
         self.assertEqual([cell["value"] for cell in en["stats"]], ["#1", "+7", "1"])
         self.assertEqual([cell["value"] for cell in none["stats"]], ["尚未上榜", "+0", "0 条"])
