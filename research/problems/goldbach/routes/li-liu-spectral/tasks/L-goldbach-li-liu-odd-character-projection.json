@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-li-liu-odd-character-projection",
+  "statement": "by\n  classical\n  exact ∀ (N : ℕ) [NeZero N] (w : ℕ → ℝ), Even N → 4 ≤ N →\n    (∀ n : ℕ, w n ≠ 0 → 3 * n ≥ N ∧ 3 * n ≤ 2 * N) →\n    (1 / (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N, (if Nat.Coprime (n * (N - n)) N then\n        (ArithmeticFunction.vonMangoldt n : ℝ) * (ArithmeticFunction.vonMangoldt (N - n) : ℝ) *\n          w n * w (N - n) else 0) =\n      (1 / (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N, (if Nat.Coprime n N then\n          (ArithmeticFunction.vonMangoldt n : ℝ) ^ 2 * (w n) ^ 2 else 0) -\n      (2 / (N.totient : ℝ)) * ∑ χ : DirichletCharacter ℂ N, (if χ (-1 : ZMod N) = -1 then\n          ‖(1 / Real.sqrt (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N,\n            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) * (w n : ℂ)‖ ^ 2 else 0)",
+  "plain_statement": {
+    "zh": "对每个偶数 N ≥ 4 与支撑在 [N/3, 2N/3] 的实权 w，证明加权哥德巴赫相关 G(N) 精确等于对角矩 D(N) 减去奇特征矩 P(N)。",
+    "en": "For every even N ≥ 4 and every real weight supported in [N/3, 2N/3], the weighted Goldbach correlation equals the diagonal moment minus the odd-character moment."
+  },
+  "brief": {
+    "zh": "李–刘预印本引理 3.1（无条件、纯有限的恒等式）。记 w n = φ(n/N)，G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)w n w m，D(N)=(1/N)∑_{(n,N)=1} Λ(n)²w n²，P(N)=(2/φ(N))∑_{χ 奇} |P_χ|²，P_χ=(1/√N)∑_n Λ(n)χ(n)w n。切入口：把 (2/φ(N))∑_{χ 奇} χ(n)χ̄(m) 写成 (1/φ(N))∑_{χ mod N}(1−χ(−1))χ(n)χ̄(m)，用 ZMod N 上的完整特征正交性得到 1_{(nm,N)=1}(1_{n≡m}−1_{n≡−m})；支撑条件把 n≡m 化为 n=m、把 n≡−m 化为 n+m=N，再交换有限求和即得。下游：残差 E_N 的构造、Beta 模型的加权积分与 Hardy 二次型恒等式都以本恒等式为起点。本题只形式化论文的第一步，不声称任何新结论；可用的已证输入是本站关于 Dirichlet 特征正交性与素数幂权重的现有模块。",
+    "en": "Lemma 3.1 of the Li–Liu preprint: an unconditional, purely finite identity. With w n = φ(n/N), G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)w n w m, D(N)=(1/N)∑_{(n,N)=1} Λ(n)²w n² and P(N)=(2/φ(N))∑_{χ odd}|P_χ|², P_χ=(1/√N)∑_n Λ(n)χ(n)w n. Attack: rewrite (2/φ(N))∑_{χ odd} χ(n)χ̄(m) as (1/φ(N))∑_{χ mod N}(1−χ(−1))χ(n)χ̄(m), apply full character orthogonality on ZMod N to obtain 1_{(nm,N)=1}(1_{n≡m}−1_{n≡−m}), use the support to turn n≡m into n=m and n≡−m into n+m=N, then interchange the finite sums. Downstream: the residual E_N, the weighted integral of the Beta model and the Hardy quadratic-form identity all start here. This task only formalizes the first step of the paper and claims no new result; reusable inputs are the site's existing modules on Dirichlet character orthogonality and prime-power weights."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true
+}

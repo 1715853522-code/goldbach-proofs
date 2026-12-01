@@ -15376,8 +15376,8 @@
         "L-goldbach-prime-local-compatible-colors",
         "L-goldbach-unit-nonempty-even"
       ],
-      "module": "Conjectures.Goldbach.CriticalPairPopularSums",
       "file": "lean/Conjectures/Goldbach/CriticalPairPopularSums.lean",
+      "module": "Conjectures.Goldbach.CriticalPairPopularSums",
       "route_source": "exceptions"
     },
     {
@@ -18918,8 +18918,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.FiniteMajorPhaseBmorTailCutoff",
       "file": "lean/Conjectures/Goldbach/FiniteMajorPhaseBmorTailCutoff.lean",
+      "module": "Conjectures.Goldbach.FiniteMajorPhaseBmorTailCutoff",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19801,8 +19801,8 @@
       "parallel": true,
       "depends_on": [],
       "imports": [],
-      "module": "Conjectures.Goldbach.Rfc11Top316LowerSeamExtension",
       "file": "lean/Conjectures/Goldbach/Rfc11Top316LowerSeamExtension.lean",
+      "module": "Conjectures.Goldbach.Rfc11Top316LowerSeamExtension",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -20821,6 +20821,99 @@
       "module": "Conjectures.Goldbach.SobolevGallagherWindow",
       "file": "lean/Conjectures/Goldbach/SobolevGallagherWindow.lean",
       "route_source": "large-sieve-dispersion"
+    },
+    {
+      "id": "L-goldbach-li-liu-odd-character-projection",
+      "statement": "by\n  classical\n  exact ∀ (N : ℕ) [NeZero N] (w : ℕ → ℝ), Even N → 4 ≤ N →\n    (∀ n : ℕ, w n ≠ 0 → 3 * n ≥ N ∧ 3 * n ≤ 2 * N) →\n    (1 / (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N, (if Nat.Coprime (n * (N - n)) N then\n        (ArithmeticFunction.vonMangoldt n : ℝ) * (ArithmeticFunction.vonMangoldt (N - n) : ℝ) *\n          w n * w (N - n) else 0) =\n      (1 / (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N, (if Nat.Coprime n N then\n          (ArithmeticFunction.vonMangoldt n : ℝ) ^ 2 * (w n) ^ 2 else 0) -\n      (2 / (N.totient : ℝ)) * ∑ χ : DirichletCharacter ℂ N, (if χ (-1 : ZMod N) = -1 then\n          ‖(1 / Real.sqrt (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N,\n            (ArithmeticFunction.vonMangoldt n : ℂ) * χ (n : ZMod N) * (w n : ℂ)‖ ^ 2 else 0)",
+      "plain_statement": {
+        "zh": "对每个偶数 N ≥ 4 与支撑在 [N/3, 2N/3] 的实权 w，证明加权哥德巴赫相关 G(N) 精确等于对角矩 D(N) 减去奇特征矩 P(N)。",
+        "en": "For every even N ≥ 4 and every real weight supported in [N/3, 2N/3], the weighted Goldbach correlation equals the diagonal moment minus the odd-character moment."
+      },
+      "brief": {
+        "zh": "李–刘预印本引理 3.1（无条件、纯有限的恒等式）。记 w n = φ(n/N)，G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)w n w m，D(N)=(1/N)∑_{(n,N)=1} Λ(n)²w n²，P(N)=(2/φ(N))∑_{χ 奇} |P_χ|²，P_χ=(1/√N)∑_n Λ(n)χ(n)w n。切入口：把 (2/φ(N))∑_{χ 奇} χ(n)χ̄(m) 写成 (1/φ(N))∑_{χ mod N}(1−χ(−1))χ(n)χ̄(m)，用 ZMod N 上的完整特征正交性得到 1_{(nm,N)=1}(1_{n≡m}−1_{n≡−m})；支撑条件把 n≡m 化为 n=m、把 n≡−m 化为 n+m=N，再交换有限求和即得。下游：残差 E_N 的构造、Beta 模型的加权积分与 Hardy 二次型恒等式都以本恒等式为起点。本题只形式化论文的第一步，不声称任何新结论；可用的已证输入是本站关于 Dirichlet 特征正交性与素数幂权重的现有模块。",
+        "en": "Lemma 3.1 of the Li–Liu preprint: an unconditional, purely finite identity. With w n = φ(n/N), G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)w n w m, D(N)=(1/N)∑_{(n,N)=1} Λ(n)²w n² and P(N)=(2/φ(N))∑_{χ odd}|P_χ|², P_χ=(1/√N)∑_n Λ(n)χ(n)w n. Attack: rewrite (2/φ(N))∑_{χ odd} χ(n)χ̄(m) as (1/φ(N))∑_{χ mod N}(1−χ(−1))χ(n)χ̄(m), apply full character orthogonality on ZMod N to obtain 1_{(nm,N)=1}(1_{n≡m}−1_{n≡−m}), use the support to turn n≡m into n=m and n≡−m into n+m=N, then interchange the finite sums. Downstream: the residual E_N, the weighted integral of the Beta model and the Hardy quadratic-form identity all start here. This task only formalizes the first step of the paper and claims no new result; reusable inputs are the site's existing modules on Dirichlet character orthogonality and prime-power weights."
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "module": "Conjectures.Goldbach.LiLiuOddCharacterProjection",
+      "file": "lean/Conjectures/Goldbach/LiLiuOddCharacterProjection.lean",
+      "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-prime-power-removal",
+      "statement": "by\n  classical\n  exact ∀ (φ : ℝ → ℝ) (c : ℝ), 0 < c → (∀ u : ℝ, 0 ≤ φ u) → (∀ u : ℝ, φ u ≤ 1) →\n    (∀ u : ℝ, φ u ≠ 0 → 1 / 3 ≤ u ∧ u ≤ 2 / 3) →\n    ∃ c' : ℝ, 0 < c' ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      c * ResearchSupport.Defs.LiLiu.singularSeries N ≤\n        (1 / (N : ℝ)) * ∑ n ∈ Finset.Icc 1 N, (if Nat.Coprime (n * (N - n)) N then\n          (ArithmeticFunction.vonMangoldt n : ℝ) * (ArithmeticFunction.vonMangoldt (N - n) : ℝ) *\n            φ ((n : ℝ) / (N : ℝ)) * φ (((N - n : ℕ) : ℝ) / (N : ℝ)) else 0) →\n      c' * ResearchSupport.Defs.LiLiu.singularSeries N * (N : ℝ) / (Real.log (N : ℝ)) ^ 2 ≤\n        (((Finset.Icc 1 N).filter (fun p => Nat.Prime p ∧ 3 * p ≥ N ∧ 3 * p ≤ 2 * N ∧\n          Nat.Prime (N - p))).card : ℝ)",
+      "plain_statement": {
+        "zh": "设 0≤φ≤1 支撑在 [1/3, 2/3]。若 c·𝔖(N) 不超过加权哥德巴赫相关 G(N) 对所有充分大偶数成立，则存在 c'>0，使 [N/3, 2N/3] 内的有序素数对表示数至少为 c'·𝔖(N)·N/(log N)²。",
+        "en": "Let 0≤φ≤1 be supported in [1/3, 2/3]. If c·𝔖(N) is at most the weighted Goldbach correlation G(N) for every sufficiently large even N, then for some c'>0 the number of ordered prime-pair representations with both primes in [N/3, 2N/3] is at least c'·𝔖(N)·N/(log N)²."
+      },
+      "brief": {
+        "zh": "李–刘预印本 §2.5.3 的最后一步：把加权相关的正下界转成哥德巴赫表示。G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)φ(n/N)φ(m/N) 的各项非负；真素数对贡献 Λ(p)Λ(q)φφ，每对至多 (log N)²；其余项至少有一个因子是素数幂 p^k（k≥2），其总数不超过 2√N 量级，权重至多 (log N)²，故非素数部分至多 O((log N)²/√N)=o(𝔖(N))（𝔖(N)≥2C₂）。切入口：用 Mathlib 的 Chebyshev/素数幂计数把非素数项压到 c·𝔖(N)/2 以下，再对每个素数对用 Λ(p)Λ(q)≤(log N)² 与 φ≤1。下游：与定理 1.1 的渐近式 G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N))（h→∞）合并，即得每个充分大偶数在 [N/3,2N/3] 内有 ≫_φ 𝔖(N)N/(log N)² 个有序素数对表示。本题不依赖 GRH。",
+        "en": "The last step of §2.5.3 of the Li–Liu preprint: turn a positive lower bound for the weighted correlation into Goldbach representations. Every term of G(N)=(1/N)∑_{n+m=N,(nm,N)=1} Λ(n)Λ(m)φ(n/N)φ(m/N) is nonnegative; a true prime pair contributes Λ(p)Λ(q)φφ, at most (log N)² per pair, while every other term has a proper prime-power factor p^k (k≥2), there are O(√N) such indices and each weight is at most (log N)², so the non-prime part is O((log N)²/√N)=o(𝔖(N)) since 𝔖(N)≥2C₂. Attack: push the non-prime part below c·𝔖(N)/2 with Mathlib's Chebyshev and prime-power counts, then bound each prime pair by Λ(p)Λ(q)≤(log N)² and φ≤1. Downstream: combined with Theorem 1.1, G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N)) with h→∞, this gives ≫_φ 𝔖(N)N/(log N)² ordered prime-pair representations inside [N/3,2N/3] for every sufficiently large even N. No GRH is used."
+      },
+      "depends_on": [],
+      "imports": [
+        "ResearchSupport.Defs.LiLiu"
+      ],
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "module": "Conjectures.Goldbach.LiLiuPrimePowerRemoval",
+      "file": "lean/Conjectures/Goldbach/LiLiuPrimePowerRemoval.lean",
+      "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-spectral-norm-region",
+      "statement": "by\n  classical\n  exact ∃ h : ℕ → ℝ, (∀ N : ℕ, 0 < h N) ∧\n    Filter.Tendsto h Filter.atTop Filter.atTop ∧\n    ∃ N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ ≤ N → Even N →\n      ResearchSupport.Defs.LiLiu.LocalGRH N →\n      ResearchSupport.Defs.LiLiu.zeroFreeWidth h N ≤ 1 / 4 ∧\n      let line : Fin 2 → ℝ → ℂ := fun i t =>\n        ((if i = 0 then 1 / Real.log (N : ℝ) else 1 / 8 : ℝ) : ℂ) + (t : ℂ) * Complex.I\n      let logDeriv : DirichletCharacter ℂ N → ℂ → ℂ := fun χ s =>\n        deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s\n      let Ph : ℂ → ℂ → ℂ := fun s z =>\n        (2 / (N.totient : ℂ)) * ∑ χ : DirichletCharacter ℂ N,\n          if χ (-1 : ZMod N) = -1 then\n            logDeriv χ ((1 / 2 : ℂ) + s) * star (logDeriv χ ((1 / 2 : ℂ) + z))\n          else 0\n      let Dser : ℂ → ℂ := fun w =>\n        ∑' n : ℕ, if Nat.Coprime n N then\n          ((ArithmeticFunction.vonMangoldt n : ℝ) ^ 2 : ℂ) / ((n : ℂ) ^ (1 + w)) else 0\n      let Beta : ℂ → ℂ → ℂ := fun a b =>\n        Complex.Gamma a * Complex.Gamma b / Complex.Gamma (a + b)\n      let Kminus : ℂ → ℂ → ℂ := fun s z =>\n        Beta ((1 / 2 : ℂ) - s) (s + z) + Beta ((1 / 2 : ℂ) - z) (s + z) -\n          Beta ((1 / 2 : ℂ) - s) ((1 / 2 : ℂ) - z)\n      let Sser : ℂ → ℂ := fun w =>\n        ∑' k : ℕ, if 0 < k then\n          ((ResearchSupport.Defs.LiLiu.singularSeries (k * N) : ℝ) : ℂ) / ((k : ℂ) ^ w) else 0\n      let Kmodel : ℂ → ℂ → ℂ := fun s z =>\n        ((N : ℂ) ^ (-(s + z))) * Sser (s + z) * Kminus s z\n      let K : ℂ → ℂ → ℂ := fun s z =>\n        (Ph s z - Dser (s + star z) - Kmodel s (star z)) / ((1 + s) * (1 + star z))\n      ∀ g : Fin 2 × ℝ → ℂ,\n        (∑ i : Fin 2, ∫ t : ℝ, ‖g (i, t)‖ ^ 2) ≤ 1 →\n        (∑ i : Fin 2, ∫ t : ℝ,\n          ‖∑ j : Fin 2, ∫ t' : ℝ, K (line i t) (line j t') * g (j, t')‖ ^ 2) ≤\n          (ResearchSupport.Defs.LiLiu.singularSeries N /\n            (2 * h N * Real.sqrt (1 - ResearchSupport.Defs.LiLiu.zeroFreeWidth h N))) ^ 2",
+      "plain_statement": {
+        "zh": "存在正函数 h(N)→∞，使 η_N=h(N)²(log N)³/[N·𝔖(N)] 最终不超过 1/4；并且对每个充分大的偶数 N（满足局部 GRH），论文的核算子 K_N(s,z)=E_N(s,z̄)/[(1+s)(1+z̄)] 在两条竖线 Γ_N=(1/log N+iℝ)∪(1/8+iℝ) 上的 L² 算子范数至多为 𝔖(N)/[2h(N)√(1−η_N)]。",
+        "en": "There is a positive h(N)→∞ with η_N=h(N)²(log N)³/[N·𝔖(N)] eventually at most 1/4 such that, for every sufficiently large even N satisfying local GRH, the L² operator norm on the two vertical lines Γ_N=(1/log N+iℝ)∪(1/8+iℝ) of the paper's kernel K_N(s,z)=E_N(s,z̄)/[(1+s)(1+z̄)] is at most 𝔖(N)/[2h(N)√(1−η_N)]."
+      },
+      "brief": {
+        "zh": "李–刘预印本假设 S 的可陈述形式。论文的假设 S 说：X_N(q)=∏_j(1−(4μ_j(N)²/δ_N²)q(1−q)) 在 Re q>1−η_N 内无零点，其中 μ_j(N) 是 Hardy 空间 H²(S_N) 上算子 T_N 的非零实特征值；§2.4.2 的字典把它等价地写成 ‖T_N‖≤δ_N/(2√(η_N(1−η_N)))=𝔖(N)/(2h(N)√(1−η_N))。T_N 与 X_N 的接口尚未形式化，本题改用论文 (2.17) 的同一个核在 L²(Γ_N) 上的算子范数：Γ_N 的两条竖线、α_N=1/log N、β=1/8，核 K_N(s,z)=E_N(s,z̄)/[(1+s)(1+z̄)]，残差 E_N(s,z)=P_N(s,z)−D_N(s+z)−K_N^model(s,z)，其中 P_N 取厄米形式 (2/φ(N))∑_{χ 奇}(L′/L)(1/2+s,χ)·conj((L′/L)(1/2+z,χ))，D_N(w)=∑_{(n,N)=1}Λ(n)²/n^{1+w}，模型 K_N^model(s,z)=N^{−s−z}𝔖_N(s+z)K_−(s,z)，𝔖_N(w)=∑_{k≥1}𝔖(kN)/k^w，K_−(s,z)=B(1/2−s,s+z)+B(1/2−z,s+z)−B(1/2−s,1/2−z)。由命题 5.3，核平方可积且算子映入 Hardy 迹空间，H²(S_N) 上的 T_N 是它的限制，所以本题的 L² 范数界蕴含论文的范数界，再由 §2.4.2 的字典蕴含假设 S，从而由定理 1.1 得到 G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N))，由 §2.5.3 得到 [N/3,2N/3] 内的素数对表示。本题严格强于假设 S（L² 算子包含 Hardy 限制之外的输入），是同一路线在接口形式化之前的可判定目标。切入口：论文定理 6.2 在 GRH(N) 下只给出 ‖T_N‖≤‖T_N‖_HS≪(log N)²，远弱于 𝔖(N)/h；缺口是奇特征残差在两条竖线之间的带符号抵消，可先研究核的平方可积范数与 Beta 模型的精确消去（引理 7.2）。局部 GRH 前提可由 ResearchSupport.liLiuLocalGRH 解除。",
+        "en": "A stateable form of Hypothesis S of the Li–Liu preprint. The paper's Hypothesis S says that X_N(q)=∏_j(1−(4μ_j(N)²/δ_N²)q(1−q)) has no zeros in Re q>1−η_N, where μ_j(N) are the nonzero real eigenvalues of T_N on the Hardy space H²(S_N); the dictionary of §2.4.2 rewrites it as ‖T_N‖≤δ_N/(2√(η_N(1−η_N)))=𝔖(N)/(2h(N)√(1−η_N)). The T_N/X_N interface is not formalized, so this task uses the L²(Γ_N) operator norm of the same kernel (2.17): the two vertical lines Γ_N with α_N=1/log N and β=1/8, kernel K_N(s,z)=E_N(s,z̄)/[(1+s)(1+z̄)], residual E_N(s,z)=P_N(s,z)−D_N(s+z)−K_N^model(s,z), where P_N is taken in the Hermitian form (2/φ(N))∑_{χ odd}(L′/L)(1/2+s,χ)·conj((L′/L)(1/2+z,χ)), D_N(w)=∑_{(n,N)=1}Λ(n)²/n^{1+w}, K_N^model(s,z)=N^{−s−z}𝔖_N(s+z)K_−(s,z), 𝔖_N(w)=∑_{k≥1}𝔖(kN)/k^w and K_−(s,z)=B(1/2−s,s+z)+B(1/2−z,s+z)−B(1/2−s,1/2−z). By Proposition 5.3 the kernel is square integrable and the operator maps into the Hardy trace space, and T_N on H²(S_N) is its restriction, so the L² bound implies the paper's norm bound, hence Hypothesis S via the §2.4.2 dictionary, hence Theorem 1.1 and the prime-pair representations of §2.5.3. The task is strictly stronger than Hypothesis S (the L² operator also sees inputs outside the Hardy space) and is the decidable target of the same route until the interface is formalized. Attack: Theorem 6.2 gives only ‖T_N‖≤‖T_N‖_HS≪(log N)² under GRH(N), far from 𝔖(N)/h; the missing ingredient is signed cancellation of the odd-character residual between the two lines, starting from the exact cancellation of the Beta model (Lemma 7.2). The local GRH premise can be discharged with ResearchSupport.liLiuLocalGRH."
+      },
+      "depends_on": [],
+      "imports": [
+        "ResearchSupport.Defs.LiLiu"
+      ],
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "challenge_only": true,
+      "module": "Conjectures.Goldbach.LiLiuSpectralNormRegion",
+      "file": "lean/Conjectures/Goldbach/LiLiuSpectralNormRegion.lean",
+      "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-spectral-zero-free-factor",
+      "statement": "by\n  classical\n  exact ∀ (δ μ η : ℝ), 0 < δ → μ ≠ 0 → 0 < η → η < 1 / 2 →\n    ((∀ q : Quaternion ℝ, 1 - η < q.re →\n        (1 : Quaternion ℝ) - ((4 * μ ^ 2 / δ ^ 2 : ℝ) : Quaternion ℝ) *\n          (q * ((1 : Quaternion ℝ) - q)) ≠ 0) ↔\n      4 * μ ^ 2 * η * (1 - η) ≤ δ ^ 2)",
+      "plain_statement": {
+        "zh": "对 δ>0、μ≠0 与 0<η<1/2，证明四元数因子 1−(4μ²/δ²)q(1−q) 在 Re q>1−η 内无零点，当且仅当 4μ²η(1−η)≤δ²。",
+        "en": "For δ>0, μ≠0 and 0<η<1/2, the quaternionic factor 1−(4μ²/δ²)q(1−q) has no zero in Re q>1−η if and only if 4μ²η(1−η)≤δ²."
+      },
+      "brief": {
+        "zh": "李–刘预印本 §2.4.2 的零点–范数字典的单因子版本，也是定理 6.1 的核心标量步骤。谱函数 X_N(q)=∏_j(1−(4μ_j²/δ_N²)q(1−q)) 的零点按因子分解：只有 |μ_j|>δ_N 的因子在 Re q>1−η（η<1/2）内可能为零，而 μ_j² 可和使这样的 j 只有有限多个。把每个因子的零点条件解成 q(1−q)=δ_N²/(4μ_j²)，虚部迫使 Re q=1/2 或 q 为实数，于是条件等价于 4μ_j²η(1−η)≤δ_N²，即 |μ_j|≤δ_N/(2√(η(1−η)))；取上确界即 ‖T_N‖ 的界。代入 δ_N²=𝔖(N)(log N)³/N 与 η_N=h(N)²(log N)³/[N𝔖(N)]，得到论文所需的 ‖T_N‖≤𝔖(N)/(2h(N)√(1−η_N))。切入口：先证实二次式 x(1−x) 在 x>1−η 上取值 ≤η(1−η)，再把四元数等式按四个实坐标拆开。注意：W. Meng 的伴随工程（Hexagon 2611.00966v1，MIT 许可）已给出同一等价的 Lean 证明，本题要求在本站锁定工具链下独立完成。",
+        "en": "The single-factor form of the zero–norm dictionary in §2.4.2 of the Li–Liu preprint, and the scalar core of Theorem 6.1. The zeros of X_N(q)=∏_j(1−(4μ_j²/δ_N²)q(1−q)) split by factor: only factors with |μ_j|>δ_N can vanish in Re q>1−η (η<1/2), and square-summability of μ_j leaves only finitely many such j. Solving q(1−q)=δ_N²/(4μ_j²) shows the imaginary part forces Re q=1/2 or q real, so the condition is equivalent to 4μ_j²η(1−η)≤δ_N², i.e. |μ_j|≤δ_N/(2√(η(1−η))); taking the supremum bounds ‖T_N‖. With δ_N²=𝔖(N)(log N)³/N and η_N=h(N)²(log N)³/[N𝔖(N)] this is the paper's ‖T_N‖≤𝔖(N)/(2h(N)√(1−η_N)). Attack: bound the real quadratic x(1−x) on x>1−η by η(1−η), then split the quaternionic equation into its four real coordinates. Note: the companion archive of W. Meng (Hexagon 2611.00966v1, MIT licence) already contains a Lean proof of this equivalence; this task asks for an independent proof under the pinned toolchain."
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "module": "Conjectures.Goldbach.LiLiuSpectralZeroFreeFactor",
+      "file": "lean/Conjectures/Goldbach/LiLiuSpectralZeroFreeFactor.lean",
+      "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
     },
     {
       "id": "L-goldbach-linnik-short-interval-bridge",
@@ -27440,6 +27533,19 @@
         "arc-budget"
       ],
       "route_source": "large-sieve-dispersion"
+    },
+    {
+      "id": "li-liu-spectral",
+      "title": {
+        "zh": "李–刘谱路线：零点自由区与算子范数",
+        "en": "Li–Liu spectral route: zero-free region and operator norm"
+      },
+      "description": {
+        "zh": "按李–刘《A Conditional Proof of the Goldbach Conjecture》（山东大学数学研究中心预印本，2026）的五步框架推进：奇特征投影、Beta 模型与残差、Hardy 空间上的自伴算子 T_N、四元数谱函数 X_N 的零点、Hardy 二次型。论文的假设 S 要求预先选定正函数 h(N)→∞，使 η_N=h(N)²(log N)³/[N·𝔖(N)] 最终不超过 1/4，并且对每个充分大的、满足 GRH(N) 的偶数 N，X_N 在 Re q>1−η_N 内没有零点；论文定理 1.1 由此给出 G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N))，§2.5.3 给出 [N/3,2N/3] 内的素数对表示。X_N 由 T_N 的非零实特征值定义，而 T_N 是 Hardy 空间 H²(S_N) 上的积分算子，这一接口尚未形式化，所以本路线先发布可自包含陈述的环节：奇特征投影（引理 3.1）、单因子零点–范数字典（§2.4.2）、素数幂扣除（§2.5.3），以及在 L²(Γ_N) 上对论文核算子的范数界（它蕴含假设 S）。假设 S 的原样冻结命题待谱接口模块出现后再登记。",
+        "en": "Follows the five-step framework of Li–Liu, A Conditional Proof of the Goldbach Conjecture (Shandong University MRC preprint, 2026): odd-character projection, Beta model and residual, the self-adjoint operator T_N on a Hardy space, the zeros of the quaternionic spectral function X_N, and the Hardy quadratic form. Hypothesis S fixes in advance a positive h(N)→∞ with η_N=h(N)²(log N)³/[N·𝔖(N)] eventually at most 1/4 and asks that, for every sufficiently large even N satisfying GRH(N), X_N has no zeros in Re q>1−η_N; Theorem 1.1 then gives G(N)=c_φ𝔖(N)+O_φ(𝔖(N)/h(N)) and §2.5.3 gives prime-pair representations in [N/3,2N/3]. X_N is defined from the nonzero real eigenvalues of T_N, an integral operator on the Hardy space H²(S_N); that interface is not formalized yet, so this route first publishes the self-contained steps: the odd-character projection (Lemma 3.1), the single-factor zero–norm dictionary (§2.4.2), the prime-power removal (§2.5.3), and an L²(Γ_N) norm bound for the paper's kernel operator, which implies Hypothesis S. The verbatim frozen statement of Hypothesis S will be registered once a spectral interface module exists."
+      },
+      "feeds": [],
+      "route_source": "li-liu-spectral"
     },
     {
       "id": "linnik-all-range",
