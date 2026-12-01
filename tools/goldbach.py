@@ -527,7 +527,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
         print("Building local CheckLemma kernel verifier...", file=sys.stderr)
         built = subprocess.run(
             ["lake", "build", "checklemma"],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if built.returncode != 0:
             return False, "local checklemma binary lacks KProof support or failed to build"
@@ -536,7 +536,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     print(f"Compiling {module} locally for Fast-Track kernel verification...", file=sys.stderr)
     compile_res = subprocess.run(
         ["lake", "build", "ResearchSupport.Defs", module],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if compile_res.returncode != 0:
         sys.stderr.write(compile_res.stdout or "")
@@ -549,7 +549,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     try:
         verify_res = subprocess.run(
             ["lake", "env", str(checklemma_bin), module, str(stmt_path), mode],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if verify_res.returncode != 0:
             sys.stderr.write(verify_res.stdout or "")
@@ -559,7 +559,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
 
     export_res = subprocess.run(
         ["lake", "env", str(checklemma_bin), "--export-kproof", module, str(out_path)],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if export_res.returncode != 0 or not out_path.is_file():
         return False, "checklemma --export-kproof unavailable"
