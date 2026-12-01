@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-smoothed-major-arc-formula",
+  "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 1 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ w : ℝ → ℝ,\n      (∀ j : ℕ, ContDiff ℝ j w) ∧\n      (∀ u : ℝ, 0 ≤ w u ∧ w u ≤ 1) ∧\n      (∀ u : ℝ, w u ≠ 0 → 0 < u ∧ u < 1) ∧\n      (∀ u : ℝ, 1 / 8 ≤ u → u ≤ 7 / 8 → w u = 1) ∧\n      (∃ C₀ C₁ : ℝ, 0 < C₀ ∧ 0 < C₁ ∧ ∀ j : ℕ, ∀ v : ℝ, |iteratedDeriv j (fun t : ℝ => w (Real.exp t)) v| ≤ C₀ * C₁ ^ j * ((Nat.factorial j : ℝ) ^ 2)) ∧\n      ∀ κ : ℝ, 0 < κ → κ < 9 / 20 → ∃ c : ℝ, 0 < c ∧ ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ m : ℕ, Even m → (X : ℝ) / 2 ≤ (m : ℝ) → (m : ℝ) ≤ (X : ℝ) →\n        let arcs : Set ℝ := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ (X : ℝ) ^ κ ∧ a < q ∧ Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (X : ℝ) ^ κ / ((q : ℝ) * (X : ℝ))}\n        let Sw := fun u : ℝ => ∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime, ((Real.log (p : ℝ) : ℂ) * (w ((p : ℝ) / (X : ℝ)) : ℂ) * Complex.exp (((2 * Real.pi * (p : ℝ) * u : ℝ) : ℂ) * Complex.I))\n        let Iw := ∑ r ∈ Finset.Icc 1 X, w ((r : ℝ) / (X : ℝ)) * w (((m - r : ℕ) : ℝ) / (X : ℝ))\n        let C₂ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n        let SSm := 2 * C₂ * ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n        |(intervalIntegral (fun t : ℝ => arcs.indicator (fun u : ℝ => (Sw u) ^ 2 * Complex.exp (((-(m : ℝ) * u : ℝ) : ℂ) * Complex.I)) t) 0 1 MeasureTheory.volume).re - SSm * Iw| ≤ C * (X : ℝ) ^ (1 - c)",
+  "plain_statement": {
+    "zh": "在零点自由半平面假设（存在固定 Θ<1 使每个 Dirichlet L 函数的非平凡零点实部 ≤Θ）下，证明存在 Gevrey 2 阶权 w，使对每个 κ∈(0,9/20) 与 X/2≤m≤X 的偶数 m，宽度 X^κ/(qX)、分母 ≤X^κ 的主弧积分等于 𝔖(m)·I_w(m) 加 O(X^(1−c))。",
+    "en": "Assume a fixed zero-free half-plane (some Θ < 1 bounds the real parts of nontrivial zeros of every Dirichlet L-function). Prove that there is a Gevrey-2 weight w such that for every κ ∈ (0, 9/20) and every even m ∈ [X/2, X] the major-arc integral over denominators ≤ X^κ and widths X^κ/(qX) equals 𝔖(m)·I_w(m) up to O(X^(1−c))."
+  },
+  "brief": {
+    "zh": "对标 arXiv:2611.09386v1 定理 C（Pintz 显式主弧公式在零点自由半平面下的特化）与 Li–Liu arXiv:2610.26756v1 第 4 节。权 w 按该文第 1 节：支集在 (0,1)、0≤w≤1、在 [1/8,7/8] 上为 1，g(v)=w(e^v) 满足 ‖g^(j)‖_∞ ≤ C₀C₁^j(j!)²；I_w(m)=∑_r w(r/X)w((m−r)/X)≥m−X/4−1≫X。GRH 前提可由 grh_show_term 直接 import Main 解除（取 Θ=1/2）。用途：父题 L-goldbach-li-liu-square-root-exceptional-set 需要主弧下界 R₁(m)≥cX 才能把深次弧四阶矩（见 L-goldbach-li-liu-deep-fourth-moment）经 Bessel/Parseval 转成例外集界；多项式值路线（arXiv:2611.09386v1 式 (1.15)–(1.17)）用同一结论。切入口：Pintz 2023 的显式公式保留近 1 零点项，固定零点自由半平面后该项消失。",
+    "en": "Compare Theorem C of arXiv:2611.09386v1, the specialization of Pintz's explicit major-arc formula under a zero-free half-plane, and Section 4 of Li–Liu, arXiv:2610.26756v1. The weight w follows Section 1 there: supported in (0,1), 0 ≤ w ≤ 1, equal to one on [1/8,7/8], with g(v) = w(e^v) satisfying ‖g^(j)‖_∞ ≤ C₀C₁^j(j!)²; I_w(m) = Σ_r w(r/X)w((m−r)/X) ≥ m − X/4 − 1 ≫ X. GRH is discharged by importing Main from grh_show_term (take Θ = 1/2). Use: the parent L-goldbach-li-liu-square-root-exceptional-set needs the major-arc lower bound R₁(m) ≥ cX to turn the deep-minor fourth moment (see L-goldbach-li-liu-deep-fourth-moment) into an exceptional-set bound via Bessel/Parseval; the polynomial-value route uses the same statement in equations (1.15)–(1.17) of arXiv:2611.09386v1. Attack: Pintz's 2023 explicit formula keeps the near-one zero terms, which vanish once a fixed zero-free half-plane is assumed."
+  },
+  "source": "https://arxiv.org/abs/2611.09386",
+  "track": "major-arc-model-assembly",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
