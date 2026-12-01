@@ -483,8 +483,12 @@ def catalogue_sources(store, revision):
                            ("remote.origin.promisor", "true"),
                            ("remote.origin.partialclonefilter", "blob:none")):
             subprocess.run(["git", "-C", str(mirror), "config", key, value], check=True, timeout=60)
-    subprocess.run(["git", "-C", str(mirror), "fetch", "--quiet", "--depth=1", "--filter=blob:none",
-                    "origin", revision], check=True, timeout=600)
+    if subprocess.run(["git", "-C", str(mirror), "cat-file", "-e", f"{revision}^{{commit}}"],
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30).returncode != 0:
+        subprocess.run(["git", "-C", str(mirror), "fetch", "--quiet", "--no-tags", "--depth=1",
+                        "--filter=blob:none", "origin", revision], check=True, timeout=600)
+    subprocess.run(["git", "-C", str(mirror), "update-ref", "refs/catalogue/last", revision],
+                   check=True, timeout=30)
     sources = {}
     for path in ["lean/" + name for name in TRUST_FILES] + list(CATALOGUES):
         result = subprocess.run(["git", "-C", str(mirror), "cat-file", "blob", f"{revision}:{path}"],

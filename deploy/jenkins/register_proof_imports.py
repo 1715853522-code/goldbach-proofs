@@ -87,11 +87,6 @@ def open_import_pr(app, store, root, repo, revision_tree, git_blob):
     if pending is not None:
         merge_pending_import_pull(app, repo, pending)
         return
-    refs = app.request("GET", f"{repo}/git/matching-refs/heads/{BRANCH}-")
-    for ref in refs:
-        branch = ref["ref"].removeprefix("refs/heads/")
-        if app.request("GET", f"{repo}/pulls?state=open&base=main&head={owner}:{branch}"):
-            return
     main = app.request("GET", f"{repo}/git/ref/heads/main")["object"]["sha"]
     tree = revision_tree(app, main)
 
@@ -152,7 +147,8 @@ def open_import_pr(app, store, root, repo, revision_tree, git_blob):
                          {"message": "Register verified community proof imports",
                           "tree": updated["sha"], "parents": [main]})
     branch = f"{BRANCH}-{main[:12]}"
-    if not any(ref["ref"] == f"refs/heads/{branch}" for ref in refs):
+    existing_refs = app.request("GET", f"{repo}/git/matching-refs/heads/{branch}")
+    if not any(ref["ref"] == f"refs/heads/{branch}" for ref in existing_refs):
         app.request("POST", f"{repo}/git/refs", {"ref": f"refs/heads/{branch}", "sha": commit["sha"]})
     pr = app.request("POST", f"{repo}/pulls", {
         "head": branch, "base": "main", "title": "Register verified community proof imports",

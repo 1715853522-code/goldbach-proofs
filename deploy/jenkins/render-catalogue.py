@@ -9,7 +9,10 @@ endpoint = next(g["statement"] for g in gaps if g["id"] == "L-goldbach-binary-po
 lines = [Path("research/strong-goldbach.lean").read_text(encoding="utf-8"),
          Path("research/check-statement-scope.lean").read_text(encoding="utf-8"),
          f"example : StrongGoldbach ↔ ({endpoint}) := strongGoldbach_iff_primeMass",
-         "set_option autoImplicit false"]
+         "set_option autoImplicit false",
+         "set_option linter.unusedVariables false",
+         "set_option linter.unreachableTactic false",
+         "set_option linter.unusedTactic false"]
 for gap in gaps:
     lines.extend(("", "-- " + gap["id"], "#check_statement_scope (" + gap["statement"] + ")", "example : Prop := (" + gap["statement"] + ")"))
 (Path(sys.argv[1])).write_text("\n".join(lines) + "\n", encoding="utf-8")
