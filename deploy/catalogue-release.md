@@ -46,56 +46,7 @@ Jenkins 在 `/var/cache/goldbach-lean-deps` 复用社区依赖的 `.olean`。缓
 
 ### 复用社区依赖的内核核验
 
-内核结果保存在 `GOLDBACH_LEAN_DEP_CACHE/kernel-v1/`。纯目录发布和新增证明共用原缓存标识。社区模块按自己的源码、传递依赖、固定库产物和实际 Lean 编译选项查找 `.olean`。导出 KProof 时另按实际编译产物和导入环境查找。第一阶段的回执绑定有序 KProof 包的内容，GRH 回执绑定实际引用的整组 GRH 模块。投稿本身始终按冻结的命题核验。
-
-#### 从旧缓存键升级
-
-SSH 到 CI 服务器，进入已审核提交的仓库根目录。先按受信快照发布流程暂停自动发布，等待正在发布的批次退出。以下命令从当前不可变快照创建候选目录，并安装这次新增依赖清单输出的 guard。本次发布直接使用现有核验器。如果同时升级 `checklemma`，将命令中两个核验器路径换成已审核的源码及使用原工具链从该源码构建的可执行文件。
-
-```bash
-set -e
-systemctl stop goldbach-ci-proof-merge.timer
-while systemctl show -p ActiveState --value goldbach-ci-proof-merge.service | grep -Eq '^(activating|active|deactivating)$'; do sleep 2; done
-ci=/opt/goldbach-ci
-base=$(readlink -f "$ci/proof-bases/current")
-candidate="$ci/proof-bases/cache-$(git rev-parse --short=12 HEAD)-$(date +%Y%m%d%H%M%S)"
-python3 deploy/jenkins/stage_checker_snapshot.py "$base" "$candidate" \
-  "$base/lean/CheckLemma.lean" "$base/lean/.lake/build/bin/checklemma" \
-  --guard .github/scripts/outside-guard.mjs --toolchain "$ci/toolchains/lean-4.36.0"
-
-python3 deploy/jenkins/migrate_replay_cache.py "$candidate"
-python3 deploy/jenkins/migrate_replay_cache.py "$candidate" --apply
-```
-
-第一条迁移命令做预览，第二条为可复用记录建立硬链接。查看 `Main before`、`Main after` 的键及 warm/cold 状态。脚本检查真实回执和内核结果的 SHA-256。如果原来能命中的完整 Main 在候选快照中变冷，脚本会在写入前退出。社区、GRH 和 KProof 的复核规则兼容时沿用原回执，迁移编译缓存不需要重放这几类证明。
-
-脚本根据当前受信模块、保留的题库快照和 CI 服务日志重建旧键，按依赖顺序处理 `.olean` 和旧格式 `.kproof`。只有编译输入匹配、已选父模块产物字节一致且导出格式兼容，才补上相应的链接。多个旧条目争用同一个新键时保留已有结果。日志已轮转时，可以用 `--contexts 文件.json` 补充历史固定模块名单，格式为二维数组。末尾的 matched 计数说明能找回多少旧编译文件。未识别的旧键保留，运行中的任务及回滚仍可读取。预览和执行均可重复，正式切换前再执行一次可以补上旧任务刚写入的缓存。
-
-确认 Main 和迁移统计后，可用候选快照运行包含应通过、应拒绝样例的隔离测试。临时目录要和受信库在同一个文件系统。
-
-```bash
-scratch=$(mktemp -d "$ci/proof-bases/.cache-smoke.XXXXXXXX")
-TMPDIR="$scratch" GOLDBACH_REPLAY_TEST_BASE="$candidate/lean" \
-  GOLDBACH_REPLAY_TEST_TOOLCHAIN="$ci/toolchains/lean-4.36.0" PYTHONPATH=deploy/jenkins \
-  python3 -B -m unittest test_kernel_replay_integration.KernelReplayIntegrationTests.test_cached_and_full_decisions
-rmdir "$scratch"
-```
-
-完成样例后，按既有发布流程暂停新任务进入并等待在跑核验退出。比对 controller 的线上修复，将同一审核版本的 `prepare_proof.py`、`verify_proof.py`、`kernel_replay_cache.py`、`lean_dep_cache.py`、`merge_proofs.py`、`verdict_manifest.py`、准备和迁移脚本安装到 controller。再次确认基线仍是准备候选时的目录，补齐最后一批缓存后原子切换。
-
-```bash
-test "$(readlink -f "$ci/proof-bases/current")" = "$base"
-python3 deploy/jenkins/migrate_replay_cache.py "$candidate" --apply
-ln -s "$candidate" "$candidate.next"
-mv -Tf "$candidate.next" "$ci/proof-bases/current"
-systemctl restart goldbach-ci-site-runner.service
-```
-
-恢复接单并核对一条新任务的正式回执，再执行 `systemctl start goldbach-ci-proof-merge.timer`。期间如果旧基线已经推进，从新的 `current` 重新准备候选再迁移。中止发布时恢复原有接单和定时器状态。
-
-#### 核验器不兼容的升级
-
-兼容升级要求两个版本能相互使用共享的依赖核验结果。准备候选时可用 `--invalidate grh community kproof` 中的一个或多个类别选择重验范围。`grh` 会作废 GRH 及依赖 GRH 的社区回执，普通社区模块仍然可以命中。`community` 会作废社区回执。`kproof` 会让依赖重新导出并重新做第一阶段复核，兼容的 `.olean` 继续使用。明确要求作废 GRH 时可给迁移脚本加 `--allow-cold-main`。固定库或 Lean 工具链也有变化时按完整基线流程发布。
+CI 将独立沙箱核验后的依赖结果保存在 `GOLDBACH_LEAN_DEP_CACHE/kernel-v1/`。发布题目目录或新增已验证明时，CI 会自动复用已有的兼容结果。
 
 `GOLDBACH_KERNEL_REPLAY=shadow` 适合在少量投稿上对比。它运行两条路径，按原全量结果向任务台回报，日志记录裁决是否一致及两边耗时。`on`（默认）启用复用，`off` 恢复全量复核并保留已有编译缓存。环境变量由 site runner 读取。复核所用的产物、传递依赖或对应类别的兼容标识发生变化时，该项需要重新核验。首次填充整组依赖共用一次依赖构建时限（普通任务 30 分钟），后续命中跳过填充。缓存不可用时回到全量核验，投稿自身仍沿用原内核时限。
 
