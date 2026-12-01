@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-b22-terminal-prime-reduction",
+  "statement": "let Q := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊;\nlet H : ℕ → ℕ := fun n => 256 * Q n * (Nat.log 2 (n+2))^2;\nlet B := fun n : ℕ => max (Q n) ⌊(n : ℝ)^(5/12 : ℝ)⌋₊;\nlet L := fun n : ℕ => 1 + Real.log (n : ℝ);\nlet M := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^6)⌋₊;\nlet D₄ := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^4)⌋₊;\nlet Qmax := fun n : ℕ => max 1 ⌈(n : ℝ) / (H n : ℝ)⌉₊;\nlet U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊;\nlet A := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊;\nlet c := fun n a : ℕ => ∑ d ∈ a.divisors.filter (fun d => U n < d),\n  ((ArithmeticFunction.moebius d : ℤ) : ℝ);\nlet w := fun n m : ℕ => ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n  c n a * ArithmeticFunction.vonMangoldt (m/a);\nlet v := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then w n m else 0;\nlet p := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then\n  ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n    c n a * (if n.sqrt < m/a then (if (m/a).Prime then Real.log ((m/a : ℕ) : ℝ) else 0) else 0)\n  else 0;\nlet E := fun x : ℝ => Complex.exp (((2*Real.pi*x : ℝ) : ℂ)*Complex.I);\nlet S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) =>\n  ∑ k ∈ Finset.range (n+1), (u k : ℂ) * E ((k : ℝ)*t);\nlet W := fun n D : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ D ∧ a ≤ q ∧\n  Nat.Coprime a q ∧ |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet G := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, M n < q ∧ q ≤ Qmax n ∧ a < q ∧\n  Nat.Coprime a q ∧ (n : ℝ)^(1/24 : ℝ) < (q.gcd n : ℝ) ∧\n  |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet J := fun (n : ℕ) (s : Set ℝ) (u : ℕ → ℝ) =>\n  intervalIntegral (s.indicator fun t => S n u t * S n u t * E (-(n : ℝ)*t))\n    (0 : ℝ) 1 MeasureTheory.volume;\nlet R := fun n : ℕ => J n (W n (M n))ᶜ (v n);\nlet T := fun n : ℕ => J n (((W n (M n))ᶜ \\ G n) \\ W n (D₄ n)) (p n);\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n  ∀ D : ℕ, B n ≤ D → D ≤ D₄ n →\n    ‖J n (W n (Q n))ᶜ (w n) - J n (W n D)ᶜ (w n)‖ +\n      ‖J n (W n D)ᶜ (w n) - J n (W n D)ᶜ (v n)‖ + ‖R n - T n‖ ≤ e * (n : ℝ)",
+  "plain_statement": {
+    "zh": "保留 B22 的原弧半径、原短因子和固定偶数目标 n。把统一误差控制的分母上界扩至 D₄=max(B,⌊n/(H(1+ln n)^4)⌋)，并控制从已截端点的旧外弧余项到小公因子素数末段的误差。对所有充分大的偶数，弧带变化、端点截断和末段替换这三项误差的范数和为 o(n)，阈值与 D∈[B,D₄] 无关。",
+    "en": "Keep the original B22 arc radii, short factors and fixed even target n. Extend the uniform denominator range to D₄=max(B,floor(n/(H(1+log n)^4))) and control the change from the previously trimmed exterior to the small-common-divisor prime remainder. The sum of the denominator, endpoint and terminal replacement error norms is o(n) for all sufficiently large even n, uniformly in D between B and D₄."
+  },
+  "brief": {
+    "zh": "记 D₊ 为上一轮分母上界。旧外弧余项 R 取 D=D₊ 并截断小加数。新余项 T 还删去 D₄ 以内的弧，以及分母 D₊<q≤max(1,⌈n/H⌉)、gcd(q,n)>n^(1/24) 的弧，并把两侧长因子限于大于 √n 的素数。对分母同被 d 整除的既约中心，按 d 增强间距后作积分大筛，再合并弧带界和素数核心替换。取 D=D₊ 或 D=D₄ 即把冻结 B22 归约到 T 的逐偶数 o(n) 估计。该估计保留原目标相位，仍待证明。",
+    "en": "Write D₊ for the previous cutoff. The old remainder R uses D=D₊ and trims the small additive summands. The new remainder T also removes arcs through D₄ and arcs with denominators D₊<q≤max(1,ceil(n/H)) and gcd(q,n)>n^(1/24). Both long cofactors are restricted to primes greater than sqrt(n). Group reduced centers by a shared denominator divisor to improve separation in the integrated large sieve, then combine the shell and prime-core estimates. Taking D=D₊ or D=D₄ reduces frozen B22 to the still-open pointwise o(n) bound for the signed T."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-b22-extended-exterior-reduction",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-b22-extended-exterior-reduction"
+  ],
+  "role": "lemma",
+  "track": "frontier-type2-dyadic-matrix",
+  "imports": [
+    "Conjectures.Goldbach.B22ExtendedExteriorReduction"
+  ]
+}
