@@ -186,8 +186,20 @@
     ctx.fillRect(0, 0, W, H);
 
     const logo = opts.logoImage || (opts.logoUrl ? await loadImage(opts.logoUrl) : null);
-    const photo = data.profile.avatar_url && opts.allowRemoteAvatar
-      ? await loadImage(data.profile.avatar_url, true).catch(() => null) : null;
+    // The avatar is loaded in the browser with CORS so the exported PNG stays readable.
+    // Zhihu first, then the GitHub avatar of the linked account, then the name initial.
+    let photo = null;
+    if (opts.allowRemoteAvatar !== false) {
+      const candidates = [];
+      if (data.profile.avatar_url) candidates.push(data.profile.avatar_url);
+      if (/^[1-9][0-9]{0,19}$/.test(String(data.profile.github_id || ''))) {
+        candidates.push('https://avatars.githubusercontent.com/u/' + data.profile.github_id + '?s=192&v=4');
+      }
+      for (const url of candidates) {
+        photo = await loadImage(url, true).catch(() => null);
+        if (photo) break;
+      }
+    }
 
     // header -----------------------------------------------------------------
     if (logo) ctx.drawImage(logo, M, 36, 108, 108);
@@ -260,10 +272,16 @@
 
     // achievements -----------------------------------------------------------
     let y = 600 + lemmaBlock;
-    text(ctx, data.achievements_title, M, y, font(30, SERIF, 700), C.ink);
-    if (data.achievements_tag) {
-      const tagFont = font(20, SANS, 700);
-      const tagW = width(ctx, data.achievements_tag, tagFont) + 28;
+    const tagFont = font(20, SANS, 700);
+    const tagW = data.achievements_tag ? width(ctx, data.achievements_tag, tagFont) + 28 : 0;
+    // The heading shrinks to keep the tag on the same line; the tag drops only if the title still cannot fit.
+    let headingSize = 30;
+    for (const size of [30, 27, 24]) {
+      headingSize = size;
+      if (width(ctx, data.achievements_title, font(size, SERIF, 700)) + (tagW ? tagW + 24 : 0) <= W - 2 * M) break;
+    }
+    text(ctx, data.achievements_title, M, y + (30 - headingSize), font(headingSize, SERIF, 700), C.ink);
+    if (tagW && width(ctx, data.achievements_title, font(headingSize, SERIF, 700)) + tagW + 24 <= W - 2 * M) {
       panel(ctx, W - M - tagW, y + 2, tagW, 34, C.greenPale, null, 6);
       text(ctx, data.achievements_tag, W - M - tagW / 2, y + 8, tagFont, C.green, 'center');
     }
@@ -434,11 +452,17 @@
     }
     const date = new Date(payload.generated_at * 1000).toLocaleDateString(payload.locale || (lang === 'zh' ? 'zh-CN' : 'en-GB'));
     const canvas = document.createElement('canvas');
+    const card = Object.assign({}, payload, {generated_text: payload.generated_label + ' ' + date});
     let image;
     try {
-      await render(canvas, Object.assign({}, payload, {generated_text: payload.generated_label + ' ' + date}),
-        {logoUrl: BASE + 'goldbach-icon.svg'});
-      blob = await toBlob(canvas);
+      try {
+        await render(canvas, card, {logoUrl: BASE + 'goldbach-icon.svg'});
+        blob = await toBlob(canvas);
+      } catch (error) {
+        // An avatar that cannot be read back taints the canvas; redraw without it.
+        await render(canvas, card, {logoUrl: BASE + 'goldbach-icon.svg', allowRemoteAvatar: false});
+        blob = await toBlob(canvas);
+      }
       image = new Image();
       image.alt = T.alt;
       // A data: URL keeps long-press save working inside the WeChat browser.

@@ -180,7 +180,7 @@ class ZhihuOAuth:
                                  (sid, int(time.time()))).fetchone()
             if not session:
                 return "login", None
-            link = db.execute("SELECT handle,name,avatar_url,profile_url FROM links WHERE subject=?",
+            link = db.execute("SELECT handle,name,avatar_url,profile_url,github_id FROM links WHERE subject=?",
                               (session["subject"],)).fetchone()
         return ("ready", dict(link)) if link else ("link", None)
 
