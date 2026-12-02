@@ -21347,6 +21347,94 @@
       "route_source": "linnik-eleven-all-range"
     },
     {
+      "id": "L-goldbach-linnik-ten-all-even-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 24 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 Dirichlet L 函数的 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，每个偶数 N ≥ 24 都可写成 N = p + q + 2^{k₁} + … + 2^{k₁₀}，p、q 为素数，k_i ≥ 1（允许重复）。",
+        "en": "Assuming GRH for Dirichlet L-functions and binary Goldbach for even n ≤ 4·10¹⁸, every even N ≥ 24 equals p + q + 2^{k₁} + … + 2^{k₁₀} with primes p, q and k_i ≥ 1 (repetitions allowed)."
+      },
+      "brief": {
+        "zh": "比已验证的 L-goldbach-linnik-eleven-all-even-grh 少一个二幂。N = 24 = 2 + 2 + 10·2 是最小可行偶数。由 L-goldbach-linnik-ten-all-range-reduction 拆为二进制桥与高区；真正的难点是高区 L-goldbach-linnik-ten-high-range-grh。",
+        "en": "One power fewer than the verified L-goldbach-linnik-eleven-all-even-grh. N = 24 = 2 + 2 + 10·2 is the smallest admissible even number. L-goldbach-linnik-ten-all-range-reduction splits it into the binary bridge and the high range; the real difficulty is L-goldbach-linnik-ten-high-range-grh."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenAllEvenGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikTenAllEvenGrh.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-all-range-reduction",
+      "statement": "((∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 24 ≤ N → N ≤ (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 24 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1)))",
+      "plain_statement": {
+        "zh": "组合引理：K = 10 二进制桥与 GRH 高区合起来推出 L-goldbach-linnik-ten-all-even-grh。",
+        "en": "Composition: the K = 10 binary bridge and the GRH high range together imply L-goldbach-linnik-ten-all-even-grh."
+      },
+      "brief": {
+        "zh": "对偶数 N ≥ 24 按 N ≤ (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ 与否分两种情形。",
+        "en": "Split even N ≥ 24 according to whether N ≤ (2¹¹ − 2)·2⁶¹ + 4·10¹⁸."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenAllRangeReduction",
+      "file": "lean/Conjectures/Goldbach/LinnikTenAllRangeReduction.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-binary-bridge",
+      "statement": "(∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 24 ≤ N → N ≤ (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "若每个偶数 4 ≤ n ≤ 4·10¹⁸ 都是两个素数之和，则每个偶数 24 ≤ N ≤ (2¹¹ − 2)·2⁶¹ + 4·10¹⁸（约 4.72·10²¹）都是两个素数加恰好 10 个二的正整数次幂之和。",
+        "en": "If every even 4 ≤ n ≤ 4·10¹⁸ is a sum of two primes, then every even 24 ≤ N ≤ (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ (about 4.72·10²¹) is two primes plus exactly 10 positive powers of two."
+      },
+      "brief": {
+        "zh": "与 L-goldbach-linnik-eleven-binary-bridge 相同的二进制展开论证，取 K = 10；上游 binary_goldbach_bridge_of_K 对 1 ≤ K ≤ 61 一般地证明了这一点。",
+        "en": "The binary-expansion argument of L-goldbach-linnik-eleven-binary-bridge with K = 10; upstream binary_goldbach_bridge_of_K proves it for all 1 ≤ K ≤ 61."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenBinaryBridge",
+      "file": "lean/Conjectures/Goldbach/LinnikTenBinaryBridge.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-high-range-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 GRH 下，每个偶数 N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸（约 4.72·10²¹）都是两个素数加恰好 10 个二的正整数次幂之和。",
+        "en": "Under GRH, every even N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ (about 4.72·10²¹) is two primes plus exactly 10 positive powers of two."
+      },
+      "brief": {
+        "zh": "开放的解析核心，现有两种工具都不够：(1) K = 12/11 用的 RH 窗口论证（Cuts/Task24f96…）的范围由 C·log(2x) ≤ (3/8)W 与 0.48·log²x ≤ 0.0325·W 决定；K = 10 时最优 m 上限约 15825，C = 246、W = 31630，只覆盖到 N ≈ 10^20.1，低于二进制桥。(2) Fejér-3 圆法（上游 certify_linnik_r.py，P(z) = z^{10−d}((z − 1/5)/(4/5))^d，d ∈ [4, 8]）从 L = ⌊log₂(101N/800)⌋ = 69 起：即使用上精确 ∑|λ_d|（L-goldbach-selberg-lambda-abs-sum-identity）、z 到 10⁵ 与 G1 尾界，L = 69..72 的余量仍为 −0.229, −0.212, −0.197, −0.189；L ≥ 140 尾部 +0.048。主导项 H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96，需压低约 24%。大值自动机位数 B = 12/13/14 只把余量从 −0.2293 改到 −0.2270，所以瓶颈在多项式与圆盘几何而不在自动机。可能的杠杆：一般系数多项式 LP（K = 11 上约 +0.06）、更好的 Fejér 型核或圆盘中心、主弧 vA ≈ 0.146、筛法常数逼近 4、或新的窗口/短区间论证覆盖到 L ≈ 90。",
+        "en": "The open analytic core; current tools fall short. (1) The RH window argument used for K = 12/11 (Cuts/Task24f96…) has range set by C·log(2x) ≤ (3/8)W and 0.48·log²x ≤ 0.0325·W; for K = 10 the best cutoff on m is about 15825 (C = 246, W = 31630), which reaches only N ≈ 10^20.1, below the binary bridge. (2) The Fejér-3 circle method (upstream certify_linnik_r.py, P(z) = z^{10−d}((z − 1/5)/(4/5))^d, d ∈ [4, 8]) must start at L = ⌊log₂(101N/800)⌋ = 69: even with the exact Σ|λ_d| (L-goldbach-selberg-lambda-abs-sum-identity), z up to 10⁵ and the G1 tail bound, slabs L = 69..72 have margins −0.229, −0.212, −0.197, −0.189; the tail L ≥ 140 has +0.048. The dominant term H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96 must fall by about 24%. Raising the large-value automaton depth B = 12/13/14 only moves the margin from −0.2293 to −0.2270, so the bottleneck is the polynomial/disk geometry, not the automaton. Possible levers: general-coefficient polynomial LP (about +0.06 at K = 11), a better Fejér-type kernel or disk centre, the major-arc term vA ≈ 0.146, sieve constants closer to 4, or a new window/short-interval argument reaching L ≈ 90."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenHighRangeGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikTenHighRangeGrh.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
       "id": "L-goldbach-divisor-indicator-covariance",
       "file": "lean/Conjectures/Goldbach/DivisorIndicatorCovariance.lean",
       "module": "Conjectures.Goldbach.DivisorIndicatorCovariance",
@@ -25559,6 +25647,28 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-moebius-goldbach-complement",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n    |∑ p ∈ (Finset.range N).filter Nat.Prime, (ArithmeticFunction.moebius (N - p) : ℝ)| ≤ ε * (((Finset.range N).filter Nat.Prime).card : ℝ)",
+      "plain_statement": {
+        "zh": "对每个充分大的偶数 N，∑_{p<N} μ(N − p) = o(π(N))：哥德巴赫补数上的 Möbius 抵消。",
+        "en": "For every sufficiently large even N, ∑_{p<N} μ(N − p) = o(π(N)): Möbius cancellation on Goldbach complements."
+      },
+      "brief": {
+        "zh": "Lü–Wang–Wu（arXiv 2610.20242）的 μ(p+2) 结果的哥德巴赫类比，对单个 N 成立。与 L-goldbach-moebius-shifted-primes-large-shift 的区别是：这里不假设准 GRH，且是负向平移 N − p、对每个 N 单独成立。在 Lichtman（arXiv 2611.28392）的行列式框架中，平移 N ≍ x 使 det(v, v′) 只能取 N 的倍数，对固定 v 的解形如 v′₀ + Zv，位置条件化为 (x̄₀/x, N·x̄₀/x mod 1) 的等分布，即 Kloosterman 和问题（Weil、Kuznetsov 及谱方法）；还需替换在 h ≍ x 时损失 (RNS)^{1/2R} 的 Hölder 端点计数。注意：这一抵消主要来自有很多小素因子的补数，并不直接给出粗糙补数上的奇偶信息（对比 L-goldbach-rough-fifth-liouville）。",
+        "en": "The Goldbach analogue, for each individual N, of Lü–Wang–Wu's result on μ(p+2) (arXiv 2610.20242). Unlike L-goldbach-moebius-shifted-primes-large-shift, it assumes no quasi-GRH and concerns the negative shift N − p for each N separately. In Lichtman's determinant framework (arXiv 2611.28392) a shift N ≍ x forces det(v, v′) to be a multiple of N; for fixed v the solutions are v′₀ + Zv and the position condition becomes equidistribution of (x̄₀/x, N·x̄₀/x mod 1), a Kloosterman-sum problem (Weil, Kuznetsov, spectral methods). The Hölder endpoint count, which loses (RNS)^{1/2R} when h ≍ x, must also be replaced. Note that such cancellation comes mainly from complements with many small prime factors and does not by itself give parity information on rough complements (compare L-goldbach-rough-fifth-liouville)."
+      },
+      "source": "https://arxiv.org/abs/2610.20242",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.MoebiusGoldbachComplement",
+      "file": "lean/Conjectures/Goldbach/MoebiusGoldbachComplement.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-moebius-shifted-primes-large-shift",
       "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 1 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x → ∀ h : ℕ, x ≤ h → h ≤ 2 * x →\n      |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.moebius (p + h) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
       "plain_statement": {
@@ -25578,6 +25688,28 @@
       "depends_on": [],
       "file": "lean/Conjectures/Goldbach/MoebiusShiftedPrimesLargeShift.lean",
       "module": "Conjectures.Goldbach.MoebiusShiftedPrimesLargeShift",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-moebius-shifted-primes-subexp-shift",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x → ∀ h : ℕ, 1 ≤ h → Even h → (h : ℝ) ≤ Real.exp (Real.log x ^ ((1 : ℝ) / 3)) →\n    |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.moebius (p + h) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+      "plain_statement": {
+        "zh": "无条件证明：对所有偶数 1 ≤ h ≤ exp((log x)^{1/3}) 一致地有 ∑_{p≤x} μ(p+h) = o(π(x))。",
+        "en": "Prove unconditionally that ∑_{p≤x} μ(p+h) = o(π(x)) uniformly for even 1 ≤ h ≤ exp((log x)^{1/3})."
+      },
+      "brief": {
+        "zh": "Lü–Wang–Wu（arXiv 2610.20242）对固定 h = 2 证明了 o(π(x))，Lichtman（arXiv 2611.28392）给出 (log x)^{−1/2+ε} 节省。在 Lichtman 的次弧论证中，平移 h 进入行列式方程 bmn − ars = h(a − b)：Hölder 端点计数多出 h，路径向量增长 ≈ R log h，需要 R log h = o(log x)、log h ≪ R。参数约束 β + ȷ < ϱ < 1 − β − ȷ 给出 R = (log x)^{ϱ}，ϱ < 1/2，所以方法应能做到 log h ≪ (log x)^{1/2−ε}；这里取 1/3 留出余量。还需处理 p ∤ h 与活跃素数避开 h 的整除条件。这是第一个超越固定平移的单个平移结果（Lichtman–Teräväinen 已覆盖几乎所有 h ≤ x）。",
+        "en": "Lü–Wang–Wu (arXiv 2610.20242) prove o(π(x)) for fixed h = 2 and Lichtman (arXiv 2611.28392) gets a (log x)^{−1/2+ε} saving. In Lichtman's minor-arc argument the shift enters the determinant equation bmn − ars = h(a − b): the Hölder endpoint count gains a factor h and path vectors grow like R log h, so one needs R log h = o(log x) and log h ≪ R. The parameter constraint β + ȷ < ϱ < 1 − β − ȷ gives R = (log x)^ϱ with ϱ < 1/2, so the method should allow log h ≪ (log x)^{1/2−ε}; the exponent 1/3 leaves room. The divisibility conditions p ∤ h and active primes avoiding h must also be handled. This would be the first individual-shift result beyond fixed h (Lichtman–Teräväinen cover almost all h ≤ x)."
+      },
+      "source": "https://arxiv.org/abs/2610.20242",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.MoebiusShiftedPrimesSubexpShift",
+      "file": "lean/Conjectures/Goldbach/MoebiusShiftedPrimesSubexpShift.lean",
+      "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -27564,6 +27696,21 @@
         "minor-truncation"
       ],
       "route_source": "linnik-eleven-all-range"
+    },
+    {
+      "id": "linnik-ten-all-range",
+      "title": {
+        "zh": "全范围显式 Linnik–Goldbach（K = 10）",
+        "en": "All-range explicit Linnik–Goldbach (K = 10)"
+      },
+      "description": {
+        "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和。K = 11 已被验证；K = 10 的二进制桥到 4.72·10²¹，此后的高区是开放问题，现有窗口论证与 Fejér-3 圆法都不足（见高区题的说明）。",
+        "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two. K = 11 is verified; for K = 10 the binary bridge reaches 4.72·10²¹ and the high range beyond it is open: neither the window argument nor the Fejér-3 circle method suffices (see the high-range task)."
+      },
+      "feeds": [
+        "minor-truncation"
+      ],
+      "route_source": "linnik-ten-all-range"
     },
     {
       "id": "liouville-dilation",

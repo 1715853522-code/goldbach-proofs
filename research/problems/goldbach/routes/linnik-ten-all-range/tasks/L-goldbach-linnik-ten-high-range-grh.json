@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-ten-high-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸（约 4.72·10²¹）都是两个素数加恰好 10 个二的正整数次幂之和。",
+    "en": "Under GRH, every even N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ (about 4.72·10²¹) is two primes plus exactly 10 positive powers of two."
+  },
+  "brief": {
+    "zh": "开放的解析核心，现有两种工具都不够：(1) K = 12/11 用的 RH 窗口论证（Cuts/Task24f96…）的范围由 C·log(2x) ≤ (3/8)W 与 0.48·log²x ≤ 0.0325·W 决定；K = 10 时最优 m 上限约 15825，C = 246、W = 31630，只覆盖到 N ≈ 10^20.1，低于二进制桥。(2) Fejér-3 圆法（上游 certify_linnik_r.py，P(z) = z^{10−d}((z − 1/5)/(4/5))^d，d ∈ [4, 8]）从 L = ⌊log₂(101N/800)⌋ = 69 起：即使用上精确 ∑|λ_d|（L-goldbach-selberg-lambda-abs-sum-identity）、z 到 10⁵ 与 G1 尾界，L = 69..72 的余量仍为 −0.229, −0.212, −0.197, −0.189；L ≥ 140 尾部 +0.048。主导项 H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96，需压低约 24%。大值自动机位数 B = 12/13/14 只把余量从 −0.2293 改到 −0.2270，所以瓶颈在多项式与圆盘几何而不在自动机。可能的杠杆：一般系数多项式 LP（K = 11 上约 +0.06）、更好的 Fejér 型核或圆盘中心、主弧 vA ≈ 0.146、筛法常数逼近 4、或新的窗口/短区间论证覆盖到 L ≈ 90。",
+    "en": "The open analytic core; current tools fall short. (1) The RH window argument used for K = 12/11 (Cuts/Task24f96…) has range set by C·log(2x) ≤ (3/8)W and 0.48·log²x ≤ 0.0325·W; for K = 10 the best cutoff on m is about 15825 (C = 246, W = 31630), which reaches only N ≈ 10^20.1, below the binary bridge. (2) The Fejér-3 circle method (upstream certify_linnik_r.py, P(z) = z^{10−d}((z − 1/5)/(4/5))^d, d ∈ [4, 8]) must start at L = ⌊log₂(101N/800)⌋ = 69: even with the exact Σ|λ_d| (L-goldbach-selberg-lambda-abs-sum-identity), z up to 10⁵ and the G1 tail bound, slabs L = 69..72 have margins −0.229, −0.212, −0.197, −0.189; the tail L ≥ 140 has +0.048. The dominant term H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96 must fall by about 24%. Raising the large-value automaton depth B = 12/13/14 only moves the margin from −0.2293 to −0.2270, so the bottleneck is the polynomial/disk geometry, not the automaton. Possible levers: general-coefficient polynomial LP (about +0.06 at K = 11), a better Fejér-type kernel or disk centre, the major-arc term vA ≈ 0.146, sieve constants closer to 4, or a new window/short-interval argument reaching L ≈ 90."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

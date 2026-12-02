@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-moebius-goldbach-complement",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n    |∑ p ∈ (Finset.range N).filter Nat.Prime, (ArithmeticFunction.moebius (N - p) : ℝ)| ≤ ε * (((Finset.range N).filter Nat.Prime).card : ℝ)",
+  "plain_statement": {
+    "zh": "对每个充分大的偶数 N，∑_{p<N} μ(N − p) = o(π(N))：哥德巴赫补数上的 Möbius 抵消。",
+    "en": "For every sufficiently large even N, ∑_{p<N} μ(N − p) = o(π(N)): Möbius cancellation on Goldbach complements."
+  },
+  "brief": {
+    "zh": "Lü–Wang–Wu（arXiv 2610.20242）的 μ(p+2) 结果的哥德巴赫类比，对单个 N 成立。与 L-goldbach-moebius-shifted-primes-large-shift 的区别是：这里不假设准 GRH，且是负向平移 N − p、对每个 N 单独成立。在 Lichtman（arXiv 2611.28392）的行列式框架中，平移 N ≍ x 使 det(v, v′) 只能取 N 的倍数，对固定 v 的解形如 v′₀ + Zv，位置条件化为 (x̄₀/x, N·x̄₀/x mod 1) 的等分布，即 Kloosterman 和问题（Weil、Kuznetsov 及谱方法）；还需替换在 h ≍ x 时损失 (RNS)^{1/2R} 的 Hölder 端点计数。注意：这一抵消主要来自有很多小素因子的补数，并不直接给出粗糙补数上的奇偶信息（对比 L-goldbach-rough-fifth-liouville）。",
+    "en": "The Goldbach analogue, for each individual N, of Lü–Wang–Wu's result on μ(p+2) (arXiv 2610.20242). Unlike L-goldbach-moebius-shifted-primes-large-shift, it assumes no quasi-GRH and concerns the negative shift N − p for each N separately. In Lichtman's determinant framework (arXiv 2611.28392) a shift N ≍ x forces det(v, v′) to be a multiple of N; for fixed v the solutions are v′₀ + Zv and the position condition becomes equidistribution of (x̄₀/x, N·x̄₀/x mod 1), a Kloosterman-sum problem (Weil, Kuznetsov, spectral methods). The Hölder endpoint count, which loses (RNS)^{1/2R} when h ≍ x, must also be replaced. Note that such cancellation comes mainly from complements with many small prime factors and does not by itself give parity information on rough complements (compare L-goldbach-rough-fifth-liouville)."
+  },
+  "source": "https://arxiv.org/abs/2610.20242",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

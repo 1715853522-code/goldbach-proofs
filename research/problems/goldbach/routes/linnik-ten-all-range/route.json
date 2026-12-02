@@ -1,0 +1,14 @@
+{
+  "id": "linnik-ten-all-range",
+  "title": {
+    "zh": "全范围显式 Linnik–Goldbach（K = 10）",
+    "en": "All-range explicit Linnik–Goldbach (K = 10)"
+  },
+  "description": {
+    "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和。K = 11 已被验证；K = 10 的二进制桥到 4.72·10²¹，此后的高区是开放问题，现有窗口论证与 Fejér-3 圆法都不足（见高区题的说明）。",
+    "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two. K = 11 is verified; for K = 10 the binary bridge reaches 4.72·10²¹ and the high range beyond it is open: neither the window argument nor the Fejér-3 circle method suffices (see the high-range task)."
+  },
+  "feeds": [
+    "minor-truncation"
+  ]
+}
