@@ -7,12 +7,12 @@ CATALOGUE_PR = {
     "research/check-statement-scope.lean", "research/strong-goldbach.lean",
     "research/ROADMAP.md", "research/build_catalogue.py",
     "research/test_route_sources.py", "research/gaps.json",
-    "research/problems.json", ".github/workflows/catalogue.yml",
+    "research/problems.json",
 }
 GRH_PATHS = {
     "lean/ResearchSupport/Defs/LiLiu.lean", "lean/ResearchSupport/LiLiuGRH.lean",
     "lean/ResearchSupport/GRH.lean", "lean/CheckLemma.lean", "lean/lean-toolchain",
-    "deploy/jenkins/check-grh.sh", ".github/workflows/grh.yml",
+    "deploy/jenkins/check-grh.sh",
 }
 PROOF_PATH = re.compile(
     r"lean/Conjectures/[A-Z][A-Za-z0-9]*/[A-Z][A-Za-z0-9]*\.lean"
@@ -76,7 +76,6 @@ def route(event, body, paths=(), *, grh_enabled=True):
     if event == "pull_request" and (paths is None or any(
             path in CATALOGUE_PR or path.startswith("research/problems/") for path in paths)):
         jobs.append("catalogue")
-    if paths is None or any(path.startswith("deploy/") or path == ".github/workflows/site-release.yml"
-           for path in paths):
+    if paths is None or any(path.startswith("deploy/") for path in paths):
         jobs.append("site")
     return jobs
