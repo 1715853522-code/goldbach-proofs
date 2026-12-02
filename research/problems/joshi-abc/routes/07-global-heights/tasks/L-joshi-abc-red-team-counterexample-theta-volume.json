@@ -1,0 +1,26 @@
+{
+  "id": "L-joshi-abc-red-team-counterexample-theta-volume",
+  "statement": "by\n  classical\n  exact\n    let freyJ := fun (a b : ℕ) =>\n      256 * ((a : ℚ)^2 + a*b + (b : ℚ)^2)^3 / ((a : ℚ)*b*(a+b))^2\n    let depth := fun (a b p : ℕ) =>\n      2 * (a*b*(a+b)).factorization p - (if p = 2 then 8 else 0)\n    let poles := fun (a b : ℕ) => (a*b*(a+b)).primeFactors.filter (fun p => 0 < depth a b p)\n    let Q := fun (a b : ℕ) =>\n      (∑ p ∈ poles a b, (depth a b p : ℝ) * Real.log p) / 14\n    let radLog := fun (a b : ℕ) => Real.log ((a*b*(a+b)).primeFactors.prod id : ℕ)\n    let rows := fun (p n : ℕ) (hp : p.Prime) (J : ℚ) (v : ℝ) => by\n      letI : Fact (Nat.Prime p) := ⟨hp⟩\n      exact\n        let tate := fun (q : Padic p) (J : ℚ) =>\n          let e := fun n : ℕ => (↑((n+1).divisors.sum (fun d => d^3)) : Padic p) * q^(n+1)\n          let u := fun n : ℕ => (1 - q^(n+1))^24\n          0 < ‖q‖ ∧ ‖q‖ < 1 ∧ Summable e ∧ Multipliable u ∧ (∏' n : ℕ, u n) ≠ 0 ∧\n            (1 + 240 * ∑' n : ℕ, e n)^3 = (J : Padic p) * q * ∏' n : ℕ, u n\n        let term := fun (q x : PadicComplex p) (n : ℤ) =>\n          q^(n*(n+1)/2) * x^(2*n+1)\n        let theta := fun (q x : PadicComplex p) => ∑' n : ℤ, term q x n\n        ∃ q : Padic p, tate q J ∧ ‖q‖ = (p : ℝ)⁻¹ ^ n ∧\n          let q' := algebraMap (Padic p) (PadicComplex p) q\n          (∃ r ζ : PadicComplex p, r^14 = q' ∧ IsPrimitiveRoot ζ 7) ∧\n          ∀ r ζ : PadicComplex p, r^14 = q' → IsPrimitiveRoot ζ 7 →\n            (∀ j : ℕ, j ≤ 3 → Summable (term q' (r^j*ζ)) ∧ theta q' (r^j*ζ) ≠ 0) ∧\n            v = (∑ j ∈ Finset.Icc 1 3, Real.log ‖theta q' ζ / theta q' (r^j*ζ)‖) / 3\n    let measured := fun (a b : ℕ) (R : ℝ) =>\n      ∃ v : ℕ → ℝ, (∀ p ∈ poles a b, ∃ hp : p.Prime, rows p (depth a b p) hp (freyJ a b) (v p)) ∧\n        R = ∑ p ∈ poles a b, v p\n    (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b →\n      measured a b (-2 * Q a b)) ∧\n    (∀ ε : ℝ, 0 < ε →\n      (∀ K : ℝ, ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ Nat.Coprime a b ∧\n        (1+ε)*radLog a b + K < Real.log (a+b : ℕ)) →\n      let δ := ε / (2+ε)\n      ∀ K : ℝ, ∃ a b : ℕ, 0 < a ∧ a ≤ b ∧ Nat.Coprime a b ∧\n        let c := a+b\n        let u := c^2 - b^2\n        let v := b^2\n        (1+ε)*radLog a b + K < Real.log c ∧ Nat.Coprime u v ∧\n          (1+δ)*radLog u v + K < Real.log (u+v : ℕ) ∧\n          ∃ R : ℝ, measured u v R ∧\n            (20/21 : ℝ)*(1+δ)*radLog u v + K < R + (14/3 : ℝ)*Q u v)",
+  "plain_statement": {
+    "zh": "abc 红队 2。若 abc 有反例族，在保留正超额的平方提升上，求三个 Θ 主理想槽相对平方基准的必要体积增长。",
+    "en": "ABC red team 2. Given an abc counterexample family, bound the required three-slot theta volume relative to the quadratic reference after a square lift."
+  },
+  "brief": {
+    "zh": "每个 Frey j 极点取真实收敛的 Tate 参数。对三支 Θ 比值的主理想用局部次数归一，再按同一标记等权取对数均值。证明全有限处 R=−2Q，包括 2、7 处。分母的主项在 j>0 唯一；j=0 使用七次圆分单位 1+ζ²。若 ε 固定且 abc 超额无界，取 a≤b，变为 (c²−b²,b²,c²)，根基至多 2c·rad(abc)，保留 δ=ε/(2+ε)。新三元组的较小加数至少为 c（对充分大 c）。用所有 j 极点和 2 处至多 8log 2 的损失，使 R+14Q/3 超过 (20/21)(1+δ)log rad+K。这个下界也约束同测度下含该乘积区域的包络。应用到 Joshi 的完整标记区域须证明区域包含及权重相容。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "At every finite pole of the Frey j-invariant, use a convergent Tate parameter and the three theta ratios. Prove R=−2Q in the degree-normalized product of their principal ideals, including primes 2 and 7. Lift (a,b,c) to (c²−b²,b²,c²) with a≤b. Its radical is at most 2c times the original radical. Transfer the counterexample with δ=ε/(2+ε). Both lifted summands are at least c for large c. This yields coefficient 20/21 for the logarithmic volume excess above the quadratic reference. Applying the result to a full Joshi hull requires containment of the product region and the same volume normalization. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-joshi-abc-theta-ratio-norm",
+    "L-joshi-abc-frey-height",
+    "L-joshi-abc-radical-support"
+  ],
+  "imports": [
+    "Conjectures.JoshiAbc.ThetaRatioNorm",
+    "Conjectures.JoshiAbc.FreyHeight",
+    "Conjectures.JoshiAbc.RadicalSupport"
+  ],
+  "source": "https://arxiv.org/abs/2401.13508v4",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

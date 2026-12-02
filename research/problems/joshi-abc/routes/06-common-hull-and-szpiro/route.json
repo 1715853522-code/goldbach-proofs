@@ -5,7 +5,7 @@
     "en": "Common hull and local Szpiro"
   },
   "description": {
-    "zh": "在同一归一化体积 R 消去上下界，以有明确重数限制的 Frey 族检验根基代价。",
-    "en": "Eliminate the same normalized volume R and test radical costs on Frey families with explicit multiplicity restrictions."
+    "zh": "在同一归一化体积 R 消去上下界，以有明确重数限制的 Frey 族检验根基代价。红队 1 在真实 Frey 族的 337 处合并三个 Θ 标签的所有指定根选择，检验逐处根基支付。",
+    "en": "Eliminate the same normalized volume R and test radical costs on Frey families with explicit multiplicity restrictions. Red team 1 tests a placewise radical budget on a Frey family at 337 using all specified root choices for three theta labels."
   }
 }

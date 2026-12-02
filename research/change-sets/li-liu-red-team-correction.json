@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "5434804ef9bec40816ca6d4a1642182a5bdf5615",
+  "request_id": "li-liu-red-team-correction-20261202",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "纠正固定矩阵元与算子范数的不等式方向，给 S、C 和逐窗正性分别提出可构造的反证任务。",
+    "en": "Seek explicit obstructions to S, C and interior positivity using the forward matrix-entry inequality."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-li-liu-relative-sample-obstruction",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let logDeriv : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun _ _ χ s => deriv χ.LFunction (1 / 2 + s) / χ.LFunction (1 / 2 + s)\n    let kernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          logDeriv N χ s * star (logDeriv N χ z)\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - (∑' n : ℕ, diagonal N w n) - M) / ((1 + s) * (1 + star z))\n    let realizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Summable (fun n => ‖diagonal N (s + star z) n‖) ∧\n        Multipliable (euler N (s + star z)) ∧\n        (∀ χ : DirichletCharacter ℂ N, χ (-1) = -1 →\n          χ.LFunction (1 / 2 + s) ≠ 0 ∧ χ.LFunction (1 / 2 + z) ≠ 0) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = kernel N s z\n    let z : ℕ → ℂ := fun j => (1 / 9 : ℂ) + Complex.I / ((j : ℂ) + 1)\n    let gram : ℕ → ℂ → ℂ → ℂ := fun N s w =>\n      (4 * ((beta - alpha N : ℝ) : ℂ))⁻¹ /\n        Complex.sin ((Real.pi : ℂ) * (s + star w - 2 * alpha N) / (2 * (beta - alpha N : ℝ)))\n    let form := fun (m : ℕ) (A : ℂ → ℂ → ℂ) (c : Fin m → ℂ) =>\n      ∑ i : Fin m, ∑ j : Fin m, star (c i) * c j * A (z i.val) (z j.val)\n    Multipliable twin ∧ ∃ ε : ℝ, 0 < ε ∧ ∃ A : ℕ, 0 < A ∧\n      ∀ K : ℕ, ∃ (N : ℕ) (_ : NeZero N), K ≤ N ∧ Even N ∧\n        Real.exp 10 < (N : ℝ) ∧ localGRH N ∧ 1 ≤ sigma N ∧\n        (∃ T : H N →L[ℂ] H N, realizes N T ∧ IsCompactOperator T ∧ IsSelfAdjoint T) ∧\n        ∃ (m : ℕ) (c : Fin m → ℂ), (m : ℝ) ≤ (Real.log N) ^ A ∧\n          0 < (form m (gram N) c).re ∧\n          ε * sigma N * (form m (gram N) c).re < ‖form m (kernel N) c‖",
+      "plain_statement": {
+        "zh": "在任意大合格偶数上，用至多对数幂个 Hardy 核采样点，使归一化 Rayleigh 商越过同一正比例的奇异级数。",
+        "en": "Find arbitrarily large eligible even moduli with a Rayleigh quotient above a fixed fraction of the singular series using a polylogarithmic sample prefix."
+      },
+      "brief": {
+        "zh": "固定 ε>0 和指数 A，再选 N、前 m 个采样点 zⱼ=1/9+i/(j+1) 及系数 c。以真实条带 Gram 形式 c*Gc>0 归一，证明 |c*Kc|>ε𝔖(N)c*Gc。可在 Fu 的两个核上求广义特征值，按实际 Gram 长度支付截断或区间误差。Fu 的有限采样等价允许任意长的向量；这里须在无界模数上交付见证。Cauchy–Schwarz 从这个矩阵元给出 ‖T_N‖>ε𝔖(N)，与每个合格 h→∞ 的范数上界冲突。Liu 的短窗范数下界给出了不同的尺度。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Fix ε>0 and A before choosing each modulus. Use the first m sample points and the actual strip Gram matrix. Bound a generalized eigenvalue with truncation errors relative to the Gram norm. Fu gives a finite test for existence. Construct witnesses at a fixed relative level with m≤(log N)^A. The matrix entry gives ‖T_N‖>ε𝔖(N), which rules out S(h) for every admissible h. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/FiniteSamples.lean#L154",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-filtered-plane-obstruction",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let logDeriv : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun _ _ χ s => deriv χ.LFunction (1 / 2 + s) / χ.LFunction (1 / 2 + s)\n    let kernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          logDeriv N χ s * star (logDeriv N χ z)\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - (∑' n : ℕ, diagonal N w n) - M) / ((1 + s) * (1 + star z))\n    let realizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Summable (fun n => ‖diagonal N (s + star z) n‖) ∧\n        Multipliable (euler N (s + star z)) ∧\n        (∀ χ : DirichletCharacter ℂ N, χ (-1) = -1 →\n          χ.LFunction (1 / 2 + s) ≠ 0 ∧ χ.LFunction (1 / 2 + z) ≠ 0) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = kernel N s z\n    let y : ℝ → ℝ := fun u => 8 * (u - 1 / 2)\n    let b : ℝ → ℝ := fun u => if |y u| < 1 then Real.exp (-1 / (1 - y u ^ 2)) else 0\n    let bMass : ℝ := ∫ u : ℝ, b u ^ 2\n    let mean : ℝ := (∫ u : ℝ, y u ^ 2 * b u ^ 2) / bMass\n    let g : ℝ → ℝ := fun u => (y u ^ 2 - mean) * b u\n    let gMass : ℝ := ∫ u : ℝ, g u ^ 2\n    let f0 : ℝ → ℝ := fun u => b u / Real.sqrt bMass\n    let f1 : ℝ → ℝ := fun u => g u / Real.sqrt gMass\n    let D : (ℝ → ℝ) → ℝ → ℝ := fun f u => f u / 2 - u * deriv f u\n    let U : ℝ := Real.exp 2 / (2 * Real.pi) *\n      ((∫ u in Set.Ioi (0 : ℝ), D f0 u ^ 2) + ∫ u in Set.Ioi (0 : ℝ), D f1 u ^ 2)\n    let riesz : (N : ℕ) → (ℝ → ℝ) → H N → Prop := fun N f v =>\n      Filter.EventuallyEq (MeasureTheory.ae (measure N)) (fun τ : ℝ => v τ)\n        (fun τ : ℝ =>\n          let u := Real.exp (-τ) / N\n          (↑(Real.sqrt u * D f u / (Real.sqrt (2 * Real.pi) * hardyWeight N τ)) : ℂ))\n    let applyFilter := fun (N : ℕ) (T : H N →L[ℂ] H N) (P : Polynomial ℝ) (v : H N) =>\n      ∑ k ∈ P.support, (↑(P.coeff k) : ℂ) • ((T ^ k) v)\n    Multipliable twin ∧ 0 < bMass ∧ 0 < gMass ∧ 0 < U ∧\n      ∃ η : ℝ, 0 < η ∧ ∀ K : ℕ, ∃ (N : ℕ) (_ : NeZero N),\n        K ≤ N ∧ Even N ∧ Real.exp 10 < (N : ℝ) ∧ localGRH N ∧ 1 ≤ sigma N ∧\n        ∃ T : H N →L[ℂ] H N, realizes N T ∧ IsCompactOperator T ∧ IsSelfAdjoint T ∧\n          ∃ (v0 v1 : H N) (P : Polynomial ℝ), riesz N f0 v0 ∧ riesz N f1 v1 ∧\n            (∀ x : ℝ, |x| ≤ ‖T‖ → |P.eval x| ≤ 1) ∧\n            let w0 := applyFilter N T P v0\n            let w1 := applyFilter N T P v1\n            let t := sigma N / (4 * U)\n            let form := fun (u v : H N) => (inner ℂ u (T v - (↑t : ℂ) • v)).re\n            let bnd := (1 / 4 + η) * sigma N\n            let d0 := form w0 w0 - bnd\n            let d1 := form w1 w1 - bnd\n            0 < d0 ∧ (form w0 w1) ^ 2 < d0 * d1",
+      "plain_statement": {
+        "zh": "在无界多个合格偶数上，用同一个有界实多项式筛选假设 C 的两个真实中央向量，证明所得二阶实矩阵在所有单位方向严格越界。",
+        "en": "Find a bounded real polynomial at each witness modulus that gives a strict lower bound in every direction of the central plane of C."
+      },
+      "brief": {
+        "zh": "沿用 C 的核、Riesz 密度、两权、U 与阈值 t=𝔖(N)/(4U)。取同一个 P(T_N) 作用于两个向量，算 Bᵢⱼ=Re⟨P(T_N)vᵢ,(T_N−tI)P(T_N)vⱼ⟩。对 B−(1/4+η)𝔖(N)I 的首主子式和行列式给严格正下界，η>0 先固定。谱上 (x−t)P(x)²≤(x−t)₊，故每个实单位方向违反 C。可以从 Fu 的 primeResidual 计算混合矩；用幂差望远镜逐项支付系数和算子误差。最大特征值的绝对值或某一个方向的投影不足以检验这两个主子式。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Use the kernel, Riesz vectors, and threshold t from C. Apply one polynomial to both vectors. Compute the three real entries using signed moments of T_N. Bound the leading entry and determinant after subtracting (1/4+η)𝔖(N)I. Fix η>0 across all moduli. The scalar bound (x−t)P(x)²≤(x−t)₊ then refutes C in every real unit direction. Fu gives a norm bound for the error of primeResidual. Telescope each polynomial power and account for the coefficients. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean#L21",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-window-sieve-obstruction",
+      "statement": "by\n  classical\n  exact\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let primes := fun (N j : ℕ) => (Finset.range N).filter (fun p =>\n      Nat.Prime p ∧ N ≤ j * p ∧ j * p ≤ (j - 1) * N)\n    let semis := fun (N j : ℕ) => (primes N j).filter (fun p =>\n      ∃ r s : ℕ, r.Prime ∧ s.Prime ∧ r ≤ s ∧ N < r ^ 3 ∧ r * s = N - p)\n    let upper := fun (N j : ℕ) (w : ℕ →₀ ℚ) =>\n      ∑ p ∈ primes N j, (∑ d ∈ (N - p).divisors, w d) ^ 2\n    ∀ j : ℕ, 3 ≤ j → ∀ K : ℕ, ∃ (N : ℕ) (_ : NeZero N),\n      K ≤ N ∧ j ^ 3 < N ∧ 4 ∣ N ∧ Real.exp 10 < (N : ℝ) ∧ localGRH N ∧\n      ∃ w : ℕ →₀ ℚ, w 1 = 1 ∧\n        (∀ d ∈ w.support, d ^ 2 ≤ N ∧ Squarefree d ∧ ∀ r ∈ d.primeFactors, r ^ 3 ≤ N) ∧\n        upper N j w < (↑(semis N j).card : ℚ) + 2",
+      "plain_statement": {
+        "zh": "对每个固定内部窗口，在无界多个 4 的倍数上，用平方筛权上界减去同窗粗半素数的实际个数，将剩余预算压到两个有序表示以下。",
+        "en": "For each fixed interior window, bound a squared sieve sum minus its rough semiprime count strictly below two on arbitrarily large multiples of four."
+      },
+      "brief": {
+        "zh": "对窗口中每个真素数 p，把 N−p 的小因子筛权和平方。权支撑在 d≤√N 的平方自由数，素因子至多 N^(1/3)，且 w₁=1。若 N−p 是素数或两个大于立方根的素数之积，该平方恰为 1。实际扣除后一类，每个 p 只计一次，包含平方。展开上界得到模 [d,e] 的素数计数，按较小因子 r 分段统计 N−rs 为素数的实际个数。在同一 N 上证明严格小于 2。4∣N 时一对真素数给出两个不同有序表示，遂排除整个窗口。一般渐近筛误差尚达不到这个整数门槛。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Square each divisor sum over the prime inputs in the window. Expand the upper estimate into prime counts modulo lcm(d,e). Count the rough semiprime complements by their smaller factor on the same modulus. Include squares. Every rough semiprime and every prime complement contributes one to the upper estimate. For 4∣N each genuine pair contributes two distinct ordered representations. A remainder below two rules out the entire window. The proof needs accuracy at the scale of one pair. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggested modules. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/GoldbachPrimeCounts.lean#L96",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "li-liu-spectral"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-li-liu-relative-sample-obstruction"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "若证成，实际算子的相对范数在合格偶数上不能趋零，从而排除一切由 S(h) 到父题的全范数方案。",
+        "en": "A fixed relative norm obstruction excludes every admissible S(h) as a premise for the parent."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-li-liu-filtered-plane-obstruction"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "若证成，C 在任意阈值后都有一个模数，其全部实单位方向均超预算。",
+        "en": "On each witness modulus every real unit direction violates the budget in C."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-li-liu-window-sieve-obstruction"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "若证成，中央逐点正性的固定内部窗口版本有算术反例；允许靠近端点的表示仍有可能。",
+        "en": "An empty window excludes eventual pointwise positivity on that interior window. Representations outside the window remain possible."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "李–刘《A Conditional Proof of the Goldbach Conjecture》的 Hardy 算子路线。奇特征投影、单因子零点–范数字典和高次素数幂剔除已有核验。对非收敛积分和级数的旧范数题已有本站反证。独立核查在论文实际 Hardy 算子上给出了开半空间宽度为 1/(4 log N) 的无界实零点，否定对每个合格增长函数的全称断言。较慢增长函数的存在问题仍开放。新的候选谱假设 C 固定两个中央光滑权，寻找一个实系数方向来控制完整算子上超出阈值的正谱总量。若逐个大偶数的估计成立，可用二次型恒等式和已证的高次素数幂剔除得到中央素数对。 更正后的红队 I 分别寻找真实核的有限采样范数下界、假设 C 两支中央权上的正谱越界、以及排除整个固定内部窗口素数对的平方筛证书。红队 II 从真实漏点倒推带重数的谱约束。全实 ERH 分支把单素数范数扭曲误差与待证的双素数分裂相关分开。",
+    "en": "The Hardy operator route from Li–Liu, A Conditional Proof of the Goldbach Conjecture. The odd-character projection, the single-factor zero–norm identity and the prime-power removal have verified proofs. The platform has a refutation of the earlier norm task with its frozen integrals and series. The independent audit gives real zeros in the open strip of width 1/(4 log N) for arbitrarily large even moduli on the paper’s actual Hardy operator. This refutes the universal version over all admissible growth functions. Existence for a slower function remains open. The new candidate C fixes two central smooth weights and asks for a real direction with small positive spectral excess of the full operator. A pointwise bound for all large even moduli would give central prime pairs by the quadratic form identity and the verified prime-power removal. The corrected red-team tasks seek finite kernel samples for the full norm, a positive spectral bound on the central plane of C, and a sieve certificate for an empty interior window. A genuine miss gives a positive spectral rank test. The totally real ERH branch uses a one-prime twist bound to study the two-prime correlation."
+  }
+}

@@ -20,6 +20,5 @@
   "imports": [
     "Conjectures.JoshiAbc.DeepThetaWitnessIndex",
     "Conjectures.JoshiAbc.RedTeamTameRootOrbitIndex"
-  ],
-  "challenge_only": true
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-li-liu-window-sieve-obstruction",
+  "statement": "by\n  classical\n  exact\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let primes := fun (N j : ℕ) => (Finset.range N).filter (fun p =>\n      Nat.Prime p ∧ N ≤ j * p ∧ j * p ≤ (j - 1) * N)\n    let semis := fun (N j : ℕ) => (primes N j).filter (fun p =>\n      ∃ r s : ℕ, r.Prime ∧ s.Prime ∧ r ≤ s ∧ N < r ^ 3 ∧ r * s = N - p)\n    let upper := fun (N j : ℕ) (w : ℕ →₀ ℚ) =>\n      ∑ p ∈ primes N j, (∑ d ∈ (N - p).divisors, w d) ^ 2\n    ∀ j : ℕ, 3 ≤ j → ∀ K : ℕ, ∃ (N : ℕ) (_ : NeZero N),\n      K ≤ N ∧ j ^ 3 < N ∧ 4 ∣ N ∧ Real.exp 10 < (N : ℝ) ∧ localGRH N ∧\n      ∃ w : ℕ →₀ ℚ, w 1 = 1 ∧\n        (∀ d ∈ w.support, d ^ 2 ≤ N ∧ Squarefree d ∧ ∀ r ∈ d.primeFactors, r ^ 3 ≤ N) ∧\n        upper N j w < (↑(semis N j).card : ℚ) + 2",
+  "plain_statement": {
+    "zh": "对每个固定内部窗口，在无界多个 4 的倍数上，用平方筛权上界减去同窗粗半素数的实际个数，将剩余预算压到两个有序表示以下。",
+    "en": "For each fixed interior window, bound a squared sieve sum minus its rough semiprime count strictly below two on arbitrarily large multiples of four."
+  },
+  "brief": {
+    "zh": "对窗口中每个真素数 p，把 N−p 的小因子筛权和平方。权支撑在 d≤√N 的平方自由数，素因子至多 N^(1/3)，且 w₁=1。若 N−p 是素数或两个大于立方根的素数之积，该平方恰为 1。实际扣除后一类，每个 p 只计一次，包含平方。展开上界得到模 [d,e] 的素数计数，按较小因子 r 分段统计 N−rs 为素数的实际个数。在同一 N 上证明严格小于 2。4∣N 时一对真素数给出两个不同有序表示，遂排除整个窗口。一般渐近筛误差尚达不到这个整数门槛。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Square each divisor sum over the prime inputs in the window. Expand the upper estimate into prime counts modulo lcm(d,e). Count the rough semiprime complements by their smaller factor on the same modulus. Include squares. Every rough semiprime and every prime complement contributes one to the upper estimate. For 4∣N each genuine pair contributes two distinct ordered representations. A remainder below two rules out the entire window. The proof needs accuracy at the scale of one pair. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggested modules. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/GoldbachPrimeCounts.lean#L96",
+  "program": "grh",
+  "role": "target",
+  "parallel": true
+}
