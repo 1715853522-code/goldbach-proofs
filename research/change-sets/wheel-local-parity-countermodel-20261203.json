@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "75bba674b033c137d28ba2f7b2fb7d48b64d3bee",
+  "request_id": "wheel-local-parity-countermodel-20261203",
+  "parent": {
+    "id": "L-goldbach-moebius-goldbach-complement",
+    "statement_sha256": "951f7c7ac1d20ad643a78de75053e41a1fc7e0a33abff206940f01293ff51ab2"
+  },
+  "motivation": {
+    "zh": "用无素数模型检验逐余类奇偶统计能否推出素数质量。",
+    "en": "Test prime detection from residue-class sign statistics against a prime-free model."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-wheel-local-parity-countermodel",
+      "statement": "by\n  classical\n  exact ∃ a : ℕ → ℝ, (∀ n, 0 ≤ a n ∧ a n ≤ 2) ∧ (∀ p, Nat.Prime p → a p = 0) ∧\n    ∀ θ : ℝ, 0 < θ → θ < 1 → ∀ K B : ℕ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      ∀ q : ℕ, 0 < q → (q : ℝ) ≤ (Real.log X)^K → ∀ r : ℕ, r < q →\n        let S := (Finset.Icc 1 X).filter (fun n => n % q = r)\n        let E := (X : ℝ) / (Real.log X)^B\n        (∑ d ∈ Finset.Icc 1 ⌊(X : ℝ)^θ⌋₊,\n          |∑ n ∈ S.filter (fun n => d ∣ n), (a n - 1)|) ≤ E ∧\n        |∑ n ∈ S, a n * (ArithmeticFunction.moebius n : ℝ)| ≤ E ∧\n        |∑ n ∈ S, a n * (ArithmeticFunction.liouville n : ℝ)| ≤ E",
+      "plain_statement": {
+        "zh": "构造处处避开素数的有界权重，使每个对数级余类内的整除检验和两种奇偶检验同时通过。",
+        "en": "Construct a prime-free bounded weight passing divisibility tests and both parity tests in every polylogarithmic residue class."
+      },
+      "brief": {
+        "zh": "待证的反例构造。同一序列须在每个素数上取零。对每个固定 θ<1（θ>0），在每个对数幂模数的每个余类内，要求至 X^θ 的整除误差绝对和及 μ、λ 两种加权和均任意次节省对数。q=1 且只取整除检验，恢复 Selberg 无素数模型的结论。Selberg 权 1+λ 在平方自由数上留下整体 μ 偏差。构造入口：分段取 a=1+λh。选择一组大于待测模数的辅助素数，使 h 在没有这些素因子时等于 1，在碰到它们的平方时为 0，在其余情形取负常数，同时配平普通和平方自由密度。难点是移动辅助集合后对 d 与短余类保持同一序列、同一阈值及全部误差。若成立，反射补数路线须利用这些边缘检验之外的结构，例如两因子的联合权；实际反射序列仍需单独研究。",
+        "en": "Construct one bounded prime-free weight with Type I discrepancy through X^θ for every fixed 0<θ<1 and both Möbius and Liouville balance in every residue class to every fixed polylogarithmic level. Taking q=1 and retaining Type I recovers the Selberg prime-free conclusion. Its weight 1+λ has a squarefree Möbius bias. Try a blockwise weight 1+λh using auxiliary primes above the tested moduli. Set h=1 off their multiples, zero on multiples of their squares and a negative constant elsewhere to balance ordinary and squarefree density. The analytic task is simultaneous uniformity in d and the tested residue classes for one global sequence. A construction rules out these marginal tests as a universal prime detector. The specific reflected sequence may have additional joint factor information."
+      },
+      "source": "https://ford126.web.illinois.edu/wwwpapers/asymsieve.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-wheel-local-parity-countermodel"
+      ],
+      "output": "L-goldbach-moebius-goldbach-complement",
+      "explanation": {
+        "zh": "反例若存在，同时知道局部符号抵消与任意固定 θ<1 的整除分布仍不足以保证正素数质量。此为对通用推理的检验，真实反射权的局部密度另须核对。",
+        "en": "A countermodel would rule out deriving prime mass from local parity balance and divisibility through every fixed level below one in general. The specific reflected weights have separate local densities."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "用无素数模型检验逐余类奇偶统计能否推出素数质量。",
+    "en": "Test prime detection from residue-class sign statistics against a prime-free model."
+  }
+}
