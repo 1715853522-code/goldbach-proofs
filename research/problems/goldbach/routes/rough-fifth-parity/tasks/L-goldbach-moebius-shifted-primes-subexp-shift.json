@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-moebius-shifted-primes-subexp-shift",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x → ∀ h : ℕ, 1 ≤ h → Even h → (h : ℝ) ≤ Real.exp (Real.log x ^ ((1 : ℝ) / 3)) →\n    |∑ p ∈ (Finset.Icc 1 x).filter Nat.Prime, (ArithmeticFunction.moebius (p + h) : ℝ)| ≤ ε * (((Finset.Icc 1 x).filter Nat.Prime).card : ℝ)",
+  "plain_statement": {
+    "zh": "无条件证明：对所有偶数 1 ≤ h ≤ exp((log x)^{1/3}) 一致地有 ∑_{p≤x} μ(p+h) = o(π(x))。",
+    "en": "Prove unconditionally that ∑_{p≤x} μ(p+h) = o(π(x)) uniformly for even 1 ≤ h ≤ exp((log x)^{1/3})."
+  },
+  "brief": {
+    "zh": "Lü–Wang–Wu（arXiv 2610.20242）对固定 h = 2 证明了 o(π(x))，Lichtman（arXiv 2611.28392）给出 (log x)^{−1/2+ε} 节省。在 Lichtman 的次弧论证中，平移 h 进入行列式方程 bmn − ars = h(a − b)：Hölder 端点计数多出 h，路径向量增长 ≈ R log h，需要 R log h = o(log x)、log h ≪ R。参数约束 β + ȷ < ϱ < 1 − β − ȷ 给出 R = (log x)^{ϱ}，ϱ < 1/2，所以方法应能做到 log h ≪ (log x)^{1/2−ε}；这里取 1/3 留出余量。还需处理 p ∤ h 与活跃素数避开 h 的整除条件。这是第一个超越固定平移的单个平移结果（Lichtman–Teräväinen 已覆盖几乎所有 h ≤ x）。",
+    "en": "Lü–Wang–Wu (arXiv 2610.20242) prove o(π(x)) for fixed h = 2 and Lichtman (arXiv 2611.28392) gets a (log x)^{−1/2+ε} saving. In Lichtman's minor-arc argument the shift enters the determinant equation bmn − ars = h(a − b): the Hölder endpoint count gains a factor h and path vectors grow like R log h, so one needs R log h = o(log x) and log h ≪ R. The parameter constraint β + ȷ < ϱ < 1 − β − ȷ gives R = (log x)^ϱ with ϱ < 1/2, so the method should allow log h ≪ (log x)^{1/2−ε}; the exponent 1/3 leaves room. The divisibility conditions p ∤ h and active primes avoiding h must also be handled. This would be the first individual-shift result beyond fixed h (Lichtman–Teräväinen cover almost all h ≤ x)."
+  },
+  "source": "https://arxiv.org/abs/2610.20242",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

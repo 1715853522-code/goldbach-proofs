@@ -11,7 +11,7 @@
   },
   "source": "https://arxiv.org/html/2610.15784v1#S1",
   "program": "correlation",
-  "track": "minor-truncation",
+  "track": "linnik-all-range",
   "depends_on": [],
   "role": "target",
   "parallel": true,

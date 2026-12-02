@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-ten-high-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸（约 4.72·10²¹）都是两个素数加恰好 10 个二的正整数次幂之和。",
+    "en": "Under GRH, every even N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ (about 4.72·10²¹) is two primes plus exactly 10 positive powers of two."
+  },
+  "brief": {
+    "zh": "解析核心，由 L-goldbach-linnik-ten-high-range-reduction 拆成短区间段（窗口加倍的桥加已证的 4/5 短区间结果，到 9.5·10³⁰）、有限块段 L-goldbach-linnik-ten-slab-range-grh 和尾部 L-goldbach-linnik-ten-tail-range-grh。不拆分时两种现有工具都不够：(1) K = 12/11 用的 RH 窗口论证对 K = 10 只覆盖到 N ≈ 10^20.1（最优 m 上限约 15825，C = 246，W = 31630）；(2) Fejér-3 圆法从 L = 69 起，即使用精确 ∑|λ_d|，L = 69..72 的余量仍为 −0.229, −0.212, −0.197, −0.189，大值自动机位数 B = 12/13/14 也只改到 −0.227。拆分后圆法只需从 L = 99 做起。",
+    "en": "The analytic core, split by L-goldbach-linnik-ten-high-range-reduction into the short-interval range (doubled-window bridge plus the proven 4/5 short-interval result, up to 9.5·10³⁰), the slab range L-goldbach-linnik-ten-slab-range-grh and the tail L-goldbach-linnik-ten-tail-range-grh. Without the split both current tools fall short: (1) the RH window argument used for K = 12/11 reaches only N ≈ 10^20.1 for K = 10 (best cutoff on m about 15825, C = 246, W = 31630); (2) the Fejér-3 circle method started at L = 69 has margins −0.229, −0.212, −0.197, −0.189 on L = 69..72 even with the exact Σ|λ_d|, and automaton depth B = 12/13/14 only moves this to −0.227. After the split the circle method only has to start at L = 99."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

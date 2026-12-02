@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-selberg-lambda-abs-sum-general",
+  "statement": "∀ (P : Finset ℕ), (∀ p ∈ P, p.Prime) → ∀ (g : ℕ → ℝ), (∀ p ∈ P, 0 ≤ g p ∧ g p < 1) → ∀ z : ℕ, ∑ d ∈ (∏ p ∈ P, p).divisors with d < z, |((ArithmeticFunction.moebius d : ℤ) : ℝ) * (∏ p ∈ d.primeFactors, 1 / (1 - g p)) * (∑ k ∈ (∏ p ∈ P, p).divisors with k < z ∧ Nat.Coprime k d ∧ d * k < z, ∏ p ∈ k.primeFactors, g p / (1 - g p)) / (∑ k ∈ (∏ p ∈ P, p).divisors with k < z, ∏ p ∈ k.primeFactors, g p / (1 - g p))| = (∑ n ∈ (∏ p ∈ P, p).divisors with n < z, ∏ p ∈ n.primeFactors, (1 + g p) / (1 - g p)) / (∑ k ∈ (∏ p ∈ P, p).divisors with k < z, ∏ p ∈ k.primeFactors, g p / (1 - g p))",
+  "plain_statement": {
+    "zh": "设 P 是有限素数集，筛密度 g 在 P 上满足 0 ≤ g(p) < 1，记 h(n) = ∏_{p|n} g(p)/(1 − g(p))，V = ∑_{d | ∏P, d < z} h(d)，Selberg 权 λ_d = μ(d) ∏_{p|d} 1/(1 − g(p)) · V_d / V，其中 V_d = ∑_{k | ∏P, k < z, (k, d) = 1, dk < z} h(k)。则对每个 z，∑_{d | ∏P, d < z} |λ_d| = (∑_{n | ∏P, n < z} ∏_{p|n} (1 + g(p))/(1 − g(p))) / V。",
+    "en": "Let P be a finite set of primes and g a sieve density with 0 ≤ g(p) < 1 on P. Put h(n) = ∏_{p|n} g(p)/(1 − g(p)), V = ∑_{d | ∏P, d < z} h(d), and the Selberg weights λ_d = μ(d) ∏_{p|d} 1/(1 − g(p)) · V_d / V with V_d = ∑_{k | ∏P, k < z, (k, d) = 1, dk < z} h(k). Then for every z, ∑_{d | ∏P, d < z} |λ_d| = (∑_{n | ∏P, n < z} ∏_{p|n} (1 + g(p))/(1 − g(p))) / V."
+  },
+  "brief": {
+    "zh": "L-goldbach-selberg-lambda-abs-sum-identity 的一般形式：允许任意素数集与任意筛密度，例如哥德巴赫型筛法中跳过整除 2N 的素数，或其他维数的筛法。证明：|μ(d)| = 1 且其余因子非负，所以 |λ_d| 去掉 μ(d) 即可；令 n = dk 按 n 重排，对 n 的每个因子 d 求和 ∏_{p|d} 1/(1 − g) · ∏_{p|n/d} g/(1 − g) = ∏_{p|n} (1 + g)/(1 − g)（Finset.prod_add）。取 g(p) = 1/(p − 1) 即得孪生/哥德巴赫情形 ∑|λ_d| = S(z)/V(z)，S(z) = ∑ ∏ p/(p − 2)。",
+    "en": "General form of L-goldbach-selberg-lambda-abs-sum-identity: any finite set of primes and any sieve density, e.g. Goldbach-type sieves that skip the primes dividing 2N, or sieves of other dimension. Proof: |μ(d)| = 1 and the other factors are non-negative, so |λ_d| just drops μ(d); put n = dk, regroup by n, and sum ∏_{p|d} 1/(1 − g) · ∏_{p|n/d} g/(1 − g) over the divisors d of n, which gives ∏_{p|n} (1 + g)/(1 − g) (Finset.prod_add). Taking g(p) = 1/(p − 1) recovers the twin/Goldbach case ∑|λ_d| = S(z)/V(z) with S(z) = ∑ ∏ p/(p − 2)."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5b597c0562d4ec314a97874b0b8ba328294aac34/research/problems/goldbach/routes/linnik-eleven-all-range/tasks/L-goldbach-selberg-lambda-abs-sum-identity.json",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

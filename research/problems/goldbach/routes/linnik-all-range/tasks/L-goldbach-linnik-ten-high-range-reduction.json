@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-ten-high-range-reduction",
+  "statement": "(∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 2) - 4) → (N : ℝ) - (2 ^ (K + 2) - 4) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 2) - 4 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ X : ℝ, 4 * 10 ^ 18 ≤ X → X ≤ 10 ^ 44 → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + 4 / 5 * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 95 * 10 ^ 29 < N → N < 2 ^ 143 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 2 ^ 143 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1)))",
+  "plain_statement": {
+    "zh": "组合引理：窗口加倍的短区间桥、GRH 下的 4/5 短区间结果、9.5·10³⁰ < N < 2¹⁴³ 的有限块段与 N ≥ 2¹⁴³ 的尾部合起来推出 L-goldbach-linnik-ten-high-range-grh。",
+    "en": "Composition: the doubled-window short-interval bridge, the GRH 4/5 short-interval result, the slab range 9.5·10³⁰ < N < 2¹⁴³ and the tail N ≥ 2¹⁴³ together imply L-goldbach-linnik-ten-high-range-grh."
+  },
+  "brief": {
+    "zh": "按 N 分三段。4.72·10²¹ < N ≤ 9.5·10³⁰ 时，取 K = 10、C = 4/5、X₀ = 4·10¹⁸、X₁ = 10⁴⁴ 代入短区间桥，需要验证 N − 4092 ≥ 4·10¹⁸，以及 (4/5)(ln N)² ≤ (4/5)(71.329)² < 4071 ≤ 4072 = 2¹² − 4 − 20。其余两段直接引用。4/5 短区间结果已在上游证完（Conjectures.Goldbach.ShortIntervalFourFifthsGrh）。",
+    "en": "Split by N into three cases. For 4.72·10²¹ < N ≤ 9.5·10³⁰ apply the short-interval bridge with K = 10, C = 4/5, X₀ = 4·10¹⁸, X₁ = 10⁴⁴, checking N − 4092 ≥ 4·10¹⁸ and (4/5)(ln N)² ≤ (4/5)(71.329)² < 4071 ≤ 4072 = 2¹² − 4 − 20. The other two cases are cited directly. The 4/5 short-interval result is already proven upstream (Conjectures.Goldbach.ShortIntervalFourFifthsGrh)."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}
