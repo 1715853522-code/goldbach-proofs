@@ -71,13 +71,22 @@ def digest(value):
 
 
 def page(status, title, content, lang="zh"):
-    html = (f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" '
-            f'content="width=device-width,initial-scale=1"><title>{title}</title>'
-            '<style>body{max-width:38rem;margin:10vh auto;padding:0 1rem;font:18px/1.65 system-ui;color:#203a30;'
-            'background:#faf8f2}h1{line-height:1.2}input:not([type=checkbox]),button{font:inherit;padding:.4rem;'
-            'margin:.4rem 0;max-width:95%}button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;'
-            'padding:.8em;background:white}a{color:#235642}label{display:block}</style>'
-            f'<main><h1>{title}</h1>{content}</main></html>')
+    theme_init = (
+        "<script>(function(){try{var t=localStorage.getItem('goldbach-theme');"
+        "if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';"
+        "document.documentElement.dataset.theme=t;}catch(e){}})();</script>"
+    )
+    html = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width,initial-scale=1">{theme_init}<title>{title}</title>'
+            '<style>:root{color-scheme:light;--bg:#faf8f2;--ink:#203a30;--pre:#fff;--link:#235642;--line:#d5d2c5}'
+            ':root[data-theme="dark"]{color-scheme:dark;--bg:#121b16;--ink:#f4efdf;--pre:#1e2a22;--link:#e3c580;--line:#3c4d41}'
+            '@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121b16;--ink:#f4efdf;--pre:#1e2a22;--link:#e3c580;--line:#3c4d41}}'
+            'body{max-width:38rem;margin:10vh auto;padding:0 1rem;font:18px/1.65 system-ui;color:var(--ink);'
+            'background:var(--bg)}h1{line-height:1.2}input:not([type=checkbox]),button{font:inherit;padding:.4rem;'
+            'margin:.4rem 0;max-width:95%;color:var(--ink);background:var(--pre);border:1px solid var(--line);border-radius:6px}'
+            'button{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;'
+            'padding:.8em;background:var(--pre);border:1px solid var(--line);border-radius:6px}a{color:var(--link)}label{display:block}</style></head>'
+            f'<body><main><h1>{title}</h1>{content}</main></body></html>')
     return status, {"Content-Type": "text/html; charset=utf-8"}, html.encode()
 
 
