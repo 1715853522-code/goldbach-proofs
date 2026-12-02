@@ -16,7 +16,7 @@ description: Derive new importable Lean tool modules from already-verified Goldb
    首次需要 `cd lean && lake exe cache get`。
 2. 本机若出现 `error: missing config key GIT_CONFIG_KEY_0`，在每条 git/lake 命令前设
    `$env:GIT_CONFIG_COUNT='0'`（PowerShell）或 `GIT_CONFIG_COUNT=0`（bash）。
-3. 确认要依赖的模块已在 `main` 上并已编译：`cd lean && lake build Conjectures.Goldbach.<依赖>`。
+3. 确认要依赖的模块已在 `main` 上并已编译：`cd lean && lake build Conjectures.<课题>.<依赖>`。
    依赖模块很大时（数百 KB）先在后台构建，同时写新模块。
 
 ## 2. 选题：只从已核验结论出发，做成带参数的定理
@@ -36,9 +36,9 @@ description: Derive new importable Lean tool modules from already-verified Goldb
 - 文件顶部每行一个 `import`，之后**不得再出现 `import` 字样**。
 - 可复用定义与引理放在 `namespace Conjectures.Goldbach.<Lemma>_aux` 里，公开、不要 `private`。
 - 静态守卫红线（代码和注释都算）：禁用 `"`、`«»`、`x%y`（用 `Nat.mod`）、`native_decide`/`bv_decide`、
-  非 `@[simp]` 属性、非上限类 `set_option`（只允许 `set_option maxRecDepth|maxHeartbeats|
+  非 `@[simp]`/`@[local simp]` 属性、非上限类 `set_option`（只允许 `set_option maxRecDepth|maxHeartbeats|
   synthInstance.maxSize|synthInstance.maxHeartbeats N in`）、`axiom`、`sorry`、`admit`、`opaque`、
-  `partial`、`unsafe`、`notation`/`macro`/`syntax`/`elab`/`attribute`、以 `#` 开头的命令（如 `#check`、`#eval`）、
+  `partial`、`unsafe`、`notation`/`macro`/`syntax`/`elab`/`attribute`、`#[…]` 属性语法（`#check`、`#eval`、`#print` 这类命令不在禁用之列）、
   独立的 `Lean`/`IO`/`Meta`/`System`/`FS`/`Process`/`Lake`/`Elab`/`EIO` 词。文件不超过 2 MiB。
 - 同一份守卫还禁用（完整清单以 `tools/goldbach.py` 的 `_GUARD_FORBIDDEN` 为准）：`simproc`、`builtin_`、
   `native`（任意出现，不只是 `native_decide`）、`ofReduce`、`reduceNat`、`reduceBool`、`_root_`、
