@@ -39,7 +39,7 @@ it in a single-threaded kernel replay, so run it on a machine that will stay up.
 **Setup** (once):
 
 ```sh
-# Lean: elan installs the version in lean-toolchain (v4.35.0) on first use
+# Lean: elan installs the version in lean-toolchain (v4.36.0) on first use
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
 source ~/.elan/env
 # bubblewrap, e.g. on Debian or Ubuntu
@@ -97,7 +97,7 @@ log's last 20 lines, so that this file, the README and `formalization.yaml` can 
 ### With the standalone Comparator
 
 Comparator also exists as a separate tool. That needs `landrun` (built from its `main` branch), a
-`lean4export` that matches Lean `v4.35.0` in `PATH`, and a Comparator build. Then, from the
+`lean4export` that matches Lean `v4.36.0` in `PATH`, and a Comparator build. Then, from the
 repository root:
 
 ```sh

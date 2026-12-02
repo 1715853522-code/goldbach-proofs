@@ -390,6 +390,6 @@ The final margin is `0.0418 x²/κ`, against [H]'s `0.04877 x²/κ`.
   and teal-sea/zeta-lab, under their own licenses).
 * `Prelim/PNTMertens.lean` is ported from the PrimeNumberTheoremAnd project (Apache 2.0).
 
-Toolchain: Lean `v4.35.0`, Mathlib `v4.35.0`.
+Toolchain: Lean `v4.36.0`, Mathlib `v4.36.0`.
 
 License: Apache 2.0 (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).

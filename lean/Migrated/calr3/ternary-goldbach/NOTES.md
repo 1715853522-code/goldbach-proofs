@@ -822,7 +822,7 @@ the circle method below `10²⁷` would also mean redoing the major arcs, (14.7)
 
 ## Environment
 
-* Lean/Mathlib v4.35.0. Fetch the prebuilt Mathlib with `lake exe cache get`.
+* Lean/Mathlib v4.36.0. Fetch the prebuilt Mathlib with `lake exe cache get`.
 * Compile single files with `timeout 1500 lake env lean -M 9000 File.lean` (`-M 20000` for the kernel
   data files). Build heavy modules sequentially. A full `lake build` succeeded on 2026-11-14 at
   commit `acb9dc7` (4 cores, 15 GB). The heaviest parts are the 128 ladder files (about 4 min and
