@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p159",
+  "statement": "(\nletI := Classical.propDecidable;\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\n∃ (c : ℝ) (_ : 0 < c) (C : ℝ),\n      ∀ (n : ℕ), 1 ≤ n →\n        (graphRamsey (SimpleGraph.cycleGraph 4)\n          (SimpleGraph.completeGraph (Fin n)) : ℝ) ≤ C * (n : ℝ) ^ (2 - c)\n)",
+  "plain_statement": {
+    "zh": "Erdős #159 · 四圈与完全图的 Ramsey 数",
+    "en": "Erdős #159 · erdos_159"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/159 。请按固定来源的量词和条件完成主命题。",
+    "en": "There exists some constant $c>0$ such that $$R(C_4,K_n) \\ll n^{2-c}.$$ The prize of $100 is offered in [Er78] for a proof or disproof. This problem is #17 in Ramsey Theory in the graphs problem collection. Original question: https://www.erdosproblems.com/159"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/159.lean#L43",
+  "imports": []
+}

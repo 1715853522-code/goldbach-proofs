@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p962",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Filter Real in\nlet Erdos962Prop (n k : ℕ) : Prop :=\n  ∃ m ≤ n, ∀ i ∈ Set.Icc 1 k,\n    ∃ p : ℕ, Nat.Prime p ∧ k < p ∧ p ∣ (m + i);\nlet k (n : ℕ) : ℕ :=\n  open scoped Classical in\n  Nat.findGreatest (fun k => Erdos962Prop n k) n;\n∃ ε : ℕ → ℝ,\n      (∀ δ > 0, ∀ᶠ n in atTop, |ε n| < δ) ∧\n      ∀ᶠ n : ℕ in atTop,\n        log (k n : ℝ)\n          ≤ rpow (log n) ((1 : ℝ) / 2 + ε n)\n)",
+  "plain_statement": {
+    "zh": "Erdős #962 · 连续整数各有大素因子时的最长区间上界",
+    "en": "Erdős #962 · An upper bound for runs of integers with large prime divisors"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/962 。请按固定来源的量词和条件完成主命题。",
+    "en": "Main conjecture: $\\log k(n) \\le (\\log n)^{(1/2 + o(1))}$ Original question: https://www.erdosproblems.com/962"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/962.lean#L59",
+  "imports": []
+}

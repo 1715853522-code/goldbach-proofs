@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1146",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Pointwise in\nlet IsEssentialComponent (A : Set ℕ) : Prop :=\n  open scoped Classical in\n  ∀ B : Set ℕ,\n    let b := schnirelmannDensity B;\n    0 < b → b < 1 → schnirelmannDensity ((A ∪ {0}) + (B ∪ {0})) > b;\nIsEssentialComponent { k | ∃ m n : ℕ, k = 2 ^ m * 3 ^ n }\n)",
+  "plain_statement": {
+    "zh": "Erdős #1146 · 二和三生成的乘法半群",
+    "en": "Erdős #1146 · erdos_1146"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1146 。请按固定来源的量词和条件完成主命题。",
+    "en": "Is $B=\\{2^m3^n : m,n\\geq 0\\}$ an essential component? In [Ru99] Ruzsa states \"The simplest set with a chance to be an essential component is the collection of numbers in the form $2^m3^n$ and Erdős often asked whether it is an essential component or not; I do not even have a plausible guess.\" Original question: https://www.erdosproblems.com/1146"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1146.lean#L54",
+  "imports": []
+}

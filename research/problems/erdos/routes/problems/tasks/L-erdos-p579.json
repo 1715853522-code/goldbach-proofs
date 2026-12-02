@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p579",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Filter SimpleGraph in\nlet octahedron : SimpleGraph (Σ _ : Fin 3, Fin 2) :=\n  completeMultipartiteGraph (fun _ : Fin 3 => Fin 2);\n∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      ∀ G : SimpleGraph (Fin n), octahedron.Free G →\n        δ * (n : ℝ) ^ 2 ≤ G.edgeFinset.card →\n          c * n ≤ (G.indepNum : ℝ)\n)",
+  "plain_statement": {
+    "zh": "Erdős #579 · 无八面体的稠密图中是否有线性大的独立集",
+    "en": "Erdős #579 · Linear independent sets in dense octahedron-free graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/579 。请按固定来源的量词和条件完成主命题。",
+    "en": "Let $\\delta > 0$. If $n$ is sufficiently large and $G$ is a graph on $n$ vertices with no $K_{2,2,2}$ (the octahedron) and at least $\\delta n^2$ edges, must $G$ contain an independent set of size $\\gg_\\delta n$? This is a problem of Erdős, Hajnal, Sós, and Szemerédi [EHSS83]. It is **open**; they proved the statement for $\\delta > 1/8$ (see `erdos_579.variants.ehss_large_delta`), and the difficulty is to push the edge-density threshold down to an arbitrary $\\delta > 0$. Here $K_{2,2,2}$ is the complete tripartite graph with all parts of size $2$, encoded as `completeMultipartiteGraph (fun _ : Fin 3 => Fin 2)`; \"contains no $K_{2,2,2}$\" is expressed via `SimpleGraph.Free`. Original question: https://www.erdosproblems.com/579"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/579.lean#L55",
+  "imports": []
+}

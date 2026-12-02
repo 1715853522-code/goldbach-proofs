@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1201",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Nat Filter Finset in\nlet Erdos1201Set (ε : ℝ) (k : ℕ) : Set ℕ :=\n  { n : ℕ |\n    ((sSup {p : ℕ | p.Prime ∧ p ∣ ∏ i ∈ range (k + 1), (n + i)} : ℕ) : ℝ) > (n : ℝ) ^ (1 - ε) };\n∀ ε > 0, ∀ η > 0, ∃ k : ℕ,\n      atTop.liminf (fun x : ℕ ↦\n        (((count (· ∈ Erdos1201Set ε k) x : ℝ) / (x : ℝ)) : EReal)) ≥ (1 - η : EReal)\n)",
+  "plain_statement": {
+    "zh": "Erdős #1201 · 短乘积中的最大素因子",
+    "en": "Erdős #1201 · erdos_1201"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1201 。请按固定来源的量词和条件完成主命题。",
+    "en": "Is it true that for every $\\epsilon,\\eta>0$ there exists a $k$ such that the density of $n$ for which $P(n(n+1)\\cdots(n+k))>n^{1-\\epsilon}$ is at least $1-\\eta$ (where $P(m)$ is the greatest prime divisor of $m$)? Original question: https://www.erdosproblems.com/1201"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1201.lean#L47",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p85",
+  "statement": "(\nletI := Classical.propDecidable;\nopen SimpleGraph Finset Filter in\nlet f (n : ℕ) : ℕ :=\n  open scoped Classical in\n  sInf {k : ℕ | ∀ (G : SimpleGraph (Fin n)), G.minDegree ≥ k → (cycleGraph 4) ⊑ G};\n∀ᶠ n in atTop, f n ≤ f (n + 1)\n)",
+  "plain_statement": {
+    "zh": "Erdős #85 · 最小度条件下的图极值函数",
+    "en": "Erdős #85 · Is it true that, for all large $n$, $f(n + 1) \\ge f(n)$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/85 。请按固定来源的量词和条件完成主命题。",
+    "en": "Is it true that, for all large $n$, $f(n + 1) \\ge f(n)$? Original question: https://www.erdosproblems.com/85"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/85.lean#L44",
+  "imports": []
+}
