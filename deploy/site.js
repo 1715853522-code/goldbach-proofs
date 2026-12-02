@@ -2379,3 +2379,20 @@ document.addEventListener('visibilitychange', () => {
     if (event.key === STORAGE_KEY) applyTheme(resolveTheme());
   });
 })();
+
+(() => {
+  const scriptSrc = document.currentScript?.src;
+  if (!scriptSrc) return;
+  const endpoint = new URL('api/track', scriptSrc);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-click-track]');
+    if (!link) return;
+    const key = link.dataset.clickTrack;
+    if (!key) return;
+    fetch(endpoint, {
+      method: 'POST', keepalive: true, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key })
+    }).catch(() => {});
+  }, true);
+})();
