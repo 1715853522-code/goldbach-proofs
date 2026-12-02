@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "9f6ccbb52afbd571588d9aa7d852151f4eb1f767",
+  "request_id": "red-team-split-1-joshi-abc",
+  "parent": {
+    "id": "L-joshi-abc-endpoint",
+    "statement_sha256": "46d392814a6a4ce7f7d3f97f271688519d1e4010fe74c3ff526a04a539e0f98a"
+  },
+  "motivation": {
+    "zh": "若固定 ε 下的 abc 加性超额无界，则改型 Szpiro 超额无界。对同一 Joshi 包络反推上下体积与高度的最低总缺额。局部先测实际根轨道、两个 Θ 比值轨道的指数，量出纯整闭包方案是否会保留 Tate 重数级误差。",
+    "en": "If the abc excess for one fixed ε is unbounded, the modified Szpiro excess is unbounded. Trace this back to the error budget for one marked Joshi hull. Measure the actual local witness lattices first."
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-red-team-tame-root-orbit-index",
+      "statement": "by\n  classical\n  exact\n    ∀ (p : ℕ) [Fact (Nat.Prime p)],\n      ∀ (K : Type) [NontriviallyNormedField K] [NormedAlgebra (Padic p) K]\n        [CompleteSpace K] [IsUltrametricDist K] [CharZero K],\n      let emb := fun (a : PadicInt p) => algebraMap (Padic p) K (a : Padic p)\n      let tau := fun (x : K) =>\n        (∑' k : ℕ, (-1 : K)^k * ((p : K)*x)^(k+1) / ((k+1 : ℕ) : K)) / (p : K)\n      let span := fun (e : ℕ) (f : Fin e → K) => AddSubgroup.closure\n        (Set.range (fun a : Fin e → PadicInt p => ∑ j, emb (a j) * f j))\n    ∀ (e : ℕ) (pi : K) (eta alpha z : PadicInt p) (t : ℕ),\n      2 ≤ e → e < p → IsUnit eta → IsUnit alpha → IsPrimitiveRoot z e →\n      pi^e = (p : K)*emb eta → 0 < ‖pi‖ → ‖pi‖ < 1 →\n      (∀ x : K, ‖x‖ ≤ 1 → ∃ a : PadicInt p, ‖x - emb a‖ ≤ ‖pi‖) →\n      let r := (p : K)^t * emb alpha * pi\n      ∀ (hr : 0 < ‖r‖), ‖r‖ < 1 →\n      let W := (IsUltrametricDist.closedBall_openAddSubgroup K hr).toAddSubgroup\n      let C := span e (fun j => tau ((emb z)^j.val * r))\n      C ≤ W ∧ C.relIndex W = p^(e*(e-1)/2*(t+1))",
+      "plain_statement": {
+        "zh": "红队 · 计算任意温和全分歧次数 e 下整个根分支轨道的整格指数 p^[e(e−1)(t+1)/2]。",
+        "en": "Red team · Compute the integral index p^[e(e−1)(t+1)/2] of the full tame root orbit."
+      },
+      "brief": {
+        "zh": "设 r=pᵗαπ，πᵉ=pη，ζ 是系数域中的本原 e 次单位根，e<p。取所有 τₚ(ζʲr) 的 ℤₚ 线性组合，计算在完整 W=r𝒪 中的指数。用 ℤₚ 上的循环 Fourier 矩阵投影。在 j=1,…,e 模 e 的频类中，首项系数为 (−1)ʲ⁻¹pʲ⁻¹rʲ/j。证明同频尾项不改变其估值，再在 r,rπ,…,rπᵉ⁻¹ 的整基中作行列式。对标 Joshi II 的单点范数及已核验的浅层根分支共线结论。新指数给出所有深度的对数 Haar 缺额。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "Take all scaled logs τₚ(ζʲr) for r=pᵗαπ and πᵉ=pη. Use the cyclic Fourier matrix over ℤₚ. For each frequency j=1,…,e, isolate the term (−1)ʲ⁻¹pʲ⁻¹rʲ/j. Show the other terms preserve its valuation. Compute the determinant in the basis r,rπ,…,rπᵉ⁻¹. The index gives the Haar deficit at every depth. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://arxiv.org/abs/2303.01662v3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "Tame totally ramified residue model with a primitive root and a uniformizer"
+      ],
+      "depends_on": [],
+      "route": "03-local-generation"
+    },
+    {
+      "id": "L-joshi-abc-red-team-tame-theta-orbit-deficit",
+      "statement": "by\n  classical\n  exact\n    ∀ (p : ℕ) [Fact (Nat.Prime p)],\n      ∀ (K : Type) [NontriviallyNormedField K] [NormedAlgebra (Padic p) K]\n        [CompleteSpace K] [IsUltrametricDist K] [CharZero K],\n      let emb := fun (a : PadicInt p) => algebraMap (Padic p) K (a : Padic p)\n      let tau := fun (x : K) =>\n        (∑' k : ℕ, (-1 : K)^k * ((p : K)*x)^(k+1) / ((k+1 : ℕ) : K)) / (p : K)\n      let span := fun (e : ℕ) (f : Fin e → K) => AddSubgroup.closure\n        (Set.range (fun a : Fin e → PadicInt p => ∑ j, emb (a j) * f j))\n    let theta := fun (q v : K) => ∑' n : ℤ, q^(n*(n+1)/2) * v^(2*n+1)\n    ∀ (pi : K) (eta alpha z : PadicInt p) (t : ℕ),\n      7 < p → IsUnit eta → IsUnit alpha → IsPrimitiveRoot z 7 →\n      pi^7 = (p : K)*emb eta → 0 < ‖pi‖ → ‖pi‖ < 1 →\n      (∀ x : K, ‖x‖ ≤ 1 → ∃ a : PadicInt p, ‖x - emb a‖ ≤ ‖pi‖) →\n      let r := (p : K)^t * emb alpha * pi\n      ∀ (hr : 0 < ‖r‖), ‖r‖ < 1 →\n      let q := r^14\n      let W := (IsUltrametricDist.closedBall_openAddSubgroup K hr).toAddSubgroup\n      let y : Fin 7 → K := fun j => (emb z)^j.val * r\n      let R := span 7 (fun j => tau (y j))\n      let T := span 7 (fun j => tau (theta q (emb z) / theta q ((y j)^2 * emb z)))\n      let U := span 7 (fun j => tau (theta q (y j * emb z) / theta q ((y j)^2 * emb z)))\n      let C := R ⊔ T ⊔ U\n      (∀ j : Fin 7, theta q ((y j)^2 * emb z) ≠ 0) ∧\n        C ≤ W ∧ p^(21*t) ≤ C.relIndex W ∧ C.relIndex W ≤ p^(21*t+3)",
+      "plain_statement": {
+        "zh": "红队 · 在七次分歧的真实 Θ 级数局部模型中，把全根轨道和两个 Θ 比值轨道的指数夹在 p^(21t) 与 p^(21t+3) 之间。",
+        "en": "Red team · Bound the index of the full root orbit and two theta ratio orbits between p^(21t) and p^(21t+3)."
+      },
+      "brief": {
+        "zh": "固定 ℓ=7、r=pᵗαπ、π⁷=pη、q=r¹⁴。q 的有理 p 阶为 14t+2，与 Frey 奇坏处的偶阶相容。在同一局部域沿 ζʲr 计算 τₚ(r)、τₚ(ξ₂)、τₚ(u₂)。先用原级数证明分母非零。对 ξ₂ 的频类 2、6 以及 u₂ 的频类 1、3、5、7 取单位首项，其余频类 4 由根轨道支付。用所有见证均落入 rℤₚ[r] 给指数下界。与三点深层证书相比，此题读完整轨道的整格，给出缺额的准确深度斜率。并入实际 Joshi 包络时仍需核对同一标记与允许运算。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "Fix ℓ=7, π⁷=pη, r=pᵗαπ, and q=r¹⁴. The rational p-valuation 14t+2 fits the even Frey valuation. Use the actual theta series for the two ratios on each root branch. Prove the denominators are nonzero. Project the ξ₂ orbit to frequencies 2 and 6, and the u₂ orbit to 1, 3, 5, and 7. Use the root orbit for frequency 4. All witnesses lie in rℤₚ[r], which gives the lower bound for the index. Check marked membership separately in the actual Joshi hull. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://arxiv.org/abs/2303.01662v3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "Tame degree-seven residue model and a primitive seventh root in the coefficient field"
+      ],
+      "depends_on": [
+        "L-joshi-abc-red-team-tame-root-orbit-index",
+        "L-joshi-abc-deep-theta-witness-index"
+      ],
+      "route": "03-local-generation"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-joshi-abc-red-team-tame-root-orbit-index",
+        "L-joshi-abc-red-team-tame-theta-orbit-deficit"
+      ],
+      "output": "L-joshi-abc-uniform-frey-upper",
+      "explanation": {
+        "zh": "量出局部拓展能给同一包络下界的有效对数体积及其 Tate 深度斜率。实际标记成员资格和跨处预算仍开放。",
+        "en": "The indices give the depth cost of these local witnesses. The marked membership and global budget remain open."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-joshi-abc-uniform-frey-upper",
+        "L-joshi-abc-frey-height"
+      ],
+      "output": "L-joshi-abc-endpoint",
+      "explanation": {
+        "zh": "沿用 JA-0063。先选辅助素数，再取统一常数。",
+        "en": "Use JA-0063. Choose the auxiliary prime before the uniform constant."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队任务计算整个根分支与两个 Θ 比值轨道的深层整格指数。",
+    "en": "The red-team tasks compute the lattice indices for the full root orbit and two theta ratio orbits."
+  }
+}
