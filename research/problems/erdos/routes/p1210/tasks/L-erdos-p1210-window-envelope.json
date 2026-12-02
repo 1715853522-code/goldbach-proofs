@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1210-window-envelope",
+  "statement": "∃ e : ℕ → ℝ, (∀ m, 0 ≤ e m) ∧ Summable e ∧ ∀ (n : ℕ) (A : Finset ℕ), (∀ a ∈ A, 1 ≤ a ∧ a < n) → (∀ a ∈ A, ∀ b ∈ A, a ≠ b → Nat.Coprime a b) → ∀ m : ℕ, 1 ≤ m → m < n - 1 → (((A ∩ Finset.Ico (n - m) n).card : ℝ) - (((Finset.range (m + 1)).filter Nat.Prime).card : ℝ)) ≤ (m : ℝ) * ((m : ℝ) + 1) * e m",
+  "plain_statement": {
+    "zh": "为第 1210 题的窗口超额找一个统一可和上界",
+    "en": "Find a uniform summable envelope for the window excess in problem 1210"
+  },
+  "brief": {
+    "zh": "ERD-1210-L1。固定窗口宽 m，比较 [n−m,n) 中最多可选的两两互素数个数与 π(m)。按小素因子划分候选数，寻找对所有 n 和 A 同时成立的非负可和包络 e(m)。以 m(m+1) 为分母求和，Li 引理 6.1 的边界项至多为 1，故原题可取 C = 1 + ∑ e(m)。",
+    "en": "ERD-1210-L1. Fix a window width m and compare the greatest pairwise coprime packing in [n−m,n) with π(m). Group candidates by their small prime factors to seek one nonnegative summable envelope e(m) valid for all n and A. After weighting by 1/(m(m+1)), the endpoint in Li’s Lemma 6.1 is at most one, giving C = 1 + ∑ e(m) in the parent problem."
+  },
+  "program": "correlation",
+  "parallel": true,
+  "source": "https://github.com/Goldbach-Proofs/extended-problem-bank/blob/e838642a91773c1449ea03ea9759f07522ad1cea/Erdos-Lean4/decompositions/Erd%C5%91s%E9%80%90%E9%A2%98%E6%8B%86%E8%A7%A3%E8%8D%89%E6%A1%88/Erdos1210.md",
+  "imports": []
+}

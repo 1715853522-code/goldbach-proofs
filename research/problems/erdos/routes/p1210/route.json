@@ -1,0 +1,11 @@
+{
+  "id": "p1210",
+  "title": {
+    "zh": "Erdős #1210 · 两两互素集合的移位倒数和",
+    "en": "Erdős #1210 · Shifted reciprocal sums of pairwise coprime sets"
+  },
+  "description": {
+    "zh": "1980 年修正版问：对任意 n 和 [1,n) 内两两互素的集合 A，∑ₐ 1/(n−a) 是否至多比 小于 n 的素数的倒数和 大一个绝对常数？Li 的部分求和恒等式把差写成一个有界边界项和各窗口超额的加权和。尚缺对所有窗口统一可和的上界。",
+    "en": "The corrected 1980 question asks whether the sum of 1/(n−a) over every pairwise coprime A in [1,n) exceeds the reciprocal sum of primes below n by at most an absolute constant. Li’s partial summation identity leaves a bounded endpoint and a weighted sum of window excesses. A uniform summable bound for the excesses remains open."
+  }
+}
