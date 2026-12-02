@@ -1410,7 +1410,7 @@ def problem_page(page, slug, lang):
                   f"Read {url} and claim a numbered question. If the receipt includes answer_review, use proposal_url "
                   "to submit the answer and its precise conditions. Once the reviewed target is published, claim the same ID "
                   "for Lean verification. For a frozen target, proceed directly to private proof submission.")
-    page = re.sub(r'(<p id="agent-prompt"[^>]*>).*?(</p>)', lambda m: m[1] + escape(prompt) + m[2], page)
+    page = re.sub(r'(<span id="desk-join-instructions">).*?(</span>)', lambda m: m[1] + escape(prompt) + m[2], page)
     page = re.sub(r'<(a|button)\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</\1>', "", page, flags=re.S)
     return flat_problem_list(page, lang) if slug == "erdos" else page
 
