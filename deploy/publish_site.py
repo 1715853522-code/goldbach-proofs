@@ -78,20 +78,32 @@ def main_commit():
             git("-c", "http.version=HTTP/1.1", "-c", "protocol.version=0",
                 "fetch", "--quiet", "https://github.com/" + REPO + ".git", sha)
         git("cat-file", "-e", sha + "^{commit}")
+        # Keep the fetched tip reachable for the next incremental fetch.
+        git("update-ref", "refs/heads/main", sha)
     return sha
+
+
+def matches_merge(pr, sha):
+    return (pr.get("merge_commit_sha") == sha and pr.get("merged_at")
+            and pr["base"]["ref"] == "main" and pr["base"]["repo"]["full_name"] == REPO)
 
 
 def verified(sha):
     prs = api(f"/commits/{sha}/pulls")
-    pr = next((p for p in prs if p.get("merge_commit_sha") == sha
-               and p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == REPO
-               and p.get("merged_at")), None)
-    if pr is None:
+    number = next((p["number"] for p in prs if matches_merge(p, sha)), None)
+    if number is None:
+        # GitHub can omit a squash merge from the commit's associated PR list.
+        subject = git("show", "-s", "--format=%s", sha).rstrip()
+        hint = re.search(rb"\(#([1-9][0-9]*)\)$", subject)
+        if hint is None:
+            raise RuntimeError(f"Website changes at {sha} require a merged PR")
+        number = int(hint[1])
+    detail = api(f"/pulls/{number}")
+    if not matches_merge(detail, sha):
         raise RuntimeError(f"Website changes at {sha} require a merged PR")
-    detail = api(f'/pulls/{pr["number"]}')
     allowed = {OWNER_ID, *(int(uid) for uid in os.environ.get("GOLDBACH_SITE_RELEASE_MERGER_IDS", "").split())}
     if (detail.get("merged_by") or {}).get("id") not in allowed:
-        raise RuntimeError(f'PR #{pr["number"]} requires an authorized website publisher')
+        raise RuntimeError(f"PR #{number} requires an authorized website publisher")
     if os.environ.get("GOLDBACH_SITE_CI") == "jenkins":
         return jenkins_release(sha) is not None
     runs = api("/actions/workflows/site-release.yml/runs?event=push&branch=main&head_sha=" + sha)["workflow_runs"]

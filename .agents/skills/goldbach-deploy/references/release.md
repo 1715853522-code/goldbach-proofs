@@ -11,27 +11,9 @@
 
 在仓库查看 `git status --short`、`git diff --check` 和目标提交差异。只暂存本次文件，用 `git diff --cached --name-status` 核对范围。网站改动的完整检查是 `bash deploy/jenkins/check-site.sh`（需要 Pillow；它先 `python3 -m compileall -q deploy`、对 `deploy/*.js` 运行 `node --check`，再跑 `deploy.test_*` 和 `deploy/jenkins` 下的测试），对应 `.github/workflows/site-release.yml`。研究目录改动的完整检查是 `python3 -B research/build_catalogue.py` 加 `python3 -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk`，对应 `.github/workflows/catalogue.yml`；该工作流还用固定版本 Lean 逐条 elaborate 全部已发布命题。只改认证时仍可单独运行 `python -B -m unittest deploy.test_zhihu deploy.test_github_identity`。Lean 类型检查以本次目标提交对应的 `Goldbach CI / catalogue release` 结果为准。验证生成的命题通过类型检查与证明已获得权威核验是不同结果。
 
-## 更新正在运行的网站
+## CI 通过后发布网站
 
-从已授权的入口登录服务器。先核对服务的运行目录、当前版本和实际文件。按提交 SHA 获取发布文件，避免从浏览器下载或从工作区复制其他未提交内容。服务器直连 GitHub 失败时，可从受信本地仓库导出包含目标提交及所需历史的 Git bundle，通过已授权的 SSH 连接传输后在服务器核对提交 SHA。共享工作副本分叉时保留它，使用单独的发布工作副本。
-
-下面的 Linux 示例只发布 `site.css`。替换示例 SHA。多文件更新时先备份所有将被替换的文件，记录本次新增文件，准备好整组新文件后再切换。服务模块、任务清单、系统配置分别处理。
-
-```sh
-set -eu
-release='<reviewed-commit-sha>'
-app=/opt/goldbach-web
-backup=$(mktemp -d)
-git cat-file -e "${release}^{commit}"
-git show "${release}:deploy/site.css" > "$backup/site.css.new"
-cp -p "$app/site.css" "$backup/site.css"
-install -m 0644 "$backup/site.css.new" "$app/site.css.next"
-mv "$app/site.css.next" "$app/site.css"
-cmp "$app/site.css" "$backup/site.css.new"
-printf 'Rollback backup: %s\n' "$backup"
-```
-
-静态资源由应用按请求读取。Python 模块、地区数据或凭据更新后，重启 `goldbach-web` 并检查 `systemctl is-active goldbach-web`。任务清单由目录发布器切换 `/opt/goldbach-catalogues/current` 后自行重启服务，不需要手动重启。仅在代理配置发生变化且 `nginx -t` 通过时运行 `systemctl reload nginx`。备份权限保持私有。生产 SQLite、OAuth 会话、管理员记录、证书私钥、签名密钥与统计密钥由运维独立管理。需要迁移数据时使用 SQLite 一致性备份并考虑写入窗口及数据库兼容性。
+确认合并到 `main` 的确切 SHA 已通过 `Goldbach CI / site release`。需要立即上线时，由网站服务器维护者执行 `sudo systemctl start goldbach-site-release.service`，再用 `sudo journalctl -u goldbach-site-release.service -n 30 --no-pager` 核对发布 SHA、等待项或错误。定时器仍会自动运行。服务按合并顺序核验每个版本，记录回滚快照并重启网站。安装、队列排障和恢复步骤见[网站自动发布](../../../../deploy/site-release.md)。
 
 ## 公网验收
 
