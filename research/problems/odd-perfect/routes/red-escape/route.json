@@ -1,0 +1,11 @@
+{
+  "id": "red-escape",
+  "title": {
+    "zh": "红队 · 逃过短阶捕获的无界族",
+    "en": "Red · Unbounded families beyond short-order tests"
+  },
+  "description": {
+    "zh": "先构造仅余一个大素数缺额的真实整数，再寻找互素平方补全。两题同时成立即可产生无穷多个真正的奇完全数。",
+    "en": "Construct integers with one missing prime factor in the divisibility test. Seek a coprime square that repairs the deficit and preserves escape."
+  }
+}

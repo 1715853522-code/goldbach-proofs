@@ -38731,5 +38731,224 @@
         "question": "Let $a=(a_1,\\ldots,a_n)$ be points, ordered consecutively, around the circle (normalised to have\ncircumference $1$). Let\n$$M_r(a)=\\max_r \\lvert a_{i+r}-a_i\\rvert$$\nand\n$$m_r(a)=\\min_r \\lvert a_{i+r}-a_i\\rvert,$$\nwhere the indices are interpreted in a cyclic fashion and the distance is around the circle (in\nother words, the maximum and minimum distance between $r$-consecutive points).\n\nLet\n$$\\Lambda_r=\\inf_a \\limsup_n n M_r(a_1,\\ldots,a_n),$$\n$$\\lambda_r = \\sup_a \\liminf_n nm_r(a_1,\\ldots,a_n),$$\nand\n$$\\mu_r=\\inf_a \\limsup_n \\frac{M_r(a)}{m_r(a)},$$\nwhere the outer $\\inf/\\sup$ is over all infinite sequences $a=(a_1,\\ldots)$.\n\nIs it true that $r(\\Lambda_r-1)$, $r(1-\\lambda_r)$, and $r(\\mu_r-1)$ tend to infinity as\n$r\\to \\infty$?"
       }
     }
+  },
+  "odd-perfect": {
+    "title": {
+      "zh": "奇完全数的有限性",
+      "en": "Finiteness of odd perfect numbers"
+    },
+    "question": {
+      "zh": "是否存在一个共同上界，使每个奇完全数都小于或等于它？",
+      "en": "Is there one upper bound for all odd perfect numbers?"
+    },
+    "formula": "#{n ∈ ℕ | n odd, σ(n) = 2n} < ∞",
+    "summary": {
+      "zh": "蓝队研究真因子和产生的素因子链，寻找统一支撑界。红队寻找能补齐局部整除缺额、同时逃过短阶检测的无界族。",
+      "en": "Blue seeks a uniform bound on prime support using divisor-sum chains. Red seeks unbounded families that repair local divisibility and escape every fixed order cutoff."
+    },
+    "background": {
+      "zh": "σ 是所有正因子之和。Dickson 已证，不同素因子的个数固定时，奇完全数只有有限个。Nielsen 的下界与该有限性相容。奇完全数的存在性和全体有限性仍待解决。",
+      "en": "The divisor sum σ includes the number itself. Dickson proved finiteness for fixed numbers of distinct prime factors. The existence of odd perfect numbers and their total finiteness remain open."
+    },
+    "materials": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/odd-perfect.md",
+        "zh": "两队任务、条件归约与迁移工具索引",
+        "en": "Tasks, conditional proofs and migrated tools"
+      },
+      {
+        "url": "https://doi.org/10.2307/2370405",
+        "zh": "Dickson 的固定支撑大小有限性定理",
+        "en": "Dickson on fixed support size"
+      },
+      {
+        "url": "https://doi.org/10.1090/S0025-5718-2015-02941-X",
+        "zh": "Nielsen 的因子链与界",
+        "en": "Nielsen on prime factors and bounds"
+      },
+      {
+        "url": "https://doi.org/10.1090/S0025-5718-2013-02793-7",
+        "zh": "关于拟奇完全数的比较文献",
+        "en": "Spoof odd perfect numbers"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "L-odd-perfect-finiteness",
+        "statement": "Set.Finite {n : ℕ | Odd n ∧ n.Perfect}",
+        "plain_statement": {
+          "zh": "蓝队终点 · 证明奇完全数集合有限。",
+          "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite."
+        },
+        "brief": {
+          "zh": "Nat.Perfect 在正整数上等价于 σ(n)=2n。Dickson 对每个给定的不同素因子数证明了有限性。新目标对所有支撑大小给出一个共同的有限集，也容许空集。先用两道短阶题界住 ω(n)，再在 Lean 中给出或引用固定支撑定理。亦可提交其他完整证明。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "Nat.Perfect means σ(n)=2n for positive n. Dickson proves finiteness for each fixed support size. The endpoint covers all sizes together and allows the empty set. Use the two short-order tasks and supply the fixed-support theorem in Lean, or give another complete proof. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.2307/2370405",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [
+          "L-odd-perfect-short-order-cap",
+          "L-odd-perfect-short-order-coverage"
+        ],
+        "file": "lean/Conjectures/OddPerfect/Finiteness.lean",
+        "module": "Conjectures.OddPerfect.Finiteness",
+        "track": "blue-factor-chains",
+        "route_source": "blue-factor-chains"
+      },
+      {
+        "id": "L-odd-perfect-short-order-cap",
+        "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    ∀ D : ℕ, ∃ C : ℕ, ∀ n : ℕ, Odd n → n.Perfect → captured D n ≤ C",
+        "plain_statement": {
+          "zh": "蓝队 · 每个固定阶阈值最多捕获多少个不同素因子？",
+          "en": "Blue · Bound the number of distinct primes captured at each fixed order cutoff."
+        },
+        "brief": {
+          "zh": "对 pᵃ∥n、q∣n 且 q∣σ(pᵃ)，当某个 1≤h≤D 满足 pʰ≡1 (mod q) 时计 q 一次。寻求只依赖 D 的上界。分开 q∣p−1 与圆分因子 Φₕ(p)，用局部赋值和 σ 链处理不同源指向同一 q 的情形。普通整数的 Robin 型界仍依赖 n；待证的是奇完全数上固定阶的统一上界。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "Count each target prime q once across all sources. Split q dividing p−1 from the other cyclotomic factors. Track valuations on the actual σ-chain. A general Robin bound depends on n. Seek a bound that depends only on D for odd perfect numbers. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.1090/S0025-5718-08-02050-4",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.OddPerfect.ShortOrderCap",
+        "file": "lean/Conjectures/OddPerfect/ShortOrderCap.lean",
+        "track": "blue-factor-chains",
+        "route_source": "blue-factor-chains"
+      },
+      {
+        "id": "L-odd-perfect-short-order-coverage",
+        "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    ∃ D K : ℕ, 0 < D ∧ 0 < K ∧ ∀ n : ℕ, Odd n → n.Perfect →\n      n.primeFactors.card ≤ K * (captured D n + 1)",
+        "plain_statement": {
+          "zh": "蓝队 · 一个固定阶阈值能否覆盖足够多的真实支撑？",
+          "en": "Blue · Can one fixed order cutoff cover enough of the actual prime support?"
+        },
+        "brief": {
+          "zh": "D 与 K 必须在 n 之前选定。在 σ(n)=2n 的因子分解里，每个 q∣n 都有一个来自别的 p 的入边。难点是使正比例的不同 q 具有有界阶。可利用进程筛估计和 q∣pʰ−1 的根数，再处理只对同一个 n 的素因子取样带来的误差。与蓝队上界合并得 ω(n)≤K(C(D)+1)。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "Choose D and K before n. Each prime in an odd perfect number receives a divisor-sum edge. Seek bounded orders for a positive share of distinct targets. Progression sieves count ambient primes. The missing estimate restricts both primes to one factorization. Combining the two blue bounds gives ω(n)≤K(C(D)+1). See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.1090/S0025-5718-2015-02941-X",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.OddPerfect.ShortOrderCoverage",
+        "file": "lean/Conjectures/OddPerfect/ShortOrderCoverage.lean",
+        "track": "blue-factor-chains",
+        "route_source": "blue-factor-chains"
+      },
+      {
+        "id": "L-odd-perfect-coprime-square-repair",
+        "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    ∀ j : ℕ, 0 < j → (∃ n r : ℕ, seed j n r) →\n      ∃ n r u : ℕ, seed j n r ∧ 0 < u ∧ Odd u ∧ n.Coprime u ∧\n        r ∣ sigma (u^2) ∧ u^2 ∣ sigma (n*u^2) ∧ sigma (n*u^2) < 3*(n*u^2) ∧\n        captured j (n*u^2) ≤ 2*captured j n+1",
+        "plain_statement": {
+          "zh": "红队 · 用互素奇平方补齐一单位缺额，并控制新增短阶捕获。",
+          "en": "Red · Repair the missing valuation with an odd coprime square while limiting new short-order captures."
+        },
+        "brief": {
+          "zh": "在有候选的每个尺度可重新选 n,r。用 σ(u²) 补 r，并为 u² 的全部素数幂供给整除，保持新数丰度小于三和捕获增长界。可从 σ(n) 中能支付新因子的素数幂出发，再对 σ(u²) 施加模 r 条件。配合种子，乘法性使全部整除闭合，丰度成为介于一与三之间的整数。所得真实奇完全数逃过每个预定 D,K。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "At each scale with a seed, select one that admits a repair. Use σ(u²) to pay r and require every new prime power to divide σ(nu²). Track the upper abundancy bound and new captured primes. With seeds at every scale, multiplicativity makes the abundancy an integer strictly between one and three. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.1090/S0025-5718-08-02050-4",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.OddPerfect.CoprimeSquareRepair",
+        "file": "lean/Conjectures/OddPerfect/CoprimeSquareRepair.lean",
+        "track": "red-escape",
+        "route_source": "red-escape"
+      },
+      {
+        "id": "L-odd-perfect-single-deficit-seeds",
+        "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    ∀ j : ℕ, 0 < j → ∃ n r : ℕ, seed j n r",
+        "plain_statement": {
+          "zh": "红队 · 构造只欠一个大素因子、且短阶捕获稀少的无界候选。",
+          "en": "Red · Construct unbounded candidates with one missing large prime and few short-order captures."
+        },
+        "brief": {
+          "zh": "用真实 σ 与素因数分解。n 取欧拉形且略亏，n∣rσ(n) 但 n∤σ(n)，所以只欠素数 r>j 的一个赋值单位。要求偏差 j(2n−σ(n))<n，且不同素因子很多、截断 j 的捕获很少。尝试逆向接合圆分因子并保留一个未配平赋值。得到的是严格亏数。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "Use the actual divisor sum. Euler form fixes the exceptional prime and exponent modulo four. The seed misses one valuation unit at a prime r>j. Its abundancy approaches two from below. Reverse factor chains and keep one unmatched valuation. The support must grow faster than the captured part. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.1090/S0025-5718-2013-02793-7",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.OddPerfect.SingleDeficitSeeds",
+        "file": "lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean",
+        "track": "red-escape",
+        "route_source": "red-escape"
+      }
+    ],
+    "roadmap": [
+      {
+        "en": [
+          "Blue · Bound odd perfect numbers by factor chains",
+          "Count distinct primes forced by σ(pᵃ). Combine a bound on short orders with positive coverage and Dickson’s theorem."
+        ],
+        "zh": [
+          "蓝队 · 用因子链给奇完全数设统一上界",
+          "计数 σ(pᵃ) 强制的不同素因子。把短乘法阶捕获上界和固定比例覆盖结合，再接 Dickson 定理。"
+        ],
+        "tasks": [
+          {
+            "id": "L-odd-perfect-finiteness",
+            "zh": "蓝队终点 · 证明奇完全数集合有限。",
+            "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite.",
+            "route_source": "blue-factor-chains"
+          },
+          {
+            "id": "L-odd-perfect-short-order-cap",
+            "zh": "蓝队 · 每个固定阶阈值最多捕获多少个不同素因子？",
+            "en": "Blue · Bound the number of distinct primes captured at each fixed order cutoff.",
+            "route_source": "blue-factor-chains"
+          },
+          {
+            "id": "L-odd-perfect-short-order-coverage",
+            "zh": "蓝队 · 一个固定阶阈值能否覆盖足够多的真实支撑？",
+            "en": "Blue · Can one fixed order cutoff cover enough of the actual prime support?",
+            "route_source": "blue-factor-chains"
+          }
+        ],
+        "route_source": "blue-factor-chains"
+      },
+      {
+        "en": [
+          "Red · Unbounded families beyond short-order tests",
+          "Construct integers with one missing prime factor in the divisibility test. Seek a coprime square that repairs the deficit and preserves escape."
+        ],
+        "zh": [
+          "红队 · 逃过短阶捕获的无界族",
+          "先构造仅余一个大素数缺额的真实整数，再寻找互素平方补全。两题同时成立即可产生无穷多个真正的奇完全数。"
+        ],
+        "tasks": [
+          {
+            "id": "L-odd-perfect-coprime-square-repair",
+            "zh": "红队 · 用互素奇平方补齐一单位缺额，并控制新增短阶捕获。",
+            "en": "Red · Repair the missing valuation with an odd coprime square while limiting new short-order captures.",
+            "route_source": "red-escape"
+          },
+          {
+            "id": "L-odd-perfect-single-deficit-seeds",
+            "zh": "红队 · 构造只欠一个大素因子、且短阶捕获稀少的无界候选。",
+            "en": "Red · Construct unbounded candidates with one missing large prime and few short-order captures.",
+            "route_source": "red-escape"
+          }
+        ],
+        "route_source": "red-escape"
+      }
+    ]
   }
 }

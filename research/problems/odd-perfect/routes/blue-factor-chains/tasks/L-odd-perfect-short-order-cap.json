@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-short-order-cap",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    ∀ D : ℕ, ∃ C : ℕ, ∀ n : ℕ, Odd n → n.Perfect → captured D n ≤ C",
+  "plain_statement": {
+    "zh": "蓝队 · 每个固定阶阈值最多捕获多少个不同素因子？",
+    "en": "Blue · Bound the number of distinct primes captured at each fixed order cutoff."
+  },
+  "brief": {
+    "zh": "对 pᵃ∥n、q∣n 且 q∣σ(pᵃ)，当某个 1≤h≤D 满足 pʰ≡1 (mod q) 时计 q 一次。寻求只依赖 D 的上界。分开 q∣p−1 与圆分因子 Φₕ(p)，用局部赋值和 σ 链处理不同源指向同一 q 的情形。普通整数的 Robin 型界仍依赖 n；待证的是奇完全数上固定阶的统一上界。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+    "en": "Count each target prime q once across all sources. Split q dividing p−1 from the other cyclotomic factors. Track valuations on the actual σ-chain. A general Robin bound depends on n. Seek a bound that depends only on D for odd perfect numbers. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1090/S0025-5718-08-02050-4",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": [],
+  "depends_on": []
+}

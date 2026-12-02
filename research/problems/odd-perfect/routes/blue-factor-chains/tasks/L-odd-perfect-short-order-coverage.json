@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-short-order-coverage",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    ∃ D K : ℕ, 0 < D ∧ 0 < K ∧ ∀ n : ℕ, Odd n → n.Perfect →\n      n.primeFactors.card ≤ K * (captured D n + 1)",
+  "plain_statement": {
+    "zh": "蓝队 · 一个固定阶阈值能否覆盖足够多的真实支撑？",
+    "en": "Blue · Can one fixed order cutoff cover enough of the actual prime support?"
+  },
+  "brief": {
+    "zh": "D 与 K 必须在 n 之前选定。在 σ(n)=2n 的因子分解里，每个 q∣n 都有一个来自别的 p 的入边。难点是使正比例的不同 q 具有有界阶。可利用进程筛估计和 q∣pʰ−1 的根数，再处理只对同一个 n 的素因子取样带来的误差。与蓝队上界合并得 ω(n)≤K(C(D)+1)。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+    "en": "Choose D and K before n. Each prime in an odd perfect number receives a divisor-sum edge. Seek bounded orders for a positive share of distinct targets. Progression sieves count ambient primes. The missing estimate restricts both primes to one factorization. Combining the two blue bounds gives ω(n)≤K(C(D)+1). See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1090/S0025-5718-2015-02941-X",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": [],
+  "depends_on": []
+}

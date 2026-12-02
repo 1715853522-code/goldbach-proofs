@@ -1,0 +1,11 @@
+{
+  "id": "blue-factor-chains",
+  "title": {
+    "zh": "蓝队 · 用因子链给奇完全数设统一上界",
+    "en": "Blue · Bound odd perfect numbers by factor chains"
+  },
+  "description": {
+    "zh": "计数 σ(pᵃ) 强制的不同素因子。把短乘法阶捕获上界和固定比例覆盖结合，再接 Dickson 定理。",
+    "en": "Count distinct primes forced by σ(pᵃ). Combine a bound on short orders with positive coverage and Dickson’s theorem."
+  }
+}

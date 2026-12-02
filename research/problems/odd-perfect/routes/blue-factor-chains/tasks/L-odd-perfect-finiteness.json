@@ -1,0 +1,22 @@
+{
+  "id": "L-odd-perfect-finiteness",
+  "statement": "Set.Finite {n : ℕ | Odd n ∧ n.Perfect}",
+  "plain_statement": {
+    "zh": "蓝队终点 · 证明奇完全数集合有限。",
+    "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite."
+  },
+  "brief": {
+    "zh": "Nat.Perfect 在正整数上等价于 σ(n)=2n。Dickson 对每个给定的不同素因子数证明了有限性。新目标对所有支撑大小给出一个共同的有限集，也容许空集。先用两道短阶题界住 ω(n)，再在 Lean 中给出或引用固定支撑定理。亦可提交其他完整证明。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+    "en": "Nat.Perfect means σ(n)=2n for positive n. Dickson proves finiteness for each fixed support size. The endpoint covers all sizes together and allows the empty set. Use the two short-order tasks and supply the fixed-support theorem in Lean, or give another complete proof. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.2307/2370405",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": [],
+  "depends_on": [
+    "L-odd-perfect-short-order-cap",
+    "L-odd-perfect-short-order-coverage"
+  ]
+}

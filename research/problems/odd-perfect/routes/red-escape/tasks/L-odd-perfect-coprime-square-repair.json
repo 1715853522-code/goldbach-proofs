@@ -1,0 +1,19 @@
+{
+  "id": "L-odd-perfect-coprime-square-repair",
+  "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    ∀ j : ℕ, 0 < j → (∃ n r : ℕ, seed j n r) →\n      ∃ n r u : ℕ, seed j n r ∧ 0 < u ∧ Odd u ∧ n.Coprime u ∧\n        r ∣ sigma (u^2) ∧ u^2 ∣ sigma (n*u^2) ∧ sigma (n*u^2) < 3*(n*u^2) ∧\n        captured j (n*u^2) ≤ 2*captured j n+1",
+  "plain_statement": {
+    "zh": "红队 · 用互素奇平方补齐一单位缺额，并控制新增短阶捕获。",
+    "en": "Red · Repair the missing valuation with an odd coprime square while limiting new short-order captures."
+  },
+  "brief": {
+    "zh": "在有候选的每个尺度可重新选 n,r。用 σ(u²) 补 r，并为 u² 的全部素数幂供给整除，保持新数丰度小于三和捕获增长界。可从 σ(n) 中能支付新因子的素数幂出发，再对 σ(u²) 施加模 r 条件。配合种子，乘法性使全部整除闭合，丰度成为介于一与三之间的整数。所得真实奇完全数逃过每个预定 D,K。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+    "en": "At each scale with a seed, select one that admits a repair. Use σ(u²) to pay r and require every new prime power to divide σ(nu²). Track the upper abundancy bound and new captured primes. With seeds at every scale, multiplicativity makes the abundancy an integer strictly between one and three. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1090/S0025-5718-08-02050-4",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": [],
+  "depends_on": []
+}
