@@ -289,6 +289,55 @@ class CutFlow(DeskServerTestCase):
         self.request(DESK + "claim", {"gap": exclusive, "handle": "late"}, expected=409)
         self.request(DESK + "claim", {"gap": PARENT, "handle": "direct"}, expected=201)
 
+    def test_catalogue_status_exposes_refuted_resolved_and_claims_closed(self):
+        self.native = False
+        self.submit_task(PARENT, "cut", "bad-route", [A, B, "Exclusive"])
+        self.submit_task(PARENT, "cut", "good-route", [B, C])
+        before = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        first, second = before[PARENT]["cuts"]
+        bad, shared, exclusive = first["children"]
+        other_child = second["children"][1]
+
+        def load(opener, url):
+            return self.request(url.removeprefix(cli.SITE))
+
+        cache = self.folder / "catalogue-cache"
+        self.submit_task(bad, "refute", "refuter", f"¬ ({A})")
+        self.submit_task(OTHER, "refute", "static-refuter", "¬ (True)")
+        full_after_refute = self.request("/api/catalogue-status")
+        with patch.object(cli, "load_public_json", side_effect=load):
+            compact_after_refute = cli.catalogue_status("goldbach", cache)
+        self.assertEqual(compact_after_refute, full_after_refute)
+        by_id = {g["id"]: g for g in full_after_refute["gaps"]}
+        self.assertEqual((by_id[OTHER]["proved"], by_id[OTHER]["resolved"], by_id[OTHER]["refuted"], by_id[OTHER]["claims_closed"]),
+                         (False, True, True, False))
+        self.assertEqual((by_id[bad]["proved"], by_id[bad]["resolved"], by_id[bad]["refuted"], by_id[bad]["claims_closed"]),
+                         (False, True, True, True))
+        self.assertEqual((by_id[exclusive]["proved"], by_id[exclusive]["resolved"], by_id[exclusive]["refuted"], by_id[exclusive]["claims_closed"]),
+                         (False, False, False, True))
+        self.assertEqual((by_id[shared]["proved"], by_id[shared]["resolved"], by_id[shared]["refuted"], by_id[shared]["claims_closed"]),
+                         (False, False, False, False))
+        self.assertEqual((by_id[PARENT]["proved"], by_id[PARENT]["resolved"], by_id[PARENT]["refuted"], by_id[PARENT]["claims_closed"]),
+                         (False, False, False, False))
+
+        first_compact = self.request("/api/catalogue-status?view=compact")
+        self.submit_task(NEGATIVE, "prove", "legacy-refuter", "")
+        full_after_contrary = self.request("/api/catalogue-status")
+        second_compact = self.request(
+            "/api/catalogue-status?view=compact&known_manifest=" + first_compact["manifest_sha256"]
+        )
+        self.assertNotIn("manifest", second_compact)
+        with patch.object(cli, "load_public_json", side_effect=load):
+            compact_after_contrary = cli.catalogue_status("goldbach", cache)
+        self.assertEqual(compact_after_contrary, full_after_contrary)
+        by_id = {g["id"]: g for g in full_after_contrary["gaps"]}
+        self.assertEqual((by_id[NEGATIVE]["proved"], by_id[NEGATIVE]["resolved"], by_id[NEGATIVE]["refuted"], by_id[NEGATIVE]["claims_closed"]),
+                         (True, True, False, False))
+        self.assertEqual((by_id[PARENT]["proved"], by_id[PARENT]["resolved"], by_id[PARENT]["refuted"], by_id[PARENT]["claims_closed"]),
+                         (False, True, False, False))
+        self.assertTrue(by_id[shared]["claims_closed"])
+        self.assertTrue(by_id[other_child]["claims_closed"])
+
     def test_open_tasks_can_be_split_across_desks(self):
         unflagged = json.loads((self.published / "gaps.json").read_bytes())["gaps"][0]
         without_flags = [("", unflagged)] + [

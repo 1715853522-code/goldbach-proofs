@@ -637,6 +637,20 @@ class RetiredStatusTest(DeskServerTestCase):
                 (cache / (desk + ".json")).write_text("[]", encoding="utf-8")
                 self.assertEqual(goldbach.catalogue_status(desk, cache), original)
 
+        # Compatibility with an older server that returns only `proved` in compact view.
+        legacy_cache = self.folder / "legacy-cache"
+        def load_legacy(opener, url):
+            payload = self.request(url.removeprefix(goldbach.SITE))
+            for field in ("resolved", "refuted", "claims_closed"):
+                payload.pop(field, None)
+            return payload
+
+        with patch.object(goldbach, "load_public_json", side_effect=load_legacy):
+            legacy = goldbach.catalogue_status("goldbach", legacy_cache)
+            self.assertTrue(legacy["gaps"])
+            for field in ("resolved", "refuted", "claims_closed"):
+                self.assertNotIn(field, legacy["gaps"][0])
+
     def test_old_status_has_no_bulk_representation(self):
         for prefix in ("", "/problems/twin-primes"):
             for suffix in ("", "?view=board-gzip", "?view=web-gzip", "?view=board-index-gzip"):
@@ -647,6 +661,8 @@ class RetiredStatusTest(DeskServerTestCase):
             catalogue = self.request(prefix + "/api/catalogue-status")
             self.assertTrue(catalogue["gaps"])
             self.assertIn("statement_sha256", catalogue["gaps"][0])
+            for field in ("proved", "resolved", "refuted", "claims_closed"):
+                self.assertIsInstance(catalogue["gaps"][0][field], bool)
             self.assertNotIn("statement", catalogue["gaps"][0])
 
     def test_cached_task_reads_stay_fast_and_invalidate_on_verdict(self):
