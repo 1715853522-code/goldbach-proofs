@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1160",
+  "statement": "open Filter in\nlet g (n : ℕ) : ℕ :=\n  (Quotient.mk (CategoryTheory.isIsomorphicSetoid FiniteGrp.{0}) ''\n    {G : FiniteGrp.{0} | Nat.card G = n}).ncard;\n∀ n m : ℕ, 0 < n → n ≤ 2 ^ m → g n ≤ g (2 ^ m)",
+  "plain_statement": {
+    "zh": "Erdős #1160 · 给定阶数的有限群计数",
+    "en": "Erdős #1160 · Main statement erdos_1160"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_1160。参与者按领取回执中的完整声明作答。",
+    "en": "Let $g(n)$ denote the number of groups of order $n$. If $n\\leq 2^m$ then $g(n)\\leq g(2^m)$. This is [Va99, 5.71] and an open problem (Question 22.16) in [BNV07], where its origin could not be traced. It has been attributed to Erdős, Higman and others. Pantelidakis [Pa03] proved it for odd $n$ and $m\\geq 3619$. It is a conjecture, not a question. We take $n\\geq 1$; for $n=0$ it holds trivially, since $g(0)=0$. Original question: https://www.erdosproblems.com/1160"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1160.lean#L72",
+  "imports": []
+}

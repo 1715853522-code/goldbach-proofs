@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p885",
+  "statement": "open Nat Set Finset in\nlet factorDifferenceSet (n : ℕ) : Set ℕ :=\n  {d | ∃ a b : ℕ, n = a * b ∧ (d : ℤ) = |(a : ℤ) - b|};\n∀ k ≥ 1,\n    ∃ Ns : Finset ℕ,\n      (∀ n ∈ Ns, 1 ≤ n) ∧\n      Ns.card = k ∧\n      (⋂ n ∈ Ns, factorDifferenceSet n).ncard ≥ k",
+  "plain_statement": {
+    "zh": "Erdős #885 · 约数集合的公共元素",
+    "en": "Erdős #885 · Is it true that, for every $k \\geq 1$, there exist integers $N_1 < \\dots < N_k$ such that $|\\cap_i D(N_i)| \\geq k$?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_885。参与者按领取回执中的完整声明作答。",
+    "en": "Is it true that, for every $k \\geq 1$, there exist integers $N_1 < \\dots < N_k$ such that $|\\cap_i D(N_i)| \\geq k$? Original question: https://www.erdosproblems.com/885"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/885.lean#L65",
+  "imports": []
+}

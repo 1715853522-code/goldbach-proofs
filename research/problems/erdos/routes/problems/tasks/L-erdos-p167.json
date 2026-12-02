@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p167",
+  "statement": "letI := Classical.propDecidable;\n∀ (n k : ℕ) (G : SimpleGraph (Fin n)),\nlet triangle := fun t : Finset (Fin n) => t.card = 3 ∧ ∀ a ∈ t, ∀ b ∈ t, a ≠ b → G.Adj a b;\n(∀ F : Finset (Finset (Fin n)), (∀ t ∈ F, triangle t) → (∀ t ∈ F, ∀ u ∈ F, t ≠ u → (t ∩ u).card ≤ 1) → F.card ≤ k) →\n∃ D : Finset (Finset (Fin n)), D.card ≤ 2*k ∧ (∀ e ∈ D, e.card = 2 ∧ ∀ a ∈ e, ∀ b ∈ e, a ≠ b → G.Adj a b) ∧ ∀ t : Finset (Fin n), triangle t → ∃ e ∈ D, e ⊆ t",
+  "plain_statement": {
+    "zh": "Erdős #167 · 三角形的边打包与边覆盖",
+    "en": "Erdős #167 · Triangle packing and covering"
+  },
+  "brief": {
+    "zh": "三角形用其三个顶点表示。两个不同三角形边不交，等价于其顶点交集至多有一个元素。删边集须击中每个三角形。",
+    "en": "If $G$ is a graph with at most $k$ edge disjoint triangles then can $G$ be made triangle-free after removing at most $2k$ edges? Original question: https://www.erdosproblems.com/167"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/167",
+  "imports": []
+}

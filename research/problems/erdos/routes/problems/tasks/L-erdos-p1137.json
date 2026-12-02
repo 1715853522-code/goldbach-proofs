@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1137",
+  "statement": "open Filter Finset in\nopen scoped Topology in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\nTendsto (fun x ↦\n       (((range x).sup (fun n ↦ (primeGap n) * (primeGap (n - 1))) : ℕ) : ℝ) /\n       (((range x).sup primeGap : ℕ) : ℝ) ^ 2) atTop (𝓝 0)",
+  "plain_statement": {
+    "zh": "Erdős #1137 · 相邻素数间隔的乘积",
+    "en": "Erdős #1137 · Let $d_n=p_{n+1}-p_n$, where $p_n$ denotes the $n$th prime. Is it true that $$\\frac{\\max_{n < x}d_{n}d_{n-1}}{(\\max_{n < x}d_n)^2}\\to 0$$ as $x\\to \\infty$?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_1137。参与者按领取回执中的完整声明作答。",
+    "en": "Let $d_n=p_{n+1}-p_n$, where $p_n$ denotes the $n$th prime. Is it true that $$\\frac{\\max_{n < x}d_{n}d_{n-1}}{(\\max_{n < x}d_n)^2}\\to 0$$ as $x\\to \\infty$? Original question: https://www.erdosproblems.com/1137"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1137.lean#L38",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p768",
+  "statement": "open Filter Asymptotics in\nlet HasErdos768Property (n : ℕ) : Prop :=\n  ∀ p, p.Prime → p ∣ n → ∃ d, d ∣ n ∧ 1 < d ∧ d % p = 1;\nlet erdos768Count (N : ℕ) : ℕ := (by\n  classical\n  exact ((Finset.Icc 1 N).filter HasErdos768Property).card);\nlet erdos768Density (N : ℕ) : ℝ :=\n  (erdos768Count N : ℝ) / (N : ℝ);\nlet erdos768Scale (N : ℕ) : ℝ :=\n  Real.sqrt (Real.log (N : ℝ)) * Real.log (Real.log (N : ℝ));\n∃ c > 0, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ N in atTop,\n      erdos768Density N = Real.exp (-(c + error N) * erdos768Scale N)",
+  "plain_statement": {
+    "zh": "Erdős #768 · 带同余条件的除数",
+    "en": "Erdős #768 · Main statement erdos_768"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_768。参与者按领取回执中的完整声明作答。",
+    "en": "Let $A \\subset \\mathbb{N}$ be the set of $n$ such that for every prime $p \\mid n$ there is some $d \\mid n$ with $d>1$ and $d \\equiv 1 \\pmod p$. Is there a constant $c>0$ such that, for all large $N$, $$\\frac{\\lvert A\\cap[1,N]\\rvert}{N}= \\exp\\big(-(c+o(1))\\sqrt{\\log N}\\log\\log N\\big)?$$ Original question: https://www.erdosproblems.com/768"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/768.lean#L78",
+  "imports": []
+}

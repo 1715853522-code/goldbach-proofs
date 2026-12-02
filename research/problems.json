@@ -33205,6 +33205,26 @@
         "route_source": "p1210"
       },
       {
+        "id": "L-erdos-p10",
+        "statement": "open Filter in\nlet sumPrimeAndTwoPows (k : ℕ) : Set ℕ :=\n  { p + (pows.map (2 ^ ·)).sum | (p : ℕ) (pows : Multiset ℕ) (_ : p.Prime)\n    (_ : pows.card ≤ k)};\n∃ k, ∀ᶠ n : ℕ in atTop, n ∈ sumPrimeAndTwoPows k",
+        "plain_statement": {
+          "zh": "Erdős #10 · 素数与有限个二的幂的加法表示",
+          "en": "Erdős #10 · Is there some $k$ such that every large integer is the sum of a prime and at most $k$ powers of $2$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_10。参与者按领取回执中的完整声明作答。",
+          "en": "Is there some $k$ such that every large integer is the sum of a prime and at most $k$ powers of $2$? Original question: https://www.erdosproblems.com/10"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/10.lean#L63",
+        "imports": [],
+        "module": "Conjectures.Erdos.P10",
+        "file": "lean/Conjectures/Erdos/P10.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1002",
         "statement": "letI := Classical.propDecidable;\nopen Real Set Filter Finset MeasureTheory Topology in\n∃ g : ℝ → ℝ, Monotone g ∧\n    Tendsto g atBot (𝓝 0) ∧\n    Tendsto g atTop (𝓝 1) ∧\n    letI f :=  fun (α : ℝ) (n : ℕ) ↦\n      (1 / log n) * ∑ k ∈ Icc (1 : ℕ) n, (1 / 2 - Int.fract (α * k))\n    ∀ c : ℝ, Tendsto (fun (n : ℕ) ↦ (volume { α | α ∈ Ioo (0 : ℝ) 1 ∧ f α n ≤ c }).toReal)\n      atTop (𝓝 (g c))",
         "plain_statement": {
@@ -33219,8 +33239,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1002.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P1002",
         "file": "lean/Conjectures/Erdos/P1002.lean",
+        "module": "Conjectures.Erdos.P1002",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33239,8 +33259,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1003.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P1003",
         "file": "lean/Conjectures/Erdos/P1003.lean",
+        "module": "Conjectures.Erdos.P1003",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33259,8 +33279,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1004.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P1004",
         "file": "lean/Conjectures/Erdos/P1004.lean",
+        "module": "Conjectures.Erdos.P1004",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33279,8 +33299,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1049.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P1049",
         "file": "lean/Conjectures/Erdos/P1049.lean",
+        "module": "Conjectures.Erdos.P1049",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33299,8 +33319,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1052.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P1052",
         "file": "lean/Conjectures/Erdos/P1052.lean",
+        "module": "Conjectures.Erdos.P1052",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33319,8 +33339,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1056.lean#L44",
         "imports": [],
-        "module": "Conjectures.Erdos.P1056",
         "file": "lean/Conjectures/Erdos/P1056.lean",
+        "module": "Conjectures.Erdos.P1056",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33339,8 +33359,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1057.lean#L57",
         "imports": [],
-        "module": "Conjectures.Erdos.P1057",
         "file": "lean/Conjectures/Erdos/P1057.lean",
+        "module": "Conjectures.Erdos.P1057",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33359,8 +33379,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1061.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P1061",
         "file": "lean/Conjectures/Erdos/P1061.lean",
+        "module": "Conjectures.Erdos.P1061",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33379,8 +33399,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1094.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P1094",
         "file": "lean/Conjectures/Erdos/P1094.lean",
+        "module": "Conjectures.Erdos.P1094",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33399,8 +33419,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/11.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P11",
         "file": "lean/Conjectures/Erdos/P11.lean",
+        "module": "Conjectures.Erdos.P11",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1137",
+        "statement": "open Filter Finset in\nopen scoped Topology in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\nTendsto (fun x ↦\n       (((range x).sup (fun n ↦ (primeGap n) * (primeGap (n - 1))) : ℕ) : ℝ) /\n       (((range x).sup primeGap : ℕ) : ℝ) ^ 2) atTop (𝓝 0)",
+        "plain_statement": {
+          "zh": "Erdős #1137 · 相邻素数间隔的乘积",
+          "en": "Erdős #1137 · Let $d_n=p_{n+1}-p_n$, where $p_n$ denotes the $n$th prime. Is it true that $$\\frac{\\max_{n < x}d_{n}d_{n-1}}{(\\max_{n < x}d_n)^2}\\to 0$$ as $x\\to \\infty$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_1137。参与者按领取回执中的完整声明作答。",
+          "en": "Let $d_n=p_{n+1}-p_n$, where $p_n$ denotes the $n$th prime. Is it true that $$\\frac{\\max_{n < x}d_{n}d_{n-1}}{(\\max_{n < x}d_n)^2}\\to 0$$ as $x\\to \\infty$? Original question: https://www.erdosproblems.com/1137"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1137.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1137",
+        "file": "lean/Conjectures/Erdos/P1137.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33419,8 +33459,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/114.lean#L53",
         "imports": [],
-        "module": "Conjectures.Erdos.P114",
         "file": "lean/Conjectures/Erdos/P114.lean",
+        "module": "Conjectures.Erdos.P114",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33439,8 +33479,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1142.lean#L55",
         "imports": [],
-        "module": "Conjectures.Erdos.P1142",
         "file": "lean/Conjectures/Erdos/P1142.lean",
+        "module": "Conjectures.Erdos.P1142",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33459,8 +33499,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1152.lean#L61",
         "imports": [],
-        "module": "Conjectures.Erdos.P1152",
         "file": "lean/Conjectures/Erdos/P1152.lean",
+        "module": "Conjectures.Erdos.P1152",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33479,8 +33519,68 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1159.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P1159",
         "file": "lean/Conjectures/Erdos/P1159.lean",
+        "module": "Conjectures.Erdos.P1159",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1160",
+        "statement": "open Filter in\nlet g (n : ℕ) : ℕ :=\n  (Quotient.mk (CategoryTheory.isIsomorphicSetoid FiniteGrp.{0}) ''\n    {G : FiniteGrp.{0} | Nat.card G = n}).ncard;\n∀ n m : ℕ, 0 < n → n ≤ 2 ^ m → g n ≤ g (2 ^ m)",
+        "plain_statement": {
+          "zh": "Erdős #1160 · 给定阶数的有限群计数",
+          "en": "Erdős #1160 · Main statement erdos_1160"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_1160。参与者按领取回执中的完整声明作答。",
+          "en": "Let $g(n)$ denote the number of groups of order $n$. If $n\\leq 2^m$ then $g(n)\\leq g(2^m)$. This is [Va99, 5.71] and an open problem (Question 22.16) in [BNV07], where its origin could not be traced. It has been attributed to Erdős, Higman and others. Pantelidakis [Pa03] proved it for odd $n$ and $m\\geq 3619$. It is a conjecture, not a question. We take $n\\geq 1$; for $n=0$ it holds trivially, since $g(0)=0$. Original question: https://www.erdosproblems.com/1160"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1160.lean#L72",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1160",
+        "file": "lean/Conjectures/Erdos/P1160.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1184",
+        "statement": "open Filter in\nopen scoped Topology in\nlet f (n k : ℕ) : ℕ :=\n  ((Finset.Icc 1 k).filter fun i => k < (n + i).maxPrimeFac).card;\nlet IsDickman (ρ : ℝ → ℝ) : Prop :=\n  ContinuousOn ρ (Set.Ici 0) ∧ (∀ u ∈ Set.Icc (0 : ℝ) 1, ρ u = 1) ∧\n    ∀ u : ℝ, 1 ≤ u → u * ρ u = ∫ t in (u - 1)..u, ρ t;\n∀ ρ : ℝ → ℝ, IsDickman ρ → ∀ α : ℝ, 1 < α → ∀ n : ℕ → ℕ,\n      Tendsto (fun k : ℕ => Real.log (n k) / Real.log k) atTop (𝓝 α) →\n        Tendsto (fun k : ℕ => (f (n k) k : ℝ) / k) atTop (𝓝 (1 - ρ α))",
+        "plain_statement": {
+          "zh": "Erdős #1184 · 短区间内具有大素因子的整数",
+          "en": "Erdős #1184 · Main statement erdos_1184"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_1184。参与者按领取回执中的完整声明作答。",
+          "en": "Let $f(n,k)$ count the number of $1\\leq i\\leq k$ such that $P(n+i)>k$ (where $P(m)$ is the largest prime divisor of $m$). Is it true that, if $\\alpha>1$ is such that $n=k^{\\alpha+o(1)}$, then $$f(n,k)=(1-\\rho(\\alpha)+o(1))k,$$ where $\\rho$ is the Dickman function? Erdős [Er76e, p. 272] writes that it seems certain that $f(n,k)=(1-c_\\alpha+o(1))k$ for $\\log n=(\\alpha+o(1))\\log k$, where $U(k^\\alpha,k)=(c_\\alpha+o(1))k^\\alpha$ and $U(x,k)$ counts the $m\\leq x$ with $P(m)\\leq k$; so $c_\\alpha=\\rho(\\alpha)$. He also reports that Ramachandra, Shorey and Tijdeman proved $f(n,k)\\geq k-\\pi(k)$ for $n>\\exp(c(\\log k)^2)$. We read $n=k^{\\alpha+o(1)}$ as: $n=n(k)$ is any function of $k$ with $\\log n(k)/\\log k\\to\\alpha$. The conclusion is $f(n(k),k)/k\\to 1-\\rho(\\alpha)$. This is equivalent to the uniform statement: for every $\\varepsilon>0$ there are $\\delta>0$ and $K$ such that $\\lvert f(n,k)/k-(1-\\rho(\\alpha))\\rvert<\\varepsilon$ whenever $k\\ge K$ and $\\lvert\\log n/\\log k-\\alpha\\rvert<\\delta$. The Dickman function is given by `IsDickman`, which has exactly one solution on $[0,\\infty)$, so the hypothesis `IsDickman ρ` is satisfiable and determines $\\rho(\\alpha)$ for $\\alpha>1$. Original question: https://www.erdosproblems.com/1184"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1184.lean#L86",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1184",
+        "file": "lean/Conjectures/Erdos/P1184.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1192",
+        "statement": "open Nat Filter Finset Set in\nopen scoped Asymptotics BigOperators in\nlet f_r (A : Set ℕ) (r n : ℕ) : ℕ :=\n  { v : Fin r → ℕ | (∀ i, v i ∈ A) ∧ ∑ i, v i = n }.ncard;\n∀ r ≥ 2, ∃ A : Set ℕ,\n      (∀ᶠ n in atTop, f_r A r n > 0) ∧\n      (fun (x : ℕ) ↦ ∑ n ∈ range (x + 1), (f_r A r n : ℝ) ^ 2) =O[atTop]\n        (fun (x : ℕ) ↦ (x : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #1192 · 加法基的表示函数",
+          "en": "Erdős #1192 · Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_1192。参与者按领取回执中的完整声明作答。",
+          "en": "Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$? Original question: https://www.erdosproblems.com/1192"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1192.lean#L97",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1192",
+        "file": "lean/Conjectures/Erdos/P1192.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33499,8 +33599,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1199.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P1199",
         "file": "lean/Conjectures/Erdos/P1199.lean",
+        "module": "Conjectures.Erdos.P1199",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33519,8 +33619,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/120.lean#L48",
         "imports": [],
-        "module": "Conjectures.Erdos.P120",
         "file": "lean/Conjectures/Erdos/P120.lean",
+        "module": "Conjectures.Erdos.P120",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33539,8 +33639,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1203.lean#L45",
         "imports": [],
-        "module": "Conjectures.Erdos.P1203",
         "file": "lean/Conjectures/Erdos/P1203.lean",
+        "module": "Conjectures.Erdos.P1203",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33559,8 +33659,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1210.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P1210",
         "file": "lean/Conjectures/Erdos/P1210.lean",
+        "module": "Conjectures.Erdos.P1210",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33579,8 +33679,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/128.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P128",
         "file": "lean/Conjectures/Erdos/P128.lean",
+        "module": "Conjectures.Erdos.P128",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33599,8 +33699,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/15.lean#L44",
         "imports": [],
-        "module": "Conjectures.Erdos.P15",
         "file": "lean/Conjectures/Erdos/P15.lean",
+        "module": "Conjectures.Erdos.P15",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p158",
+        "statement": "open Filter Real in\nlet B2 (g : ℕ) (A : Set ℕ) : Prop :=\n  ∀ n, {x : ℕ × ℕ | x.1 + x.2 = n ∧ x.1 ≤ x.2 ∧ x.1 ∈ A ∧ x.2 ∈ A}.encard ≤ g;\n∀ A : Set ℕ, A.Infinite → B2 2 A →\n    liminf (fun N : ℕ => (A ∩ .Iio N).ncard * (N : ℝ) ^ (- 1 / 2 : ℝ)) atTop = 0",
+        "plain_statement": {
+          "zh": "Erdős #158 · 无限 B₂[2] 集的下密度",
+          "en": "Erdős #158 · Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_158。参与者按领取回执中的完整声明作答。",
+          "en": "Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`? Original question: https://www.erdosproblems.com/158"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/158.lean#L60",
+        "imports": [],
+        "module": "Conjectures.Erdos.P158",
+        "file": "lean/Conjectures/Erdos/P158.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p167",
+        "statement": "letI := Classical.propDecidable;\n∀ (n k : ℕ) (G : SimpleGraph (Fin n)),\nlet triangle := fun t : Finset (Fin n) => t.card = 3 ∧ ∀ a ∈ t, ∀ b ∈ t, a ≠ b → G.Adj a b;\n(∀ F : Finset (Finset (Fin n)), (∀ t ∈ F, triangle t) → (∀ t ∈ F, ∀ u ∈ F, t ≠ u → (t ∩ u).card ≤ 1) → F.card ≤ k) →\n∃ D : Finset (Finset (Fin n)), D.card ≤ 2*k ∧ (∀ e ∈ D, e.card = 2 ∧ ∀ a ∈ e, ∀ b ∈ e, a ≠ b → G.Adj a b) ∧ ∀ t : Finset (Fin n), triangle t → ∃ e ∈ D, e ⊆ t",
+        "plain_statement": {
+          "zh": "Erdős #167 · 三角形的边打包与边覆盖",
+          "en": "Erdős #167 · Triangle packing and covering"
+        },
+        "brief": {
+          "zh": "三角形用其三个顶点表示。两个不同三角形边不交，等价于其顶点交集至多有一个元素。删边集须击中每个三角形。",
+          "en": "If $G$ is a graph with at most $k$ edge disjoint triangles then can $G$ be made triangle-free after removing at most $2k$ edges? Original question: https://www.erdosproblems.com/167"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/167",
+        "imports": [],
+        "module": "Conjectures.Erdos.P167",
+        "file": "lean/Conjectures/Erdos/P167.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33619,8 +33759,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/17.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P17",
         "file": "lean/Conjectures/Erdos/P17.lean",
+        "module": "Conjectures.Erdos.P17",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33639,8 +33779,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/203.lean#L35",
         "imports": [],
-        "module": "Conjectures.Erdos.P203",
         "file": "lean/Conjectures/Erdos/P203.lean",
+        "module": "Conjectures.Erdos.P203",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33659,8 +33799,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/212.lean#L35",
         "imports": [],
-        "module": "Conjectures.Erdos.P212",
         "file": "lean/Conjectures/Erdos/P212.lean",
+        "module": "Conjectures.Erdos.P212",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p233",
+        "statement": "open Filter Real in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\n(fun N => ((∑ n ∈ Finset.range N, (primeGap n) ^ 2) : ℝ)) =O[atTop] fun N => N * (log N)^2",
+        "plain_statement": {
+          "zh": "Erdős #233 · 素数间隔平方和",
+          "en": "Erdős #233 · A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$."
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_233。参与者按领取回执中的完整声明作答。",
+          "en": "A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$. Original question: https://www.erdosproblems.com/233"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/233.lean#L41",
+        "imports": [],
+        "module": "Conjectures.Erdos.P233",
+        "file": "lean/Conjectures/Erdos/P233.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33679,8 +33839,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/236.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P236",
         "file": "lean/Conjectures/Erdos/P236.lean",
+        "module": "Conjectures.Erdos.P236",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33699,8 +33859,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/247.lean#L44",
         "imports": [],
-        "module": "Conjectures.Erdos.P247",
         "file": "lean/Conjectures/Erdos/P247.lean",
+        "module": "Conjectures.Erdos.P247",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33719,8 +33879,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/249.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P249",
         "file": "lean/Conjectures/Erdos/P249.lean",
+        "module": "Conjectures.Erdos.P249",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33739,8 +33899,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/251.lean#L34",
         "imports": [],
-        "module": "Conjectures.Erdos.P251",
         "file": "lean/Conjectures/Erdos/P251.lean",
+        "module": "Conjectures.Erdos.P251",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33759,8 +33919,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/252.lean#L51",
         "imports": [],
-        "module": "Conjectures.Erdos.P252",
         "file": "lean/Conjectures/Erdos/P252.lean",
+        "module": "Conjectures.Erdos.P252",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33779,8 +33939,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/257.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P257",
         "file": "lean/Conjectures/Erdos/P257.lean",
+        "module": "Conjectures.Erdos.P257",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33799,8 +33959,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/279.lean#L35",
         "imports": [],
-        "module": "Conjectures.Erdos.P279",
         "file": "lean/Conjectures/Erdos/P279.lean",
+        "module": "Conjectures.Erdos.P279",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p287",
+        "statement": "let max_gap (k : ℕ) (s : Fin k → ℕ ) : ℕ  := Finset.sup Finset.univ (fun i : Fin (k - 1) =>\n      s  ⟨i.val + 1, by omega⟩ - s ⟨i.val, by omega⟩);\n∀ (k : ℕ) (hk : 2 ≤ k) (s : Fin k → ℕ),\n    StrictMono s → 1 < s ⟨0, by omega⟩ →\n    ∑ i : Fin k, 1/ (s i : ℝ) = 1 →\n    3 ≤ max_gap k s",
+        "plain_statement": {
+          "zh": "Erdős #287 · 互异整数的倒数和",
+          "en": "Erdős #287 · Let $k\\geq2$. Is it true that, for any distinct integers $1 < n_1 < \\cdots < n_k$ such that $\\sum_{i=1}^k \\frac{1}{n_i} = 1$, we must have $\\max(n_{i+1} - n_i) \\geq 3$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_287。参与者按领取回执中的完整声明作答。",
+          "en": "Let $k\\geq2$. Is it true that, for any distinct integers $1 < n_1 < \\cdots < n_k$ such that $\\sum_{i=1}^k \\frac{1}{n_i} = 1$, we must have $\\max(n_{i+1} - n_i) \\geq 3$? Original question: https://www.erdosproblems.com/287"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/287.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P287",
+        "file": "lean/Conjectures/Erdos/P287.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33819,8 +33999,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/288.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P288",
         "file": "lean/Conjectures/Erdos/P288.lean",
+        "module": "Conjectures.Erdos.P288",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p295",
+        "statement": "open scoped Real in\nlet k (N : ℕ) : ℕ :=\n  sInf {k | ∃ n : Fin k → ℕ, (∀ i, N ≤ n i) ∧ StrictMono n ∧ ∑ i, (1 / n i : ℝ) = 1};\nFilter.atTop.Tendsto (fun N => k N - (rexp 1 - 1)*N) Filter.atTop",
+        "plain_statement": {
+          "zh": "Erdős #295 · 单位分数表示一所需的项数",
+          "en": "Erdős #295 · Main statement erdos_295"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_295。参与者按领取回执中的完整声明作答。",
+          "en": "Let $k(N)$ denote the smallest $k$ such that there exists $N ≤ n_1 < ⋯ < n_k$ with $\\frac 1 {n_1} + ... + \\frac 1 {n_k} = 1$ Is it true that $\\lim_{N \\to \\infty} k(N) - (e - 1)N = \\infty$? Original question: https://www.erdosproblems.com/295"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/295.lean#L60",
+        "imports": [],
+        "module": "Conjectures.Erdos.P295",
+        "file": "lean/Conjectures/Erdos/P295.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33839,8 +34039,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/307.lean#L45",
         "imports": [],
-        "module": "Conjectures.Erdos.P307",
         "file": "lean/Conjectures/Erdos/P307.lean",
+        "module": "Conjectures.Erdos.P307",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33859,8 +34059,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/311.lean#L55",
         "imports": [],
-        "module": "Conjectures.Erdos.P311",
         "file": "lean/Conjectures/Erdos/P311.lean",
+        "module": "Conjectures.Erdos.P311",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33879,8 +34079,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/312.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P312",
         "file": "lean/Conjectures/Erdos/P312.lean",
+        "module": "Conjectures.Erdos.P312",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33899,8 +34099,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/313.lean#L46",
         "imports": [],
-        "module": "Conjectures.Erdos.P313",
         "file": "lean/Conjectures/Erdos/P313.lean",
+        "module": "Conjectures.Erdos.P313",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33919,8 +34119,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/317.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P317",
         "file": "lean/Conjectures/Erdos/P317.lean",
+        "module": "Conjectures.Erdos.P317",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33939,8 +34139,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/322.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P322",
         "file": "lean/Conjectures/Erdos/P322.lean",
+        "module": "Conjectures.Erdos.P322",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33959,8 +34159,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/324.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P324",
         "file": "lean/Conjectures/Erdos/P324.lean",
+        "module": "Conjectures.Erdos.P324",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33979,8 +34179,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/325.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P325",
         "file": "lean/Conjectures/Erdos/P325.lean",
+        "module": "Conjectures.Erdos.P325",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33999,8 +34199,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/373.lean#L45",
         "imports": [],
-        "module": "Conjectures.Erdos.P373",
         "file": "lean/Conjectures/Erdos/P373.lean",
+        "module": "Conjectures.Erdos.P373",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34019,8 +34219,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/375.lean#L47",
         "imports": [],
-        "module": "Conjectures.Erdos.P375",
         "file": "lean/Conjectures/Erdos/P375.lean",
+        "module": "Conjectures.Erdos.P375",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34039,8 +34239,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/376.lean#L34",
         "imports": [],
-        "module": "Conjectures.Erdos.P376",
         "file": "lean/Conjectures/Erdos/P376.lean",
+        "module": "Conjectures.Erdos.P376",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34059,8 +34259,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/377.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P377",
         "file": "lean/Conjectures/Erdos/P377.lean",
+        "module": "Conjectures.Erdos.P377",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34079,8 +34279,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/383.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P383",
         "file": "lean/Conjectures/Erdos/P383.lean",
+        "module": "Conjectures.Erdos.P383",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34099,8 +34299,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/386.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P386",
         "file": "lean/Conjectures/Erdos/P386.lean",
+        "module": "Conjectures.Erdos.P386",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34119,8 +34319,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/388.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P388",
         "file": "lean/Conjectures/Erdos/P388.lean",
+        "module": "Conjectures.Erdos.P388",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34139,8 +34339,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/389.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P389",
         "file": "lean/Conjectures/Erdos/P389.lean",
+        "module": "Conjectures.Erdos.P389",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p393",
+        "statement": "open Filter Asymptotics in\nopen scoped Nat in\nlet f (n : ℕ) : ℕ :=\n  sInf {m : ℕ | 1 ≤ m ∧ ∃ a : ℕ, ∃ s ⊆ Finset.Icc a (a + m), a ∈ s ∧ a + m ∈ s ∧\n    ∏ i ∈ s, i = n !};\nTendsto f atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #393 · 阶乘分解中因子的跨度",
+          "en": "Erdős #393 · Main statement erdos_393"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_393。参与者按领取回执中的完整声明作答。",
+          "en": "Let $f(n)$ denote the minimal $m\\geq 1$ such that $$n! = a_1\\cdots a_t$$ with $a_1<\\cdots <a_t=a_1+m$. What is the behaviour of $f(n)$? We formalise the question as: does $f(n) \\to \\infty$? A result of Luca [Lu02] implies a positive answer, conditional on the $abc$ conjecture (see `Erdos393.erdos_393.variants.luca`). Original question: https://www.erdosproblems.com/393"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/393.lean#L117",
+        "imports": [],
+        "module": "Conjectures.Erdos.P393",
+        "file": "lean/Conjectures/Erdos/P393.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34159,8 +34379,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/396.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P396",
         "file": "lean/Conjectures/Erdos/P396.lean",
+        "module": "Conjectures.Erdos.P396",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34179,8 +34399,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/398.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P398",
         "file": "lean/Conjectures/Erdos/P398.lean",
+        "module": "Conjectures.Erdos.P398",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34199,8 +34419,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/406.lean#L35",
         "imports": [],
-        "module": "Conjectures.Erdos.P406",
         "file": "lean/Conjectures/Erdos/P406.lean",
+        "module": "Conjectures.Erdos.P406",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34219,8 +34439,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/410.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P410",
         "file": "lean/Conjectures/Erdos/P410.lean",
+        "module": "Conjectures.Erdos.P410",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p422",
+        "statement": "open Filter in\nopen scoped Topology in\nlet IsHofstadterQ (f : ℕ+ → ℕ+) : Prop :=\n  f 1 = 1 ∧ f 2 = 1 ∧\n  ∀ n : ℕ+, 2 < n →\n    f (n - 1) < n ∧ f (n - 2) < n ∧ f n = f (n - f (n - 1)) + f (n - f (n - 2));\n∀ f : ℕ+ → ℕ+, IsHofstadterQ f → Set.Infinite {n | ∀ x, f x ≠ n}",
+        "plain_statement": {
+          "zh": "Erdős #422 · 递归数列遗漏的整数",
+          "en": "Erdős #422 · Let $f(1) = f(2) = 1$ and for $n > 2$ $$ f(n) = f(n - f(n - 1)) + f(n - f(n - 2)). $$ Does $f(n)$ miss infinitely many integers?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_422。参与者按领取回执中的完整声明作答。",
+          "en": "Let $f(1) = f(2) = 1$ and for $n > 2$ $$ f(n) = f(n - f(n - 1)) + f(n - f(n - 2)). $$ Does $f(n)$ miss infinitely many integers? Original question: https://www.erdosproblems.com/422"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/422.lean#L78",
+        "imports": [],
+        "module": "Conjectures.Erdos.P422",
+        "file": "lean/Conjectures/Erdos/P422.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p423",
+        "statement": "open Finset BigOperators Filter Asymptotics in\nlet IsConsecutiveBlockSum (a : ℕ → ℕ) (k : ℕ) (m : ℕ) : Prop :=\n  ∃ i j : ℕ, 1 ≤ i ∧ i + 1 ≤ j ∧ j + 1 ≤ k ∧\n    m = ∑ l ∈ Finset.Icc i j, a l;\nlet IsHofstadterSeq (a : ℕ → ℕ) : Prop :=\n  a 1 = 1 ∧ a 2 = 2 ∧\n  ∀ k : ℕ, 3 ≤ k →\n    IsConsecutiveBlockSum a k (a k) ∧\n    a (k - 1) < a k ∧\n    ∀ m : ℕ, a (k - 1) < m → m < a k → ¬IsConsecutiveBlockSum a k m;\n∀ a : ℕ → ℕ, IsHofstadterSeq a →\n    (fun n : ℕ => (a n : ℝ) - n) =o[atTop] (fun n : ℕ => (n : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #423 · 递推数列中的连续项之和",
+          "en": "Erdős #423 · Main statement erdos_423"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_423。参与者按领取回执中的完整声明作答。",
+          "en": "Erdős Problem 423 [Er77c, p.71; ErGr80, p.83]: Let $a(1) = 1$, $a(2) = 2$, and for $k \\ge 3$ let $a(k)$ be the least integer greater than $a(k-1)$ that is a sum of at least two consecutive terms of the sequence. What is the asymptotic behaviour of this sequence? It seems likely that $a_n = n + o(n)$. Original question: https://www.erdosproblems.com/423"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/423.lean#L110",
+        "imports": [],
+        "module": "Conjectures.Erdos.P423",
+        "file": "lean/Conjectures/Erdos/P423.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34239,8 +34499,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/428.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P428",
         "file": "lean/Conjectures/Erdos/P428.lean",
+        "module": "Conjectures.Erdos.P428",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p430",
+        "statement": "open Filter in\nlet terms (n : ℕ) : Finset ℕ := (Finset.Ioo 1 n).filter fun m => ∀ p ∈ m.primeFactors, n - m < p;\n∀ᶠ n in atTop, ¬ ∀ m ∈ terms n, m.Prime",
+        "plain_statement": {
+          "zh": "Erdős #430 · 贪心构造的递减整数列",
+          "en": "Erdős #430 · Main statement erdos_430"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_430。参与者按领取回执中的完整声明作答。",
+          "en": "Fix some integer $n$ and define a decreasing sequence in $[1,n)$ by $a_1=n-1$ and, for $k\\geq 2$, letting $a_k$ be the greatest integer in $[1,a_{k-1})$ such that all of the prime factors of $a_k$ are $>n-a_k$. Is it true that, for sufficiently large $n$, not all of this sequence can be prime? Original question: https://www.erdosproblems.com/430"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/430.lean#L74",
+        "imports": [],
+        "module": "Conjectures.Erdos.P430",
+        "file": "lean/Conjectures/Erdos/P430.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34259,8 +34539,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/445.lean#L53",
         "imports": [],
-        "module": "Conjectures.Erdos.P445",
         "file": "lean/Conjectures/Erdos/P445.lean",
+        "module": "Conjectures.Erdos.P445",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34279,8 +34559,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/454.lean#L40",
         "imports": [],
-        "module": "Conjectures.Erdos.P454",
         "file": "lean/Conjectures/Erdos/P454.lean",
+        "module": "Conjectures.Erdos.P454",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34299,8 +34579,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/455.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P455",
         "file": "lean/Conjectures/Erdos/P455.lean",
+        "module": "Conjectures.Erdos.P455",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34319,8 +34599,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/458.lean#L41",
         "imports": [],
-        "module": "Conjectures.Erdos.P458",
         "file": "lean/Conjectures/Erdos/P458.lean",
+        "module": "Conjectures.Erdos.P458",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34339,8 +34619,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/461.lean#L53",
         "imports": [],
-        "module": "Conjectures.Erdos.P461",
         "file": "lean/Conjectures/Erdos/P461.lean",
+        "module": "Conjectures.Erdos.P461",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34359,8 +34639,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/462.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P462",
         "file": "lean/Conjectures/Erdos/P462.lean",
+        "module": "Conjectures.Erdos.P462",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34379,8 +34659,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/467.lean#L62",
         "imports": [],
-        "module": "Conjectures.Erdos.P467",
         "file": "lean/Conjectures/Erdos/P467.lean",
+        "module": "Conjectures.Erdos.P467",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34399,8 +34679,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/472.lean#L56",
         "imports": [],
-        "module": "Conjectures.Erdos.P472",
         "file": "lean/Conjectures/Erdos/P472.lean",
+        "module": "Conjectures.Erdos.P472",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34419,8 +34699,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/478.lean#L45",
         "imports": [],
-        "module": "Conjectures.Erdos.P478",
         "file": "lean/Conjectures/Erdos/P478.lean",
+        "module": "Conjectures.Erdos.P478",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p483",
+        "statement": "(\nlet HasTriple {k N : ℕ} (χ : Fin N → Fin k) : Prop :=\n  ∃ a b c : Fin N, (a.val + 1) + (b.val + 1) = c.val + 1 ∧\n    χ a = χ b ∧ χ b = χ c;\nlet Forces (k N : ℕ) : Prop := ∀ χ : Fin N → Fin k, HasTriple χ;\n∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 0 < k →\n      ∃ N : ℕ, (N : ℝ) < C ^ k ∧ Forces k N\n)",
+        "plain_statement": {
+          "zh": "Erdős #483 · 舒尔数的增长",
+          "en": "Erdős #483 · Main statement erdos_483"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_483。参与者按领取回执中的完整声明作答。",
+          "en": "Let $f(k)$ be the minimal $N$ such that if $\\{1,\\ldots,N\\}$ is $k$-coloured then there is a monochromatic solution to $a+b=c$. Estimate $f(k)$. In particular, is it true that $f(k) < c^k$ for some constant $c>0$? The exponential bound is stated directly: for every positive number of colours, there is a forcing interval of length strictly below $c^k$. This is equivalent to the bound on the least forcing threshold and avoids choosing a default value for that threshold. Original question: https://www.erdosproblems.com/483"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/483.lean#L64",
+        "imports": [],
+        "module": "Conjectures.Erdos.P483",
+        "file": "lean/Conjectures/Erdos/P483.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p5",
+        "statement": "open Filter MeasureTheory Real Set in\nopen scoped Topology in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\nlet normalizedGap (n : ℕ) : ℝ := primeGap n / log n;\n∀ C : ℝ, 0 ≤ C →\n    ∃ n : ℕ → ℕ, StrictMono n ∧ Tendsto (fun i => normalizedGap (n i)) atTop (𝓝 C)",
+        "plain_statement": {
+          "zh": "Erdős #5 · 归一化素数间隔的极限点",
+          "en": "Erdős #5 · Main statement erdos_5"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_5。参与者按领取回执中的完整声明作答。",
+          "en": "Let $C\\geq 0$. Is there an infinite sequence of $n_i$ such that $$\\lim_{i\\to \\infty}\\frac{p_{n_i+1}-p_{n_i}}{\\log n_i}=C?$$ We formalise \"an infinite sequence of $n_i$\" as a strictly monotone sequence of indices `n : ℕ → ℕ`. Note that the numerator is the gap between the two *consecutive* primes $p_{n_i}$ and $p_{n_i+1}$, which is `primeGap (n i)`, and not the gap between the primes indexed by two consecutive members of the sequence. Original question: https://www.erdosproblems.com/5"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/5.lean#L84",
+        "imports": [],
+        "module": "Conjectures.Erdos.P5",
+        "file": "lean/Conjectures/Erdos/P5.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34439,8 +34759,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/501.lean#L71",
         "imports": [],
-        "module": "Conjectures.Erdos.P501",
         "file": "lean/Conjectures/Erdos/P501.lean",
+        "module": "Conjectures.Erdos.P501",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34459,8 +34779,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/51.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P51",
         "file": "lean/Conjectures/Erdos/P51.lean",
+        "module": "Conjectures.Erdos.P51",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34479,8 +34799,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/52.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P52",
         "file": "lean/Conjectures/Erdos/P52.lean",
+        "module": "Conjectures.Erdos.P52",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34499,8 +34819,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/535.lean#L76",
         "imports": [],
-        "module": "Conjectures.Erdos.P535",
         "file": "lean/Conjectures/Erdos/P535.lean",
+        "module": "Conjectures.Erdos.P535",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p580",
+        "statement": "letI := Classical.propDecidable;\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), n ≤ 2 * ((Finset.univ : Finset (Fin n)).filter (fun v => n ≤ 2 * G.degree v)).card →\n∀ (m : ℕ) (T : SimpleGraph (Fin m)), 2*m ≤ n → T.IsTree → ∃ f : Fin m → Fin n, Function.Injective f ∧ ∀ a b, T.Adj a b → G.Adj (f a) (f b)",
+        "plain_statement": {
+          "zh": "Erdős #580 · 高次数顶点与树的嵌入",
+          "en": "Erdős #580 · Trees in graphs with many high-degree vertices"
+        },
+        "brief": {
+          "zh": "把顶点编号为 Fin n。度数、顶点数与 n/2 的比较用乘二后的整数不等式表示；树的像只须保边。",
+          "en": "Let $G$ be a graph on $n$ vertices such that at least $n/2$ vertices have degree at least $n/2$. Must $G$ contain every tree on at most $n/2$ vertices? Original question: https://www.erdosproblems.com/580"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/580",
+        "imports": [],
+        "module": "Conjectures.Erdos.P580",
+        "file": "lean/Conjectures/Erdos/P580.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34519,8 +34859,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/60.lean#L41",
         "imports": [],
-        "module": "Conjectures.Erdos.P60",
         "file": "lean/Conjectures/Erdos/P60.lean",
+        "module": "Conjectures.Erdos.P60",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34539,8 +34879,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/624.lean#L60",
         "imports": [],
-        "module": "Conjectures.Erdos.P624",
         "file": "lean/Conjectures/Erdos/P624.lean",
+        "module": "Conjectures.Erdos.P624",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34559,8 +34899,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/627.lean#L67",
         "imports": [],
-        "module": "Conjectures.Erdos.P627",
         "file": "lean/Conjectures/Erdos/P627.lean",
+        "module": "Conjectures.Erdos.P627",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34579,8 +34919,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/647.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P647",
         "file": "lean/Conjectures/Erdos/P647.lean",
+        "module": "Conjectures.Erdos.P647",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34599,8 +34939,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/663.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P663",
         "file": "lean/Conjectures/Erdos/P663.lean",
+        "module": "Conjectures.Erdos.P663",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p676",
+        "statement": "open Filter in\n∀ᶠ n in atTop,\n    ∃ a p b : ℕ, p.Prime ∧ 1 ≤ a ∧ b < p ∧ n = a * p ^ 2 + b",
+        "plain_statement": {
+          "zh": "Erdős #676 · 平方素因子与短余项",
+          "en": "Erdős #676 · Is every sufficiently large integer of the form $ap^2+b$ for some prime $p$ and integers $a \\geq 1$ and $0 \\leq b < p$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_676。参与者按领取回执中的完整声明作答。",
+          "en": "Is every sufficiently large integer of the form $ap^2+b$ for some prime $p$ and integers $a \\geq 1$ and $0 \\leq b < p$? Original question: https://www.erdosproblems.com/676"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/676.lean#L84",
+        "imports": [],
+        "module": "Conjectures.Erdos.P676",
+        "file": "lean/Conjectures/Erdos/P676.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34619,8 +34979,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/68.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P68",
         "file": "lean/Conjectures/Erdos/P68.lean",
+        "module": "Conjectures.Erdos.P68",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p683",
+        "statement": "let P (n k : ℕ) : ℕ := (n.choose k).primeFactors.sup id;\n∃ c > (0 : ℝ), ∀ n k : ℕ, 0 < k ∧ k ≤ n / 2 →\n      (P n k : ℝ) ≥ min (↑(n - k + 1) : ℝ) ((k : ℝ) ^ (1 + c))",
+        "plain_statement": {
+          "zh": "Erdős #683 · 二项式系数的素因子",
+          "en": "Erdős #683 · Main statement erdos_683"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_683。参与者按领取回执中的完整声明作答。",
+          "en": "Let $P(n, k)$ be the largest prime factor of $\\binom{n}{k}$. There exists $c > 0$ such that $P(n, k) \\ge \\min(n - k + 1, k^{1 + c})$ for all $0 < k \\le n/2$. Erdős stated this for $1 \\le k \\le n$ with the bound $\\min(n-k+1, k^{1+c})$ [Er79d]. The minimum is needed even for $k \\le n/2$: at $n = 2k$ every prime factor of $\\binom{2k}{k}$ is at most $2k$, so $P(n, k) \\ge k^{1+c}$ fails for large $k$. The range $k \\le n/2$ is natural (cf. [#961](https://www.erdosproblems.com/961) and the [discussion](https://www.erdosproblems.com/forum/discuss/683)). Original question: https://www.erdosproblems.com/683"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/683.lean#L54",
+        "imports": [],
+        "module": "Conjectures.Erdos.P683",
+        "file": "lean/Conjectures/Erdos/P683.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p693",
+        "statement": "open Filter in\nlet divisorWindowSet (k n : ℕ) : Finset ℕ :=\n  (Finset.Icc n (n ^ k)).filter fun x ↦\n    ((Finset.Ioo n (2 * n)).filter fun d ↦ d ∣ x).Nonempty;\nlet ConsecutiveIn (A : Finset ℕ) (x y : ℕ) : Prop :=\n  x ∈ A ∧ y ∈ A ∧ x < y ∧\n    ∀ z, z ∈ A → x < z → z < y → False;\nlet MaxGapAtMost (A : Finset ℕ) (B : ℝ) : Prop :=\n  ∀ x y, ConsecutiveIn A x y → (y - x : ℝ) ≤ B;\n∃ C : ℕ, ∀ k ≥ 2, ∀ᶠ n in atTop,\n    MaxGapAtMost (divisorWindowSet k n) ((Real.log (n : ℝ)) ^ C)",
+        "plain_statement": {
+          "zh": "Erdős #693 · 约数窗口的最大间隔",
+          "en": "Erdős #693 · Main statement erdos_693"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_693。参与者按领取回执中的完整声明作答。",
+          "en": "Let $k \\geq 2$ and let $n$ be sufficiently large depending on $k$. Let $A = \\{a_1 < a_2 < \\cdots\\}$ be the set of integers in $[n,n^k]$ which have a divisor in $(n,2n)$. Is $\\max_i (a_{i+1} - a_i) \\leq (\\log n)^{O(1)}$? The exponent is independent of $k$, while the threshold for $n$ may depend on $k$ [Er79e, p. 78]. Original question: https://www.erdosproblems.com/693"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/693.lean#L80",
+        "imports": [],
+        "module": "Conjectures.Erdos.P693",
+        "file": "lean/Conjectures/Erdos/P693.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34639,8 +35039,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/695.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P695",
         "file": "lean/Conjectures/Erdos/P695.lean",
+        "module": "Conjectures.Erdos.P695",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p699",
+        "statement": "∀ n i j : ℕ,\n      1 ≤ i →\n      i < j →\n      j ≤ n / 2 →\n      ∃ p : ℕ, p.Prime ∧ i ≤ p ∧ p ∣ Nat.gcd (Nat.choose n i) (Nat.choose n j)",
+        "plain_statement": {
+          "zh": "Erdős #699 · 同一行两个二项式系数的公共大素因子",
+          "en": "Erdős #699 · **Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_699。参与者按领取回执中的完整声明作答。",
+          "en": "**Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$? Original question: https://www.erdosproblems.com/699"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/699.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P699",
+        "file": "lean/Conjectures/Erdos/P699.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34659,8 +35079,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/714.lean#L43",
         "imports": [],
-        "module": "Conjectures.Erdos.P714",
         "file": "lean/Conjectures/Erdos/P714.lean",
+        "module": "Conjectures.Erdos.P714",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34679,8 +35099,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/723.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P723",
         "file": "lean/Conjectures/Erdos/P723.lean",
+        "module": "Conjectures.Erdos.P723",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34699,8 +35119,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/726.lean#L46",
         "imports": [],
-        "module": "Conjectures.Erdos.P726",
         "file": "lean/Conjectures/Erdos/P726.lean",
+        "module": "Conjectures.Erdos.P726",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34719,8 +35139,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/727.lean#L36",
         "imports": [],
-        "module": "Conjectures.Erdos.P727",
         "file": "lean/Conjectures/Erdos/P727.lean",
+        "module": "Conjectures.Erdos.P727",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p743",
+        "statement": "open Filter SimpleGraph in\nlet IsPacking (n : ℕ) (S : Set ℕ) (T : (k : ℕ) → SimpleGraph (Fin k)) : Prop :=\n  ∃ f : (k : S) → Fin k → Fin n, (∀ k : S, Function.Injective (f k)) ∧\n    ∀ k l : S, (k : ℕ) < (l : ℕ) →\n      Disjoint ((T k).map (f k)).edgeSet ((T l).map (f l)).edgeSet;\n∀ n : ℕ, ∀ T : (k : ℕ) → SimpleGraph (Fin k),\n      (∀ k ∈ Set.Icc 2 n, (T k).IsTree) → IsPacking n (Set.Icc 2 n) T",
+        "plain_statement": {
+          "zh": "Erdős #743 · 完全图的树分解",
+          "en": "Erdős #743 · Main statement erdos_743"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_743。参与者按领取回执中的完整声明作答。",
+          "en": "Let $T_2,\\ldots,T_n$ be a collection of trees such that $T_k$ has $k$ vertices. Can we always write $K_n$ as the edge disjoint union of the $T_k$? A conjecture of Gyárfás, known as the tree packing conjecture. We state it as a packing. For every $n$ and all trees $T_k$ on the vertex set `Fin k`, $2 \\leq k \\leq n$, there are injective maps $f_k : \\{0, \\ldots, k - 1\\} \\to \\{0, \\ldots, n - 1\\}$ such that the graphs $f_k(T_k)$ are pairwise edge-disjoint (see `IsPacking`). Every tree with $k$ vertices is isomorphic to a tree on `Fin k`, so this covers every collection of trees. A tree with $k$ vertices has $k - 1$ edges, and $\\sum_{k=2}^{n} (k - 1) = \\binom{n}{2}$ is the number of edges of $K_n$. Hence the copies $f_k(T_k)$ of a packing cover every edge of $K_n$. So a packing is the same as a decomposition of $K_n$ into copies of $T_2, \\ldots, T_n$. Original question: https://www.erdosproblems.com/743"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/743.lean#L101",
+        "imports": [],
+        "module": "Conjectures.Erdos.P743",
+        "file": "lean/Conjectures/Erdos/P743.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p768",
+        "statement": "open Filter Asymptotics in\nlet HasErdos768Property (n : ℕ) : Prop :=\n  ∀ p, p.Prime → p ∣ n → ∃ d, d ∣ n ∧ 1 < d ∧ d % p = 1;\nlet erdos768Count (N : ℕ) : ℕ := (by\n  classical\n  exact ((Finset.Icc 1 N).filter HasErdos768Property).card);\nlet erdos768Density (N : ℕ) : ℝ :=\n  (erdos768Count N : ℝ) / (N : ℝ);\nlet erdos768Scale (N : ℕ) : ℝ :=\n  Real.sqrt (Real.log (N : ℝ)) * Real.log (Real.log (N : ℝ));\n∃ c > 0, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ N in atTop,\n      erdos768Density N = Real.exp (-(c + error N) * erdos768Scale N)",
+        "plain_statement": {
+          "zh": "Erdős #768 · 带同余条件的除数",
+          "en": "Erdős #768 · Main statement erdos_768"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_768。参与者按领取回执中的完整声明作答。",
+          "en": "Let $A \\subset \\mathbb{N}$ be the set of $n$ such that for every prime $p \\mid n$ there is some $d \\mid n$ with $d>1$ and $d \\equiv 1 \\pmod p$. Is there a constant $c>0$ such that, for all large $N$, $$\\frac{\\lvert A\\cap[1,N]\\rvert}{N}= \\exp\\big(-(c+o(1))\\sqrt{\\log N}\\log\\log N\\big)?$$ Original question: https://www.erdosproblems.com/768"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/768.lean#L78",
+        "imports": [],
+        "module": "Conjectures.Erdos.P768",
+        "file": "lean/Conjectures/Erdos/P768.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34739,8 +35199,48 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/810.lean#L60",
         "imports": [],
-        "module": "Conjectures.Erdos.P810",
         "file": "lean/Conjectures/Erdos/P810.lean",
+        "module": "Conjectures.Erdos.P810",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p813",
+        "statement": "open Filter Asymptotics in\nlet EverySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∀ S : Finset (Fin n), S.card = 7 → ∃ t ⊆ S, G.IsNClique 3 t;\nlet h (n : ℕ) : ℕ :=\n  sInf {k : ℕ | ∃ G : SimpleGraph (Fin n), EverySevenHasTriangle G ∧ G.cliqueNum = k};\n∃ c₁ > (0 : ℝ), ∃ c₂ > (0 : ℝ),\n      (fun n : ℕ ↦ (n : ℝ) ^ (1 / 3 + c₁ : ℝ)) =O[atTop] (fun n ↦ (h n : ℝ)) ∧\n        (fun n : ℕ ↦ (h n : ℝ)) =O[atTop] (fun n : ℕ ↦ (n : ℝ) ^ (1 / 2 - c₂ : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #813 · 局部三角形条件下的团数",
+          "en": "Erdős #813 · Main statement erdos_813"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_813。参与者按领取回执中的完整声明作答。",
+          "en": "Let $h(n)$ be minimal such that every graph on $n$ vertices where every set of $7$ vertices contains a triangle must contain a clique on at least $h(n)$ vertices. Estimate $h(n)$. In particular, do there exist constants $c_1, c_2 > 0$ such that $$n^{1/3+c_1} \\ll h(n) \\ll n^{1/2-c_2}?$$ The lower half has a positive answer (`Erdos813.erdos_813.variants.lower`); the upper half is `Erdos813.erdos_813.variants.upper`. Original question: https://www.erdosproblems.com/813"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/813.lean#L109",
+        "imports": [],
+        "module": "Conjectures.Erdos.P813",
+        "file": "lean/Conjectures/Erdos/P813.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p820",
+        "statement": "open Filter in\nlet H (n : ℕ) : ℕ :=\n  sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k < l ∧ Nat.Coprime (k ^ n - 1) (l ^ n - 1)};\n{n : ℕ | H n = 3}.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #820 · 两个幂减一互素的最小底数",
+          "en": "Erdős #820 · Main statement erdos_820"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_820。参与者按领取回执中的完整声明作答。",
+          "en": "Let $H(n)$ be the smallest integer $l$ such that there exists $k < l$ with $(k^n-1, l^n-1) = 1$. Is it true that $H(n) = 3$ infinitely often? That is, is $(2^n-1, 3^n-1) = 1$ for infinitely many $n$ (see `Erdos820.H_eq_three_iff`)? The request to estimate $H(n)$ is open-ended and not formalised; the variants below state the specific questions that are asked. See also Erdős Problem 770. Original question: https://www.erdosproblems.com/820"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/820.lean#L127",
+        "imports": [],
+        "module": "Conjectures.Erdos.P820",
+        "file": "lean/Conjectures/Erdos/P820.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34759,8 +35259,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/826.lean#L39",
         "imports": [],
-        "module": "Conjectures.Erdos.P826",
         "file": "lean/Conjectures/Erdos/P826.lean",
+        "module": "Conjectures.Erdos.P826",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34779,8 +35279,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/835.lean#L52",
         "imports": [],
-        "module": "Conjectures.Erdos.P835",
         "file": "lean/Conjectures/Erdos/P835.lean",
+        "module": "Conjectures.Erdos.P835",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34799,8 +35299,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/849.lean#L37",
         "imports": [],
-        "module": "Conjectures.Erdos.P849",
         "file": "lean/Conjectures/Erdos/P849.lean",
+        "module": "Conjectures.Erdos.P849",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34819,8 +35319,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/850.lean#L34",
         "imports": [],
-        "module": "Conjectures.Erdos.P850",
         "file": "lean/Conjectures/Erdos/P850.lean",
+        "module": "Conjectures.Erdos.P850",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34839,8 +35339,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/855.lean#L41",
         "imports": [],
-        "module": "Conjectures.Erdos.P855",
         "file": "lean/Conjectures/Erdos/P855.lean",
+        "module": "Conjectures.Erdos.P855",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34859,8 +35359,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/864.lean#L65",
         "imports": [],
-        "module": "Conjectures.Erdos.P864",
         "file": "lean/Conjectures/Erdos/P864.lean",
+        "module": "Conjectures.Erdos.P864",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p885",
+        "statement": "open Nat Set Finset in\nlet factorDifferenceSet (n : ℕ) : Set ℕ :=\n  {d | ∃ a b : ℕ, n = a * b ∧ (d : ℤ) = |(a : ℤ) - b|};\n∀ k ≥ 1,\n    ∃ Ns : Finset ℕ,\n      (∀ n ∈ Ns, 1 ≤ n) ∧\n      Ns.card = k ∧\n      (⋂ n ∈ Ns, factorDifferenceSet n).ncard ≥ k",
+        "plain_statement": {
+          "zh": "Erdős #885 · 约数集合的公共元素",
+          "en": "Erdős #885 · Is it true that, for every $k \\geq 1$, there exist integers $N_1 < \\dots < N_k$ such that $|\\cap_i D(N_i)| \\geq k$?"
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_885。参与者按领取回执中的完整声明作答。",
+          "en": "Is it true that, for every $k \\geq 1$, there exist integers $N_1 < \\dots < N_k$ such that $|\\cap_i D(N_i)| \\geq k$? Original question: https://www.erdosproblems.com/885"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/885.lean#L65",
+        "imports": [],
+        "module": "Conjectures.Erdos.P885",
+        "file": "lean/Conjectures/Erdos/P885.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34879,8 +35399,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/886.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P886",
         "file": "lean/Conjectures/Erdos/P886.lean",
+        "module": "Conjectures.Erdos.P886",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34899,8 +35419,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/889.lean#L52",
         "imports": [],
-        "module": "Conjectures.Erdos.P889",
         "file": "lean/Conjectures/Erdos/P889.lean",
+        "module": "Conjectures.Erdos.P889",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34919,8 +35439,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/891.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P891",
         "file": "lean/Conjectures/Erdos/P891.lean",
+        "module": "Conjectures.Erdos.P891",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34939,8 +35459,28 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/893.lean#L47",
         "imports": [],
-        "module": "Conjectures.Erdos.P893",
         "file": "lean/Conjectures/Erdos/P893.lean",
+        "module": "Conjectures.Erdos.P893",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p912",
+        "statement": "open scoped Nat Asymptotics in\nopen Filter in\nlet h (n : ℕ) : ℕ := (n !).factorization.frange.card;\n∃ c > 0,\n    (fun n => (h n : ℝ)) ~[atTop] (fun n => c * (n / Real.log n) ^ (1 / 2 : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #912 · 极值函数的渐近常数",
+          "en": "Erdős #912 · Prove that there exists some $c>0$ such that $$h(n) \\sim c \\left(\\frac{n}{\\log n}\\right)^{1/2}$$ as $n\\to \\infty$."
+        },
+        "brief": {
+          "zh": "原题号对应固定版本中的 erdos_912。参与者按领取回执中的完整声明作答。",
+          "en": "Prove that there exists some $c>0$ such that $$h(n) \\sim c \\left(\\frac{n}{\\log n}\\right)^{1/2}$$ as $n\\to \\infty$. Original question: https://www.erdosproblems.com/912"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/912.lean#L50",
+        "imports": [],
+        "module": "Conjectures.Erdos.P912",
+        "file": "lean/Conjectures/Erdos/P912.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34959,8 +35499,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/913.lean#L40",
         "imports": [],
-        "module": "Conjectures.Erdos.P913",
         "file": "lean/Conjectures/Erdos/P913.lean",
+        "module": "Conjectures.Erdos.P913",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34979,8 +35519,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/930.lean#L49",
         "imports": [],
-        "module": "Conjectures.Erdos.P930",
         "file": "lean/Conjectures/Erdos/P930.lean",
+        "module": "Conjectures.Erdos.P930",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34999,8 +35539,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/932.lean#L35",
         "imports": [],
-        "module": "Conjectures.Erdos.P932",
         "file": "lean/Conjectures/Erdos/P932.lean",
+        "module": "Conjectures.Erdos.P932",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35019,8 +35559,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/933.lean#L47",
         "imports": [],
-        "module": "Conjectures.Erdos.P933",
         "file": "lean/Conjectures/Erdos/P933.lean",
+        "module": "Conjectures.Erdos.P933",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35039,8 +35579,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/945.lean#L51",
         "imports": [],
-        "module": "Conjectures.Erdos.P945",
         "file": "lean/Conjectures/Erdos/P945.lean",
+        "module": "Conjectures.Erdos.P945",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35059,8 +35599,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/949.lean#L40",
         "imports": [],
-        "module": "Conjectures.Erdos.P949",
         "file": "lean/Conjectures/Erdos/P949.lean",
+        "module": "Conjectures.Erdos.P949",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35079,8 +35619,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/971.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P971",
         "file": "lean/Conjectures/Erdos/P971.lean",
+        "module": "Conjectures.Erdos.P971",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35099,8 +35639,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/972.lean#L42",
         "imports": [],
-        "module": "Conjectures.Erdos.P972",
         "file": "lean/Conjectures/Erdos/P972.lean",
+        "module": "Conjectures.Erdos.P972",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35119,8 +35659,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/975.lean#L58",
         "imports": [],
-        "module": "Conjectures.Erdos.P975",
         "file": "lean/Conjectures/Erdos/P975.lean",
+        "module": "Conjectures.Erdos.P975",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35139,8 +35679,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/979.lean#L38",
         "imports": [],
-        "module": "Conjectures.Erdos.P979",
         "file": "lean/Conjectures/Erdos/P979.lean",
+        "module": "Conjectures.Erdos.P979",
         "track": "problems",
         "route_source": "problems"
       }
@@ -35175,6 +35715,12 @@
           "按原题号登记的主命题。"
         ],
         "tasks": [
+          {
+            "id": "L-erdos-p10",
+            "zh": "Erdős #10 · 素数与有限个二的幂的加法表示",
+            "en": "Erdős #10 · Is there some $k$ such that every large integer is the sum of a prime and at most $k$ powers of $2$?",
+            "route_source": "problems"
+          },
           {
             "id": "L-erdos-p1002",
             "zh": "Erdős #1002 · 无理旋转的小数部分加权和",
@@ -35236,6 +35782,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1137",
+            "zh": "Erdős #1137 · 相邻素数间隔的乘积",
+            "en": "Erdős #1137 · Let $d_n=p_{n+1}-p_n$, where $p_n$ denotes the $n$th prime. Is it true that $$\\frac{\\max_{n < x}d_{n}d_{n-1}}{(\\max_{n < x}d_n)^2}\\to 0$$ as $x\\to \\infty$?",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p114",
             "zh": "Erdős #114 · 首一多项式的等模曲线",
             "en": "Erdős #114 · Main statement (erdos_114)",
@@ -35257,6 +35809,24 @@
             "id": "L-erdos-p1159",
             "zh": "Erdős #1159 · 有限射影平面中的阻塞集",
             "en": "Erdős #1159 · Main statement (erdos_1159)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1160",
+            "zh": "Erdős #1160 · 给定阶数的有限群计数",
+            "en": "Erdős #1160 · Main statement erdos_1160",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1184",
+            "zh": "Erdős #1184 · 短区间内具有大素因子的整数",
+            "en": "Erdős #1184 · Main statement erdos_1184",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1192",
+            "zh": "Erdős #1192 · 加法基的表示函数",
+            "en": "Erdős #1192 · Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$?",
             "route_source": "problems"
           },
           {
@@ -35296,6 +35866,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p158",
+            "zh": "Erdős #158 · 无限 B₂[2] 集的下密度",
+            "en": "Erdős #158 · Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p167",
+            "zh": "Erdős #167 · 三角形的边打包与边覆盖",
+            "en": "Erdős #167 · Triangle packing and covering",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p17",
             "zh": "Erdős #17 · 聚簇素数的无穷性",
             "en": "Erdős #17 · **Erdős Problem 17.** Are there infinitely many cluster primes?",
@@ -35311,6 +35893,12 @@
             "id": "L-erdos-p212",
             "zh": "Erdős #212 · 平面上的稠密有理距离集",
             "en": "Erdős #212 · Is there a dense subset of ℝ^2 such that all pairwise distances are rational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p233",
+            "zh": "Erdős #233 · 素数间隔平方和",
+            "en": "Erdős #233 · A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$.",
             "route_source": "problems"
           },
           {
@@ -35356,9 +35944,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p287",
+            "zh": "Erdős #287 · 互异整数的倒数和",
+            "en": "Erdős #287 · Let $k\\geq2$. Is it true that, for any distinct integers $1 < n_1 < \\cdots < n_k$ such that $\\sum_{i=1}^k \\frac{1}{n_i} = 1$, we must have $\\max(n_{i+1} - n_i) \\geq 3$?",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p288",
             "zh": "Erdős #288 · 两段连续整数的倒数和",
             "en": "Erdős #288 · Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p295",
+            "zh": "Erdős #295 · 单位分数表示一所需的项数",
+            "en": "Erdős #295 · Main statement erdos_295",
             "route_source": "problems"
           },
           {
@@ -35458,6 +36058,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p393",
+            "zh": "Erdős #393 · 阶乘分解中因子的跨度",
+            "en": "Erdős #393 · Main statement erdos_393",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p396",
             "zh": "Erdős #396 · 连续整数乘积整除中心二项式系数",
             "en": "Erdős #396 · Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$",
@@ -35482,9 +36088,27 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p422",
+            "zh": "Erdős #422 · 递归数列遗漏的整数",
+            "en": "Erdős #422 · Let $f(1) = f(2) = 1$ and for $n > 2$ $$ f(n) = f(n - f(n - 1)) + f(n - f(n - 2)). $$ Does $f(n)$ miss infinitely many integers?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p423",
+            "zh": "Erdős #423 · 递推数列中的连续项之和",
+            "en": "Erdős #423 · Main statement erdos_423",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p428",
             "zh": "Erdős #428 · 素数平移与集合密度",
             "en": "Erdős #428 · Is there a set $A\\subseteq \\mathbb{N}$ such that, for infinitely many $n$, all of $n-a$ are prime for all $a\\in A$ with $0 < a < n$ and $$\\liminf\\frac{\\lvert A\\cap [1,x]\\rvert}{\\pi(x)}>0?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p430",
+            "zh": "Erdős #430 · 贪心构造的递减整数列",
+            "en": "Erdős #430 · Main statement erdos_430",
             "route_source": "problems"
           },
           {
@@ -35542,6 +36166,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p483",
+            "zh": "Erdős #483 · 舒尔数的增长",
+            "en": "Erdős #483 · Main statement erdos_483",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p5",
+            "zh": "Erdős #5 · 归一化素数间隔的极限点",
+            "en": "Erdős #5 · Main statement erdos_5",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p501",
             "zh": "Erdős #501 · 有界小外测度集的独立集",
             "en": "Erdős #501 · Main statement (erdos_501)",
@@ -35563,6 +36199,12 @@
             "id": "L-erdos-p535",
             "zh": "Erdős #535 · 两两最大公约数相同的子集",
             "en": "Erdős #535 · Main statement (erdos_535)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p580",
+            "zh": "Erdős #580 · 高次数顶点与树的嵌入",
+            "en": "Erdős #580 · Trees in graphs with many high-degree vertices",
             "route_source": "problems"
           },
           {
@@ -35596,15 +36238,39 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p676",
+            "zh": "Erdős #676 · 平方素因子与短余项",
+            "en": "Erdős #676 · Is every sufficiently large integer of the form $ap^2+b$ for some prime $p$ and integers $a \\geq 1$ and $0 \\leq b < p$?",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p68",
             "zh": "Erdős #68 · 阶乘减一的倒数和",
             "en": "Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?",
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p683",
+            "zh": "Erdős #683 · 二项式系数的素因子",
+            "en": "Erdős #683 · Main statement erdos_683",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p693",
+            "zh": "Erdős #693 · 约数窗口的最大间隔",
+            "en": "Erdős #693 · Main statement erdos_693",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p695",
             "zh": "Erdős #695 · 逐项满足同余条件的素数列",
             "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p699",
+            "zh": "Erdős #699 · 同一行两个二项式系数的公共大素因子",
+            "en": "Erdős #699 · **Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$?",
             "route_source": "problems"
           },
           {
@@ -35632,9 +36298,33 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p743",
+            "zh": "Erdős #743 · 完全图的树分解",
+            "en": "Erdős #743 · Main statement erdos_743",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p768",
+            "zh": "Erdős #768 · 带同余条件的除数",
+            "en": "Erdős #768 · Main statement erdos_768",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p810",
             "zh": "Erdős #810 · 稠密图的结构",
             "en": "Erdős #810 · Main statement (erdos_810)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p813",
+            "zh": "Erdős #813 · 局部三角形条件下的团数",
+            "en": "Erdős #813 · Main statement erdos_813",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p820",
+            "zh": "Erdős #820 · 两个幂减一互素的最小底数",
+            "en": "Erdős #820 · Main statement erdos_820",
             "route_source": "problems"
           },
           {
@@ -35674,6 +36364,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p885",
+            "zh": "Erdős #885 · 约数集合的公共元素",
+            "en": "Erdős #885 · Is it true that, for every $k \\geq 1$, there exist integers $N_1 < \\dots < N_k$ such that $|\\cap_i D(N_i)| \\geq k$?",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p886",
             "zh": "Erdős #886 · 平方根上方短区间内的约数",
             "en": "Erdős #886 · Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa.",
@@ -35695,6 +36391,12 @@
             "id": "L-erdos-p893",
             "zh": "Erdős #893 · 计数函数在倍增自变量时的增长",
             "en": "Erdős #893 · Does the limit $\\lim_{n\\to\\infty} \\frac{f(2n)}{f(n)}$ tend to infinity? (Other finite limits have been ruled out by [KoLu25], see below)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p912",
+            "zh": "Erdős #912 · 极值函数的渐近常数",
+            "en": "Erdős #912 · Prove that there exists some $c>0$ such that $$h(n) \\sim c \\left(\\frac{n}{\\log n}\\right)^{1/2}$$ as $n\\to \\infty$.",
             "route_source": "problems"
           },
           {
