@@ -365,17 +365,78 @@ end CentralSpectralTest
 
 题目 `L-goldbach-li-liu-hypothesis-s-refutation` 用 $h^{(1)}$。其 Lean 声明先交付 $h^{(1)}$ 的正性、趋于无穷、最终的宽度公式和上界。随后对任意阈值交付一个更大的合格偶数、一个满足再生核刻画的紧自伴算子、一套完整 Hilbert 特征基、平方可和的谱、禁区内的实点、非零特征值的零因子，以及四元数部分积收敛到零的证据。再生核刻画要求两个点均在条带内部，并逐项给出对角级数、Euler 积、奇特征分母和 Fourier–Laplace 积分的定义域证据。命题 5.4 用同一核给出该刻画。所有再生向量张成的子空间稠密，因此这些矩阵元确定 $T_N$。[冻结题面](../problems/goldbach/routes/li-liu-spectral/tasks/L-goldbach-li-liu-hypothesis-s-refutation.json)
 
-`LiLiuHypothesisSRefutation` 把 Fu 的无界零点定理用于 $j=1$，用命题 5.3、5.4 交出实际算子及谱数据，再从零点字典提取非零特征值的二次方程。代入真零因子后，`spectralPartialQuaternion_tendsto` 给出题面要求的极限。合格模数上的局部 GRH 使用联合工程已经证明的 `Unconditional.local_GRH`。[完整 Lean 证明源码](LiLiuHypothesisSRefutation.lean) · [上游联合工程验证说明](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/tree/56090686f4dcc16147ea74548d52184b2cfa89cb/verification)
+`LiLiuHypothesisSRefutation` 把 Fu 的无界零点定理用于 $j=1$，用命题 5.3、5.4 交出实际算子及谱数据，再从零点字典提取非零特征值的二次方程。代入真零因子后，`spectralPartialQuaternion_tendsto` 给出题面要求的极限。合格模数上的局部 GRH 使用联合工程已经证明的 `Unconditional.local_GRH`。本机用 Lean 4.35.0 和现有缓存重放外部谱论依赖后，用作业 `ci-046965-b9216def` 核验了接受局部 GRH 输入的完整冻结结论。退出码为 0，仅依赖 `propext`、`Classical.choice`、`Quot.sound`。完整联合工程的本机作业超时。GRH 闭合步使用固定提交的公开联合内核记录，平台上的正式证明裁决另行登记。[完整 Lean 证明源码](LiLiuHypothesisSRefutation.lean) · [上游联合工程验证说明](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/tree/56090686f4dcc16147ea74548d52184b2cfa89cb/verification)
 
 ### 8.2　候选 C 的正谱量
 
 题目 `L-goldbach-li-liu-hypothesis-c` 使用同一核以及第七节固定的两权。题面把 Riesz 向量写为加权 $L^2$ 中具有明确密度的元素。取完整的正交特征基 $(e_j)_j$ 和实特征值 $(\mu_j)_j$，先令 $v=a_0v_{F_0,N}+a_1v_{F_1,N}$，其中 $a_0^2+a_1^2=1$，再用 `HasSum` 陈述
 $$
-\sum_j(\mu_j-t_N)_+\,|\langle e_j,vangle|^2\le\sigma_N/4.
+\sum_j(\mu_j-t_N)_+\,|\langle e_j,v
+angle|^2\le\sigma_N/4.
 $$
 $U>0$，所以合格模数的 $t_N>0$。平方可和意味只有有限多个非零项。把同一个特征值的项合并，就得到第七节按正交谱投影写出的矩阵二次型。每个模数可以选择自己的系数。待证明的核心是正谱超过阈值的质量上界。[冻结题面](../problems/goldbach/routes/li-liu-spectral/tasks/L-goldbach-li-liu-hypothesis-c.json)
 
+## 九　红队 I　什么结果能封住弱谱假设
+
+先固定李–刘式 (2.12) 的真实核。第 9.1 节研究经过两个 Hardy 权读取的混合矩阵元。后两节要求同一个模数交出紧自伴实现、完整特征基和收敛谱矩，使用条件与第八章相同。父题仍为 `L-goldbach-binary-pointwise-positivity`。三题均按完整 ID 领取。文献与在审任务查重取样于 2026-12-02。[李–刘原文，定理 6.2、式 (2.35)–(2.39)](https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf) · [在审固定模数阈值 #7170](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7170)
+
+### 9.1　宏观混合矩阵元排除全部趋零范数版本
+
+`L-goldbach-li-liu-macroscopic-mixed-obstruction` 固定 $b(u)=\rho(64u-1)$，其中 $\rho(t)=e^{-1/[t(1-t)]}$ 在 $(0,1)$ 内定义，其余为 0。令 $\theta(p)=\log p$（$p$ 为素数），其余为 0。待证估计为
+$$
+\frac1N\left|\sum_{\substack{1\le m<N\\(m,N)=1}} b(m/N)\theta(m)
+   \bigl(\theta(N-m)-\theta(N+m)\bigr)\right|\ge c\sigma_N
+$$
+对无界多个合格偶数成立，$c>0$ 固定。第一个权支撑在 $[1/64,1/32]$，第二个权取在 $1\pm\operatorname{supp}b$ 上恒为 1 的光滑函数。Yilin Liu 的引理 2.1 证明连续模型在这个矩阵元上精确相消。两向量的范数有固定上界，高次素数幂只耗 $O((\log N)^2/\sqrt N)$。由此恢复同一算子上 $\sqrt N\|T_N\|>(\log N)^D$ 的无界序列结论，并加强为 $\|T_N\|\ge c'\sigma_N$。原 S 的任何合格增长函数都要求 $\|T_N\|/\sigma_N\to0$，所以都会在这个序列上失败。切入口是给两条加法直线使用同一主弧，剥离相等的局部因子后估计带符号余项。两项的 Hardy–Littlewood 预测若都成立，将给出相消，这正是本题检验的强反方向。[Yilin Liu，引理 2.1、定理 1.1(2) v1](https://hexagonmath.org/pdf/2611.00788v1#page=2) · [Fu，无界模数的范数下界](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/OriginalStatements.lean#L13)
+
+### 9.2　中央全正部排除 C 及导数有界的正谱预算
+
+`L-goldbach-li-liu-central-positive-obstruction` 对每个固定 $R>0$ 找无界多个合格偶数。在每个这样的 $N$，对所有支撑在 $[1/3,2/3]$、实对称且 $\int f^2=1$、$\int(|f'|^2+|f''|^2)\le R$ 的光滑权要求
+$$
+\langle (T_N)_+ v_{f,N},v_{f,N}\rangle\ge\sigma_N.
+$$
+对任一 $t\ge0$，$t\|v\|^2+\langle(T_N-tI)_+v,v\rangle$ 下界仍为 $\sigma_N$。取大到容纳 C 的两个固定权的预算，在 C 的阈值上单是超额正谱也有 $3\sigma_N/4$，超过 C 的 $\sigma_N/4$。对标 Liu 的全范数下界和 Meng 的有限模数 Rayleigh 商，这里同时读正号、完整特征空间的投影、无界模数和整类权。固定任一非零中央权即可从新结论恢复同一尺度上的全范数无界序列结论。可先用 $(x^2+Mx)/(2M)\le x_+$（$|x|\le M$）在有限个 Hardy 向量上做二阶矩下界。把 $H^2$ 有界权类覆盖到 $H^1$ 时，需要在同一模数上支付网格误差和 $\|T_N\|$ 的代价。仍需第 9.3 节检验负谱抵消。[Meng v1，定理 1.1](https://hexagonmath.org/pdf/2611.00966v1#page=1) · [Yilin Liu v1，定理 1.1(2)](https://hexagonmath.org/pdf/2611.00788v1#page=1)
+
+### 9.3　带符号预算封住原窗口及任一固定内部窗口
+
+`L-goldbach-li-liu-window-signed-obstruction` 对每个固定 $j\ge3$ 取光滑对称平台权 $f_j$，在 $[1/j,1-1/j]$ 恒为 1，支撑于 $[1/(j+1),1-1/(j+1)]$。在无界多个 $4\mid N$ 上，要求同时核查下面两条谱不等式。记 $M=\sigma_N\int f_j^2$，$Q^\pm$ 为两侧完整谱质量，$P$ 为至少包含一个高次素数幂的实际计数贡献，$g=(\log 2)^2/(2N)$。取 $U=e^2\int|Df_j|^2/(2\pi)>0$ 和 $t=\sigma_N/(8U)$。
+$$
+\langle(-T_N-tI)_+v,v\rangle\ge M/4,qquad
+Q^+-Q^-\ge M-P-g.
+$$
+Fu 的第一物理尺度把李–刘恒等式扩到任意固定的内部紧支撑。于是加权真素数相关质量 $M-Q^++Q^--P\le g$。对大模数且 $4\mid N$，表示素数必互异，且两者都与 $N$ 互素。窗口内任何一项至少重 $(\log 2)^2/N>g$，故整个窗口没有真素数对。$j=3$ 封住原窗口。任意一组固定在 $(0,1)$ 内部紧支撑的权，只要都落在同一固定窗口，也无法依靠这份恒等式得到所有充分大模数的正性。权若随 $N$ 逼近端点，需要新的尺度分析。
+
+已知恒等式和 GRH 上界仍容许 $Q^+-Q^-$ 在 $O_{f_j}((\log N)^2)$ 尺度变化。本题要求在真实算子上核查两侧，另要求定量的大负谱尾。可尝试把真素数幂修正并入同一个有符号截断，保留两侧的共同误差，再用适配谱间隙的包络核查。单独的 $O((\log N)^{-16})$ 替换误差大于一对素数的尺度。两条不等式是待证的新估计。若证成，它们否决的是同一 Hardy 恒等式、同一固定支撑范围内的所有充分大 $N$ 正性方案。[Fu，第一物理尺度的恒等式](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/paper/S/hypothesis-S.tex#L211)
+
+## 十　红队 II　从实际漏点倒推谱形状
+
+此处的漏点是偶数 $N$ 没有任何双素数表示。为保留可独立检验的前提，第 10.1 节还纳入中央真素数质量很小的偶数。各题均对实际 Hardy 残差写出新估计。[已核验的高次素数幂剔除](https://www.goldbach.tech/api/task?lemma=L-goldbach-li-liu-prime-power-removal) · [Fu，`residual_error`](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean#L21)
+
+### 10.1　漏点迫出按复重数计的正特征值
+
+令 $k=\max(1,\lfloor(\log N)^2\rfloor)$，$A=\int\rho^2$，$D_0=\int(\rho')^2$。在 $[3/8,1/2]$ 放 $2k$ 个宽 $w=1/(16k)$ 的不相交内区间，并在 $[1/2,5/8]$ 镜像。每个实对称组合权用 $(2wA)^{1/2}$ 归一化。对任何实单位系数向量 $a$，其权 $f_a$ 有 $\int f_a^2=1$、$\int (f'_a)^2=256k^2D_0/A$、$\sup f_a^2\le 8k/A$。由式 (2.37)，$\|v_{f_a,N}\|^2\le U_k=e^2(1+256k^2D_0/A)/(2\pi)$。
+
+若中央真素数质量 $\le A\sigma_N/(32k)$，每个这样的权至多承受 $\sigma_N/4$ 的真素数质量。高次素数幂一致耗 $O(k(\log N)^2/\sqrt N)$，最终也至多为 $\sigma_N/4$。所以每个单位方向的带符号残差至少为 $\sigma_N/2$。假设超过 $t=\sigma_N/(4U_k)$ 的复特征基向量少于 $k$ 个。每个复模式正交条件只用两个实维度，因此存在实单位系数向量与所有这些模式正交。其残差最多为 $tU_k=\sigma_N/4$，矛盾。这给出一个低阈值重数基准，实际漏点满足起始的小质量条件。
+
+`L-goldbach-li-liu-miss-positive-rank` 要求同样前提下至少有 $k$ 个特征值超过 $\sigma_N/(4\sqrt{U_k})$，比低阈值基准从 $k^{-2}$ 提到 $k^{-1}$，且比同一算子上的单特征值字典多了增长的重数。可从 $\widetilde T_N$ 的辅助试验空间入手。若 $T_N-sI$ 在辅助空间压缩到负定块 $D$，中央块为 $A_0$，两块之间的配对为 $B$，在试验向量的图上可用 $A_0+B(-D)^{-1}B^*$ 检验正性。需估计真实非对角配对以克服导数代价。这一提高后的阈值正是第 10.3 节缩小适用范围的条件。[李–刘，定理 6.1、6.2](https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=34)
+
+### 10.2　在低阈值高重数分支寻找带符号候选
+
+`L-goldbach-li-liu-miss-signed-tail` 只处理已经出现低阈值重数的模数。仍用同一族权，寻求一个单位方向满足
+$$
+\langle(T_N-tI)_+v,v\rangle-\langle(-T_N)_+v,v\rangle\le\sigma_N/8.
+$$
+因为 $x\le t+(x-t)_+-(-x)_+$，该方向的带符号残差至多 $3\sigma_N/8$，与漏点基准的下界冲突。低重数的模数已由第 10.1 节的低阈值推导覆盖。与 C 的固定二维空间及只读正部相比，这里维数随 $N$ 增长，并保留负谱的贡献。对标定理 6.2 的全局 $O((\log N)^2)$ 上界和 Fu 的算子逼近。先写标量函数为 $x-\min(x_+,t)$。线性项的替换误差是 $O(U_k(\log N)^{-16})=O((\log N)^{-12})$。有界部分需要另证对算子逼近有效的包络，再将两项预算同时代入。[李–刘，定理 6.2](https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=36)
+
+### 10.3　在高阈值高重数分支测试全实 ERH
+
+`L-goldbach-li-liu-miss-erh-split-pair` 在第 10.1 节的高阈值分支，要求固定中央权下的真素数对质量至少为 $\sigma_N/12$，且第一个素数在全实三次域 $\mathbb Q[\alpha]$ 完全分裂，$\alpha^3-4\alpha+1=0$。该多项式在 $\mathbb Q$ 上无有理根，判别式为素数 229，三根均为实。模未分歧素数 $p$ 的根数记为 $r(p)$，分裂指示为 $(1+2(r(p)-1)+\chi_{229}(p))/6$。对 $a,N-a\ne0\pmod{229}$ 的允许余类取平均，主项因子在 $229\mid N$ 时为 $1/6$，否则为 $(1-\chi_{229}(N)/227)/6$。因此 $\sigma_N/12$ 留出了定量余量。Kane 的分裂类渐近涵盖至少三个素数变量。单点 Chebotarev 估计及李–刘的 GRH 范数上界都缺少这里的两点下界。[Kane 2013](https://doi.org/10.1142/S1793042113500139) · [Grenié–Molteni，有效 Chebotarev](https://doi.org/10.5802/aif.3274)
+
+在生产可导入 `lean/Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean` 的 `Main`，用 `LFunction_eq_zero_re_of_isPrimitive` 对每个模数兑现局部条件，用 `LFunction_ne_zero_of_half_lt_re` 确保奇字符移线和二次符号扭曲的无零半平面。全实 ERH 使用本地 `lean/Migrated/erh-totally-real/main.lean` 的 `LiteratureERH.totallyReal_normTwist`，并用 `New.LSeriesHasSum_mul_vonMangoldtK`、`New.vonMangoldtK_prime_pow` 按有理范数展开素理想系数。三次域与任何圆分域的交为 $\mathbb Q$，故主项可与有理 Dirichlet 扭曲相减。还要补对 $q\le(\log X)^8$ 一致的有效误差，再剔除高次幂与 229，得到题面明确写出的 $r(p)-1$ 扭曲素数和。ERH 工程依赖 `averagedColmez`、`dasguptaKakde`、`dkswDyadicUnits` 三个具名文献公理，因此题面保留该单点误差为显式前提。前提得到兑现后，仍须在正谱高重数分支证明两点下界。它与第 10.1 节的高阈值结论联用即可排除充分大漏点。[生产 GRH 定理](../../lean/Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean)
+
 ## 附录　本机 Lean 4.36 核验
+
+追加红队题后的全目录检查为作业 `ci-046966-61e7c240`，2,541 条声明全部通过。20 项目录与发布测试通过。包括 S、C 在内的八个新增任务按 ID 隔离领取均返回 HTTP 201。旧任务的完整目录条目与主分支基线一致。
 
 本附录的作业使用 Lean 4.36.0 与 Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 的已有缓存。目录的 2,523 个冻结命题通过类型检查（`ci-046944-787d2ec6`）。两个新题均在隔离 SQLite 中按 ID 领取成功（HTTP 201）。第三项源码可直接回放，SHA-256 为 `99ea2acc2980fd629a39fc4f8f65eb06fd31eeb09f595fdb0931b58ab46c725b`。见证的类型包含偶性和资格谓词，实际调用时资格取 $N>e^{10}$ 及 $\mathrm{LocalGRH}(N)$。算子是各合格模数上的有界线性映射。代码独立证明 $h_0$ 合格，假定已给出奇异级数上下界和无界多个模数上的 $D=4$ 算子下界，在同一 $T_N$ 上否定 $S(h_0)$ 的范数形式及其全称闭包。末条定理构造严格越界特征值的实零点。[条件反证完整源码](LiLiuHypothesisSReduction.lean)
 

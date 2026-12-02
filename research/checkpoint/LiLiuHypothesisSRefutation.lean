@@ -96,12 +96,13 @@ theorem refutation (global : ∀ N : ℕ, GRH N) : statement := by
   refine ⟨GoldbachSpectral.twin_convergence.1, positive, grows, ?_, ?_⟩
   · filter_upwards [cap, Filter.eventually_gt_atTop (1 : ℕ)] with N hcap hN
     have widthEq := GoldbachSpectral.prescribed_width 1 N hN
-    exact ⟨hcap, by simpa only [GoldbachSpectral.logWidth, pow_one] using widthEq⟩
+    simp only [GoldbachSpectral.logWidth, pow_one] at widthEq
+    exact ⟨hcap, widthEq⟩
   intro K
   obtain ⟨F, large⟩ := evenEventually_large
   obtain ⟨N, hN, even, inst, ha, x, lower, upper, zero⟩ :=
     GoldbachSpectral435.cofinal_original_zeros global 1 (max K F)
-  letI : NeZero N := inst
+  let _ : NeZero N := inst
   have big := large N (le_trans (le_max_right K F) hN) even
   have localGRH := global N
   let T := residualOperator ha N
@@ -133,11 +134,13 @@ theorem refutation (global : ∀ N : ℕ, GRH N) : statement := by
       isCompact_singleton hsubset).hasProd (Set.mem_singleton _)
     refine ⟨?_, ?_, ?_, ?_,
       evaluationVector z, evaluationVector_spec hz, ?_⟩
-    · simpa only [apply_ite norm, norm_zero] using diagonalSeries_summable N hw
+    · simpa only [ConditionalGoldbach.mangoldt, apply_ite norm, norm_zero] using
+        diagonalSeries_summable N hw
     · convert heuler.multipliable using 1
-      ext p
-      unfold densityEulerTerm
-      split_ifs <;> simp
+      funext p
+      by_cases hp : p.Prime ∧ 2 < p ∧ ¬ p ∣ N
+      · simp only [densityEulerTerm, ite_eq_left hp]
+      · simp only [densityEulerTerm, ite_eq_right hp, add_zero]
     · intro χ hχ
       have nonprincipal := odd_character_ne_one χ hχ
       change alpha N < s.re ∧ s.re < beta at hs
@@ -155,13 +158,13 @@ theorem refutation (global : ∀ N : ℕ, GRH N) : statement := by
       exact ⟨fourierLaplace_integrable v hs, fourierLaplace_integrable v hz⟩
     · have hpair := proposition_5_4_kernel_pairing N even big localGRH ha s z hs hz
       rw [← evaluationVector_spec hs] at hpair
-      have hzeta : (1 : ℂ) - s - star z = 1 - (s + star z) := sub_sub ..
-      simp only [weightedKernel, residual, characterKernel, continuedModel,
+      have hzeta : (1 : ℂ) - s - starRingEnd ℂ z = 1 - (s + starRingEnd ℂ z) := sub_sub ..
+      rw [weightedKernel, ConditionalGoldbach.residual, characterKernel, continuedModel,
         GoldbachSpectral435.original_series, starRingEnd_self_apply, hzeta] at hpair
       exact hpair.symm
   · let d := Classical.choice data
     have hvalues : eigenvalues T = d.values := by
-      rw [eigenvalues, dif_pos data]
+      rw [eigenvalues, dite_eq_left data]
     have hlim := spectralPartialQuaternion_tendsto N T data (x : Quaternion ℝ)
     rw [zero] at hlim
     obtain ⟨j, hmu, hroot⟩ := (spectralQuaternion_eq_zero_iff N T data deltaPos.ne'
@@ -174,12 +177,15 @@ theorem refutation (global : ∀ N : ℕ, GRH N) : statement := by
           (spectralScale N ^ 2 / (4 * eigenvalues T j ^ 2)) = 1 := by
         field_simp [deltaPos.ne', hmu]
       rw [cancel, Quaternion.coe_one, sub_self]
-    simp only [spectralPartialQuaternion, hvalues, deltaEq] at hlim
+    change Filter.Tendsto (fun k : ℕ => (List.range k).foldl
+      (fun a i => a * (1 - (4 * eigenvalues T i ^ 2 / spectralScale N ^ 2 : ℝ) •
+        ((x : Quaternion ℝ) * (1 - x)))) 1) Filter.atTop (nhds 0) at hlim
+    rw [hvalues, deltaEq] at hlim
     rw [hvalues, deltaEq] at factorZero
     rw [hvalues] at hmu
+    simp only [GoldbachSpectral.logWidth, pow_one] at lower
     exact ⟨d.basis, d.values, d.squareSummable, d.diagonal, x,
-      by simpa only [GoldbachSpectral.logWidth, pow_one] using lower,
-      upper, ⟨j, hmu, factorZero⟩, hlim⟩
+      lower, upper, ⟨j, hmu, factorZero⟩, hlim⟩
 
 end LiLiuHypothesisSAudit
 
