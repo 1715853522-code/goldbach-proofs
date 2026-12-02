@@ -1189,6 +1189,15 @@ class Desk:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN private_diagnostic TEXT")
             if "published_sha" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN published_sha TEXT")
+            # Parallel attempts on the same task lose to the first accepted proof. The
+            # displaced holder has to be able to see who won, otherwise its lease simply
+            # stops working and the hours it spent are unattributable.
+            if "superseded_by" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_by TEXT")
+            if "superseded_run_id" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_run_id INTEGER")
+            if "superseded_head" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_head TEXT")
             conn.execute("""CREATE INDEX IF NOT EXISTS goldbach_leases_active
                 ON goldbach_leases(expires_at, gap, submitted_at, run_id)
                 WHERE released_at IS NULL AND finished_at IS NULL""")
@@ -1472,16 +1481,24 @@ class Desk:
     def resolved_gaps(self, conn):
         return self.resolution_group(self.proved_gaps(conn) | reductions.refutations(conn).keys())
 
-    def settle(self, conn, gap, kind, now):
+    def settle(self, conn, gap, kind, now, winner=None):
         settled = [(key,) for key in self.resolution_group({gap})]
         disproved = {gap} if kind == "refute" else self.contrary_gaps({gap})
         conn.executemany("UPDATE reductions SET state='superseded' WHERE parent=? AND state='live'", settled)
         conn.executemany("""UPDATE reductions SET state='refuted' WHERE state='live' AND run IN
                             (SELECT run FROM cut_premises WHERE child=?)""", [(key,) for key in disproved])
         settled.extend((key,) for key in reductions.inactive_tasks(conn))
-        conn.executemany("""UPDATE goldbach_leases SET released_at = ?, release_reason = 'superseded'
+        # A parallel attempt that lost to the first accepted proof is released here.
+        # Record the winner so the displaced holder can tell a settlement apart from an
+        # expiry, and so deploy/lease_arbiter.py can compensate it afterwards.
+        winner_handle = winner.get("handle") if winner else None
+        winner_run = winner.get("run_id") if winner else None
+        winner_head = winner.get("head") if winner else None
+        conn.executemany("""UPDATE goldbach_leases SET released_at = ?, release_reason = 'superseded',
+                                superseded_by = ?, superseded_run_id = ?, superseded_head = ?
                             WHERE gap = ? AND released_at IS NULL AND finished_at IS NULL
-                                AND run_id IS NULL AND expires_at > ?""", [(now, key, now) for key, in settled])
+                                AND run_id IS NULL AND expires_at > ?""",
+                         [(now, winner_handle, winner_run, winner_head, key, now) for (key,) in settled])
 
     @staticmethod
     def lease_times(lease):
@@ -1519,6 +1536,20 @@ class Desk:
             },
             "active_claims": active,
             "pending_verifications": pending,
+            "arbitration": {
+                "other_active_leases": active,
+                "first_accepted_proof_wins": True,
+                "note": (
+                    f"{active} other account(s) already hold a lease on this task. Parallel attempts "
+                    "are allowed, but only the first accepted proof is scored: a later accepted proof "
+                    "releases the other leases with reason 'superseded'. Read the task discussion "
+                    "before starting, and release your lease if you would be duplicating that work."
+                    if active else
+                    "No other account currently holds a lease on this task. Only the first accepted "
+                    "proof is scored, so a later accepted proof would release this lease as "
+                    "'superseded'."
+                ),
+            },
             "gap": {**gap, "points": reductions.CREDIT_POINTS if kind == "cut" else self.points(selected, now, conn)},
             "kind": kind,
             "lease": {"token": token, "expires_at": expires, "absolute_expires_at": absolute},
@@ -2018,6 +2049,11 @@ class Desk:
             "kernel_verified_at": lease["kernel_verified_at"],
             "finished_at": lease["finished_at"],
             "expires_at": lease["expires_at"],
+            "release_reason": lease["release_reason"],
+            "superseded_by": lease["superseded_by"],
+            "superseded_run_id": lease["superseded_run_id"],
+            "superseded_head": lease["superseded_head"],
+            "held_seconds": (lease["finished_at"] or lease["released_at"] or now) - lease["claimed_at"],
             "diagnostic": lease["private_diagnostic"],
             "moderation": {
                 "strikes": sinfo["strikes"],
@@ -2634,7 +2670,11 @@ class Desk:
                                     gaps, self.slug, refuted | self.contrary_gaps(proved),
                                     self.resolution_group(proved | refuted), record["manifest"].get("child_descriptions"))
                 return
-            self.settle(conn, record["lemma_id"], kind, now)
+            self.settle(conn, record["lemma_id"], kind, now, winner={
+                "handle": lease["handle"] if lease else None,
+                "run_id": record["run_id"],
+                "head": lease["head"] if lease else None,
+            })
 
     @staticmethod
     def active_assignments(conn, now):

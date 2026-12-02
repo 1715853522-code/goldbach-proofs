@@ -1240,6 +1240,7 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         "route_id": state["route_id"],
         "active_claims": response.get("active_claims"),
         "pending_verifications": response.get("pending_verifications"),
+        "arbitration": response.get("arbitration"),
         "discussion": response.get("discussion"),
         "branch": branch,
         "handle": handle,
@@ -1272,6 +1273,15 @@ def claim(path, requested, problem, kind="prove", candidates=None):
             ),
         },
     }, ensure_ascii=False, indent=2))
+    arbitration = response.get("arbitration") or {}
+    if arbitration.get("other_active_leases"):
+        print(
+            f"Note: {arbitration['other_active_leases']} other account(s) already hold a lease on this "
+            "task. Only the first accepted proof is scored; a later accepted proof releases this lease "
+            "as 'superseded'. Read the task discussion first, and release the lease if you would be "
+            "duplicating that work.",
+            file=sys.stderr,
+        )
 
 
 def open_pr(state):
@@ -1464,6 +1474,17 @@ def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
         return
     print(f"Task:       {info['gap']} ({info['kind']})")
     print(f"State:      {info['state']}" + (f" ({info['verdict']})" if info.get("verdict") else ""))
+    if info.get("release_reason"):
+        print(f"Released:   {info['release_reason']}"
+              + (f" by @{info['superseded_by']}" if info.get("superseded_by") else ""))
+    if info.get("superseded_by"):
+        print(f"Superseded: @{info['superseded_by']}"
+              + (f" (run {info['superseded_run_id']})" if info.get("superseded_run_id") else "")
+              + (f", head {info['superseded_head'][:12]}" if info.get("superseded_head") else ""))
+    if info.get("state") == "released" and info.get("release_reason") == "superseded":
+        print("Hint:       another account's accepted proof settled this task. Your proof was not "
+              "verified — do not resubmit it here; ask the maintainers for a parallel-attempt credit "
+              "(deploy/lease_arbiter.py) or claim a different task.")
     if info.get("points") is not None:
         print(f"Points:     {info['points']}")
     if info.get("answer_review"):
