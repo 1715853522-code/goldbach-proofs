@@ -175,3 +175,5 @@ The target is pointwise positivity of the convolution of the prime-supported log
 **仍需证明的步骤。** 一个固定辅助集合会被包含其素因子的测试模数识破。要在连续尺度上更换 $T$，使块内素数都在 $T$ 之外，又要控制截断展开的尾项、$d$ 与辅助素数的公因子、平方自由权中的其余平方因子，以及不完整块的误差。有限周期的配平只解决局部密度问题。若所有这样的模型均不可能，则应从同一批测试抽出定量的素数检测不等式；否定某个特定的 $h$ 无法证明普遍的不可能性。
 
 **文献定位。** Selberg 的 $1+\lambda$ 已给出任意固定 $\theta<1$ 的普通整除分布及零素数质量，但 $a\mu=\mu+\mu^2$ 有线性主项。Ford 定理 2 给出整体 Möbius 平衡而高阶广义 von Mangoldt 渐近失败的序列，文中该构造在一阶仍有正确渐近。Aquila 定理 A 的预印本报告了半级 Type I、特定 Type II 区间和幂尺度 Hooley 条件并存的反例。此题要求近一级的 Type I、每个对数级余类里的两种符号测试和跨尺度同一权重；没有假设其 Type II 条件。对实际 Goldbach，Huang–Li 推论 1 的输入涉及反射权在幂尺度模数上的分布。[Ford，定理 2 和第 1665–1666 页](https://ford126.web.illinois.edu/wwwpapers/asymsieve.pdf) · [Aquila，定理 A](https://hexagonmath.org/2611.00798v1) · [Huang–Li，推论 1](https://arxiv.org/pdf/2005.03811)
+
+这个模型还给出一个可测的区分办法。记 $c=g/(s-g)$。对任意 $t\in T$，完整周期上有 $\mathbb E[h\,1_{t\mid n}]=-cs/(t+1)$，因为 $t\mid n$ 排除了 $G$，而在 $S$ 内 $t\mid n$ 的条件概率为 $1/(t+1)$。因此这些特定整除行的绝对偏差相加恰为 $cs\sum_{t\in T}1/(t+1)$。它指出观察尺度应随辅助素数移动。这个等式计算的是周期因子 $h$ 的偏差，把它转成实际反射素数上的估计还需要独立输入。
