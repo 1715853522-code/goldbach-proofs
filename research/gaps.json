@@ -21369,6 +21369,28 @@
       "route_source": "linnik-eleven-all-range"
     },
     {
+      "id": "L-goldbach-linnik-short-interval-bridge-wide",
+      "statement": "∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 2) - 4) → (N : ℝ) - (2 ^ (K + 2) - 4) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 2) - 4 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)",
+      "plain_statement": {
+        "zh": "设对 X₀ ≤ X ≤ X₁ 的每个实数 X，区间 [X, X + C(log X)²] 内都有一个偶数 n = p + q（p、q 为素数），其中 C > 0、X₀ ≥ 1。则每个偶数 N，只要 X₀ ≤ N − (2^{K+2} − 4) ≤ X₁ 且 C(ln N)² ≤ 2^{K+2} − 4 − 2K，就是两个素数加恰好 K 个二的正整数次幂之和。",
+        "en": "Suppose C > 0, X₀ ≥ 1, and for every real X₀ ≤ X ≤ X₁ the interval [X, X + C(log X)²] contains an even n = p + q with p, q prime. Then every even N with X₀ ≤ N − (2^{K+2} − 4) ≤ X₁ and C(ln N)² ≤ 2^{K+2} − 4 − 2K is two primes plus exactly K positive powers of two."
+      },
+      "brief": {
+        "zh": "已证的 L-goldbach-linnik-short-interval-bridge 的加倍窗口版，完全初等。取 X = N − (2^{K+2} − 4)，得到 n，令 m = N − n。由 1 ≤ X ≤ N 有 C(log X)² ≤ C(ln N)²，所以 m 是 [2K, 2^{K+2} − 4] 中的偶数。t = m/2 ∈ [K, 2^{K+1} − 2]：t < 2^{K+1} 至多有 K + 1 个二进制 1，而恰有 K + 1 个 1 的只有 2^{K+1} − 1，所以 t 的 1 的个数 ≤ K ≤ t。反复用 2^e = 2^{e−1} + 2^{e−1} 拆分，得到恰好 K 个 2 的幂，于是 m = ∑ 2^{b_i + 1}。取 K = 10、C = 4/5 时覆盖到 N ≤ 9.6·10³⁰（旧窗口只到约 7·10²¹）。",
+        "en": "Doubled-window version of the proven L-goldbach-linnik-short-interval-bridge; elementary. Put X = N − (2^{K+2} − 4), take the n it provides and set m = N − n. Since 1 ≤ X ≤ N, C(log X)² ≤ C(ln N)², so m is even and lies in [2K, 2^{K+2} − 4]. Then t = m/2 ∈ [K, 2^{K+1} − 2]; t < 2^{K+1} has at most K + 1 binary ones and only 2^{K+1} − 1 has exactly K + 1, so t has at most K ≤ t ones. Splitting 2^e = 2^{e−1} + 2^{e−1} repeatedly writes t as exactly K powers of two, and m = ∑ 2^{b_i + 1}. With K = 10, C = 4/5 it covers N ≤ 9.6·10³⁰ (the old window reaches only about 7·10²¹)."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikShortIntervalBridgeWide",
+      "file": "lean/Conjectures/Goldbach/LinnikShortIntervalBridgeWide.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-ten-all-even-grh",
       "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ n : ℕ, 4 ≤ n → n ≤ 4 * 10 ^ 18 → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, 24 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
       "plain_statement": {
@@ -21442,8 +21464,8 @@
         "en": "Under GRH, every even N > (2¹¹ − 2)·2⁶¹ + 4·10¹⁸ (about 4.72·10²¹) is two primes plus exactly 10 positive powers of two."
       },
       "brief": {
-        "zh": "开放的解析核心，现有两种工具都不够：(1) K = 12/11 用的 RH 窗口论证（Cuts/Task24f96…）的范围由 C·log(2x) ≤ (3/8)W 与 0.48·log²x ≤ 0.0325·W 决定；K = 10 时最优 m 上限约 15825，C = 246、W = 31630，只覆盖到 N ≈ 10^20.1，低于二进制桥。(2) Fejér-3 圆法（上游 certify_linnik_r.py，P(z) = z^{10−d}((z − 1/5)/(4/5))^d，d ∈ [4, 8]）从 L = ⌊log₂(101N/800)⌋ = 69 起：即使用上精确 ∑|λ_d|（L-goldbach-selberg-lambda-abs-sum-identity）、z 到 10⁵ 与 G1 尾界，L = 69..72 的余量仍为 −0.229, −0.212, −0.197, −0.189；L ≥ 140 尾部 +0.048。主导项 H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96，需压低约 24%。大值自动机位数 B = 12/13/14 只把余量从 −0.2293 改到 −0.2270，所以瓶颈在多项式与圆盘几何而不在自动机。可能的杠杆：一般系数多项式 LP（K = 11 上约 +0.06）、更好的 Fejér 型核或圆盘中心、主弧 vA ≈ 0.146、筛法常数逼近 4、或新的窗口/短区间论证覆盖到 L ≈ 90。",
-        "en": "The open analytic core; current tools fall short. (1) The RH window argument used for K = 12/11 (Cuts/Task24f96…) has range set by C·log(2x) ≤ (3/8)W and 0.48·log²x ≤ 0.0325·W; for K = 10 the best cutoff on m is about 15825 (C = 246, W = 31630), which reaches only N ≈ 10^20.1, below the binary bridge. (2) The Fejér-3 circle method (upstream certify_linnik_r.py, P(z) = z^{10−d}((z − 1/5)/(4/5))^d, d ∈ [4, 8]) must start at L = ⌊log₂(101N/800)⌋ = 69: even with the exact Σ|λ_d| (L-goldbach-selberg-lambda-abs-sum-identity), z up to 10⁵ and the G1 tail bound, slabs L = 69..72 have margins −0.229, −0.212, −0.197, −0.189; the tail L ≥ 140 has +0.048. The dominant term H0·H_mult ≈ 0.217 × 4.42 ≈ 0.96 must fall by about 24%. Raising the large-value automaton depth B = 12/13/14 only moves the margin from −0.2293 to −0.2270, so the bottleneck is the polynomial/disk geometry, not the automaton. Possible levers: general-coefficient polynomial LP (about +0.06 at K = 11), a better Fejér-type kernel or disk centre, the major-arc term vA ≈ 0.146, sieve constants closer to 4, or a new window/short-interval argument reaching L ≈ 90."
+        "zh": "解析核心，由 L-goldbach-linnik-ten-high-range-reduction 拆成短区间段（窗口加倍的桥加已证的 4/5 短区间结果，到 9.5·10³⁰）、有限块段 L-goldbach-linnik-ten-slab-range-grh 和尾部 L-goldbach-linnik-ten-tail-range-grh。不拆分时两种现有工具都不够：(1) K = 12/11 用的 RH 窗口论证对 K = 10 只覆盖到 N ≈ 10^20.1（最优 m 上限约 15825，C = 246，W = 31630）；(2) Fejér-3 圆法从 L = 69 起，即使用精确 ∑|λ_d|，L = 69..72 的余量仍为 −0.229, −0.212, −0.197, −0.189，大值自动机位数 B = 12/13/14 也只改到 −0.227。拆分后圆法只需从 L = 99 做起。",
+        "en": "The analytic core, split by L-goldbach-linnik-ten-high-range-reduction into the short-interval range (doubled-window bridge plus the proven 4/5 short-interval result, up to 9.5·10³⁰), the slab range L-goldbach-linnik-ten-slab-range-grh and the tail L-goldbach-linnik-ten-tail-range-grh. Without the split both current tools fall short: (1) the RH window argument used for K = 12/11 reaches only N ≈ 10^20.1 for K = 10 (best cutoff on m about 15825, C = 246, W = 31630); (2) the Fejér-3 circle method started at L = 69 has margins −0.229, −0.212, −0.197, −0.189 on L = 69..72 even with the exact Σ|λ_d|, and automaton depth B = 12/13/14 only moves this to −0.227. After the split the circle method only has to start at L = 99."
       },
       "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
       "program": "grh",
@@ -21453,6 +21475,94 @@
       "imports": [],
       "module": "Conjectures.Goldbach.LinnikTenHighRangeGrh",
       "file": "lean/Conjectures/Goldbach/LinnikTenHighRangeGrh.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-high-range-reduction",
+      "statement": "(∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 2) - 4) → (N : ℝ) - (2 ^ (K + 2) - 4) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 2) - 4 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ X : ℝ, 4 * 10 ^ 18 ≤ X → X ≤ 10 ^ 44 → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + 4 / 5 * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 95 * 10 ^ 29 < N → N < 2 ^ 143 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 2 ^ 143 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 11 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1)))",
+      "plain_statement": {
+        "zh": "组合引理：窗口加倍的短区间桥、GRH 下的 4/5 短区间结果、9.5·10³⁰ < N < 2¹⁴³ 的有限块段与 N ≥ 2¹⁴³ 的尾部合起来推出 L-goldbach-linnik-ten-high-range-grh。",
+        "en": "Composition: the doubled-window short-interval bridge, the GRH 4/5 short-interval result, the slab range 9.5·10³⁰ < N < 2¹⁴³ and the tail N ≥ 2¹⁴³ together imply L-goldbach-linnik-ten-high-range-grh."
+      },
+      "brief": {
+        "zh": "按 N 分三段。4.72·10²¹ < N ≤ 9.5·10³⁰ 时，取 K = 10、C = 4/5、X₀ = 4·10¹⁸、X₁ = 10⁴⁴ 代入短区间桥，需要验证 N − 4092 ≥ 4·10¹⁸，以及 (4/5)(ln N)² ≤ (4/5)(71.329)² < 4071 ≤ 4072 = 2¹² − 4 − 20。其余两段直接引用。4/5 短区间结果已在上游证完（Conjectures.Goldbach.ShortIntervalFourFifthsGrh）。",
+        "en": "Split by N into three cases. For 4.72·10²¹ < N ≤ 9.5·10³⁰ apply the short-interval bridge with K = 10, C = 4/5, X₀ = 4·10¹⁸, X₁ = 10⁴⁴, checking N − 4092 ≥ 4·10¹⁸ and (4/5)(ln N)² ≤ (4/5)(71.329)² < 4071 ≤ 4072 = 2¹² − 4 − 20. The other two cases are cited directly. The 4/5 short-interval result is already proven upstream (Conjectures.Goldbach.ShortIntervalFourFifthsGrh)."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenHighRangeReduction",
+      "file": "lean/Conjectures/Goldbach/LinnikTenHighRangeReduction.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-slab-range-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 95 * 10 ^ 29 < N → N < 2 ^ 143 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 GRH 下，每个偶数 9.5·10³⁰ < N < 2¹⁴³ 都是两个素数加恰好 10 个二的正整数次幂之和。",
+        "en": "Under GRH, every even 9.5·10³⁰ < N < 2¹⁴³ is two primes plus exactly 10 positive powers of two."
+      },
+      "brief": {
+        "zh": "解析核心，也是本路线最难的一题。按 L = ⌊log₂(101N/800)⌋ 分块，L 从 99 到 140（N < 2¹⁴³ 时 L ≤ 140，L = 140 的一小段也可以交给尾部论证）。数值依据是在上游 1+1/scripts/certify_linnik_r.py 外面打补丁的探索性浮点重跑，不是零浮点证书，改了三处。(1) Selberg 余项用已证的 ∑|λ_d| = S(z)/G1(z)（L-goldbach-selberg-lambda-abs-sum-identity）代替 |λ_d| ≤ 1，z 取到约 2·10⁷，实际 C_Sel ≈ 4.16–4.23。(2) L = 99–102 换成按块用线性规划优化的 10 次多项式（最低次数 4，P(1) = 1，在 D(1/5, 4/5) 上 |P/z²| ≤ 1），余量依次约 +0.033、+0.025、+0.038、+0.050；原多项式族在这四块分别为 −0.018、−0.027、−0.013、−0.001。(3) L = 103–139 用原多项式族即为正：103 为 +0.011，104 为 +0.023，110 为 +0.084，120 为 +0.163，139 为 +0.216。K = 11 的 L ≤ 139 是用 RH 窗口能量论证证的，那个方法对 K = 10 连二进制桥的上端都到不了，这里用不上。",
+        "en": "The analytic core and the hardest task of this route. Split by L = ⌊log₂(101N/800)⌋ from 99 to 140 (N < 2¹⁴³ gives L ≤ 140, and the small part of L = 140 can go to the tail argument). The numerical evidence is an exploratory floating-point rerun patched around upstream 1+1/scripts/certify_linnik_r.py, not a zero-float certificate, with three changes. (1) The Selberg remainder uses the proven ∑|λ_d| = S(z)/G1(z) (L-goldbach-selberg-lambda-abs-sum-identity) instead of |λ_d| ≤ 1, with z up to about 2·10⁷ and actual C_Sel ≈ 4.16–4.23. (2) At L = 99–102 the weight is a per-slab LP-optimised degree-10 polynomial (lowest degree 4, P(1) = 1, |P/z²| ≤ 1 on D(1/5, 4/5)), giving margins about +0.033, +0.025, +0.038, +0.050, where the original family gives −0.018, −0.027, −0.013, −0.001. (3) For L = 103–139 the original family is already positive: +0.011 at 103, +0.023 at 104, +0.084 at 110, +0.163 at 120, +0.216 at 139. K = 11 settled L ≤ 139 with an RH energy-window argument, which for K = 10 does not even reach the top of the binary bridge and does not apply here."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenSlabRangeGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikTenSlabRangeGrh.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-ten-tail-range-grh",
+      "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 2 ^ 143 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "在 GRH 下，每个偶数 N ≥ 2¹⁴³ 都是两个素数加恰好 10 个二的正整数次幂之和。",
+        "en": "Under GRH, every even N ≥ 2¹⁴³ is two primes plus exactly 10 positive powers of two."
+      },
+      "brief": {
+        "zh": "N ≥ 2¹⁴³ 时 L ≥ 140，只需要统一尾部。数值依据：上游证书的统一尾部取 K = 10，Selberg 常数统一取 C_Sel ≤ 4.56，余量 +0.115。C_Sel 的来源：z = N^{0.22}，主项 ≤ 1.3204/(1.3197·0.22) ≈ 4.548，用到已证的 L-goldbach-selberg-twin-g1-lower；余项用 ∑|λ_d| ≤ S(z)/G1(z) 与 L-goldbach-selberg-twin-s-upper，在 ln N ≥ 98.9 时 ≤ 1.2·10⁻³ 且随 N 单调下降。若只用 z = N^{1/5}（C_Sel ≈ 5），余量只有约 +0.048。K = 11 的 L ≥ 140 证明（LinnikElevenHighRangeGrh 中的 linnik_eleven_high_range）可作参考。",
+        "en": "For N ≥ 2¹⁴³ one has L ≥ 140, so only the uniform tail is needed. Numerical evidence: the upstream certificate's uniform tail with K = 10 and a uniform Selberg constant C_Sel ≤ 4.56 has margin +0.115. The constant comes from z = N^{0.22}: the main factor is ≤ 1.3204/(1.3197·0.22) ≈ 4.548 by the proven L-goldbach-selberg-twin-g1-lower, and the remainder, via ∑|λ_d| ≤ S(z)/G1(z) and L-goldbach-selberg-twin-s-upper, is ≤ 1.2·10⁻³ for ln N ≥ 98.9 and decreasing in N. With only z = N^{1/5} (C_Sel ≈ 5) the margin drops to about +0.048. The K = 11 proof for L ≥ 140 (linnik_eleven_high_range inside LinnikElevenHighRangeGrh) is a useful template."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikTenTailRangeGrh",
+      "file": "lean/Conjectures/Goldbach/LinnikTenTailRangeGrh.lean",
+      "track": "linnik-ten-all-range",
+      "route_source": "linnik-ten-all-range"
+    },
+    {
+      "id": "L-goldbach-selberg-twin-s-upper",
+      "statement": "∀ z : ℕ, 10 ^ 9 ≤ z → ∑ k ∈ (Finset.range z).filter (fun k => Odd k ∧ Squarefree k), ∏ p ∈ k.primeFactors, (p : ℝ) / ((p : ℝ) - 2) ≤ 76 / 100 * (z : ℝ)",
+      "plain_statement": {
+        "zh": "记 S(z) = ∑_{k<z, k 奇, 无平方因子} ∏_{p|k} p/(p − 2)。对每个 z ≥ 10⁹ 有 S(z) ≤ 0.76·z。",
+        "en": "Let S(z) = ∑_{k<z, k odd squarefree} ∏_{p|k} p/(p − 2). Then S(z) ≤ 0.76·z for every z ≥ 10⁹."
+      },
+      "brief": {
+        "zh": "初等解析。S(z)/z 的极限是 1/(2C₂) ≈ 0.75739，其中 C₂ 是孪生素数常数。写 f = 1_{奇} * h，h 积性，h(p) = 2/(p − 2)、h(p²) = −p/(p − 2)、h(p^k) = 0（k ≥ 3），于是 S(z) = ∑_d h(d)·#{m < z/d, m 奇}，误差 ≤ ∑_{d<z} |h(d)| + z·∑_{d≥z} |h(d)|/d，量级约 √z·polylog。精确计算：z 在 10⁴ 到 10⁹ 的几何网格上 S(z)/z 介于 0.7570 与 0.7583 之间。用于 L-goldbach-linnik-ten-tail-range-grh 的 Selberg 余项。",
+        "en": "Elementary analytic. S(z)/z tends to 1/(2C₂) ≈ 0.75739 with C₂ the twin-prime constant. Write f = 1_{odd} * h with h multiplicative, h(p) = 2/(p − 2), h(p²) = −p/(p − 2), h(p^k) = 0 for k ≥ 3; then S(z) = ∑_d h(d)·#{m < z/d, m odd}, with error ≤ ∑_{d<z} |h(d)| + z·∑_{d≥z} |h(d)|/d, of size about √z·polylog. Exact computation on a geometric grid of z from 10⁴ to 10⁹ gives 0.7570 ≤ S(z)/z ≤ 0.7583. Used for the Selberg remainder in L-goldbach-linnik-ten-tail-range-grh."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/SelbergLambdaAbsSumIdentity.lean",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "module": "Conjectures.Goldbach.SelbergTwinSUpper",
+      "file": "lean/Conjectures/Goldbach/SelbergTwinSUpper.lean",
       "track": "linnik-ten-all-range",
       "route_source": "linnik-ten-all-range"
     },
@@ -27726,8 +27836,8 @@
         "en": "All-range explicit Linnik–Goldbach (K = 10)"
       },
       "description": {
-        "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和。K = 11 已被验证；K = 10 的二进制桥到 4.72·10²¹，此后的高区是开放问题，现有窗口论证与 Fejér-3 圆法都不足（见高区题的说明）。",
-        "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two. K = 11 is verified; for K = 10 the binary bridge reaches 4.72·10²¹ and the high range beyond it is open: neither the window argument nor the Fejér-3 circle method suffices (see the high-range task)."
+        "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和，比已证的 linnik-eleven-all-range 少一个二幂。N ≤ 4.72·10²¹ 用二进制桥；高区由 L-goldbach-linnik-ten-high-range-reduction 再拆三段：4.72·10²¹ < N ≤ 9.5·10³⁰ 用窗口加倍的短区间桥加已证的 4/5 短区间结果；9.5·10³⁰ < N < 2¹⁴³（L = ⌊log₂(101N/800)⌋ 从 99 到 140）与 N ≥ 2¹⁴³ 交给圆法。加倍的理由：j ≤ 2^{K+1} − 2 时 j 的二进制 1 的个数已经 ≤ K。直接从 L = 69 起做圆法差约 0.23，K = 11 用的 RH 窗口论证对 K = 10 只到 N ≈ 10^20.1；拆分后圆法从 L = 99 起逐块为正（数值依据见有限块段的说明）。",
+        "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two, one power fewer than the proven linnik-eleven-all-range. The binary bridge covers N ≤ 4.72·10²¹; L-goldbach-linnik-ten-high-range-reduction splits the high range into three pieces: for 4.72·10²¹ < N ≤ 9.5·10³⁰ a short-interval bridge with a doubled window plus the proven 4/5 short-interval result, and the circle method for 9.5·10³⁰ < N < 2¹⁴³ (L = ⌊log₂(101N/800)⌋ from 99 to 140) and for N ≥ 2¹⁴³. The window doubles because every j ≤ 2^{K+1} − 2 already has at most K binary ones. Starting the circle method at L = 69 falls short by about 0.23, and the RH window argument used for K = 11 reaches only N ≈ 10^20.1 for K = 10; after the split the circle method is positive slab by slab from L = 99 (numerical evidence in the slab-range task)."
       },
       "feeds": [
         "minor-truncation"

@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-selberg-twin-s-upper",
+  "statement": "∀ z : ℕ, 10 ^ 9 ≤ z → ∑ k ∈ (Finset.range z).filter (fun k => Odd k ∧ Squarefree k), ∏ p ∈ k.primeFactors, (p : ℝ) / ((p : ℝ) - 2) ≤ 76 / 100 * (z : ℝ)",
+  "plain_statement": {
+    "zh": "记 S(z) = ∑_{k<z, k 奇, 无平方因子} ∏_{p|k} p/(p − 2)。对每个 z ≥ 10⁹ 有 S(z) ≤ 0.76·z。",
+    "en": "Let S(z) = ∑_{k<z, k odd squarefree} ∏_{p|k} p/(p − 2). Then S(z) ≤ 0.76·z for every z ≥ 10⁹."
+  },
+  "brief": {
+    "zh": "初等解析。S(z)/z 的极限是 1/(2C₂) ≈ 0.75739，其中 C₂ 是孪生素数常数。写 f = 1_{奇} * h，h 积性，h(p) = 2/(p − 2)、h(p²) = −p/(p − 2)、h(p^k) = 0（k ≥ 3），于是 S(z) = ∑_d h(d)·#{m < z/d, m 奇}，误差 ≤ ∑_{d<z} |h(d)| + z·∑_{d≥z} |h(d)|/d，量级约 √z·polylog。精确计算：z 在 10⁴ 到 10⁹ 的几何网格上 S(z)/z 介于 0.7570 与 0.7583 之间。用于 L-goldbach-linnik-ten-tail-range-grh 的 Selberg 余项。",
+    "en": "Elementary analytic. S(z)/z tends to 1/(2C₂) ≈ 0.75739 with C₂ the twin-prime constant. Write f = 1_{odd} * h with h multiplicative, h(p) = 2/(p − 2), h(p²) = −p/(p − 2), h(p^k) = 0 for k ≥ 3; then S(z) = ∑_d h(d)·#{m < z/d, m odd}, with error ≤ ∑_{d<z} |h(d)| + z·∑_{d≥z} |h(d)|/d, of size about √z·polylog. Exact computation on a geometric grid of z from 10⁴ to 10⁹ gives 0.7570 ≤ S(z)/z ≤ 0.7583. Used for the Selberg remainder in L-goldbach-linnik-ten-tail-range-grh."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/SelbergLambdaAbsSumIdentity.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

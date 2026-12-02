@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-ten-slab-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 95 * 10 ^ 29 < N → N < 2 ^ 143 → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 9.5·10³⁰ < N < 2¹⁴³ 都是两个素数加恰好 10 个二的正整数次幂之和。",
+    "en": "Under GRH, every even 9.5·10³⁰ < N < 2¹⁴³ is two primes plus exactly 10 positive powers of two."
+  },
+  "brief": {
+    "zh": "解析核心，也是本路线最难的一题。按 L = ⌊log₂(101N/800)⌋ 分块，L 从 99 到 140（N < 2¹⁴³ 时 L ≤ 140，L = 140 的一小段也可以交给尾部论证）。数值依据是在上游 1+1/scripts/certify_linnik_r.py 外面打补丁的探索性浮点重跑，不是零浮点证书，改了三处。(1) Selberg 余项用已证的 ∑|λ_d| = S(z)/G1(z)（L-goldbach-selberg-lambda-abs-sum-identity）代替 |λ_d| ≤ 1，z 取到约 2·10⁷，实际 C_Sel ≈ 4.16–4.23。(2) L = 99–102 换成按块用线性规划优化的 10 次多项式（最低次数 4，P(1) = 1，在 D(1/5, 4/5) 上 |P/z²| ≤ 1），余量依次约 +0.033、+0.025、+0.038、+0.050；原多项式族在这四块分别为 −0.018、−0.027、−0.013、−0.001。(3) L = 103–139 用原多项式族即为正：103 为 +0.011，104 为 +0.023，110 为 +0.084，120 为 +0.163，139 为 +0.216。K = 11 的 L ≤ 139 是用 RH 窗口能量论证证的，那个方法对 K = 10 连二进制桥的上端都到不了，这里用不上。",
+    "en": "The analytic core and the hardest task of this route. Split by L = ⌊log₂(101N/800)⌋ from 99 to 140 (N < 2¹⁴³ gives L ≤ 140, and the small part of L = 140 can go to the tail argument). The numerical evidence is an exploratory floating-point rerun patched around upstream 1+1/scripts/certify_linnik_r.py, not a zero-float certificate, with three changes. (1) The Selberg remainder uses the proven ∑|λ_d| = S(z)/G1(z) (L-goldbach-selberg-lambda-abs-sum-identity) instead of |λ_d| ≤ 1, with z up to about 2·10⁷ and actual C_Sel ≈ 4.16–4.23. (2) At L = 99–102 the weight is a per-slab LP-optimised degree-10 polynomial (lowest degree 4, P(1) = 1, |P/z²| ≤ 1 on D(1/5, 4/5)), giving margins about +0.033, +0.025, +0.038, +0.050, where the original family gives −0.018, −0.027, −0.013, −0.001. (3) For L = 103–139 the original family is already positive: +0.011 at 103, +0.023 at 104, +0.084 at 110, +0.163 at 120, +0.216 at 139. K = 11 settled L ≤ 139 with an RH energy-window argument, which for K = 10 does not even reach the top of the binary bridge and does not apply here."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

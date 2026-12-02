@@ -5,8 +5,8 @@
     "en": "All-range explicit Linnik–Goldbach (K = 10)"
   },
   "description": {
-    "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和。K = 11 已被验证；K = 10 的二进制桥到 4.72·10²¹，此后的高区是开放问题，现有窗口论证与 Fejér-3 圆法都不足（见高区题的说明）。",
-    "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two. K = 11 is verified; for K = 10 the binary bridge reaches 4.72·10²¹ and the high range beyond it is open: neither the window argument nor the Fejér-3 circle method suffices (see the high-range task)."
+    "zh": "在 GRH 与 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个偶数 N ≥ 24 都是两个素数加恰好 10 个二的正整数次幂之和，比已证的 linnik-eleven-all-range 少一个二幂。N ≤ 4.72·10²¹ 用二进制桥；高区由 L-goldbach-linnik-ten-high-range-reduction 再拆三段：4.72·10²¹ < N ≤ 9.5·10³⁰ 用窗口加倍的短区间桥加已证的 4/5 短区间结果；9.5·10³⁰ < N < 2¹⁴³（L = ⌊log₂(101N/800)⌋ 从 99 到 140）与 N ≥ 2¹⁴³ 交给圆法。加倍的理由：j ≤ 2^{K+1} − 2 时 j 的二进制 1 的个数已经 ≤ K。直接从 L = 69 起做圆法差约 0.23，K = 11 用的 RH 窗口论证对 K = 10 只到 N ≈ 10^20.1；拆分后圆法从 L = 99 起逐块为正（数值依据见有限块段的说明）。",
+    "en": "Under GRH and binary Goldbach up to 4·10¹⁸, show that every even N ≥ 24 is two primes plus exactly 10 positive powers of two, one power fewer than the proven linnik-eleven-all-range. The binary bridge covers N ≤ 4.72·10²¹; L-goldbach-linnik-ten-high-range-reduction splits the high range into three pieces: for 4.72·10²¹ < N ≤ 9.5·10³⁰ a short-interval bridge with a doubled window plus the proven 4/5 short-interval result, and the circle method for 9.5·10³⁰ < N < 2¹⁴³ (L = ⌊log₂(101N/800)⌋ from 99 to 140) and for N ≥ 2¹⁴³. The window doubles because every j ≤ 2^{K+1} − 2 already has at most K binary ones. Starting the circle method at L = 69 falls short by about 0.23, and the RH window argument used for K = 11 reaches only N ≈ 10^20.1 for K = 10; after the split the circle method is positive slab by slab from L = 99 (numerical evidence in the slab-range task)."
   },
   "feeds": [
     "minor-truncation"

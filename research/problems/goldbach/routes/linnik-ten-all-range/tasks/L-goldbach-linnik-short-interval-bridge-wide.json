@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-short-interval-bridge-wide",
+  "statement": "∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 2) - 4) → (N : ℝ) - (2 ^ (K + 2) - 4) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 2) - 4 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)",
+  "plain_statement": {
+    "zh": "设对 X₀ ≤ X ≤ X₁ 的每个实数 X，区间 [X, X + C(log X)²] 内都有一个偶数 n = p + q（p、q 为素数），其中 C > 0、X₀ ≥ 1。则每个偶数 N，只要 X₀ ≤ N − (2^{K+2} − 4) ≤ X₁ 且 C(ln N)² ≤ 2^{K+2} − 4 − 2K，就是两个素数加恰好 K 个二的正整数次幂之和。",
+    "en": "Suppose C > 0, X₀ ≥ 1, and for every real X₀ ≤ X ≤ X₁ the interval [X, X + C(log X)²] contains an even n = p + q with p, q prime. Then every even N with X₀ ≤ N − (2^{K+2} − 4) ≤ X₁ and C(ln N)² ≤ 2^{K+2} − 4 − 2K is two primes plus exactly K positive powers of two."
+  },
+  "brief": {
+    "zh": "已证的 L-goldbach-linnik-short-interval-bridge 的加倍窗口版，完全初等。取 X = N − (2^{K+2} − 4)，得到 n，令 m = N − n。由 1 ≤ X ≤ N 有 C(log X)² ≤ C(ln N)²，所以 m 是 [2K, 2^{K+2} − 4] 中的偶数。t = m/2 ∈ [K, 2^{K+1} − 2]：t < 2^{K+1} 至多有 K + 1 个二进制 1，而恰有 K + 1 个 1 的只有 2^{K+1} − 1，所以 t 的 1 的个数 ≤ K ≤ t。反复用 2^e = 2^{e−1} + 2^{e−1} 拆分，得到恰好 K 个 2 的幂，于是 m = ∑ 2^{b_i + 1}。取 K = 10、C = 4/5 时覆盖到 N ≤ 9.6·10³⁰（旧窗口只到约 7·10²¹）。",
+    "en": "Doubled-window version of the proven L-goldbach-linnik-short-interval-bridge; elementary. Put X = N − (2^{K+2} − 4), take the n it provides and set m = N − n. Since 1 ≤ X ≤ N, C(log X)² ≤ C(ln N)², so m is even and lies in [2K, 2^{K+2} − 4]. Then t = m/2 ∈ [K, 2^{K+1} − 2]; t < 2^{K+1} has at most K + 1 binary ones and only 2^{K+1} − 1 has exactly K + 1, so t has at most K ≤ t ones. Splitting 2^e = 2^{e−1} + 2^{e−1} repeatedly writes t as exactly K powers of two, and m = ∑ 2^{b_i + 1}. With K = 10, C = 4/5 it covers N ≤ 9.6·10³⁰ (the old window reaches only about 7·10²¹)."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

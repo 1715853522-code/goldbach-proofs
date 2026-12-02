@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-linnik-ten-tail-range-grh",
+  "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, 2 ^ 143 ≤ N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 10 → ℕ, N = p + q + ∑ i : Fin 10, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "在 GRH 下，每个偶数 N ≥ 2¹⁴³ 都是两个素数加恰好 10 个二的正整数次幂之和。",
+    "en": "Under GRH, every even N ≥ 2¹⁴³ is two primes plus exactly 10 positive powers of two."
+  },
+  "brief": {
+    "zh": "N ≥ 2¹⁴³ 时 L ≥ 140，只需要统一尾部。数值依据：上游证书的统一尾部取 K = 10，Selberg 常数统一取 C_Sel ≤ 4.56，余量 +0.115。C_Sel 的来源：z = N^{0.22}，主项 ≤ 1.3204/(1.3197·0.22) ≈ 4.548，用到已证的 L-goldbach-selberg-twin-g1-lower；余项用 ∑|λ_d| ≤ S(z)/G1(z) 与 L-goldbach-selberg-twin-s-upper，在 ln N ≥ 98.9 时 ≤ 1.2·10⁻³ 且随 N 单调下降。若只用 z = N^{1/5}（C_Sel ≈ 5），余量只有约 +0.048。K = 11 的 L ≥ 140 证明（LinnikElevenHighRangeGrh 中的 linnik_eleven_high_range）可作参考。",
+    "en": "For N ≥ 2¹⁴³ one has L ≥ 140, so only the uniform tail is needed. Numerical evidence: the upstream certificate's uniform tail with K = 10 and a uniform Selberg constant C_Sel ≤ 4.56 has margin +0.115. The constant comes from z = N^{0.22}: the main factor is ≤ 1.3204/(1.3197·0.22) ≈ 4.548 by the proven L-goldbach-selberg-twin-g1-lower, and the remainder, via ∑|λ_d| ≤ S(z)/G1(z) and L-goldbach-selberg-twin-s-upper, is ≤ 1.2·10⁻³ for ln N ≥ 98.9 and decreasing in N. With only z = N^{1/5} (C_Sel ≈ 5) the margin drops to about +0.048. The K = 11 proof for L ≥ 140 (linnik_eleven_high_range inside LinnikElevenHighRangeGrh) is a useful template."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}
