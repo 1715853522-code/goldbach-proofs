@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from deploy import github_identity, reductions
-from deploy.desk import Desk, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
+from deploy.desk import Desk, erdos_tasks, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
 from tools import goldbach as cli
 
 GAPS = [
@@ -32,6 +32,30 @@ class DeskTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, {"XDG_STATE_HOME": folder, "GOLDBACH_CUTS_ENABLED": "1"}))
         self.db = Path(folder) / "verdicts.sqlite3"
         self.desk = Desk(self.db, GAPS, SECRET)
+
+    def test_original_question_claim_and_freeze(self):
+        ident = "L-erdos-p33"
+        problem = {"gaps": [], "original_questions": {ident: {"question": "Determine the infimum."}}}
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        claim = {"gap": ident, "handle": "Alice"}
+        code, receipt = self.request("claim", claim)
+        self.assertEqual(code, 201)
+        self.assertIn(ident, receipt["answer_review"]["proposal_url"])
+        token = receipt["lease"]["token"]
+        self.assertEqual(self.request("claim", {**claim, "kind": "refute"})[1]["error"], "answer_review_required")
+        self.assertEqual(self.submit(token)[1]["error"], "answer_review_required")
+        self.assertEqual(self.request("submit", {"source_sha256": "a" * 64}, token=token)[1]["error"], "answer_review_required")
+
+        problem["gaps"].append({"id": ident, "statement": "(3 : Nat) = 3", "module": "Conjectures.Erdos.P33"})
+        tasks = erdos_tasks(problem)
+        self.assertEqual(tasks, problem["gaps"])
+        self.desk = Desk(self.db, tasks, SECRET, slug="erdos")
+        self.assertEqual(self.submit(token)[1]["error"], "reclaim_frozen_target")
+        self.assertEqual(self.request("release", {}, token=token)[0], 200)
+        code, receipt = self.request("claim", claim)
+        self.assertEqual(code, 201)
+        self.assertNotIn("answer_review", receipt)
+        self.assertEqual(self.submit(receipt["lease"]["token"])[0], 200)
 
     def test_parallel_shortlists_distribute_and_count_other_attempts(self):
         ids = [gap["id"] for gap in GAPS]

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p677",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Finset in\nlet lcmInterval (n k : ℕ) : ℕ := (Finset.Ioc n (n + k)).lcm id;\n∀ (m n k : ℕ), k > 0 → m ≥ n + k → lcmInterval m k ≠ lcmInterval n k\n)",
+  "plain_statement": {
+    "zh": "Erdős #677 · 连续整数的最小公倍数",
+    "en": "Erdős #677 · Denote by $M(n, k)$ the least common multiple of the finite set $\\{n+1, \\dotsc, n+k\\}$. Is it true that for all $m \\geq n + k$, we get $M(m, k) \\neq M(n, k)$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/677 。请按固定来源的量词和条件完成主命题。",
+    "en": "Denote by $M(n, k)$ the least common multiple of the finite set $\\{n+1, \\dotsc, n+k\\}$. Is it true that for all $m \\geq n + k$, we get $M(m, k) \\neq M(n, k)$? Original question: https://www.erdosproblems.com/677"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/677.lean#L44",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1030",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet classicalRamsey (k l : ℕ) : ℕ := graphRamsey (SimpleGraph.completeGraph (Fin k)) (SimpleGraph.completeGraph (Fin l));\n∃ c > (0 : ℝ), ∃ L : ℝ,\n      Tendsto (fun k : ℕ ↦\n        (classicalRamsey (k + 1) k : ℝ) /\n          (classicalRamsey k k : ℝ)) atTop (nhds L) ∧\n      L > 1 + c\n)",
+  "plain_statement": {
+    "zh": "Erdős #1030 · 双色 Ramsey 数",
+    "en": "Erdős #1030 · erdos_1030"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1030 。请按固定来源的量词和条件完成主命题。",
+    "en": "Let $R(k,l)$ be the usual Ramsey number: the smallest $n$ such that if the edges of $K_n$ are coloured red and blue then there exists either a red $K_k$ or a blue $K_l$. Prove the existence of some $c>0$ such that $$\\lim_{k\\to \\infty}\\frac{R(k+1,k)}{R(k,k)}> 1+c.$$ A problem of Erdős and Sós. Original question: https://www.erdosproblems.com/1030"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1030.lean#L45",
+  "imports": []
+}

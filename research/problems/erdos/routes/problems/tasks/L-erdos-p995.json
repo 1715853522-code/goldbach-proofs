@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p995",
+  "statement": "(\nletI := Classical.propDecidable;\nopen MeasureTheory Filter Asymptotics Set in\nlet IsLacunary (n : ℕ → ℕ) : Prop := ∃ c > (1 : ℝ), ∀ᶠ k in Filter.atTop, c * n k < n (k + 1);\nlet partialSum (n : ℕ → ℕ) (f : ℝ → ℝ) (α : ℝ) (N : ℕ) : ℝ :=\n  ∑ k ∈ Finset.range N, f (Int.fract (α * (n k : ℝ)));\n∀ (n : ℕ → ℕ), IsLacunary n → ∀ (f : ℝ → ℝ),\n      MemLp f 2 (volume.restrict (Icc (0 : ℝ) 1)) →\n      ∫ x in (0 : ℝ)..1, f x = 0 →\n      ∀ᵐ α ∂(volume.restrict (Icc (0 : ℝ) 1)),\n        partialSum n f α =o[atTop] fun N => (N : ℝ) * Real.sqrt (Real.log (Real.log N))\n)",
+  "plain_statement": {
+    "zh": "Erdős #995 · 稀疏整数序列上的函数平均",
+    "en": "Erdős #995 · erdos_995"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/995 。请按固定来源的量词和条件完成主命题。",
+    "en": "Erdős Problem 995: For every lacunary sequence $(n_k)$ of integers and every $f \\in L^2([0,1])$ with $\\int_0^1 f = 0$, is it true that for almost all $\\alpha$, $$\\sum_{k < N} f(\\{\\alpha n_k\\}) = o\\!\\left(N \\sqrt{\\log\\log N}\\right)?$$ Original question: https://www.erdosproblems.com/995"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/995.lean#L60",
+  "imports": []
+}

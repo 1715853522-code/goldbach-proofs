@@ -573,7 +573,7 @@ function drawGapDetail(gap) {
     identity,
     element('h3', gap.plain_statement[lang]),
     element('p', context, 'detail-context'),
-    element('pre', gap.statement, 'detail-statement')
+    element('pre', gap.answer_review ? gap.question : gap.statement, 'detail-statement')
   );
 
   if (Number.isInteger(gap.active_claims)) {
@@ -616,7 +616,12 @@ function drawGapDetail(gap) {
   const join = element('div', undefined, 'detail-join');
   const copy = element('button', strings.copyLemma, 'button button-primary');
   copy.type = 'button';
-  const prompt = element('p', strings.lemmaPrompt(gap), 'join-prompt');
+  const cmd = claimCommand + ' ' + gap.id;
+  const joinPrompt = gap.answer_review
+    ? (lang === 'zh' ? '用 ' + cmd + ' 领取原题。在回执中的 proposal_url 提交具体答案及完整条件。审核冻结后，重新领取同一题号并提交 Lean 证明。'
+      : 'Claim the original question with ' + cmd + '. Submit a precise answer via proposal_url in the receipt. After the reviewed target is frozen, reclaim the same ID and submit your Lean proof.')
+    : strings.lemmaPrompt(gap);
+  const prompt = element('p', joinPrompt, 'join-prompt');
   const announcement = element('span', undefined, 'join-feedback');
   announcement.setAttribute('role', 'status');
   bindPromptCopy(copy, prompt, announcement);
@@ -633,7 +638,9 @@ function lemmaRow(gap) {
   button.type = 'button';
   button.addEventListener('click', () => openGap(gap.id));
   claim.append(element('code', gap.id, 'statement-id'), button);
-  const context = programName(programOf(gap));
+  const context = topic === 'erdos'
+    ? (gap.answer_review ? (lang === 'zh' ? '先提交答案审核' : 'Propose an answer') : (lang === 'zh' ? '可提交 Lean 证明' : 'Lean target ready'))
+    : programName(programOf(gap));
   if (Number.isSafeInteger(gap.points)) {
     const points = gap.points.toLocaleString(locale);
     claim.append(element('span', lang === 'zh' ? points + ' 分' : points + ' pts', 'row-context'));

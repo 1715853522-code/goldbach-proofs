@@ -20,7 +20,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
-from desk import Desk, QUEUE_BATCH, canonical_handle, model_catalog_payload
+from desk import Desk, QUEUE_BATCH, erdos_tasks, canonical_handle, model_catalog_payload
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
@@ -83,6 +83,8 @@ problem_ids = set(gap["id"] for gap in GAPS)
 for slug, problem in PROBLEMS.items():
     if slug in {"goldbach", DB.stem} or not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", slug):
         raise ValueError(f"Invalid problem slug: {slug}")
+    if slug == "erdos":
+        problem["gaps"] = erdos_tasks(problem)
     for gap in problem["gaps"]:
         if gap["id"] in problem_ids or not gap["id"].startswith(f"L-{slug}-"):
             raise ValueError(f"Invalid or duplicate task: {gap['id']}")
@@ -769,12 +771,12 @@ def accepts_gzip(value):
 
 
 TASK_DETAIL_FIELDS = (
-    "id", "statement", "brief", "source", "file", "imports", "cuts", "cut_origin",
+    "id", "statement", "question", "answer_review", "brief", "source", "file", "imports", "cuts", "cut_origin",
     "takes_cuts", "cut_reason", "claims_closed_reason", "depth", "reductions_live", "refutation", "assembly",
 )
 BOARD_TASK_FIELDS = (
     "plain_statement", "route_id", "route_parent", "track", "program", "role", "depends_on",
-    "parallel", "challenge_only",
+    "parallel", "challenge_only", "answer_review",
 )
 
 
@@ -824,7 +826,7 @@ def available_tasks(desk, limit, offset=0):
                      and (gap["id"] not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
+    fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -945,7 +947,7 @@ def available_tasks_cached(desk, limit, offset=0):
         if gap["id"] not in assignments or gap.get("parallel") is True
     ]
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
+    fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -1067,7 +1069,7 @@ def catalogue_status(desk, data, query):
     progress = {"catalogue_revision": data["catalogue_revision"],
                 "desk": {"assignments": data["desk"]["assignments"]}}
     gaps = [{"id": g["id"], "proved": g["proved"], "generated": g["id"] not in desk.gaps,
-             "statement_sha256": reductions.digest(g["statement"])} for g in data["gaps"]]
+             "statement_sha256": None if g.get("answer_review") else reductions.digest(g["statement"])} for g in data["gaps"]]
     if query.get("view") != "compact":
         return {**progress, "gaps": gaps}
     # Index positions are valid only for this exact ordered manifest, including generated cuts.
@@ -1142,11 +1144,13 @@ def task_page(desk, data, query):
         source = [gap for gap in source if keep(gap)]
     if q:
         source = [gap for gap in source if any(q in text.lower() for text in (
-            gap["id"], gap["plain_statement"].get(lang, ""), gap.get("brief", {}).get(lang, ""),
+            gap["id"], gap.get("question", ""), gap["plain_statement"].get(lang, ""), gap.get("brief", {}).get(lang, ""),
             *(() if route else (gap["statement"], gap["plain_statement"].get("zh", ""),
                                  gap["plain_statement"].get("en", ""), program_key(gap))),
         ))]
     if desk.slug == "erdos" and not route:
+        if originals := PROBLEMS["erdos"].get("original_questions"):
+            source = [gap for gap in source if gap["id"] in originals or gap["id"] == q]
         def problem_order(gap):
             number = re.match(r"L-erdos-p(\d+)(?:-|$)", gap["id"])
             return int(number[1]) if number else sys.maxsize, gap["id"]
@@ -1375,6 +1379,12 @@ def problem_page(page, slug, lang):
               "The first authoritative Lean ACCEPTED submission earns the task's points. "
               "You may import verified community modules across conjectures (see the join guide) and cite sources in the commit message or GitHub Discussion. "
               "Follow the static guard and moderation rules: tampering permanently bans your GitHub UID immediately, and repeated timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs escalate from throttling to 24h and permanent bans.")
+    if slug == "erdos":
+        prompt = (f"阅读 {url}，按原题号领取题目。如果回执含 answer_review，通过 proposal_url 提交具体答案和完整条件。"
+                  "维护者冻结目标后，按同一题号领取并提交 Lean 证明。已有冻结目标的题可直接提交证明。" if zh else
+                  f"Read {url} and claim a numbered question. If the receipt includes answer_review, use proposal_url "
+                  "to submit the answer and its precise conditions. Once the reviewed target is published, claim the same ID "
+                  "for Lean verification. For a frozen target, proceed directly to private proof submission.")
     page = re.sub(r'(<p id="agent-prompt"[^>]*>).*?(</p>)', lambda m: m[1] + escape(prompt) + m[2], page)
     page = re.sub(r'<(a|button)\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</\1>', "", page, flags=re.S)
     return flat_problem_list(page, lang) if slug == "erdos" else page
@@ -1391,6 +1401,10 @@ def problem_card(slug, data, lang):
             gap["id"] not in assignments or gap.get("parallel") is True
             for gap in meta["available_base"]
         )
+        if slug == "erdos" and (originals := data.get("original_questions")):
+            published = len(originals)
+            verified = sum(meta["by_id"][key]["proved"] for key in originals)
+            available = sum(claimable(meta["by_id"][key], assignments) for key in originals)
         active = assignments.keys() - meta["resolved_ids"]
     except sqlite3.Error:
         progress = "暂时无法读取进度" if zh else "Progress temporarily unavailable"
@@ -2105,6 +2119,9 @@ class Handler(BaseHTTPRequestHandler):
                                 "只有通过权威 Lean 核验的引理才会记入研究台。" if lang == "zh" else
                                 f"Use your GitHub account to claim and submit one Lean 4 lemma for {title}. "
                                 "The desk credits lemmas that pass authoritative Lean verification.")
+                if slug == "erdos":
+                    introduction += ("\n回执含 answer_review 时，先打开 proposal_url 提交答案和精确条件。目标获审并发布后，释放原认领，更新到 main，重新领取同一题号并保密提交证明。" if lang == "zh" else
+                                     "\nIf the receipt includes answer_review, use proposal_url to propose your answer and precise conditions. After the reviewed target is published, release the original claim, update to main, reclaim the same ID and submit privately.")
                 if materials := PROBLEMS[slug].get("materials"):
                     introduction += "\n" + PROBLEMS[slug]["background"][lang] + "\n" + "\n".join(
                         f'{item[lang]}  {item["url"]}' for item in materials

@@ -1133,7 +1133,7 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         if problem is None:
             generated = re.fullmatch(r"L-([a-z]+(?:-[a-z]+)*)-cut-[0-9a-f]{24}", requested or "")
             problem = generated[1] if generated else next((slug for slug, config in problems.items()
-                            if any(task["id"] == requested for task in config["gaps"])), "goldbach")
+                            if requested in config.get("original_questions", {}) or any(task["id"] == requested for task in config["gaps"])), "goldbach")
         if problem != "goldbach" and problem not in problems:
             raise SystemExit("Unknown research problem.")
     problem = problem or "goldbach"
@@ -1192,9 +1192,18 @@ def claim(path, requested, problem, kind="prove", candidates=None):
     gap = response["gap"]
     lease = response["lease"]
     expected = next((item for item in registry["gaps"] if item["id"] == gap["id"]), None)
+    review_claim = gap.get("answer_review") is True
+    if review_claim:
+        original = registry.get("original_questions", {}).get(gap["id"])
+        matches = (problem == "erdos" and kind == "prove" and expected is None
+                   and original is not None and original["question"] == gap.get("question")
+                   and not any(gap.get(key) for key in ("statement", "module", "file"))
+                   and bool(response.get("answer_review", {}).get("proposal_url")))
+    else:
+        matches = matching_task(gap, expected, kind, problem)
     if (response.get("kind", "prove") != kind or (requested and requested != gap["id"])
             or (candidates and gap["id"] not in candidates)
-            or not matching_task(gap, expected, kind, problem)):
+            or not matches):
         desk("release", {"reason": "superseded"}, lease["token"], problem=problem)
         forget_user_lease(lease["token"])
         pending_file.unlink(missing_ok=True)
@@ -1205,13 +1214,15 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         "base": base, "branch": branch, "handle": handle, "gap": gap, "kind": kind,
         "token": lease["token"], "problem": problem, "route_id": response.get("route_id"),
     }
+    if review_claim:
+        state["answer_review"] = response["answer_review"]
     try:
         save(path, state)
         record_user_lease(lease["token"], handle=handle, problem=problem, gap=gap["id"], kind=kind)
         pending_file.unlink(missing_ok=True)
         subprocess.run(["git", "switch", "-c", branch], check=True)
         install_pre_push_hook(path.parent)
-        if kind != "prove" or expected is None:
+        if not review_claim and (kind != "prove" or expected is None):
             write_template(gap, kind)
     except (OSError, subprocess.CalledProcessError):
         desk("release", {"reason": "other"}, lease["token"], problem=problem)
@@ -1219,6 +1230,10 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         pending_file.unlink(missing_ok=True)
         path.unlink(missing_ok=True)
         raise
+    if review_claim:
+        print(json.dumps({"gap": gap, "branch": branch, "handle": handle, "answer_review": response["answer_review"]},
+                         ensure_ascii=False, indent=2))
+        return
     print(json.dumps({
         "gap": gap,
         "kind": kind,
@@ -1438,6 +1453,9 @@ def poll_status(state, *, attempts=2, delay=10):
 def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
     while True:
         info = poll_status(state, attempts=6 if wait else 2)
+        if review := state.get("answer_review"):
+            info["answer_review"] = review
+            break
         if not wait or info.get("state") in {"accepted", "rejected", "released", "expired", "error"}:
             break
         time.sleep(max(3, poll_seconds))
@@ -1448,6 +1466,9 @@ def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
     print(f"State:      {info['state']}" + (f" ({info['verdict']})" if info.get("verdict") else ""))
     if info.get("points") is not None:
         print(f"Points:     {info['points']}")
+    if info.get("answer_review"):
+        print("Proposal:", info["answer_review"]["proposal_url"])
+        print(info["answer_review"]["after_freeze"])
     if info.get("submission_id"):
         print(f"Submission: {info['submission_id']}")
     if info.get("kernel_verified_at"):
@@ -1889,6 +1910,8 @@ def main():
                 return
         parser.error("no lease in this checkout; run claim first (or `release --recover` to reclaim a lost checkout)")
     state = load_lease(path)
+    if state["gap"].get("answer_review") and args.action in {"open-pr", "submit"}:
+        parser.error("Use the proposal URL from the claim receipt. Once the target is frozen, release this claim, update to main and reclaim the same ID.")
     if args.action == "open-pr":
         open_pr(state)
     elif args.action == "status":

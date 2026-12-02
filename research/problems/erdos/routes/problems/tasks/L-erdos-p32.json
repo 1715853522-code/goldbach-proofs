@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p32",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Nat in\nopen Filter Set Asymptotics in\nlet IsAdditiveComplementToPrimes (A : Set ℕ) : Prop :=\n  ∀ᶠ n in atTop, ∃ p, p.Prime ∧ ∃ a ∈ A, n = p + a;\n∃ A : Set ℕ,\n    IsAdditiveComplementToPrimes A ∧\n    (fun N => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)) =o[atTop]\n      fun N => (Real.log N) ^ 2\n)",
+  "plain_statement": {
+    "zh": "Erdős #32 · 素数的稀疏加法补集",
+    "en": "Erdős #32 · erdos_32"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。",
+    "en": "Does there exist a set $A \\subseteq \\mathbb{N}$ such that $|A \\cap \\{1, \\ldots, N\\}| = o((\\log N)^2)$ and every sufficiently large integer can be written as $p + a$ for some prime $p$ and $a \\in A$? Original question: https://www.erdosproblems.com/32"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/32.lean#L74",
+  "imports": []
+}

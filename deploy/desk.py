@@ -1052,6 +1052,32 @@ def error(status, code):
     return status, {"error": code}
 
 
+def erdos_tasks(problem):
+    """Prefer a reviewed, published Lean target for the same original ID."""
+    tasks = list(problem["gaps"])
+    frozen = {g["id"] for g in tasks}
+    for ident, entry in problem.get("original_questions", {}).items():
+        match = re.fullmatch(r"L-erdos-p([1-9][0-9]*)", ident)
+        if not match or not entry["question"].strip():
+            raise ValueError(f"Invalid Erdős question {ident}")
+        if ident in frozen:
+            continue
+        question = entry["question"]
+        preview = " ".join(question.split())
+        if len(preview) > 120:
+            preview = preview[:117].rstrip() + "…"
+        title = f"Erdős #{match[1]} · "
+        tasks.append({
+            "id": ident, "answer_review": True, "question": question, "statement": "",
+            "plain_statement": {"en": title + preview, "zh": title + entry.get("title_zh", preview)},
+            "source": f"https://www.erdosproblems.com/{match[1]}",
+            "brief": {"zh": "领取后提交具体答案。维护者核对原题并冻结 Lean 命题后，即可提交证明。",
+                      "en": "Claim the question and propose a precise answer. Proof submission opens after review and publication of the Lean target."},
+            "track": "problems", "parallel": True,
+        })
+    return tasks
+
+
 class Desk:
     def __init__(self, db_path, gaps, secret, openings=None, *, slug="goldbach", upload_url=None):
         self.slug = slug
@@ -1480,7 +1506,7 @@ class Desk:
 
     def _claim_receipt(self, selected, gap, kind, token, expires, absolute, now, conn):
         active, pending = self.claim_counts(conn, now, selected, self.token_hash(token)).get(selected, (0, 0))
-        return {
+        receipt = {
             "discussion": {
                 "search_url": "https://github.com/search?" + urlencode({
                     "q": f'repo:CGandGameEngineLearner/goldbach-proofs in:title "{selected}"',
@@ -1497,6 +1523,20 @@ class Desk:
             "kind": kind,
             "lease": {"token": token, "expires_at": expires, "absolute_expires_at": absolute},
         }
+
+        if gap.get("answer_review"):
+            receipt["answer_review"] = {
+                "proposal_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/new?" + urlencode({
+                    "title": f"Answer proposal for {selected}",
+                    "body": f"Original question: {gap['source']}\nTask: {selected}\n\n"
+                            "## Proposed answer or bound\n\n"
+                            "## Precise target, including all hypotheses and quantifiers\n\n"
+                            "## How the target answers the original question\n",
+                }),
+                "after_freeze": "After the reviewed target is live, release this research claim, "
+                                "update to the current main branch and claim the same ID to submit privately.",
+            }
+        return receipt
 
     def claim(self, body, client_ip, now, fleet=None, auth=None):
         handle = canonical_handle(body.get("handle"))
@@ -1592,6 +1632,8 @@ class Desk:
                     return "refutation_" + refutation["status"]
                 if gap.get("claims_closed"):
                     return "claims_closed"
+                if gap.get("answer_review") and kind != "prove":
+                    return "answer_review_required"
                 if kind == "cut":
                     return reductions.cut_reason(gap, live.get(gap_id, 0), cut_depths.get(gap_id, 0))
                 return None
@@ -2063,6 +2105,11 @@ class Desk:
                     "permanent": ban["permanent"],
                 }
 
+            if self.gaps.get(lease["gap"], {}).get("answer_review"):
+                return error(409, "answer_review_required")
+            if lease["statement_sha256"] == reductions.digest(""):
+                return error(409, "reclaim_frozen_target")
+
             # Private direct submission mode (zero PR until ACCEPTED).
             if "source_sha256" in body and body.get("pr") in (None, 0):
                 if auth is None and fleet is None:
@@ -2499,7 +2546,7 @@ class Desk:
             entries = cuts.get(key, [])
             live = sum(c["status"] == "live" for c in entries)
             depth = max(gap.get("depth", 0), cut_depths.get(key, 0))
-            reason = reductions.cut_reason(gap, live, depth)
+            reason = "answer_review_required" if gap.get("answer_review") else reductions.cut_reason(gap, live, depth)
             gap = {**gap, "depth": depth, "reductions": gap.get("reductions", False),
                    "reductions_live": live, "cuts": entries}
             if key in inactive:

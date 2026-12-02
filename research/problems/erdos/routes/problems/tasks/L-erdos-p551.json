@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p551",
+  "statement": "(\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\n∀ (k n : ℕ), 3 ≤ n → n ≤ k → ¬(n = 3 ∧ k = 3) →\n      graphRamsey (SimpleGraph.cycleGraph k)\n        (SimpleGraph.completeGraph (Fin n)) = (k - 1) * (n - 1) + 1\n)",
+  "plain_statement": {
+    "zh": "Erdős #551 · 圈与完全图的 Ramsey 数",
+    "en": "Erdős #551 · erdos_551"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/551 。请按固定来源的量词和条件完成主命题。",
+    "en": "Prove that $$R(C_k,K_n)=(k-1)(n-1)+1$$ for $k\\geq n\\geq 3$ (except when $n=k=3$). Asked by Erdős, Faudree, Rousseau, and Schelp. This problem is #18 in Ramsey Theory in the graphs problem collection. Original question: https://www.erdosproblems.com/551"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/551.lean#L48",
+  "imports": []
+}
