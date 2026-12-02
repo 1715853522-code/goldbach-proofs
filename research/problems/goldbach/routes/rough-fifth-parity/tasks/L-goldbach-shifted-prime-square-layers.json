@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-shifted-prime-square-layers",
+  "statement": "by\n  classical\n  exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    let P := (Finset.Icc 1 x).filter Nat.Prime\n    |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ)",
+  "plain_statement": {
+    "zh": "对每个固定奇数 d，在 d² 整除 p+2 的素数上证明商的 Möbius 符号和为 o(π(x))。",
+    "en": "For each fixed odd d, prove Möbius cancellation of the quotient on primes with d² dividing p+2, at scale o(π(x))."
+  },
+  "brief": {
+    "zh": "待证。d=1 恢复 Lü–Wang–Wu v2 定理 1。d>1 时原权 μ(p+2) 在整层为零，换元后要估计 d²m−2 为素数时的 μ(m)。先固定 d，把素数指标换成 Λ(d²m−2)，去掉素数幂并用部分求和，检查双线性估计中依赖 d 的局部余类。阈值可依赖 d。利用 λ(n)=Σ_{d²∣n} μ(n/d²)，固定截断以内只需有限多个此类估计。父题为固定差 2 的模型，反射和粗筛权仍需独立估计。",
+    "en": "Pending. At d=1 this recovers Theorem 1 of Lü–Wang–Wu v2. For d>1 their weight vanishes on the entire layer. Substitute p=d²m−2 and study μ(m) against Λ(d²m−2), allowing d-dependent local factors in the bilinear estimates. Remove higher prime powers and use partial summation. The threshold may depend on d. The square-divisor expansion of λ uses only finitely many such estimates below a fixed cutoff. The parent models shift 2. Reflection and the rough support require separate estimates."
+  },
+  "source": "https://arxiv.org/html/2610.20242v2",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
