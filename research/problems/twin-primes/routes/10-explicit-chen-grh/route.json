@@ -1,0 +1,11 @@
+{
+  "id": "10-explicit-chen-grh",
+  "title": {
+    "zh": "显式孪生陈氏定理（GRH，全范围）",
+    "en": "Explicit twin Chen theorem (GRH, all ranges)"
+  },
+  "description": {
+    "zh": "在 Dirichlet L 函数的 GRH 下，对一切 x ≥ 3 给出 #{p ≤ x : p+2 无平方因子且 Ω(p+2) ≤ 2} ≥ x/(250 log²x)。文献中的孪生陈氏结果都只对充分大的 x 成立。父题由组合归约拆为三段：小范围用已发表的孪生素数计数表，中段 4·10²⁰ ≤ x、log x ≤ 4600 用筛法格子证书，尾段 log x ≥ 4600 用陈氏切换加 GRH 显式公式。另附一条对一般移位 εp+h 成立的陈氏切换不等式，供中段和尾段的筛法装配复用。",
+    "en": "Under GRH for Dirichlet L-functions, show #{p ≤ x : p+2 squarefree, Ω(p+2) ≤ 2} ≥ x/(250 log²x) for every x ≥ 3. Published twin Chen results hold only for sufficiently large x. A composition task splits the target into three ranges: published twin-prime counts below 4·10²⁰, sieve cell certificates for 4·10²⁰ ≤ x with log x ≤ 4600, and Chen switching with the GRH explicit formula for log x ≥ 4600. A Chen switching inequality for a general shift εp+h is included for reuse in the sieve assembly."
+  }
+}

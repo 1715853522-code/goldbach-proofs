@@ -7085,6 +7085,116 @@
         "module": "Conjectures.TwinPrimes.RefinedChenCount1715218",
         "track": "09-almost-prime-twins",
         "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-chen-all-range-grh",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ k ∈ ([(1, 2), (2, 8), (3, 35), (4, 205), (5, 1224), (6, 8169), (7, 58980), (8, 440312), (9, 3424506), (10, 27412679), (11, 224376048), (12, 1870585220), (13, 15834664872), (14, 135780321665), (15, 1177209242304), (16, 10304195697298), (17, 90948839353159), (18, 808675888577436)] : List (ℕ × ℕ)), k.2 ≤ ((Finset.range (10 ^ k.1)).filter fun p => p.Prime ∧ (p + 2).Prime).card) → ∀ x : ℕ, 3 ≤ x → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "在 Dirichlet L 函数的 GRH 与已发表的孪生素数计数 π₂(10^k)（k ≤ 18）下，对每个整数 x ≥ 3，满足 p ≤ x、p+2 无平方因子且至多两个素因子（计重数）的素数 p 至少有 x/(250 log²x) 个。",
+          "en": "Assuming GRH for Dirichlet L-functions and the published twin-prime counts π₂(10^k) for k ≤ 18, for every integer x ≥ 3 at least x/(250 log²x) primes p ≤ x have p+2 squarefree with at most two prime factors counted with multiplicity."
+        },
+        "brief": {
+          "zh": "待证。已知孪生陈氏结果（Chen 1973 的 0.335·C₂、Wu、Cai、Li 的改进）只对充分大的 x 成立，文献中没有显式阈值；本题对所有 x ≥ 3 成立。由 L-twin-primes-chen-all-range-reduction 拆为中段 L-twin-primes-chen-mid-range-grh 与尾段 L-twin-primes-chen-tail-grh，小范围在组合题内用计数表完成。计数表以下界形式给出，取自 OEIS A007508（Oliveira e Silva）。",
+          "en": "Open. Known twin Chen results (Chen 1973 with 0.335·C₂; Wu, Cai, Li) hold only for sufficiently large x with no explicit threshold; this target holds for all x ≥ 3. L-twin-primes-chen-all-range-reduction splits it into the middle range L-twin-primes-chen-mid-range-grh and the tail L-twin-primes-chen-tail-grh; the small range is handled inside the composition by the count table. The counts enter as lower bounds, from OEIS A007508 (Oliveira e Silva)."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ChenAllRangeGrh",
+        "file": "lean/Conjectures/TwinPrimes/ChenAllRangeGrh.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-chen-all-range-reduction",
+        "statement": "letI := Classical.propDecidable;\n((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ 4600 → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4600 ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)) → (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ k ∈ ([(1, 2), (2, 8), (3, 35), (4, 205), (5, 1224), (6, 8169), (7, 58980), (8, 440312), (9, 3424506), (10, 27412679), (11, 224376048), (12, 1870585220), (13, 15834664872), (14, 135780321665), (15, 1177209242304), (16, 10304195697298), (17, 90948839353159), (18, 808675888577436)] : List (ℕ × ℕ)), k.2 ≤ ((Finset.range (10 ^ k.1)).filter fun p => p.Prime ∧ (p + 2).Prime).card) → ∀ x : ℕ, 3 ≤ x → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "组合引理：中段与尾段两题，加上孪生素数计数表，推出父题 L-twin-primes-chen-all-range-grh。",
+          "en": "Composition: the middle-range and tail tasks, together with the twin-prime count table, imply the target L-twin-primes-chen-all-range-grh."
+        },
+        "brief": {
+          "zh": "x ≥ 4·10²⁰ 时按 log x ≤ 4600 与否调用两个前提。x < 4·10²⁰ 时：孪生素数对的较小者都计入计数，计数关于 x 单调，x/log²x 在 x > e² 时递增，所以 [10^k, 10^{k+1}) 上的下界由 π₂(10^k) 给出，最后一段 [10¹⁸, 4·10²⁰) 用 π₂(10¹⁸)；各段余量至少 1.13 倍，x < 10 的部分直接验证。",
+          "en": "For x ≥ 4·10²⁰ apply the two premises according to whether log x ≤ 4600. For x < 4·10²⁰: the smaller member of each twin pair is counted, the count is monotone in x, and x/log²x increases for x > e², so on [10^k, 10^{k+1}) the bound follows from π₂(10^k), and on [10¹⁸, 4·10²⁰) from π₂(10¹⁸); every range has a margin of at least 1.13, and x < 10 is checked directly."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof/TwinSections/FullRange.lean",
+        "program": "correlation",
+        "role": "conditional",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ChenAllRangeReduction",
+        "file": "lean/Conjectures/TwinPrimes/ChenAllRangeReduction.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-chen-mid-range-grh",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ 4600 → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+          "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+        },
+        "brief": {
+          "zh": "待证。方法：把 log x 的区间分成有限个闭格，在每格上用陈氏切换（L-twin-primes-shifted-chen-switching）、线性筛的 Rosser 权、按本原特征合并的 GRH 余项（可用已验证的 Conjectures.Goldbach.GmUnsmoothPsiAp，剩余类取 −2 mod d）和有理区间算术给出正的净余量，log x ≥ 158 一段可改用单调性射线。上游已有覆盖本区间的 Python 有理数格子证书与浮点射线证书，见 source；Our-Proof 第 4 节对偶数 N 的验证器是同一方法的偶数版本。",
+          "en": "Open. Approach: cut the log x range into finitely many closed cells; on each cell combine Chen switching (L-twin-primes-shifted-chen-switching), Rosser linear-sieve weights, a GRH remainder that merges coefficients by primitive character (the verified Conjectures.Goldbach.GmUnsmoothPsiAp applies with residue −2 mod d) and rational interval arithmetic to get a positive net margin; above log x = 158 a monotone ray can replace the cells. Upstream has rational Python cell certificates and floating-point ray certificates for this range (see source); the Our-Proof Section 4 verifier is the even-N version of the same method."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-cells",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ChenMidRangeGrh",
+        "file": "lean/Conjectures/TwinPrimes/ChenMidRangeGrh.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-chen-tail-grh",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4600 ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "在 GRH 下，对 log x ≥ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+          "en": "Under GRH, for integers x with log x ≥ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+        },
+        "brief": {
+          "zh": "待证（上游已有 Lean 4.35 证明，常数 0.0059·𝔖(2) ≈ 0.00437 > 1/250，前提为本原 L 函数零点在临界线上）。方法是 Our-Proof 第 3 节的陈氏切换与 GRH 显式公式，把移位 N−p 换成 p+2：移位只在 N = 2 处实例化，长度参数取 x。提交时需把 GRH 写法换成本题的非消失形式（由函数方程可得），并压成单个文件。",
+          "en": "Open here; upstream has a Lean 4.35 proof with constant 0.0059·𝔖(2) ≈ 0.00437 > 1/250, assuming the zeros of primitive L-functions lie on the critical line. The method is Our-Proof Section 3 (Chen switching with the GRH explicit formula) with the shift N−p replaced by p+2: shift-only lemmas are instantiated at N = 2 and length parameters at x. A submission needs to restate the GRH input in the nonvanishing form used here (via the functional equation) and fit a single file."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ChenTailGrh",
+        "file": "lean/Conjectures/TwinPrimes/ChenTailGrh.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-shifted-chen-switching",
+        "statement": "letI := Classical.propDecidable;\n∀ (ε h : ℤ) (x z y : ℕ) (w : ℕ → ℝ), (ε = 1 ∨ ε = -1) → 2 ≤ z → z ≤ y → (∀ p : ℕ, p ≤ x → ε * (p : ℤ) + h < (y : ℤ) ^ 3) → (∀ n : ℕ, 0 ≤ w n) →\nlet f : ℕ → ℕ := fun p => (ε * (p : ℤ) + h).toNat;\nlet P := (Finset.range (x + 1)).filter fun p : ℕ => p.Prime ∧ 2 ≤ ε * (p : ℤ) + h;\nlet S := P.filter fun p => ∀ q : ℕ, q.Prime → q ∣ f p → z ≤ q;\n(∑ p ∈ S, w p) - (1 / 2 : ℝ) * (∑ q ∈ (Finset.Ico z y).filter Nat.Prime, ∑ p ∈ S.filter (fun p => q ∣ f p), w p) - (1 / 2 : ℝ) * (∑ p ∈ S.filter (fun p => ∃ q₁ q₂ q₃ : ℕ, q₁.Prime ∧ q₂.Prime ∧ q₃.Prime ∧ z ≤ q₁ ∧ q₁ < y ∧ y ≤ q₂ ∧ q₂ ≤ q₃ ∧ f p = q₁ * q₂ * q₃), w p) - (∑ p ∈ S.filter (fun p => ¬ Squarefree (f p)), w p) ≤ ∑ p ∈ P.filter (fun p => Squarefree (f p) ∧ (f p).primeFactorsList.length ≤ 2), w p",
+        "plain_statement": {
+          "zh": "一般移位 f(p) = εp + h（ε = ±1）的加权陈氏切换不等式：若 2 ≤ z ≤ y 且所有 f(p) < y³，则 f(p) 无平方因子且 Ω(f(p)) ≤ 2 的素数 p 的权和，不小于 z-粗糙项的权和减去 ½·Σ_{z≤q<y} 被 q 整除项、½·形如 q₁q₂q₃（z ≤ q₁ < y ≤ q₂ ≤ q₃）项与非无平方因子项的权和。",
+          "en": "Weighted Chen switching inequality for a general shift f(p) = εp + h (ε = ±1): if 2 ≤ z ≤ y and every f(p) < y³, the weight of primes p with f(p) squarefree and Ω(f(p)) ≤ 2 is at least the weight of z-rough values minus ½ of the terms divisible by some prime q in [z, y), ½ of the values q₁q₂q₃ with z ≤ q₁ < y ≤ q₂ ≤ q₃, and the non-squarefree values."
+        },
+        "brief": {
+          "zh": "待证。逐点比较：对 z-粗糙的 n = f(p)，权 1 − ½·#{q ∣ n : z ≤ q < y} − ½·[n = q₁q₂q₃] − [n 非无平方因子] 在 Ω(n) ≥ 3 时 ≤ 0（n < y³ 迫使至少一个因子小于 y；恰一个时 n 正是 q₁q₂q₃ 型），在其余情形 ≤ 1。Goldbach（ε = −1，h = N）与孪生（ε = 1，h = 2）是两个实例；上游 k2 的 N−p 版和孪生分支的 p+2 版各自已证，本题把二者统一。",
+          "en": "Open. Compare pointwise: for a z-rough n = f(p), the weight 1 − ½·#{q ∣ n : z ≤ q < y} − ½·[n = q₁q₂q₃] − [n not squarefree] is ≤ 0 when Ω(n) ≥ 3 (n < y³ forces a factor below y, and with exactly one such factor n has the form q₁q₂q₃) and ≤ 1 otherwise. Goldbach (ε = −1, h = N) and twin primes (ε = 1, h = 2) are two instances; the upstream k2 N−p version and the twin-branch p+2 version are proved separately, and this task unifies them."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/k2/BuchstabSwitching/Sieve/OneStepSwitching.lean",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ShiftedChenSwitching",
+        "file": "lean/Conjectures/TwinPrimes/ShiftedChenSwitching.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
       }
     ],
     "roadmap": [
@@ -7774,6 +7884,49 @@
           }
         ],
         "route_source": "09-almost-prime-twins"
+      },
+      {
+        "en": [
+          "Explicit twin Chen theorem (GRH, all ranges)",
+          "Under GRH for Dirichlet L-functions, show #{p ≤ x : p+2 squarefree, Ω(p+2) ≤ 2} ≥ x/(250 log²x) for every x ≥ 3. Published twin Chen results hold only for sufficiently large x. A composition task splits the target into three ranges: published twin-prime counts below 4·10²⁰, sieve cell certificates for 4·10²⁰ ≤ x with log x ≤ 4600, and Chen switching with the GRH explicit formula for log x ≥ 4600. A Chen switching inequality for a general shift εp+h is included for reuse in the sieve assembly."
+        ],
+        "zh": [
+          "显式孪生陈氏定理（GRH，全范围）",
+          "在 Dirichlet L 函数的 GRH 下，对一切 x ≥ 3 给出 #{p ≤ x : p+2 无平方因子且 Ω(p+2) ≤ 2} ≥ x/(250 log²x)。文献中的孪生陈氏结果都只对充分大的 x 成立。父题由组合归约拆为三段：小范围用已发表的孪生素数计数表，中段 4·10²⁰ ≤ x、log x ≤ 4600 用筛法格子证书，尾段 log x ≥ 4600 用陈氏切换加 GRH 显式公式。另附一条对一般移位 εp+h 成立的陈氏切换不等式，供中段和尾段的筛法装配复用。"
+        ],
+        "tasks": [
+          {
+            "id": "L-twin-primes-chen-all-range-grh",
+            "zh": "在 Dirichlet L 函数的 GRH 与已发表的孪生素数计数 π₂(10^k)（k ≤ 18）下，对每个整数 x ≥ 3，满足 p ≤ x、p+2 无平方因子且至多两个素因子（计重数）的素数 p 至少有 x/(250 log²x) 个。",
+            "en": "Assuming GRH for Dirichlet L-functions and the published twin-prime counts π₂(10^k) for k ≤ 18, for every integer x ≥ 3 at least x/(250 log²x) primes p ≤ x have p+2 squarefree with at most two prime factors counted with multiplicity.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
+            "id": "L-twin-primes-chen-all-range-reduction",
+            "zh": "组合引理：中段与尾段两题，加上孪生素数计数表，推出父题 L-twin-primes-chen-all-range-grh。",
+            "en": "Composition: the middle-range and tail tasks, together with the twin-prime count table, imply the target L-twin-primes-chen-all-range-grh.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
+            "id": "L-twin-primes-chen-mid-range-grh",
+            "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+            "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
+            "id": "L-twin-primes-chen-tail-grh",
+            "zh": "在 GRH 下，对 log x ≥ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+            "en": "Under GRH, for integers x with log x ≥ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
+            "id": "L-twin-primes-shifted-chen-switching",
+            "zh": "一般移位 f(p) = εp + h（ε = ±1）的加权陈氏切换不等式：若 2 ≤ z ≤ y 且所有 f(p) < y³，则 f(p) 无平方因子且 Ω(f(p)) ≤ 2 的素数 p 的权和，不小于 z-粗糙项的权和减去 ½·Σ_{z≤q<y} 被 q 整除项、½·形如 q₁q₂q₃（z ≤ q₁ < y ≤ q₂ ≤ q₃）项与非无平方因子项的权和。",
+            "en": "Weighted Chen switching inequality for a general shift f(p) = εp + h (ε = ±1): if 2 ≤ z ≤ y and every f(p) < y³, the weight of primes p with f(p) squarefree and Ω(f(p)) ≤ 2 is at least the weight of z-rough values minus ½ of the terms divisible by some prime q in [z, y), ½ of the values q₁q₂q₃ with z ≤ q₁ < y ≤ q₂ ≤ q₃, and the non-squarefree values.",
+            "route_source": "10-explicit-chen-grh"
+          }
+        ],
+        "route_source": "10-explicit-chen-grh"
       }
     ]
   },
