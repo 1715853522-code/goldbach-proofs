@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1142",
+  "statement": "letI := Classical.propDecidable;\nopen Nat Set in\nlet Erdos1142Prop (n : ℕ) : Prop :=\n  2 < n ∧ ∀ k, 0 < k → 2 ^ k < n → (n - 2 ^ k).Prime;\nInfinite { n | Erdos1142Prop n }",
+  "plain_statement": {
+    "zh": "Erdős #1142 · 同时减去二的幂得到素数",
+    "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669))."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1142 。固定来源中的 erdos_1142 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)). Original question: https://www.erdosproblems.com/1142"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1142.lean#L55",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p454",
+  "statement": "open Filter in\nlet f (n : ℕ) : ℕ :=\n  if n ≤ 1 then 0 else ⨅ i : {i : Fin n // 0 < (i : ℕ)}, (n + i).nth Prime + (n - i).nth Prime;\nlimsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤",
+  "plain_statement": {
+    "zh": "Erdős #454 · 素数序列上的上极限",
+    "en": "Erdős #454 · Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/454 。固定来源中的 erdos_454 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`? Original question: https://www.erdosproblems.com/454"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/454.lean#L40",
+  "imports": []
+}

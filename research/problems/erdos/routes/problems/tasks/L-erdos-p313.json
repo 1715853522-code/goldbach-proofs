@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p313",
+  "statement": "letI := Classical.propDecidable;\nlet erdos313Solutions : Set (ℕ × Finset ℕ) :=\n  {(m, P) | 2 ≤ m ∧ P.Nonempty ∧ (∀ p ∈ P, p.Prime) ∧ ∑ p ∈ P, (1 : ℚ) / p = 1 - 1 / m};\nerdos313Solutions.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #313 · 素数集合的整除条件",
+    "en": "Erdős #313 · Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/313 。固定来源中的 erdos_313 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$? Original question: https://www.erdosproblems.com/313"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/313.lean#L46",
+  "imports": []
+}

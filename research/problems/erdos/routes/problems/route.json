@@ -1,0 +1,11 @@
+{
+  "id": "problems",
+  "title": {
+    "zh": "独立原题",
+    "en": "Independent problems"
+  },
+  "description": {
+    "zh": "按原题号登记的主命题。",
+    "en": "Main statements indexed by their original Erdős problem numbers."
+  }
+}

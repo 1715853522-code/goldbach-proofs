@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p472",
+  "statement": "letI := Classical.propDecidable;\nlet InitialPrimeSegment (m : ℕ) (q : ℕ → ℕ) : Prop :=\n  0 < m ∧\n    (∀ i : ℕ, i < m → Nat.Prime (q i)) ∧\n      ∀ i j : ℕ, i < j → j < m → q i < q j;\nlet EligibleNextPrime (q : ℕ → ℕ) (prev t r : ℕ) : Prop :=\n  Nat.Prime r ∧\n    q prev < r ∧\n      ∃ i : ℕ, i < t ∧ r = q prev + q i - 1;\nlet UlamPrimeExtension (m : ℕ) (q : ℕ → ℕ) : Prop :=\n  InitialPrimeSegment m q ∧\n    ∀ t : ℕ,\n      m ≤ t →\n        IsLeast {r : ℕ | EligibleNextPrime q (t - 1) t r} (q t);\n∃ m : ℕ, ∃ q : ℕ → ℕ, UlamPrimeExtension m q",
+  "plain_statement": {
+    "zh": "Erdős #472 · 可无限延伸的递推素数列",
+    "en": "Erdős #472 · Given a finite sequence of primes $q_1<\\cdots<q_m$, extend it by taking $q_{n+1}$ to be the smallest prime of the form $q_n+q_i-1$ for $n\\geq m$. Is there an initial sequence for which this process continues forever?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/472 。固定来源中的 erdos_472 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Given a finite sequence of primes $q_1<\\cdots<q_m$, extend it by taking $q_{n+1}$ to be the smallest prime of the form $q_n+q_i-1$ for $n\\geq m$. Is there an initial sequence for which this process continues forever? Original question: https://www.erdosproblems.com/472"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/472.lean#L56",
+  "imports": []
+}

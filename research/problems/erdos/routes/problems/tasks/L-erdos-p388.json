@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p388",
+  "statement": "letI := Classical.propDecidable;\n{(m₁, k₁, m₂, k₂) : ℕ × ℕ × ℕ × ℕ | 3 < k₁ ∧ 3 < k₂ ∧ m₁ + k₁ ≤ m₂ ∧\n      ∏ i ∈ Finset.Icc 1 k₁, (m₁ + i) = ∏ j ∈ Finset.Icc 1 k₂, (m₂ + j)}.Finite",
+  "plain_statement": {
+    "zh": "Erdős #388 · 两段连续整数的乘积相等",
+    "en": "Erdős #388 · Main statement (erdos_388)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/388 。固定来源中的 erdos_388 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there only finitely many solutions of $$\\prod_{1\\leq i\\leq k_1}(m_1+i)=\\prod_{1\\leq j\\leq k_2}(m_2+j)$$ with $k_1,k_2>3$ and $m_1+k_1\\leq m_2$? Here $m_1, m_2 \\geq 0$, so every factor is positive and the condition $m_1 + k_1 \\leq m_2$ makes the two blocks disjoint. Negative $m_1$ would give trivial solutions such as $(-5)(-4)(-3)(-2) = 2 \\cdot 3 \\cdot 4 \\cdot 5$. The source also asks to classify all solutions; see `Erdos388.erdos_388.variants.classification`. Original question: https://www.erdosproblems.com/388"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/388.lean#L49",
+  "imports": []
+}

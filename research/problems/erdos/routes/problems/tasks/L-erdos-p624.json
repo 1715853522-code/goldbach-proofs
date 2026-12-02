@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p624",
+  "statement": "open Filter Finset in\nlet ExistsEventuallySurjective (n m : ℕ) : Prop :=\n  ∃ (f : Finset (Fin n) → Fin n),\n    ∀ (Y : Finset (Fin n)), #Y ≥ m →\n      Y.powerset.image f = Finset.univ;\nlet H (n : ℕ) : ℕ :=\n  if 0 < n then\n    sInf {m : ℕ | ExistsEventuallySurjective n m}\n  else 0;\natTop.Tendsto (fun n : ℕ => H n - Real.logb 2 (n : ℝ)) atTop",
+  "plain_statement": {
+    "zh": "Erdős #624 · 集合族实现的交集模式",
+    "en": "Erdős #624 · Main statement (erdos_624)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/624 。固定来源中的 erdos_624 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $X$ be a finite set of size $n$ and $H(n)$ be such that there is a function $f:\\{A : A\\subseteq X\\}\\to X$ so that for every $Y\\subseteq X$ with $\\lvert Y\\rvert \\geq H(n)$ we have $\\left\\{ f(A) : A\\subseteq Y\\right\\}=X$. Prove that $H(n)-\\log_2 n \\to \\infty$. Original question: https://www.erdosproblems.com/624"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/624.lean#L60",
+  "imports": []
+}

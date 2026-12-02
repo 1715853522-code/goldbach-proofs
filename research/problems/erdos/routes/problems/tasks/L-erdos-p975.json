@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p975",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Real Polynomial in\nopen scoped ArithmeticFunction.sigma Topology in\nlet Erdos975Sum (f : ℤ[X]) (x : ℝ) : ℝ :=\n  ∑ n ≤ ⌊x⌋₊, σ 0 ⌊f.eval ↑n⌋₊;\n∀ f : ℤ[X], f.natDegree ≠ 0 → Irreducible f → (∀ᶠ n in atTop, 1 ≤ f.eval n) →\n    ∃ c > (0 : ℝ), Tendsto (fun x ↦ Erdos975Sum f x / (x * log x)) atTop (𝓝 c)",
+  "plain_statement": {
+    "zh": "Erdős #975 · 不可约多项式值的约数和估计",
+    "en": "Erdős #975 · Main statement (erdos_975)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/975 。固定来源中的 erdos_975 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For an irreducible polynomial $f \\in \\mathbb{Z}[x]$ with $f(n) \\ge 1$ for sufficiently large $n$, does there exists a constant $c = c(f) > 0$ such that $\\sum_{n \\le x} \\tau(f(n)) \\approx c \\cdot x \\log x$? Note that it is unclear whether the polynomial should have integer coefficients or merely be integer-valued. We assume the former. Original question: https://www.erdosproblems.com/975"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/975.lean#L58",
+  "imports": []
+}

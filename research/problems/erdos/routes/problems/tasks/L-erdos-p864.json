@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p864",
+  "statement": "open Filter in\nopen scoped Finset in\nlet sumRepresentations (A : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=\n  {p ∈ A ×ˢ A | p.1 ≤ p.2 ∧ p.1 + p.2 = n};\nlet HasAtMostOneRepeatedSum (A : Finset ℕ) : Prop :=\n  ∀ n m : ℕ, 1 < #(sumRepresentations A n) → 1 < #(sumRepresentations A m) → n = m;\n∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∀ A ⊆ Finset.Icc 1 N,\n      HasAtMostOneRepeatedSum A →\n        (#A : ℝ) ≤ (1 + ε) * (2 / Real.sqrt 3) * Real.sqrt (N : ℝ)",
+  "plain_statement": {
+    "zh": "Erdős #864 · 有一个例外和的加法表示",
+    "en": "Erdős #864 · Main statement (erdos_864)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/864 。固定来源中的 erdos_864 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $A\\subseteq \\{1,\\ldots,N\\}$ be a set such that there exists at most one $n$ with more than one solution to $n=a+b$ (with $a\\leq b\\in A$). Estimate the maximal possible size of $|A|$. In particular, is it true that $$|A| \\leq (1+o(1))\\frac{2}{\\sqrt{3}} N^{1/2}?$$ A problem of Erdős and Freud [ErFr91] [Er92c]. For the analogous question with $n=a-b$ they prove that $\\lvert A\\rvert\\sim N^{1/2}$. This is a weaker form of Erdős Problem 840. The condition on $A$ is `HasAtMostOneRepeatedSum`. We state the question as follows: for every $\\varepsilon > 0$ and all large $N$, every such set $A$ satisfies $|A| \\leq (1+\\varepsilon)\\frac{2}{\\sqrt{3}} N^{1/2}$. Original question: https://www.erdosproblems.com/864"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/864.lean#L65",
+  "imports": []
+}

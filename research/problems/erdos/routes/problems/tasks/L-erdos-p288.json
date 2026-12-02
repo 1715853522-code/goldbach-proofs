@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p288",
+  "statement": "letI := Classical.propDecidable;\nSet.Finite { I : Fin 2 → ℕ+ × ℕ+ |\n    ∀ j, (I j).1 ≤ (I j).2 ∧\n      ∃ n : ℕ+, (∑ j : Fin 2, ∑ nⱼ ∈ Set.Icc (I j).1 (I j).2, (nⱼ⁻¹ : ℚ)) = n }",
+  "plain_statement": {
+    "zh": "Erdős #288 · 两段连续整数的倒数和",
+    "en": "Erdős #288 · Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/288 。固定来源中的 erdos_288 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$ Original question: https://www.erdosproblems.com/288"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/288.lean#L37",
+  "imports": []
+}

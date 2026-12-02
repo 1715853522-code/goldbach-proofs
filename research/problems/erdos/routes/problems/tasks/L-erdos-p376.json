@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p376",
+  "statement": "letI := Classical.propDecidable;\n{ (n : ℕ) | n.centralBinom.Coprime 105 }.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #376 · 与 105 互素的中心二项式系数",
+    "en": "Erdős #376 · Are there infinitely many $n$ such that ${2n\\choose n}$ is coprime to $105$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/376 。固定来源中的 erdos_376 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there infinitely many $n$ such that ${2n\\choose n}$ is coprime to $105$? Original question: https://www.erdosproblems.com/376"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/376.lean#L34",
+  "imports": []
+}

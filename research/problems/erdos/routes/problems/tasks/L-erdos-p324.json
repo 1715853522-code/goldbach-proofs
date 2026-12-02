@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p324",
+  "statement": "letI := Classical.propDecidable;\nopen scoped Polynomial in\n∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)",
+  "plain_statement": {
+    "zh": "Erdős #324 · 多项式值的两两和",
+    "en": "Erdős #324 · Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/324 。固定来源中的 erdos_324 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct? Original question: https://www.erdosproblems.com/324"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/324.lean#L37",
+  "imports": []
+}

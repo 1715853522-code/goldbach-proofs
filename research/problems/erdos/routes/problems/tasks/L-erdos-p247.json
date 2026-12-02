@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p247",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ (n : ℕ → ℕ), (StrictMono n) →\n    atTop.limsup (fun k => (n k / k.succ : EReal)) = ⊤ →\n    Transcendental ℚ (∑' k, (1 : ℝ) / 2 ^ n k)",
+  "plain_statement": {
+    "zh": "Erdős #247 · 稀疏二进制级数的超越性",
+    "en": "Erdős #247 · Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/247 。固定来源中的 erdos_247 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental? Original question: https://www.erdosproblems.com/247"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/247.lean#L44",
+  "imports": []
+}

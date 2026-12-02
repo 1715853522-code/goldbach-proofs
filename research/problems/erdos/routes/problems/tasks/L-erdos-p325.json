@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p325",
+  "statement": "letI := Classical.propDecidable;\nopen Asymptotics Filter in\nlet IsSumThreePower (k n : ℕ) : Prop := ∃ a b c, a ^ k + b ^ k + c ^ k = n;\nlet cardIsSumThreePowerBelow (k x : ℕ) : ℕ :=\n  {n ∈ Set.Iic x | IsSumThreePower k n}.ncard;\n∀ k : ℕ, 3 ≤ k → (fun x : ℕ => (x : ℝ) ^ (3 / k : ℝ)) =O[atTop]\n      (fun x : ℕ => (cardIsSumThreePowerBelow k x : ℝ))",
+  "plain_statement": {
+    "zh": "Erdős #325 · 三个同次幂之和的计数",
+    "en": "Erdős #325 · Writing $f_{k, 3}(x)$ for the number of integers $\\leq x$ which are the sum of three $k$th powers, is it true that $f_{k, 3}(x) \\gg x ^ (3 / k)$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/325 。固定来源中的 erdos_325 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Writing $f_{k, 3}(x)$ for the number of integers $\\leq x$ which are the sum of three $k$th powers, is it true that $f_{k, 3}(x) \\gg x ^ (3 / k)$? Original question: https://www.erdosproblems.com/325"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/325.lean#L43",
+  "imports": []
+}

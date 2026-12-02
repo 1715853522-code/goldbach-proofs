@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p913",
+  "statement": "letI := Classical.propDecidable;\n{ n | Set.InjOn (n * (n + 1)).factorization (n * (n + 1)).primeFactors }.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #913 · 相邻整数乘积中的相异素因子指数",
+    "en": "Erdős #913 · Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/913 。固定来源中的 erdos_913 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct? Original question: https://www.erdosproblems.com/913"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/913.lean#L40",
+  "imports": []
+}

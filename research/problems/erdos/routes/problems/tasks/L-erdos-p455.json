@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p455",
+  "statement": "letI := Classical.propDecidable;\nopen Filter ENNReal in\n∀ q : ℕ → ℕ, StrictMono q →\n    (∀ n, (q n).Prime ∧ q (n + 2) - q (n + 1) ≥ q (n + 1) - q n) →\n    Tendsto (fun n : ℕ => (q n : ℝ) / n ^ 2) atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #455 · 差分单调的素数列",
+    "en": "Erdős #455 · Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/455 。固定来源中的 erdos_455 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`? Original question: https://www.erdosproblems.com/455"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/455.lean#L36",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p826",
+  "statement": "letI := Classical.propDecidable;\nopen scoped ArithmeticFunction.sigma in\n∃ C > (0 : ℝ), { n | ∀ k ≥ 1, σ 0 (n + k) ≤ C * k }.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #826 · 平移整数的约数个数",
+    "en": "Erdős #826 · Are there infinitely many $n$ such that, for all $k\\geq 1$ $$ \\tau(n + k) \\ll k? $$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/826 。固定来源中的 erdos_826 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there infinitely many $n$ such that, for all $k\\geq 1$ $$ \\tau(n + k) \\ll k? $$ Original question: https://www.erdosproblems.com/826"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/826.lean#L39",
+  "imports": []
+}

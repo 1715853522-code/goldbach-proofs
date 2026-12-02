@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1002",
+  "statement": "letI := Classical.propDecidable;\nopen Real Set Filter Finset MeasureTheory Topology in\n∃ g : ℝ → ℝ, Monotone g ∧\n    Tendsto g atBot (𝓝 0) ∧\n    Tendsto g atTop (𝓝 1) ∧\n    letI f :=  fun (α : ℝ) (n : ℕ) ↦\n      (1 / log n) * ∑ k ∈ Icc (1 : ℕ) n, (1 / 2 - Int.fract (α * k))\n    ∀ c : ℝ, Tendsto (fun (n : ℕ) ↦ (volume { α | α ∈ Ioo (0 : ℝ) 1 ∧ f α n ≤ c }).toReal)\n      atTop (𝓝 (g c))",
+  "plain_statement": {
+    "zh": "Erdős #1002 · 无理旋转的小数部分加权和",
+    "en": "Erdős #1002 · Main statement (erdos_1002)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1002 。固定来源中的 erdos_1002 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For any $0<\\alpha<1$, let $f(\\alpha,n)=\\frac{1}{\\log n}\\sum_{1\\leq k\\leq n}(\\tfrac{1}{2}- \\{ \\alpha k\\})$. Does $f(\\alpha,n)$ have an asymptotic distribution function? In other words, is there a non-decreasing function $g$ such that $g(-\\infty)=0$, $g(\\infty)=1$, and $\\lim_{n\\to \\infty}\\lvert \\{ \\alpha\\in (0,1): f(\\alpha,n)\\leq c\\}\\rvert=g(c)$? Original question: https://www.erdosproblems.com/1002"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1002.lean#L42",
+  "imports": []
+}

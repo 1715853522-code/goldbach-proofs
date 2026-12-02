@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p51",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat in\n∃ A : Set ℕ, ∃ n : A → ℕ,\n      A.Infinite ∧\n      (∀ a : A, IsLeast (φ ⁻¹' {(a : ℕ)}) (n a)) ∧\n      Tendsto (fun a : A => (n a : ℝ) / (a : ℝ)) atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #51 · 欧拉函数值的最小原像",
+    "en": "Erdős #51 · Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/51 。固定来源中的 erdos_51 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$? Original question: https://www.erdosproblems.com/51"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/51.lean#L39",
+  "imports": []
+}

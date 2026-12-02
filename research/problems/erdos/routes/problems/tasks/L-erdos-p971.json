@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p971",
+  "statement": "open Filter Finset Real in\nlet leastCongruentPrime (a d : ℕ) : ℕ :=\n  sInf {p : ℕ | p.Prime ∧ p ≡ a [MOD d]};\n∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ d in atTop,\n      C * (d.totient : ℝ) ≤\n        #{a < d | a.Coprime d ∧ (leastCongruentPrime a d : ℝ) > (1 + c) * d.totient * log d}",
+  "plain_statement": {
+    "zh": "Erdős #971 · 等差数列中的最小素数",
+    "en": "Erdős #971 · Let `p(a, d)` be the least prime congruent to `a (mod d)`. Does there exist a constant `c > 0` such that for all large `d`, `p(a, d) > (1 + c) * φ(d) * log d` for `≫ φ(d)` many values of `a`?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/971 。固定来源中的 erdos_971 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let `p(a, d)` be the least prime congruent to `a (mod d)`. Does there exist a constant `c > 0` such that for all large `d`, `p(a, d) > (1 + c) * φ(d) * log d` for `≫ φ(d)` many values of `a`? Original question: https://www.erdosproblems.com/971"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/971.lean#L42",
+  "imports": []
+}

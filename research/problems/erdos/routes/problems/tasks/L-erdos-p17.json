@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p17",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics Real in\nlet IsClusterPrime (p : ℕ) : Prop :=\n  p.Prime ∧\n    ∀ {n : ℕ}, Even n → n ≤ (p - 3 : ℤ) →\n      ∃ q₁ q₂ : ℕ, q₁.Prime ∧ q₂.Prime ∧\n        q₁ ≤ p ∧ q₂ ≤ p ∧ n = (q₁ - q₂ : ℤ);\n{p : ℕ | IsClusterPrime p}.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #17 · 聚簇素数的无穷性",
+    "en": "Erdős #17 · **Erdős Problem 17.** Are there infinitely many cluster primes?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/17 。固定来源中的 erdos_17 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "**Erdős Problem 17.** Are there infinitely many cluster primes? Original question: https://www.erdosproblems.com/17"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/17.lean#L42",
+  "imports": []
+}

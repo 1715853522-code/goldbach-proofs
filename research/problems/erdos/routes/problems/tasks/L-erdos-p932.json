@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p932",
+  "statement": "{ r : ℕ | 2 ≤ (Finset.Ioo (r.nth Nat.Prime) (r.succ.nth Nat.Prime) |>.filter\n      (fun m => m.maxPrimeFac < r.succ.nth Nat.Prime - r.nth Nat.Prime)).card }.Infinite",
+  "plain_statement": {
+    "zh": "Erdős #932 · 素数间隔中的光滑数",
+    "en": "Erdős #932 · Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/932 。固定来源中的 erdos_932 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$. Original question: https://www.erdosproblems.com/932"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/932.lean#L35",
+  "imports": []
+}

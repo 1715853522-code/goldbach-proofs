@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p461",
+  "statement": "let smoothComponent (t n : ℕ) : ℕ :=\n  (n.primeFactorsList.filter (· < t)).prod;\nlet f (n t : ℕ) : ℕ :=\n  ((Finset.Icc (n + 1) (n + t)).image (smoothComponent t)).card;\n∃ c : ℝ, 0 < c ∧ ∀ n t : ℕ, c * (t : ℝ) ≤ (f n t : ℝ)",
+  "plain_statement": {
+    "zh": "Erdős #461 · 整数的平滑部分",
+    "en": "Erdős #461 · Main statement (erdos_461)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/461 。固定来源中的 erdos_461 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $s_t(n)$ be the $t$-smooth component of $n$ - that is, the product of all primes $p$ (with multiplicity) dividing $n$ such that $p<t$. Let $f(n,t)$ count the number of distinct possible values for $s_t(m)$ for $m\\in [n+1,n+t]$. Is it true that $$f(n,t)\\gg t$$ (uniformly, for all $t$ and $n$)? Erdős and Graham report they can show $$f(n,t) \\gg \\frac{t}{\\log t}.$$ Original question: https://www.erdosproblems.com/461"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/461.lean#L53",
+  "imports": []
+}

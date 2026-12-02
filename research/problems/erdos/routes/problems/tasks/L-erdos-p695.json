@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p695",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Finset Real in\n∀ {q : ℕ → ℕ},\n      StrictMono q →\n      (∀ i, (q i).Prime) →\n      (∀ i, q (i + 1) % q i = 1) →\n      Tendsto (fun k => (q k : ℝ) ^ (1 / k : ℝ)) atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #695 · 逐项满足同余条件的素数列",
+    "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/695 。固定来源中的 erdos_695 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$ Original question: https://www.erdosproblems.com/695"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/695.lean#L39",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1203",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nopen scoped ArithmeticFunction.omega in\nlet F (n : ℕ) : ℝ :=\n  ⨆ k : ℕ, (ω (n + k) : ℝ) * (log (log (k : ℝ)) / log (k : ℝ));\nTendsto F atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #1203 · 短偏移整数的不同素因子数",
+    "en": "Erdős #1203 · Prove that $F(n)\\to \\infty$ as $n\\to \\infty$."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1203 。固定来源中的 erdos_1203 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Prove that $F(n)\\to \\infty$ as $n\\to \\infty$. Original question: https://www.erdosproblems.com/1203"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1203.lean#L45",
+  "imports": []
+}

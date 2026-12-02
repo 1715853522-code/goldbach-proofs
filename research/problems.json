@@ -33199,10 +33199,1950 @@
         "parallel": true,
         "source": "https://github.com/Goldbach-Proofs/extended-problem-bank/blob/e838642a91773c1449ea03ea9759f07522ad1cea/Erdos-Lean4/decompositions/Erd%C5%91s%E9%80%90%E9%A2%98%E6%8B%86%E8%A7%A3%E8%8D%89%E6%A1%88/Erdos1210.md",
         "imports": [],
-        "module": "Conjectures.Erdos.P1210WindowEnvelope",
         "file": "lean/Conjectures/Erdos/P1210WindowEnvelope.lean",
+        "module": "Conjectures.Erdos.P1210WindowEnvelope",
         "track": "p1210",
         "route_source": "p1210"
+      },
+      {
+        "id": "L-erdos-p1002",
+        "statement": "letI := Classical.propDecidable;\nopen Real Set Filter Finset MeasureTheory Topology in\n∃ g : ℝ → ℝ, Monotone g ∧\n    Tendsto g atBot (𝓝 0) ∧\n    Tendsto g atTop (𝓝 1) ∧\n    letI f :=  fun (α : ℝ) (n : ℕ) ↦\n      (1 / log n) * ∑ k ∈ Icc (1 : ℕ) n, (1 / 2 - Int.fract (α * k))\n    ∀ c : ℝ, Tendsto (fun (n : ℕ) ↦ (volume { α | α ∈ Ioo (0 : ℝ) 1 ∧ f α n ≤ c }).toReal)\n      atTop (𝓝 (g c))",
+        "plain_statement": {
+          "zh": "Erdős #1002 · 无理旋转的小数部分加权和",
+          "en": "Erdős #1002 · Main statement (erdos_1002)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1002 。固定来源中的 erdos_1002 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For any $0<\\alpha<1$, let $f(\\alpha,n)=\\frac{1}{\\log n}\\sum_{1\\leq k\\leq n}(\\tfrac{1}{2}- \\{ \\alpha k\\})$. Does $f(\\alpha,n)$ have an asymptotic distribution function? In other words, is there a non-decreasing function $g$ such that $g(-\\infty)=0$, $g(\\infty)=1$, and $\\lim_{n\\to \\infty}\\lvert \\{ \\alpha\\in (0,1): f(\\alpha,n)\\leq c\\}\\rvert=g(c)$? Original question: https://www.erdosproblems.com/1002"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1002.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1002",
+        "file": "lean/Conjectures/Erdos/P1002.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1003",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\nopen Filter in\nSet.Infinite {n | φ n = φ (n + 1)}",
+        "plain_statement": {
+          "zh": "Erdős #1003 · 相邻整数的欧拉函数值",
+          "en": "Erdős #1003 · Are there infinitely many solutions to $\\phi(n) = \\phi(n+1)$, where $\\phi$ is the Euler totient function?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1003 。固定来源中的 erdos_1003 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many solutions to $\\phi(n) = \\phi(n+1)$, where $\\phi$ is the Euler totient function? Original question: https://www.erdosproblems.com/1003"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1003.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1003",
+        "file": "lean/Conjectures/Erdos/P1003.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1004",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Real Nat in\nlet IsDistinctTotientRun (n K : ℕ) : Prop :=\n  (Set.Icc (n + 1) (n + K)).InjOn totient;\n∀ c > (0 : ℝ), ∀ᶠ x in atTop, ∃ n ≤ x,\n      IsDistinctTotientRun n ⌊(Real.log (x : ℝ)) ^ c⌋₊",
+        "plain_statement": {
+          "zh": "Erdős #1004 · 欧拉函数值两两不同的区间",
+          "en": "Erdős #1004 · For any fixed c > 0, if x is sufficiently large then there exists n ≤ x such that the values of φ(n+k) are all distinct for 1 ≤ k ≤ (log x)^c. This is an open problem."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1004 。固定来源中的 erdos_1004 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For any fixed c > 0, if x is sufficiently large then there exists n ≤ x such that the values of φ(n+k) are all distinct for 1 ≤ k ≤ (log x)^c. This is an open problem. Original question: https://www.erdosproblems.com/1004"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1004.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1004",
+        "file": "lean/Conjectures/Erdos/P1004.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1049",
+        "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction Filter in\n∀ t : ℚ, t > 1 → Irrational (∑' n : ℕ+, 1 / ((t : ℝ) ^ (n : ℕ) - 1))",
+        "plain_statement": {
+          "zh": "Erdős #1049 · 除数函数生成级数的无理性",
+          "en": "Erdős #1049 · Let $t>1$ be a rational number. Is $\\sum_{n=1}^\\infty\\frac{1}{t^n-1}=\\sum_{n=1}^\\infty \\frac{\\tau(n)}{t^n}$ irrational, where $\\tau(n)$ counts the divisors of $n$? A conjecture of Chowla."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1049 。固定来源中的 erdos_1049 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $t>1$ be a rational number. Is $\\sum_{n=1}^\\infty\\frac{1}{t^n-1}=\\sum_{n=1}^\\infty \\frac{\\tau(n)}{t^n}$ irrational, where $\\tau(n)$ counts the divisors of $n$? A conjecture of Chowla. Original question: https://www.erdosproblems.com/1049"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1049.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1049",
+        "file": "lean/Conjectures/Erdos/P1049.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1052",
+        "statement": "let properUnitaryDivisors (n : ℕ) : Finset ℕ :=\n  {d ∈ Finset.Ico 1 n | d ∣ n ∧ d.Coprime (n / d)};\nlet IsUnitaryPerfect (n : ℕ) : Prop :=\n  ∑ i ∈ properUnitaryDivisors n, i = n ∧ 0 < n;\n{n | IsUnitaryPerfect n}.Finite",
+        "plain_statement": {
+          "zh": "Erdős #1052 · 酉完全数的有限性",
+          "en": "Erdős #1052 · Are there only finitely many unitary perfect numbers?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1052 。固定来源中的 erdos_1052 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there only finitely many unitary perfect numbers? Original question: https://www.erdosproblems.com/1052"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1052.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1052",
+        "file": "lean/Conjectures/Erdos/P1052.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1056",
+        "statement": "letI := Classical.propDecidable;\nopen Nat in\nlet AllModProdEqualsOne (p : ℕ) {k : ℕ} (boundaries : Fin (k + 1) → ℕ) : Prop :=\n  ∀ i : Fin k,\n    (∏ n ∈ Finset.Ico (boundaries i.castSucc) (boundaries (i.castSucc + 1)), n) ≡ 1 [MOD p];\n∀ k ≥ 2, ∃ (p : ℕ) (_ : p.Prime) (boundaries : Fin (k + 1) → ℕ) (_ : StrictMono boundaries),\n    AllModProdEqualsOne p boundaries",
+        "plain_statement": {
+          "zh": "Erdős #1056 · 连续区间乘积的素模同余",
+          "en": "Erdős #1056 · Let $k ≥ 2$. Does there exist a prime $p$ and consecutive intervals $I_0,\\dots,I_k$ such that $\\prod\\limits_{n{\\in}I_i}n \\equiv 1 \\mod n$ for all $1 \\le i \\le k$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1056 。固定来源中的 erdos_1056 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k ≥ 2$. Does there exist a prime $p$ and consecutive intervals $I_0,\\dots,I_k$ such that $\\prod\\limits_{n{\\in}I_i}n \\equiv 1 \\mod n$ for all $1 \\le i \\le k$? Original question: https://www.erdosproblems.com/1056"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1056.lean#L44",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1056",
+        "file": "lean/Conjectures/Erdos/P1056.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1057",
+        "statement": "letI := Classical.propDecidable;\nopen Nat Real Filter Set in\nopen scoped Topology Asymptotics in\nlet carmichaelCounting (x : ℝ) : ℝ :=\n  ({n : ℕ | IsCarmichael n ∧ (n : ℝ) ≤ x}.ncard : ℝ);\nTendsto (fun x ↦ Real.log (carmichaelCounting x) / Real.log x) atTop (𝓝 1)",
+        "plain_statement": {
+          "zh": "Erdős #1057 · 卡迈克尔数的计数函数",
+          "en": "Erdős #1057 · Is it true that $C(x)=x^{1-o(1)}$? This is discussed in problem A13 of Guy's collection [Gu04]."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1057 。固定来源中的 erdos_1057 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that $C(x)=x^{1-o(1)}$? This is discussed in problem A13 of Guy's collection [Gu04]. Original question: https://www.erdosproblems.com/1057"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1057.lean#L57",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1057",
+        "file": "lean/Conjectures/Erdos/P1057.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1061",
+        "statement": "open Filter Asymptotics in\nopen scoped ArithmeticFunction.sigma in\nlet S (x : ℝ) : ℝ :=\n  ((Finset.Icc 1 ⌊x⌋₊ ×ˢ Finset.Icc 1 ⌊x⌋₊).filter fun (a, b) ↦\n      a + b ≤ x ∧ σ 1 a + σ 1 b = σ 1 (a + b)).card;\n∃ c : ℝ, 0 < c ∧ S ~[atTop] (fun x : ℝ ↦ c * x)",
+        "plain_statement": {
+          "zh": "Erdős #1061 · 约数和满足加法等式的解数",
+          "en": "Erdős #1061 · How many (ordered) solutions are there to `σ(a) + σ(b) = σ(a + b)` with `a + b ≤ x`? Is it true that this number is asymptotic to `c * x` for some constant `c > 0`?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1061 。固定来源中的 erdos_1061 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "How many (ordered) solutions are there to `σ(a) + σ(b) = σ(a + b)` with `a + b ≤ x`? Is it true that this number is asymptotic to `c * x` for some constant `c > 0`? Original question: https://www.erdosproblems.com/1061"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1061.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1061",
+        "file": "lean/Conjectures/Erdos/P1061.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1094",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\n{(n, k) : ℕ × ℕ | 0 < k ∧ 2 * k ≤ n ∧ (n.choose k).minFac > max (n / k) k}.Finite",
+        "plain_statement": {
+          "zh": "Erdős #1094 · 二项式系数的最小素因子",
+          "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1094 。固定来源中的 erdos_1094 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions. Original question: https://www.erdosproblems.com/1094"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1094.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1094",
+        "file": "lean/Conjectures/Erdos/P1094.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p11",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ᶠ n : ℕ in atTop, Odd n → ∃ k l : ℕ, Squarefree k ∧ n = k + 2 ^ l",
+        "plain_statement": {
+          "zh": "Erdős #11 · 平方自由数与二的幂",
+          "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/11 。固定来源中的 erdos_11 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is every large odd integer $n$ the sum of a squarefree number and a power of 2? Original question: https://www.erdosproblems.com/11"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/11.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P11",
+        "file": "lean/Conjectures/Erdos/P11.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p114",
+        "statement": "letI := Classical.propDecidable;\nopen Polynomial MeasureTheory Filter in\nlet lemniscate (p : ℂ[X]) : Set ℂ := {z | ‖p.eval z‖ = 1};\nlet lemniscateLength (p : ℂ[X]) : ENNReal := μH[1] (lemniscate p);\n∀ n : ℕ, 1 ≤ n → ∀ p : ℂ[X], p.Monic → p.natDegree = n →\n      lemniscateLength p ≤ lemniscateLength (X ^ n - 1)",
+        "plain_statement": {
+          "zh": "Erdős #114 · 首一多项式的等模曲线",
+          "en": "Erdős #114 · Main statement (erdos_114)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/114 。固定来源中的 erdos_114 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "If $p(z) \\in \\mathbb{C}[z]$ is a monic polynomial of degree $n$, is the length of the curve $\\{z \\in \\mathbb{C} : \\lvert p(z)\\rvert = 1\\}$ maximised when $p(z) = z^n - 1$? We require $n \\geq 1$. For $n = 0$ the only monic polynomial is $1$, whose level set is all of $\\mathbb{C}$, while $z^0 - 1 = 0$ has an empty level set. Original question: https://www.erdosproblems.com/114"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/114.lean#L53",
+        "imports": [],
+        "module": "Conjectures.Erdos.P114",
+        "file": "lean/Conjectures/Erdos/P114.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1142",
+        "statement": "letI := Classical.propDecidable;\nopen Nat Set in\nlet Erdos1142Prop (n : ℕ) : Prop :=\n  2 < n ∧ ∀ k, 0 < k → 2 ^ k < n → (n - 2 ^ k).Prime;\nInfinite { n | Erdos1142Prop n }",
+        "plain_statement": {
+          "zh": "Erdős #1142 · 同时减去二的幂得到素数",
+          "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669))."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1142 。固定来源中的 erdos_1142 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)). Original question: https://www.erdosproblems.com/1142"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1142.lean#L55",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1142",
+        "file": "lean/Conjectures/Erdos/P1142.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1152",
+        "statement": "letI := Classical.propDecidable;\nopen Filter MeasureTheory in\nopen scoped Topology Polynomial in\n∀ nodes : ℕ → Finset ℝ, (∀ n, (nodes n).card = n) →\n      (∀ n, ∀ x ∈ nodes n, x ∈ Set.Icc (-1 : ℝ) 1) →\n      ∀ ε : ℕ → ℝ, (∀ n, 0 < ε n) → Tendsto ε atTop (𝓝 0) →\n        ∃ f : ℝ → ℝ, ContinuousOn f (Set.Icc (-1 : ℝ) 1) ∧\n          ∀ p : ℕ → ℝ[X],\n            (∀ n : ℕ, 1 ≤ n → ((p n).natDegree : ℝ) < (1 + ε n) * n) →\n            (∀ n, ∀ x ∈ nodes n, (p n).eval x = f x) →\n              ∀ᵐ t ∂(volume.restrict (Set.Icc (-1 : ℝ) 1)),\n                ¬ Tendsto (fun n => (p n).eval t) atTop (𝓝 (f t))",
+        "plain_statement": {
+          "zh": "Erdős #1152 · 插值节点与多项式逼近",
+          "en": "Erdős #1152 · Main statement (erdos_1152)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1152 。固定来源中的 erdos_1152 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For $n\\geq 1$ fix some sequence of $n$ distinct numbers $x_{1n},\\ldots,x_{nn}\\in [-1,1]$. Let $\\epsilon=\\epsilon(n)\\to 0$. Does there always exist a continuous function $f:[-1,1]\\to \\mathbb{R}$ such that if $p_n$ is a sequence of polynomials, with degrees $\\deg p_n<(1+\\epsilon(n))n$, such that $p_n(x_{kn})=f(x_{kn})$ for all $1\\leq k\\leq n$, then $p_n(x)\\not\\to f(x)$ for almost all $x\\in [-1,1]$? This is Problem 2.42 in [Va99]. The $n$ nodes of the $n$-th row form the finite set `nodes n`. We take $\\epsilon(n)>0$. A smaller $\\epsilon$ only shrinks the class of $p_n$, so this is equivalent to allowing any real $\\epsilon(n)\\to 0$. We impose the degree bound only for $n\\geq 1$, since for $n=0$ the bound `natDegree < 0` can never hold. We read \"$p_n(x)\\not\\to f(x)$ for almost all $x$\" as: for almost every $x$, the sequence $p_n(x)$ does not converge to $f(x)$. For $\\deg p_n<n$ the interpolating polynomial is unique (the Lagrange polynomial). Erdős, Kroó and Szabados [EKS89, pp. 232-233] give necessary and sufficient conditions on the nodes under which, for every continuous $f$ and every fixed $\\epsilon>0$, there are interpolating polynomials of degree at most $\\lfloor n(1+\\epsilon)\\rfloor$ approximating $f$ at the rate of the best uniform approximation (in particular converging uniformly to $f$). Original question: https://www.erdosproblems.com/1152"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1152.lean#L61",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1152",
+        "file": "lean/Conjectures/Erdos/P1152.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1159",
+        "statement": "letI := Classical.propDecidable;\nopen Configuration in\n∃ C : ℕ, 1 < C ∧\n      ∀ (P L : Type) (_ : Membership P L) (_ : Fintype P) (_ : Fintype L),\n        ∀ _ : ProjectivePlane P L, ∃ S : Set P, ∀ l : L,\n          1 ≤ (S ∩ {p : P | p ∈ l}).ncard ∧ (S ∩ {p : P | p ∈ l}).ncard ≤ C",
+        "plain_statement": {
+          "zh": "Erdős #1159 · 有限射影平面中的阻塞集",
+          "en": "Erdős #1159 · Main statement (erdos_1159)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1159 。固定来源中的 erdos_1159 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Determine whether there exists a constant $C>1$ such that the following holds. Let $P$ be a finite [projective plane](https://en.wikipedia.org/wiki/Projective_plane). Must there exist a set of points $S$ such that $1\\leq \\lvert S\\cap \\ell\\rvert \\leq C$ for all lines $\\ell$? Original question: https://www.erdosproblems.com/1159"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1159.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1159",
+        "file": "lean/Conjectures/Erdos/P1159.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1199",
+        "statement": "letI := Classical.propDecidable;\nopen Pointwise in\n∀ (color : ℕ → Fin 2), ∃ (A : Set ℕ),\n    A.Infinite ∧ ∀ n ∈ (A+A), ∀ m ∈ (A+A), color n = color m",
+        "plain_statement": {
+          "zh": "Erdős #1199 · 二着色中的无穷单色和集",
+          "en": "Erdős #1199 · Is it true that in any 2-colouring of $\\mathbb{N}$ there exists an infinite set $A$ such that all elements of $A+A$ are the same colour? A conjecture of Owings [Ow74]."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1199 。固定来源中的 erdos_1199 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that in any 2-colouring of $\\mathbb{N}$ there exists an infinite set $A$ such that all elements of $A+A$ are the same colour? A conjecture of Owings [Ow74]. Original question: https://www.erdosproblems.com/1199"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1199.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1199",
+        "file": "lean/Conjectures/Erdos/P1199.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p120",
+        "statement": "letI := Classical.propDecidable;\nopen Set MeasureTheory in\nlet Erdos120For (A : Set ℝ) : Prop := ∃ E : Set ℝ,\n  MeasurableSet E ∧ 0 < volume E ∧ ∀ a b : ℝ, a ≠ 0 → ¬ .image (fun x => a * x + b) A ⊆ E;\n∀ A : Set ℝ, A.Infinite → Erdos120For A",
+        "plain_statement": {
+          "zh": "Erdős #120 · 正测度集与无限集的相似拷贝",
+          "en": "Erdős #120 · Let $A \\subseteq \\mathbb{R}$ be an infinite set. Must there be a set $E \\subseteq \\mathbb{R}$ of positive measure which does not contain any set of the shape $a * A + b$ for some $a,b \\in \\mathbb{R}$ and $a \\neq 0$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/120 。固定来源中的 erdos_120 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $A \\subseteq \\mathbb{R}$ be an infinite set. Must there be a set $E \\subseteq \\mathbb{R}$ of positive measure which does not contain any set of the shape $a * A + b$ for some $a,b \\in \\mathbb{R}$ and $a \\neq 0$? Original question: https://www.erdosproblems.com/120"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/120.lean#L48",
+        "imports": [],
+        "module": "Conjectures.Erdos.P120",
+        "file": "lean/Conjectures/Erdos/P120.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1203",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nopen scoped ArithmeticFunction.omega in\nlet F (n : ℕ) : ℝ :=\n  ⨆ k : ℕ, (ω (n + k) : ℝ) * (log (log (k : ℝ)) / log (k : ℝ));\nTendsto F atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #1203 · 短偏移整数的不同素因子数",
+          "en": "Erdős #1203 · Prove that $F(n)\\to \\infty$ as $n\\to \\infty$."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1203 。固定来源中的 erdos_1203 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Prove that $F(n)\\to \\infty$ as $n\\to \\infty$. Original question: https://www.erdosproblems.com/1203"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1203.lean#L45",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1203",
+        "file": "lean/Conjectures/Erdos/P1203.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1210",
+        "statement": "open Finset in\n∃ C : ℝ, ∀ n : ℕ, ∀ A : Finset ℕ,\n      (∀ a ∈ A, 1 ≤ a ∧ a < n) →\n      (∀ a ∈ A, ∀ b ∈ A, a ≠ b → a.Coprime b) →\n      ∑ a ∈ A, (1 / ((n : ℝ) - a)) ≤ (∑ p ∈ (range n).filter Prime, (1 / (p : ℝ))) + C",
+        "plain_statement": {
+          "zh": "Erdős #1210 · 两两互素集合的移位倒数和",
+          "en": "Erdős #1210 · Let $A\\subseteq [1,n)$ be a set of integers such that $(a,b)=1$ for all distinct $a,b\\in A$. Is it true that $\\sum_{a\\in A}\\frac{1}{n-a}\\leq \\sum_{p < n}\\frac{1}{p}+O(1)$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1210 。固定来源中的 erdos_1210 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $A\\subseteq [1,n)$ be a set of integers such that $(a,b)=1$ for all distinct $a,b\\in A$. Is it true that $\\sum_{a\\in A}\\frac{1}{n-a}\\leq \\sum_{p < n}\\frac{1}{p}+O(1)$? Original question: https://www.erdosproblems.com/1210"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1210.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P1210",
+        "file": "lean/Conjectures/Erdos/P1210.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p128",
+        "statement": "letI := Classical.propDecidable;\n∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n      (∀ V' : Set V, 2 * V'.ncard + 1 ≥ Fintype.card V →\n        50 * (G.induce V').edgeSet.ncard > Fintype.card V ^ 2) → ¬ G.CliqueFree 3",
+        "plain_statement": {
+          "zh": "Erdős #128 · 大诱导子图的边数与三角形",
+          "en": "Erdős #128 · Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/128 。固定来源中的 erdos_128 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle? Original question: https://www.erdosproblems.com/128"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/128.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P128",
+        "file": "lean/Conjectures/Erdos/P128.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p15",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Topology in\n∃ l : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N,\n      (-1 : ℝ) ^ (k + 1) * (k + 1) / (k.nth Nat.Prime)) atTop (𝓝 l)",
+        "plain_statement": {
+          "zh": "Erdős #15 · 素数构成的交错级数",
+          "en": "Erdős #15 · Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/15 。固定来源中的 erdos_15 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes? Note: In the problem statement, $p_n$ is the $n$-th prime, indexed such that $p_1=2, p_2=3, \\ldots$. We 0-index here to reflect how Nat.nth works. Note: convergence here is convergence of the sequence of partial sums, which is what the problem asks about. `Summable` would be the wrong notion: it is unconditional summability, equivalent over $\\mathbb{R}$ to absolute convergence, and $\\sum_n n/p_n$ diverges. Original question: https://www.erdosproblems.com/15"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/15.lean#L44",
+        "imports": [],
+        "module": "Conjectures.Erdos.P15",
+        "file": "lean/Conjectures/Erdos/P15.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p17",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics Real in\nlet IsClusterPrime (p : ℕ) : Prop :=\n  p.Prime ∧\n    ∀ {n : ℕ}, Even n → n ≤ (p - 3 : ℤ) →\n      ∃ q₁ q₂ : ℕ, q₁.Prime ∧ q₂.Prime ∧\n        q₁ ≤ p ∧ q₂ ≤ p ∧ n = (q₁ - q₂ : ℤ);\n{p : ℕ | IsClusterPrime p}.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #17 · 聚簇素数的无穷性",
+          "en": "Erdős #17 · **Erdős Problem 17.** Are there infinitely many cluster primes?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/17 。固定来源中的 erdos_17 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "**Erdős Problem 17.** Are there infinitely many cluster primes? Original question: https://www.erdosproblems.com/17"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/17.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P17",
+        "file": "lean/Conjectures/Erdos/P17.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p203",
+        "statement": "letI := Classical.propDecidable;\n∃ m, m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime",
+        "plain_statement": {
+          "zh": "Erdős #203 · 平滑数倍数加一的素性",
+          "en": "Erdős #203 · Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/203 。固定来源中的 erdos_203 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$? Original question: https://www.erdosproblems.com/203"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/203.lean#L35",
+        "imports": [],
+        "module": "Conjectures.Erdos.P203",
+        "file": "lean/Conjectures/Erdos/P203.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p212",
+        "statement": "letI := Classical.propDecidable;\n∃ u : Set ℂ, Dense u ∧ u.Pairwise fun c₁ c₂ => dist c₁ c₂ ∈ Set.range Rat.cast",
+        "plain_statement": {
+          "zh": "Erdős #212 · 平面上的稠密有理距离集",
+          "en": "Erdős #212 · Is there a dense subset of ℝ^2 such that all pairwise distances are rational?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/212 。固定来源中的 erdos_212 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there a dense subset of ℝ^2 such that all pairwise distances are rational? Original question: https://www.erdosproblems.com/212"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/212.lean#L35",
+        "imports": [],
+        "module": "Conjectures.Erdos.P212",
+        "file": "lean/Conjectures/Erdos/P212.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p236",
+        "statement": "open Filter Asymptotics in\nlet f (n : ℕ) : ℕ :=\n  ((List.range (Nat.log2 n + 1)).filter (fun k => Nat.Prime (n - 2^k))).length;\n(fun n => (f n : ℝ)) =o[atTop] (fun n => Real.log (n : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #236 · 素数加二的幂的表示数",
+          "en": "Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/236 。固定来源中的 erdos_236 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$. Original question: https://www.erdosproblems.com/236"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/236.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P236",
+        "file": "lean/Conjectures/Erdos/P236.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p247",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ (n : ℕ → ℕ), (StrictMono n) →\n    atTop.limsup (fun k => (n k / k.succ : EReal)) = ⊤ →\n    Transcendental ℚ (∑' k, (1 : ℝ) / 2 ^ n k)",
+        "plain_statement": {
+          "zh": "Erdős #247 · 稀疏二进制级数的超越性",
+          "en": "Erdős #247 · Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/247 。固定来源中的 erdos_247 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental? Original question: https://www.erdosproblems.com/247"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/247.lean#L44",
+        "imports": [],
+        "module": "Conjectures.Erdos.P247",
+        "file": "lean/Conjectures/Erdos/P247.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p249",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\nIrrational (∑' n : ℕ, (φ n) / (2 ^ n))",
+        "plain_statement": {
+          "zh": "Erdős #249 · 欧拉函数的二进制加权和",
+          "en": "Erdős #249 · Is $$\\sum_{n} \\frac{\\phi(n)}{2^n}$$ irrational? Here $\\phi$ is the Euler totient function."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/249 。固定来源中的 erdos_249 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is $$\\sum_{n} \\frac{\\phi(n)}{2^n}$$ irrational? Here $\\phi$ is the Euler totient function. Original question: https://www.erdosproblems.com/249"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/249.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P249",
+        "file": "lean/Conjectures/Erdos/P249.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p251",
+        "statement": "letI := Classical.propDecidable;\nIrrational (∑' n : ℕ, (Nat.nth Nat.Prime n) / (2 ^ n))",
+        "plain_statement": {
+          "zh": "Erdős #251 · 素数的二进制加权和",
+          "en": "Erdős #251 · Is $\\sum_{n=1}^\\infty \\frac{p_n}{2^n}$ irrational? Here $p_n$ is the $n$-th prime ($p_1=2, p_2=3, \\dots$)."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/251 。固定来源中的 erdos_251 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is $\\sum_{n=1}^\\infty \\frac{p_n}{2^n}$ irrational? Here $p_n$ is the $n$-th prime ($p_1=2, p_2=3, \\dots$). Original question: https://www.erdosproblems.com/251"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/251.lean#L34",
+        "imports": [],
+        "module": "Conjectures.Erdos.P251",
+        "file": "lean/Conjectures/Erdos/P251.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p252",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat ArithmeticFunction.sigma in\nlet erdos_252_sum (k : ℕ) : ℝ := ∑' n, σ k n / (n ! : ℝ);\n∀ k ≥ 1, Irrational (erdos_252_sum k)",
+        "plain_statement": {
+          "zh": "Erdős #252 · 除数幂和的阶乘级数",
+          "en": "Erdős #252 · Erdős Problem 252: irrationality of the sum for a given $k$."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/252 。固定来源中的 erdos_252 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Erdős Problem 252: irrationality of the sum for a given $k$. Original question: https://www.erdosproblems.com/252"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/252.lean#L51",
+        "imports": [],
+        "module": "Conjectures.Erdos.P252",
+        "file": "lean/Conjectures/Erdos/P252.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p257",
+        "statement": "letI := Classical.propDecidable;\n∀ (A : Set ℕ), A.Infinite →\n    Irrational (∑' n : A, (1 : ℝ) / (2 ^ n.1 - 1))",
+        "plain_statement": {
+          "zh": "Erdős #257 · 梅森数倒数的无穷子级数",
+          "en": "Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/257 。固定来源中的 erdos_257 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational? Original question: https://www.erdosproblems.com/257"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/257.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P257",
+        "file": "lean/Conjectures/Erdos/P257.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p279",
+        "statement": "letI := Classical.propDecidable;\n∀ k : Nat, k ≥ 3 →\n    ∃ a : Nat → Nat, ∃ N : Nat, (∀ p : Nat, p.Prime → a p < p) ∧\n    ∀ n ≥ N, ∃ p : Nat, ∃ t ≥ k, p.Prime ∧ n = a p + t * p",
+        "plain_statement": {
+          "zh": "Erdős #279 · 素模数剩余类的覆盖",
+          "en": "Erdős #279 · Let $k\\geq 3$. Is there a choice of congruence classes $a_p\\pmod{p}$ for every prime $p$ such that all sufficiently large integers can be written as $a_p+tp$ for some prime $p$ and integer $t\\geq k$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/279 。固定来源中的 erdos_279 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k\\geq 3$. Is there a choice of congruence classes $a_p\\pmod{p}$ for every prime $p$ such that all sufficiently large integers can be written as $a_p+tp$ for some prime $p$ and integer $t\\geq k$? Original question: https://www.erdosproblems.com/279"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/279.lean#L35",
+        "imports": [],
+        "module": "Conjectures.Erdos.P279",
+        "file": "lean/Conjectures/Erdos/P279.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p288",
+        "statement": "letI := Classical.propDecidable;\nSet.Finite { I : Fin 2 → ℕ+ × ℕ+ |\n    ∀ j, (I j).1 ≤ (I j).2 ∧\n      ∃ n : ℕ+, (∑ j : Fin 2, ∑ nⱼ ∈ Set.Icc (I j).1 (I j).2, (nⱼ⁻¹ : ℚ)) = n }",
+        "plain_statement": {
+          "zh": "Erdős #288 · 两段连续整数的倒数和",
+          "en": "Erdős #288 · Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/288 。固定来源中的 erdos_288 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$ Original question: https://www.erdosproblems.com/288"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/288.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P288",
+        "file": "lean/Conjectures/Erdos/P288.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p307",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Finset in\n∃ P Q : Finset ℕ, (∀ p ∈ P, p.Prime) ∧ (∀ q ∈ Q, q.Prime) ∧\n    1 = (∑ p ∈ P, (p : ℚ)⁻¹) * (∑ q ∈ Q, (q : ℚ)⁻¹)",
+        "plain_statement": {
+          "zh": "Erdős #307 · 两个有限素数集的倒数和之积",
+          "en": "Erdős #307 · Main statement (erdos_307)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/307 。固定来源中的 erdos_307 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there two finite set of primes $P$ and $Q$ such that $$ 1 = \\left( \\sum_{p \\in P} \\frac{1}{p} \\right) \\left( \\sum_{q \\in Q} \\frac{1}{q} \\right) $$ ? Asked by Barbeau [Ba76]. [Ba76] Barbeau, E. J., _Computer challenge corner: Problem 477: A brute force program._ Original question: https://www.erdosproblems.com/307"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/307.lean#L45",
+        "imports": [],
+        "module": "Conjectures.Erdos.P307",
+        "file": "lean/Conjectures/Erdos/P307.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p311",
+        "statement": "letI := Classical.propDecidable;\nopen Finset Filter Topology in\nlet delta (N : ℕ) : ℝ :=\n  sInf {x : ℝ | x ≠ 0 ∧ ∃ A ⊆ Icc 1 N, x = |1 - ∑ n ∈ A, (1 : ℝ) / n|};\n∃ c ∈ Set.Ioo (0 : ℝ) 1,\n      Tendsto (fun N : ℕ => -Real.log (delta N) / N) atTop (𝓝 c)",
+        "plain_statement": {
+          "zh": "Erdős #311 · 埃及分数逼近一的最小误差",
+          "en": "Erdős #311 · Main statement (erdos_311)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/311 。固定来源中的 erdos_311 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $\\delta(N)$ be the minimal non-zero value of $\\lvert 1-\\sum_{n\\in A}\\frac{1}{n}\\rvert$ as $A$ ranges over all subsets of $\\{1,\\ldots,N\\}$. Is it true that $$\\delta(N)=e^{-(c+o(1))N}$$ for some constant $c\\in (0,1)$? The formulation in [ErGr80] has the additional condition that $A$ contains no $S$ with $\\sum_{n\\in S}\\frac{1}{n}=1$; Kovac (in the comments on the problem page) showed that the formulation above is equivalent. We state $\\delta(N)=e^{-(c+o(1))N}$ as $-\\log \\delta(N) / N \\to c$. Original question: https://www.erdosproblems.com/311"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/311.lean#L55",
+        "imports": [],
+        "module": "Conjectures.Erdos.P311",
+        "file": "lean/Conjectures/Erdos/P311.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p312",
+        "statement": "letI := Classical.propDecidable;\n∃ (c : ℝ), 0 < c ∧\n      ∀ (K : ℝ), 1 < K →\n        ∃ (N₀ : ℕ),\n          ∀ (n : ℕ) (a : Fin n → ℕ),\n            (n ≥ N₀ ∧ (∑ i : Fin n, (a i : ℝ)⁻¹) > K) →\n              ∃ (S : Finset (Fin n)),\n                1 - Real.exp (-(c * K)) < (∑ i ∈ S, (a i : ℝ)⁻¹) ∧\n                ∑ i ∈ S, (a i : ℝ)⁻¹ ≤ 1",
+        "plain_statement": {
+          "zh": "Erdős #312 · 用倒数子和从下方逼近一",
+          "en": "Erdős #312 · Main statement (erdos_312)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/312 。固定来源中的 erdos_312 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does there exist a constant `c > 0` such that, for any `K > 1`, whenever `A` is a sufficiently large finite multiset of integers with $\\sum_{n \\in A} 1/n > K$ there exists some $S \\subseteq A$ such that $1 - \\exp(-(c*K)) < \\sum_{n \\in S} 1/n \\le 1$? Original question: https://www.erdosproblems.com/312"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/312.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P312",
+        "file": "lean/Conjectures/Erdos/P312.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p313",
+        "statement": "letI := Classical.propDecidable;\nlet erdos313Solutions : Set (ℕ × Finset ℕ) :=\n  {(m, P) | 2 ≤ m ∧ P.Nonempty ∧ (∀ p ∈ P, p.Prime) ∧ ∑ p ∈ P, (1 : ℚ) / p = 1 - 1 / m};\nerdos313Solutions.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #313 · 素数集合的整除条件",
+          "en": "Erdős #313 · Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/313 。固定来源中的 erdos_313 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$? Original question: https://www.erdosproblems.com/313"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/313.lean#L46",
+        "imports": [],
+        "module": "Conjectures.Erdos.P313",
+        "file": "lean/Conjectures/Erdos/P313.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p317",
+        "statement": "letI := Classical.propDecidable;\nopen Finset in\nopen Filter in\n∃ c > 0, ∀ n ≥ 1, ∃ δ : Fin n → ℚ,\n      Set.range δ ⊆ {-1, 0, 1} ∧\n      letI lhs : ℝ := |∑ k, (δ k) / (k + 1)|\n      0 < lhs ∧ lhs < c / 2^n",
+        "plain_statement": {
+          "zh": "Erdős #317 · 带符号的调和和",
+          "en": "Erdős #317 · Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/317 。固定来源中的 erdos_317 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$ Original question: https://www.erdosproblems.com/317"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/317.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P317",
+        "file": "lean/Conjectures/Erdos/P317.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p322",
+        "statement": "let representationCount (k n : ℕ) : ℕ :=\n  ((Finset.univ : Finset (Fin k → Fin (n + 1))).filter\n    (fun a ↦ (∀ i, 0 < (a i : ℕ)) ∧ ∑ i, (a i : ℕ) ^ k = n)).card;\n∀ k : ℕ, 3 ≤ k → ∃ c > (0 : ℝ),\n      {n : ℕ | (n : ℝ) ^ c < representationCount k n}.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #322 · 幂次和的表示数",
+          "en": "Erdős #322 · Main statement (erdos_322)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/322 。固定来源中的 erdos_322 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k\\geq 3$ and $A\\subset \\mathbb{N}$ be the set of $k$th powers. What is the order of growth of $1_A^{(k)}(n)$, i.e. the number of representations of $n$ as the sum of $k$ many $k$th powers? Does there exist some $c>0$ and infinitely many $n$ such that $$1_A^{(k)}(n) >n^c?$$ Original question: https://www.erdosproblems.com/322"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/322.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P322",
+        "file": "lean/Conjectures/Erdos/P322.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p324",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Polynomial in\n∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)",
+        "plain_statement": {
+          "zh": "Erdős #324 · 多项式值的两两和",
+          "en": "Erdős #324 · Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/324 。固定来源中的 erdos_324 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct? Original question: https://www.erdosproblems.com/324"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/324.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P324",
+        "file": "lean/Conjectures/Erdos/P324.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p325",
+        "statement": "letI := Classical.propDecidable;\nopen Asymptotics Filter in\nlet IsSumThreePower (k n : ℕ) : Prop := ∃ a b c, a ^ k + b ^ k + c ^ k = n;\nlet cardIsSumThreePowerBelow (k x : ℕ) : ℕ :=\n  {n ∈ Set.Iic x | IsSumThreePower k n}.ncard;\n∀ k : ℕ, 3 ≤ k → (fun x : ℕ => (x : ℝ) ^ (3 / k : ℝ)) =O[atTop]\n      (fun x : ℕ => (cardIsSumThreePowerBelow k x : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #325 · 三个同次幂之和的计数",
+          "en": "Erdős #325 · Writing $f_{k, 3}(x)$ for the number of integers $\\leq x$ which are the sum of three $k$th powers, is it true that $f_{k, 3}(x) \\gg x ^ (3 / k)$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/325 。固定来源中的 erdos_325 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Writing $f_{k, 3}(x)$ for the number of integers $\\leq x$ which are the sum of three $k$th powers, is it true that $f_{k, 3}(x) \\gg x ^ (3 / k)$? Original question: https://www.erdosproblems.com/325"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/325.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P325",
+        "file": "lean/Conjectures/Erdos/P325.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p373",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\nlet S : Set (ℕ × List ℕ) :=\n  {(n, l) | n ! = (l.map Nat.factorial).prod ∧ l.Pairwise (· ≥ ·)\n    ∧ l.headI < (n - 1 : ℕ) ∧ ∀ a ∈ l, 1 < a };\nS.Finite",
+        "plain_statement": {
+          "zh": "Erdős #373 · 阶乘的阶乘乘积分解",
+          "en": "Erdős #373 · Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/373 。固定来源中的 erdos_373 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions. Original question: https://www.erdosproblems.com/373"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/373.lean#L45",
+        "imports": [],
+        "module": "Conjectures.Erdos.P373",
+        "file": "lean/Conjectures/Erdos/P373.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p375",
+        "statement": "letI := Classical.propDecidable;\nopen Set Filter Topology Asymptotics in\nlet Erdos375Prop : Prop := ∀ n ≥ 1, ∀ k, (∀ i < k, ¬ (n + i + 1).Prime) →\n    ∃ p : Fin k → ℕ, p.Injective ∧ ∀ i, (p i).Prime ∧ p i ∣ n + i + 1;\nErdos375Prop",
+        "plain_statement": {
+          "zh": "Erdős #375 · 连续合数的互异素因子代表",
+          "en": "Erdős #375 · Is `Erdos375Prop` true?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/375 。固定来源中的 erdos_375 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is `Erdos375Prop` true? Original question: https://www.erdosproblems.com/375"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/375.lean#L47",
+        "imports": [],
+        "module": "Conjectures.Erdos.P375",
+        "file": "lean/Conjectures/Erdos/P375.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p376",
+        "statement": "letI := Classical.propDecidable;\n{ (n : ℕ) | n.centralBinom.Coprime 105 }.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #376 · 与 105 互素的中心二项式系数",
+          "en": "Erdős #376 · Are there infinitely many $n$ such that ${2n\\choose n}$ is coprime to $105$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/376 。固定来源中的 erdos_376 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many $n$ such that ${2n\\choose n}$ is coprime to $105$? Original question: https://www.erdosproblems.com/376"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/376.lean#L34",
+        "imports": [],
+        "module": "Conjectures.Erdos.P376",
+        "file": "lean/Conjectures/Erdos/P376.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p377",
+        "statement": "open Filter in\nopen scoped Topology in\nlet sumInvPrimesNotDvdCentralBinom (n : ℕ) : ℝ :=\n  ∑ p ∈ Finset.Icc 1 n with p.Prime, if p ∣ n.centralBinom then 0 else (1 : ℝ) / p;\n∃ C > (0 : ℝ), ∀ (n : ℕ), sumInvPrimesNotDvdCentralBinom n ≤ C",
+        "plain_statement": {
+          "zh": "Erdős #377 · 不整除中心二项式系数的素数",
+          "en": "Erdős #377 · Is there some absolute constant $C > 0$ such that $$ \\sum_{p \\leq n} 1_{p\\nmid {2n \\choose n}}\\frac{1}{p} \\leq C $$ for all $n$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/377 。固定来源中的 erdos_377 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there some absolute constant $C > 0$ such that $$ \\sum_{p \\leq n} 1_{p\\nmid {2n \\choose n}}\\frac{1}{p} \\leq C $$ for all $n$? Original question: https://www.erdosproblems.com/377"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/377.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P377",
+        "file": "lean/Conjectures/Erdos/P377.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p383",
+        "statement": "letI := Classical.propDecidable;\n∀ k, {p : ℕ | p.Prime ∧ Nat.maxPrimeFac (∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i)) = p}.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #383 · 连续整数乘积的最大素因子",
+          "en": "Erdős #383 · Is it true that for every $k$ there are infinitely many primes $p$ such that the largest prime divisor of $$ \\prod_{i = 0}^k (p ^ 2 + i) $$ is $p$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/383 。固定来源中的 erdos_383 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that for every $k$ there are infinitely many primes $p$ such that the largest prime divisor of $$ \\prod_{i = 0}^k (p ^ 2 + i) $$ is $p$? Original question: https://www.erdosproblems.com/383"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/383.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P383",
+        "file": "lean/Conjectures/Erdos/P383.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p386",
+        "statement": "letI := Classical.propDecidable;\nopen Nat in\n∃ᶠ n in .atTop, ∃ k ≥ 2,\n      k ≤ n - 2 ∧ ∃ p q : ℕ, n.choose k = ∏ i ∈ .Ico p q, nth Nat.Prime i",
+        "plain_statement": {
+          "zh": "Erdős #386 · 连续素数乘积与二项式系数",
+          "en": "Erdős #386 · Main statement (erdos_386)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/386 。固定来源中的 erdos_386 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $2 \\le k \\le n - 2$. Can $\\binom{n}{k}$ be the product of consecutive primes infinitely often? Here $k$ may vary with $n$: the question asks for infinitely many admissible binomial coefficients, not for a single $k$ that works infinitely often. Original question: https://www.erdosproblems.com/386"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/386.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P386",
+        "file": "lean/Conjectures/Erdos/P386.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p388",
+        "statement": "letI := Classical.propDecidable;\n{(m₁, k₁, m₂, k₂) : ℕ × ℕ × ℕ × ℕ | 3 < k₁ ∧ 3 < k₂ ∧ m₁ + k₁ ≤ m₂ ∧\n      ∏ i ∈ Finset.Icc 1 k₁, (m₁ + i) = ∏ j ∈ Finset.Icc 1 k₂, (m₂ + j)}.Finite",
+        "plain_statement": {
+          "zh": "Erdős #388 · 两段连续整数的乘积相等",
+          "en": "Erdős #388 · Main statement (erdos_388)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/388 。固定来源中的 erdos_388 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there only finitely many solutions of $$\\prod_{1\\leq i\\leq k_1}(m_1+i)=\\prod_{1\\leq j\\leq k_2}(m_2+j)$$ with $k_1,k_2>3$ and $m_1+k_1\\leq m_2$? Here $m_1, m_2 \\geq 0$, so every factor is positive and the condition $m_1 + k_1 \\leq m_2$ makes the two blocks disjoint. Negative $m_1$ would give trivial solutions such as $(-5)(-4)(-3)(-2) = 2 \\cdot 3 \\cdot 4 \\cdot 5$. The source also asks to classify all solutions; see `Erdos388.erdos_388.variants.classification`. Original question: https://www.erdosproblems.com/388"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/388.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P388",
+        "file": "lean/Conjectures/Erdos/P388.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p389",
+        "statement": "letI := Classical.propDecidable;\n∀ n ≥ 1, ∃ k ≥ 1, ∏ i ∈ Finset.range k, (n + i) ∣ ∏ i ∈ Finset.range k, (n + k + i)",
+        "plain_statement": {
+          "zh": "Erdős #389 · 相邻两段连续整数乘积的整除性",
+          "en": "Erdős #389 · Is it true that for every $n \\geq 1$ there is a $k$ such that $$ n(n + 1) \\cdots (n + k - 1) \\mid (n + k) \\cdots (n + 2k - 1)? $$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/389 。固定来源中的 erdos_389 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that for every $n \\geq 1$ there is a $k$ such that $$ n(n + 1) \\cdots (n + k - 1) \\mid (n + k) \\cdots (n + 2k - 1)? $$ Original question: https://www.erdosproblems.com/389"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/389.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P389",
+        "file": "lean/Conjectures/Erdos/P389.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p396",
+        "statement": "letI := Classical.propDecidable;\nopen Nat in\n∀ k : ℕ, ∃ n : ℕ, descFactorial n (k + 1) ∣ centralBinom n",
+        "plain_statement": {
+          "zh": "Erdős #396 · 连续整数乘积整除中心二项式系数",
+          "en": "Erdős #396 · Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/396 。固定来源中的 erdos_396 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$ Original question: https://www.erdosproblems.com/396"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/396.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P396",
+        "file": "lean/Conjectures/Erdos/P396.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p398",
+        "statement": "letI := Classical.propDecidable;\nopen Nat in\n{n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}",
+        "plain_statement": {
+          "zh": "Erdős #398 · 阶乘加一为完全平方数",
+          "en": "Erdős #398 · **Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/398 。固定来源中的 erdos_398 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "**Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$? Original question: https://www.erdosproblems.com/398"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/398.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P398",
+        "file": "lean/Conjectures/Erdos/P398.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p406",
+        "statement": "letI := Classical.propDecidable;\n{ n | n.isPowerOfTwo ∧ Nat.digits 3 n ⊆ [0, 1] }.Finite",
+        "plain_statement": {
+          "zh": "Erdős #406 · 二的幂的三进制数位",
+          "en": "Erdős #406 · Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/406 。固定来源中的 erdos_406 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$? Original question: https://www.erdosproblems.com/406"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/406.lean#L35",
+        "imports": [],
+        "module": "Conjectures.Erdos.P406",
+        "file": "lean/Conjectures/Erdos/P406.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p410",
+        "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction Filter in\n∀ n > 1,\n    Tendsto (fun k : ℕ ↦ ((sigma 1)^[k] n : ℝ) ^ (1 / (k : ℝ))) atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #410 · 迭代约数和的增长",
+          "en": "Erdős #410 · Main statement (erdos_410)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/410 。固定来源中的 erdos_410 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $σ_1(n) = σ(n)$, the sum of divisors function, and $σ_k(n) = σ(σ_{k-1}(n))$. Is it true that $\\lim_{k → ∞} σ_k(n)^{\\frac 1 k} = ∞$? This is problem (iii) from Erdos, Granville, Pomerance, Spiro \"On the normal behavior of the iterates of some arithmetical functions\" (page 169 of the book \"Analytic Number Theory\", 1990). Original question: https://www.erdosproblems.com/410"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/410.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P410",
+        "file": "lean/Conjectures/Erdos/P410.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p428",
+        "statement": "letI := Classical.propDecidable;\nopen Nat Filter Set in\nlet primeDensityRatio (A : Set ℕ) (n : ℕ) : ℝ :=\n  (A ∩ Icc 1 n).ncard / (primeCounting n);\n∃ A : Set ℕ,\n      (∃ᶠ n in atTop, ∀ a ∈ A, 0 < a → a < n → (n - a).Prime) ∧\n      liminf (fun n ↦ primeDensityRatio A n) atTop > 0",
+        "plain_statement": {
+          "zh": "Erdős #428 · 素数平移与集合密度",
+          "en": "Erdős #428 · Is there a set $A\\subseteq \\mathbb{N}$ such that, for infinitely many $n$, all of $n-a$ are prime for all $a\\in A$ with $0 < a < n$ and $$\\liminf\\frac{\\lvert A\\cap [1,x]\\rvert}{\\pi(x)}>0?$$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/428 。固定来源中的 erdos_428 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there a set $A\\subseteq \\mathbb{N}$ such that, for infinitely many $n$, all of $n-a$ are prime for all $a\\in A$ with $0 < a < n$ and $$\\liminf\\frac{\\lvert A\\cap [1,x]\\rvert}{\\pi(x)}>0?$$ Original question: https://www.erdosproblems.com/428"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/428.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P428",
+        "file": "lean/Conjectures/Erdos/P428.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p445",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet Erdos445Prop (c : ℝ) (p n : ℕ) : Prop :=\n  ∃ a b : ℕ,\n    n < a ∧ (a : ℝ) < (n : ℝ) + (p : ℝ) ^ c ∧\n    n < b ∧ (b : ℝ) < (n : ℝ) + (p : ℝ) ^ c ∧\n    a * b ≡ 1 [MOD p];\n∀ c : ℝ, c > 1 / 2 →\n      ∀ᶠ p : ℕ in atTop, p.Prime → ∀ n : ℕ, Erdos445Prop c p n",
+        "plain_statement": {
+          "zh": "Erdős #445 · 短区间中的模逆元",
+          "en": "Erdős #445 · Main statement (erdos_445)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/445 。固定来源中的 erdos_445 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that, for any $c>1/2$, if $p$ is a sufficiently large prime then, for any $n\\geq 0$, there exist $a,b\\in(n,n+p^c)$ such that $ab\\equiv 1\\pmod{p}$? This is discussed in this MathOverflow question [MathOverflow]. Original question: https://www.erdosproblems.com/445"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/445.lean#L53",
+        "imports": [],
+        "module": "Conjectures.Erdos.P445",
+        "file": "lean/Conjectures/Erdos/P445.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p454",
+        "statement": "open Filter in\nlet f (n : ℕ) : ℕ :=\n  if n ≤ 1 then 0 else ⨅ i : {i : Fin n // 0 < (i : ℕ)}, (n + i).nth Prime + (n - i).nth Prime;\nlimsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤",
+        "plain_statement": {
+          "zh": "Erdős #454 · 素数序列上的上极限",
+          "en": "Erdős #454 · Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/454 。固定来源中的 erdos_454 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`? Original question: https://www.erdosproblems.com/454"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/454.lean#L40",
+        "imports": [],
+        "module": "Conjectures.Erdos.P454",
+        "file": "lean/Conjectures/Erdos/P454.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p455",
+        "statement": "letI := Classical.propDecidable;\nopen Filter ENNReal in\n∀ q : ℕ → ℕ, StrictMono q →\n    (∀ n, (q n).Prime ∧ q (n + 2) - q (n + 1) ≥ q (n + 1) - q n) →\n    Tendsto (fun n : ℕ => (q n : ℝ) / n ^ 2) atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #455 · 差分单调的素数列",
+          "en": "Erdős #455 · Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/455 。固定来源中的 erdos_455 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`? Original question: https://www.erdosproblems.com/455"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/455.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P455",
+        "file": "lean/Conjectures/Erdos/P455.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p458",
+        "statement": "letI := Classical.propDecidable;\nlet lcm_upto (n : ℕ) : ℕ :=\n  (Finset.Icc 1 n).lcm id;\n∀ k : ℕ, lcm_upto ((k + 1).nth Prime - 1)\n     < k.nth Prime * lcm_upto (k.nth Prime)",
+        "plain_statement": {
+          "zh": "Erdős #458 · 相邻素数间的最小公倍数增长",
+          "en": "Erdős #458 · Main statement (erdos_458)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/458 。固定来源中的 erdos_458 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $\\operatorname{lcm}(1, \\dots, n)$ denote the least common multiple of $\\{1, \\dots, n\\}$. Let $p_k$ be the $k$-th prime. Is it true that for all $k \\geq 1$, $\\operatorname{lcm}(1, \\dots, p_{k+1}-1) < p_k \\cdot \\operatorname{lcm}(1, \\dots, p_k)$? Original question: https://www.erdosproblems.com/458"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/458.lean#L41",
+        "imports": [],
+        "module": "Conjectures.Erdos.P458",
+        "file": "lean/Conjectures/Erdos/P458.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p461",
+        "statement": "let smoothComponent (t n : ℕ) : ℕ :=\n  (n.primeFactorsList.filter (· < t)).prod;\nlet f (n t : ℕ) : ℕ :=\n  ((Finset.Icc (n + 1) (n + t)).image (smoothComponent t)).card;\n∃ c : ℝ, 0 < c ∧ ∀ n t : ℕ, c * (t : ℝ) ≤ (f n t : ℝ)",
+        "plain_statement": {
+          "zh": "Erdős #461 · 整数的平滑部分",
+          "en": "Erdős #461 · Main statement (erdos_461)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/461 。固定来源中的 erdos_461 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $s_t(n)$ be the $t$-smooth component of $n$ - that is, the product of all primes $p$ (with multiplicity) dividing $n$ such that $p<t$. Let $f(n,t)$ count the number of distinct possible values for $s_t(m)$ for $m\\in [n+1,n+t]$. Is it true that $$f(n,t)\\gg t$$ (uniformly, for all $t$ and $n$)? Erdős and Graham report they can show $$f(n,t) \\gg \\frac{t}{\\log t}.$$ Original question: https://www.erdosproblems.com/461"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/461.lean#L53",
+        "imports": [],
+        "module": "Conjectures.Erdos.P461",
+        "file": "lean/Conjectures/Erdos/P461.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p462",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped BigOperators in\n∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ᶠ x : ℕ in atTop,\n      c ≤ ∑ n ∈ Finset.Icc x\n        ⌊(x : ℝ) + C * Real.sqrt x * (Real.log x) ^ 2⌋₊, (n.minFac : ℝ) / n",
+        "plain_statement": {
+          "zh": "Erdős #462 · 短区间中最小素因子的加权和",
+          "en": "Erdős #462 · Let $p(n)$ denote the least prime factor of $n$. Is there a constant $C>0$ such that $$\\sum_{x\\leq n\\leq x+C\\sqrt{x}(\\log x)^2}\\frac{p(n)}{n}\\gg 1$$ for all sufficiently large $x$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/462 。固定来源中的 erdos_462 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $p(n)$ denote the least prime factor of $n$. Is there a constant $C>0$ such that $$\\sum_{x\\leq n\\leq x+C\\sqrt{x}(\\log x)^2}\\frac{p(n)}{n}\\gg 1$$ for all sufficiently large $x$? Original question: https://www.erdosproblems.com/462"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/462.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P462",
+        "file": "lean/Conjectures/Erdos/P462.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p467",
+        "statement": "open Filter in\nlet primesUpTo (x : ℕ) : Finset ℕ :=\n  (Finset.Icc 2 x).filter Nat.Prime;\nlet PrimePartitionUpTo (x : ℕ) (A B : Finset ℕ) : Prop :=\n  A.Nonempty ∧\n    B.Nonempty ∧\n      A ∪ B = primesUpTo x ∧\n        A ∩ B = ∅;\nlet CongruenceCover (x : ℕ) (residue : ℕ → ℕ) (A B : Finset ℕ) : Prop :=\n  ∀ n : ℕ,\n    n < x →\n      (∃ p : ℕ, p ∈ A ∧ n % p = residue p % p) ∧\n        ∃ q : ℕ, q ∈ B ∧ n % q = residue q % q;\n∀ᶠ x in atTop, ∃ residue : ℕ → ℕ, ∃ A B : Finset ℕ,\n      PrimePartitionUpTo x A B ∧ CongruenceCover x residue A B",
+        "plain_statement": {
+          "zh": "Erdős #467 · 素模数覆盖的划分",
+          "en": "Erdős #467 · Main statement (erdos_467)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/467 。固定来源中的 erdos_467 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For every sufficiently large $x$, choose a congruence class $a_p\\pmod p$ for each prime $p\\leq x$. Can the primes be decomposed into two nonempty sets $A$ and $B$ such that every $n<x$ lies in a chosen class from $A$ and in a chosen class from $B$? This follows the interpretation on the Erdős Problems website, which notes that the original source omits some crucial quantifiers. Original question: https://www.erdosproblems.com/467"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/467.lean#L62",
+        "imports": [],
+        "module": "Conjectures.Erdos.P467",
+        "file": "lean/Conjectures/Erdos/P467.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p472",
+        "statement": "letI := Classical.propDecidable;\nlet InitialPrimeSegment (m : ℕ) (q : ℕ → ℕ) : Prop :=\n  0 < m ∧\n    (∀ i : ℕ, i < m → Nat.Prime (q i)) ∧\n      ∀ i j : ℕ, i < j → j < m → q i < q j;\nlet EligibleNextPrime (q : ℕ → ℕ) (prev t r : ℕ) : Prop :=\n  Nat.Prime r ∧\n    q prev < r ∧\n      ∃ i : ℕ, i < t ∧ r = q prev + q i - 1;\nlet UlamPrimeExtension (m : ℕ) (q : ℕ → ℕ) : Prop :=\n  InitialPrimeSegment m q ∧\n    ∀ t : ℕ,\n      m ≤ t →\n        IsLeast {r : ℕ | EligibleNextPrime q (t - 1) t r} (q t);\n∃ m : ℕ, ∃ q : ℕ → ℕ, UlamPrimeExtension m q",
+        "plain_statement": {
+          "zh": "Erdős #472 · 可无限延伸的递推素数列",
+          "en": "Erdős #472 · Given a finite sequence of primes $q_1<\\cdots<q_m$, extend it by taking $q_{n+1}$ to be the smallest prime of the form $q_n+q_i-1$ for $n\\geq m$. Is there an initial sequence for which this process continues forever?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/472 。固定来源中的 erdos_472 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Given a finite sequence of primes $q_1<\\cdots<q_m$, extend it by taking $q_{n+1}$ to be the smallest prime of the form $q_n+q_i-1$ for $n\\geq m$. Is there an initial sequence for which this process continues forever? Original question: https://www.erdosproblems.com/472"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/472.lean#L56",
+        "imports": [],
+        "module": "Conjectures.Erdos.P472",
+        "file": "lean/Conjectures/Erdos/P472.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p478",
+        "statement": "Filter.Tendsto\n      (fun p : ℕ =>\n        (((Finset.Ico 1 p).image (fun k => Nat.factorial k % p)).card : ℝ) / p)\n      (Filter.atTop ⊓ Filter.principal {p : ℕ | p.Prime})\n      (nhds (1 - 1 / Real.exp 1))",
+        "plain_statement": {
+          "zh": "Erdős #478 · 模素数的阶乘剩余数目",
+          "en": "Erdős #478 · Let $p$ be a prime and $$A_p = \\{ k! \\pmod{p} : 1\\leq k<p\\}.$$ Is it true that $$\\lvert A_p\\rvert \\sim (1-\\tfrac{1}{e})p?$$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/478 。固定来源中的 erdos_478 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $p$ be a prime and $$A_p = \\{ k! \\pmod{p} : 1\\leq k<p\\}.$$ Is it true that $$\\lvert A_p\\rvert \\sim (1-\\tfrac{1}{e})p?$$ Original question: https://www.erdosproblems.com/478"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/478.lean#L45",
+        "imports": [],
+        "module": "Conjectures.Erdos.P478",
+        "file": "lean/Conjectures/Erdos/P478.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p501",
+        "statement": "letI := Classical.propDecidable;\nopen Set MeasureTheory in\nopen scoped Cardinal ENNReal in\n∀ (A : ℝ → Set ℝ),\n      (∀ x, Bornology.IsBounded (A x)) →\n      (∀ x, volume.toOuterMeasure (A x) < 1) →\n      ∃ X : Set ℝ, X.Infinite ∧ X.Pairwise (fun x y => x ∉ A y)",
+        "plain_statement": {
+          "zh": "Erdős #501 · 有界小外测度集的独立集",
+          "en": "Erdős #501 · Main statement (erdos_501)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/501 。固定来源中的 erdos_501 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For every $x \\in \\mathbb{R}$ let $A_x \\subset \\mathbb{R}$ be a bounded set with outer measure $< 1$. Must there exist an infinite independent set, that is, some infinite $X \\subseteq \\mathbb{R}$ such that $x \\notin A_y$ for all $x \\neq y \\in X$? If the sets $A_x$ are closed and have measure $< 1$, then must there exist an independent set of size $3$? Known results: Erdős–Hajnal [ErHa60] proved the existence of arbitrarily large finite independent sets. Hechler [He72] showed the answer is **no** assuming the continuum hypothesis. Original question: https://www.erdosproblems.com/501"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/501.lean#L71",
+        "imports": [],
+        "module": "Conjectures.Erdos.P501",
+        "file": "lean/Conjectures/Erdos/P501.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p51",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat in\n∃ A : Set ℕ, ∃ n : A → ℕ,\n      A.Infinite ∧\n      (∀ a : A, IsLeast (φ ⁻¹' {(a : ℕ)}) (n a)) ∧\n      Tendsto (fun a : A => (n a : ℝ) / (a : ℝ)) atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #51 · 欧拉函数值的最小原像",
+          "en": "Erdős #51 · Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/51 。固定来源中的 erdos_51 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$? Original question: https://www.erdosproblems.com/51"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/51.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P51",
+        "file": "lean/Conjectures/Erdos/P51.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p52",
+        "statement": "open scoped Pointwise in\n∀ (ε : ℝ), 0 < ε → ε < 1 → ∃ (C : ℝ), 0 < C ∧ ∀ (A : Finset ℤ),\n    (max (A + A).card (A * A).card : ℝ) ≥ C * (A.card : ℝ) ^ (2 - ε)",
+        "plain_statement": {
+          "zh": "Erdős #52 · 整数集的和积问题",
+          "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/52 。固定来源中的 erdos_52 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$ Original question: https://www.erdosproblems.com/52"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/52.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P52",
+        "file": "lean/Conjectures/Erdos/P52.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p535",
+        "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction in\nopen Filter Real in\nopen scoped omega Omega in\nlet f (r N : ℕ) : ℕ :=\n  sSup {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧\n    (∀ S ⊆ A, S.card = r →\n      ¬ (∃ d, (S : Set ℕ).Pairwise fun a b => Nat.gcd a b = d)) ∧\n    A.card = k};\n∀ r ≥ 3, ∃ c > (0 : ℝ),\n    ∀ᶠ (N : ℕ) in atTop,\n      (f r N : ℝ) ≤ (N : ℝ) ^ (c / log (log (N : ℝ)))",
+        "plain_statement": {
+          "zh": "Erdős #535 · 两两最大公约数相同的子集",
+          "en": "Erdős #535 · Main statement (erdos_535)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/535 。固定来源中的 erdos_535 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $r \\geq 3$, and let $f_r(N)$ denote the size of the largest subset of $\\{1,\\ldots,N\\}$ such that no subset of size $r$ has the same pairwise greatest common divisor between all elements. Erdős [Er64] proved that $f_3(N) > N^{c/\\log\\log N}$ for some constant $c > 0$, and conjectured this should also be an upper bound; here we state the conjectural upper bound for all $r \\geq 3$. See also [536]. Original question: https://www.erdosproblems.com/535"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/535.lean#L76",
+        "imports": [],
+        "module": "Conjectures.Erdos.P535",
+        "file": "lean/Conjectures/Erdos/P535.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p60",
+        "statement": "letI := Classical.propDecidable;\nopen SimpleGraph Filter in\nopen scoped Real in\n∃ c : ℝ, c > 0 ∧\n      ∀ᶠ n : ℕ in atTop,\n        ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],\n          (extremalNumber n (cycleGraph 4) < G.edgeFinset.card) →\n          (c * Real.sqrt (n : ℝ) ≤ ({ H' : G.Subgraph | Nonempty (H'.coe ≃g cycleGraph 4) }.ncard : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #60 · 超过极值阈值的四圈数",
+          "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/60 。固定来源中的 erdos_60 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$? Original question: https://www.erdosproblems.com/60"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/60.lean#L41",
+        "imports": [],
+        "module": "Conjectures.Erdos.P60",
+        "file": "lean/Conjectures/Erdos/P60.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p624",
+        "statement": "open Filter Finset in\nlet ExistsEventuallySurjective (n m : ℕ) : Prop :=\n  ∃ (f : Finset (Fin n) → Fin n),\n    ∀ (Y : Finset (Fin n)), #Y ≥ m →\n      Y.powerset.image f = Finset.univ;\nlet H (n : ℕ) : ℕ :=\n  if 0 < n then\n    sInf {m : ℕ | ExistsEventuallySurjective n m}\n  else 0;\natTop.Tendsto (fun n : ℕ => H n - Real.logb 2 (n : ℝ)) atTop",
+        "plain_statement": {
+          "zh": "Erdős #624 · 集合族实现的交集模式",
+          "en": "Erdős #624 · Main statement (erdos_624)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/624 。固定来源中的 erdos_624 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $X$ be a finite set of size $n$ and $H(n)$ be such that there is a function $f:\\{A : A\\subseteq X\\}\\to X$ so that for every $Y\\subseteq X$ with $\\lvert Y\\rvert \\geq H(n)$ we have $\\left\\{ f(A) : A\\subseteq Y\\right\\}=X$. Prove that $H(n)-\\log_2 n \\to \\infty$. Original question: https://www.erdosproblems.com/624"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/624.lean#L60",
+        "imports": [],
+        "module": "Conjectures.Erdos.P624",
+        "file": "lean/Conjectures/Erdos/P624.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p627",
+        "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\nopen scoped Topology Asymptotics in\nlet maxChromaticCliqueRatio (n : ℕ) : ℝ :=\n  ⨆ G : SimpleGraph (Fin n), (G.chromaticNumber.toNat : ℝ) / (G.cliqueNum : ℝ);\n∃ L : ℝ, Tendsto (fun n : ℕ ↦ maxChromaticCliqueRatio n / ((n : ℝ) / Real.logb 2 n ^ 2))\n      atTop (𝓝 L)",
+        "plain_statement": {
+          "zh": "Erdős #627 · 色数与团数之比",
+          "en": "Erdős #627 · Main statement (erdos_627)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/627 。固定来源中的 erdos_627 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $\\omega(G)$ denote the clique number of $G$ and $\\chi(G)$ the chromatic number. If $f(n)$ is the maximum value of $\\chi(G)/\\omega(G)$, as $G$ ranges over all graphs on $n$ vertices, then does $$\\lim_{n\\to\\infty}\\frac{f(n)}{n/(\\log_2n)^2}$$ exist? Since $f(n) \\asymp n/(\\log_2 n)^2$ (see `Erdos627.erdos_627.variants.theta`), the limit, if it exists, is a finite real number. Original question: https://www.erdosproblems.com/627"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/627.lean#L67",
+        "imports": [],
+        "module": "Conjectures.Erdos.P627",
+        "file": "lean/Conjectures/Erdos/P627.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p647",
+        "statement": "letI := Classical.propDecidable;\nopen Filter ArithmeticFunction.sigma in\n∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2",
+        "plain_statement": {
+          "zh": "Erdős #647 · 整数加约数个数的最大值",
+          "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/647 。固定来源中的 erdos_647 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$ Original question: https://www.erdosproblems.com/647"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/647.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P647",
+        "file": "lean/Conjectures/Erdos/P647.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p663",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics in\nopen scoped BigOperators in\n∀ k ≥ 2, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop,\n      let P : ℕ := ∏ i ∈ Finset.Icc 1 k, (n + i)\n      ∃ q : ℕ, q.Prime ∧ ¬ q ∣ P ∧ (∀ p : ℕ, p.Prime → ¬ p ∣ P → q ≤ p) ∧\n        (q : ℝ) < (1 + error n) * Real.log n",
+        "plain_statement": {
+          "zh": "Erdős #663 · 不整除给定乘积的最小素数",
+          "en": "Erdős #663 · Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/663 。固定来源中的 erdos_663 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$? Original question: https://www.erdosproblems.com/663"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/663.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P663",
+        "file": "lean/Conjectures/Erdos/P663.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p68",
+        "statement": "letI := Classical.propDecidable;\nIrrational (∑' n : ℕ, 1 / ((n + 2).factorial - 1 : ℝ))",
+        "plain_statement": {
+          "zh": "Erdős #68 · 阶乘减一的倒数和",
+          "en": "Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/68 。固定来源中的 erdos_68 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational? Original question: https://www.erdosproblems.com/68"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/68.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P68",
+        "file": "lean/Conjectures/Erdos/P68.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p695",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Finset Real in\n∀ {q : ℕ → ℕ},\n      StrictMono q →\n      (∀ i, (q i).Prime) →\n      (∀ i, q (i + 1) % q i = 1) →\n      Tendsto (fun k => (q k : ℝ) ^ (1 / k : ℝ)) atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #695 · 逐项满足同余条件的素数列",
+          "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/695 。固定来源中的 erdos_695 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$ Original question: https://www.erdosproblems.com/695"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/695.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P695",
+        "file": "lean/Conjectures/Erdos/P695.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p714",
+        "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\n∀ r : ℕ, 2 ≤ r → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      c * (n : ℝ) ^ ((2 : ℝ) - 1 / (r : ℝ)) ≤\n        (extremalNumber n (completeBipartiteGraph (Fin r) (Fin r)) : ℝ)",
+        "plain_statement": {
+          "zh": "Erdős #714 · 完全二部图的极值数",
+          "en": "Erdős #714 · Is it true that $$\\mathrm{ex}(n; K_{r,r}) \\gg n^{2-1/r}?$$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/714 。固定来源中的 erdos_714 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that $$\\mathrm{ex}(n; K_{r,r}) \\gg n^{2-1/r}?$$ Original question: https://www.erdosproblems.com/714"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/714.lean#L43",
+        "imports": [],
+        "module": "Conjectures.Erdos.P714",
+        "file": "lean/Conjectures/Erdos/P714.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p723",
+        "statement": "letI := Classical.propDecidable;\nopen Configuration in\n∀ {P L : Type} (_: Membership P L) (_ : Fintype P) (_ : Fintype L),\n      ∀ pp : ProjectivePlane P L, IsPrimePow pp.order",
+        "plain_statement": {
+          "zh": "Erdős #723 · 有限射影平面的阶",
+          "en": "Erdős #723 · If there is a finite projective plane of order $n$ then must $n$ be a prime power?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/723 。固定来源中的 erdos_723 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "If there is a finite projective plane of order $n$ then must $n$ be a prime power? Original question: https://www.erdosproblems.com/723"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/723.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P723",
+        "file": "lean/Conjectures/Erdos/P723.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p726",
+        "statement": "open Nat Filter Finset in\nopen scoped Topology Asymptotics in\n(fun n : ℕ ↦ ∑ p ∈ (range (n + 1)).filter\n        (fun p : ℕ ↦ p.Prime ∧ (p : ℝ) / 2 < ((n % p : ℕ) : ℝ)),\n      (1 : ℝ) / (p : ℝ))\n    ~[atTop] (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)) / 2)",
+        "plain_statement": {
+          "zh": "Erdős #726 · 模素数上半区间的倒数权重",
+          "en": "Erdős #726 · Main statement (erdos_726)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/726 。固定来源中的 erdos_726 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "As $n\\to \\infty$ ranges over integers $\\sum_{p\\leq n}1_{n\\in (p/2,p)\\pmod{p}}\\frac{1}{p}\\sim \\frac{\\log\\log n}{2}$? A conjecture of Erdős, Graham, Ruzsa, and Straus [EGRS75]. By $n\\in (p/2,p)\\pmod{p}$ we mean $n\\equiv r\\pmod{p}$ for some integer $r$ with $p/2<r<p$. The remainder `n % p` is computed in `ℕ` before casting to `ℝ`. Original question: https://www.erdosproblems.com/726"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/726.lean#L46",
+        "imports": [],
+        "module": "Conjectures.Erdos.P726",
+        "file": "lean/Conjectures/Erdos/P726.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p727",
+        "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\n∀ k ≥ 2,\n    Set.Infinite {n : ℕ | (Nat.factorial (n + k)) ^ 2 ∣ Nat.factorial (2 * n)}",
+        "plain_statement": {
+          "zh": "Erdős #727 · 阶乘平方的整除性",
+          "en": "Erdős #727 · Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/727 。固定来源中的 erdos_727 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$? Original question: https://www.erdosproblems.com/727"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/727.lean#L36",
+        "imports": [],
+        "module": "Conjectures.Erdos.P727",
+        "file": "lean/Conjectures/Erdos/P727.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p810",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet PairwiseDistinct4 {α : Type _} (a b c d : α) : Prop :=\n  a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d;\nlet IsC4 {n : ℕ} (G : SimpleGraph (Fin n)) (a b c d : Fin n) : Prop :=\n  PairwiseDistinct4 a b c d ∧\n    G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d a;\nlet C4RainbowColoring {n : ℕ} (G : SimpleGraph (Fin n))\n    (color : Fin n → Fin n → Fin n) : Prop :=\n  (∀ a b, G.Adj a b → color a b = color b a) ∧\n    ∀ a b c d, IsC4 G a b c d →\n      PairwiseDistinct4 (color a b) (color b c) (color c d) (color d a);\n∃ ε > 0, ∀ᶠ n in atTop,\n    ∃ G : SimpleGraph (Fin n), ∃ color : Fin n → Fin n → Fin n,\n      ε * (n : ℝ) ^ 2 ≤ (G.edgeSet.ncard : ℝ) ∧ C4RainbowColoring G color",
+        "plain_statement": {
+          "zh": "Erdős #810 · 稠密图的结构",
+          "en": "Erdős #810 · Main statement (erdos_810)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/810 。固定来源中的 erdos_810 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does there exist some $\\epsilon>0$ such that, for all sufficiently large $n$, there exists a graph $G$ on $n$ vertices with at least $\\epsilon n^2$ edges whose edges can be coloured with $n$ colours so that every $C_4$ receives four distinct colours? Original question: https://www.erdosproblems.com/810"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/810.lean#L60",
+        "imports": [],
+        "module": "Conjectures.Erdos.P810",
+        "file": "lean/Conjectures/Erdos/P810.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p826",
+        "statement": "letI := Classical.propDecidable;\nopen scoped ArithmeticFunction.sigma in\n∃ C > (0 : ℝ), { n | ∀ k ≥ 1, σ 0 (n + k) ≤ C * k }.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #826 · 平移整数的约数个数",
+          "en": "Erdős #826 · Are there infinitely many $n$ such that, for all $k\\geq 1$ $$ \\tau(n + k) \\ll k? $$"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/826 。固定来源中的 erdos_826 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many $n$ such that, for all $k\\geq 1$ $$ \\tau(n + k) \\ll k? $$ Original question: https://www.erdosproblems.com/826"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/826.lean#L39",
+        "imports": [],
+        "module": "Conjectures.Erdos.P826",
+        "file": "lean/Conjectures/Erdos/P826.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p835",
+        "statement": "open Finset SimpleGraph in\nopen scoped Nat in\nlet Property (k : ℕ) : Prop :=\n  let K := {s : Finset (Fin (2 * k)) // s.card = k}\n  ∃ c : K → Fin (k + 1),\n    ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →\n      (image c {s : K | s.val ⊂ A}) = (univ : Finset (Fin (k+1)));\n∃ k > 2, Property k",
+        "plain_statement": {
+          "zh": "Erdős #835 · 等大子集的着色",
+          "en": "Erdős #835 · Main statement (erdos_835)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/835 。固定来源中的 erdos_835 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does there exist a $k>2$ such that the $k$-sized subsets of {1,...,2k} can be coloured with $k+1$ colours such that for every $A\\subset \\{1,\\ldots,2k\\}$ with $\\lvert A\\rvert=k+1$ all $k+1$ colours appear among the $k$-sized subsets of $A$? Original question: https://www.erdosproblems.com/835"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/835.lean#L52",
+        "imports": [],
+        "module": "Conjectures.Erdos.P835",
+        "file": "lean/Conjectures/Erdos/P835.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p849",
+        "statement": "letI := Classical.propDecidable;\nopen Nat in\n∀ t ≥ 1, ∃ a : ℕ,\n      {n : ℕ | ∃ k ≥ 1, 2 * k ≤ n ∧ choose n k = a}.ncard = t",
+        "plain_statement": {
+          "zh": "Erdős #849 · 二项式系数取同一值的重数",
+          "en": "Erdős #849 · Is it true that, for every integer $t\\geq1$, there is some integer $a$ such that ${n \\choose k} = a$ with $1\\leq k \\le \\frac{n}{2}$ has exactly $t$ solutions?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/849 。固定来源中的 erdos_849 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that, for every integer $t\\geq1$, there is some integer $a$ such that ${n \\choose k} = a$ with $1\\leq k \\le \\frac{n}{2}$ has exactly $t$ solutions? Original question: https://www.erdosproblems.com/849"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/849.lean#L37",
+        "imports": [],
+        "module": "Conjectures.Erdos.P849",
+        "file": "lean/Conjectures/Erdos/P849.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p850",
+        "statement": "letI := Classical.propDecidable;\n∃ x y : ℕ, x ≠ y ∧ x.primeFactors = y.primeFactors\n      ∧ (x + 1).primeFactors = (y + 1).primeFactors\n      ∧ (x + 2).primeFactors = (y + 2).primeFactors",
+        "plain_statement": {
+          "zh": "Erdős #850 · 连续整数的素因子集合",
+          "en": "Erdős #850 · Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/850 。固定来源中的 erdos_850 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors? Original question: https://www.erdosproblems.com/850"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/850.lean#L34",
+        "imports": [],
+        "module": "Conjectures.Erdos.P850",
+        "file": "lean/Conjectures/Erdos/P850.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p855",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat.Prime in\n∀ᶠ (xy : ℕ × ℕ) in atTop ×ˢ atTop, π (xy.1 + xy.2) ≤ π xy.1 + π xy.2",
+        "plain_statement": {
+          "zh": "Erdős #855 · 素数计数函数的次可加性",
+          "en": "Erdős #855 · Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/855 。固定来源中的 erdos_855 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$. Original question: https://www.erdosproblems.com/855"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/855.lean#L41",
+        "imports": [],
+        "module": "Conjectures.Erdos.P855",
+        "file": "lean/Conjectures/Erdos/P855.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p864",
+        "statement": "open Filter in\nopen scoped Finset in\nlet sumRepresentations (A : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=\n  {p ∈ A ×ˢ A | p.1 ≤ p.2 ∧ p.1 + p.2 = n};\nlet HasAtMostOneRepeatedSum (A : Finset ℕ) : Prop :=\n  ∀ n m : ℕ, 1 < #(sumRepresentations A n) → 1 < #(sumRepresentations A m) → n = m;\n∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∀ A ⊆ Finset.Icc 1 N,\n      HasAtMostOneRepeatedSum A →\n        (#A : ℝ) ≤ (1 + ε) * (2 / Real.sqrt 3) * Real.sqrt (N : ℝ)",
+        "plain_statement": {
+          "zh": "Erdős #864 · 有一个例外和的加法表示",
+          "en": "Erdős #864 · Main statement (erdos_864)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/864 。固定来源中的 erdos_864 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $A\\subseteq \\{1,\\ldots,N\\}$ be a set such that there exists at most one $n$ with more than one solution to $n=a+b$ (with $a\\leq b\\in A$). Estimate the maximal possible size of $|A|$. In particular, is it true that $$|A| \\leq (1+o(1))\\frac{2}{\\sqrt{3}} N^{1/2}?$$ A problem of Erdős and Freud [ErFr91] [Er92c]. For the analogous question with $n=a-b$ they prove that $\\lvert A\\rvert\\sim N^{1/2}$. This is a weaker form of Erdős Problem 840. The condition on $A$ is `HasAtMostOneRepeatedSum`. We state the question as follows: for every $\\varepsilon > 0$ and all large $N$, every such set $A$ satisfies $|A| \\leq (1+\\varepsilon)\\frac{2}{\\sqrt{3}} N^{1/2}$. Original question: https://www.erdosproblems.com/864"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/864.lean#L65",
+        "imports": [],
+        "module": "Conjectures.Erdos.P864",
+        "file": "lean/Conjectures/Erdos/P864.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p886",
+        "statement": "open Nat Filter in\nlet Erdos886Divisors (n : ℕ) (ε : ℝ) (C : ℝ) : Finset ℕ :=\n  (divisors n).filter (fun d =>\n    (n : ℝ) ^ (1/2 : ℝ) < d ∧ (d : ℝ) < (n : ℝ) ^ (1/2 : ℝ) + C * (n : ℝ) ^ (1/2 - ε));\n∀ ε > 0, ∃ K : ℕ, ∀ᶠ n in atTop, (Erdos886Divisors n ε 1).card ≤ K",
+        "plain_statement": {
+          "zh": "Erdős #886 · 平方根上方短区间内的约数",
+          "en": "Erdős #886 · Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/886 。固定来源中的 erdos_886 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa. Original question: https://www.erdosproblems.com/886"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/886.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P886",
+        "file": "lean/Conjectures/Erdos/P886.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p889",
+        "statement": "open Finset Nat Filter Topology in\nlet v (n k : ℕ) : ℕ :=\n  ((n + k).primeFactors.filter (fun p =>\n    ∀ i ∈ range k, ¬ p ∣ n + i)).card;\nlet v₀ (n : ℕ) : ℕ∞ :=\n  ⨆ k, (v n k : ℕ∞);\nTendsto v₀ atTop (𝓝 ⊤)",
+        "plain_statement": {
+          "zh": "Erdős #889 · 连续整数中新出现的素因子",
+          "en": "Erdős #889 · Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/889 。固定来源中的 erdos_889 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$? Original question: https://www.erdosproblems.com/889"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/889.lean#L52",
+        "imports": [],
+        "module": "Conjectures.Erdos.P889",
+        "file": "lean/Conjectures/Erdos/P889.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p891",
+        "statement": "letI := Classical.propDecidable;\nopen Nat Filter Finset in\nopen scoped ArithmeticFunction.omega in\n∀ k ≥ 2, ∀ᶠ n in atTop,\n    ∃ m ∈ Ico n (n + ∏ i ∈ range k, i.nth Nat.Prime), k < ω m",
+        "plain_statement": {
+          "zh": "Erdős #891 · 短区间中的不同素因子数",
+          "en": "Erdős #891 · Let $2=p_1 < p_2 < \\cdots$ be the primes and $k\\geq 2$. Is it true that, for all sufficiently large $n$, there must exist an integer in $[n,n+p_1\\cdots p_k)$ with $>k$ many prime factors?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/891 。固定来源中的 erdos_891 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $2=p_1 < p_2 < \\cdots$ be the primes and $k\\geq 2$. Is it true that, for all sufficiently large $n$, there must exist an integer in $[n,n+p_1\\cdots p_k)$ with $>k$ many prime factors? Original question: https://www.erdosproblems.com/891"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/891.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P891",
+        "file": "lean/Conjectures/Erdos/P891.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p893",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Finset in\nopen scoped ArithmeticFunction.sigma in\nlet f (n : ℕ) : ℕ :=  ∑ k ∈ Finset.Icc 1 n, σ 0 (2^k - 1);\nTendsto (fun n : ℕ => (f (2 * n) : ℝ) / (f n : ℝ)) atTop atTop",
+        "plain_statement": {
+          "zh": "Erdős #893 · 计数函数在倍增自变量时的增长",
+          "en": "Erdős #893 · Does the limit $\\lim_{n\\to\\infty} \\frac{f(2n)}{f(n)}$ tend to infinity? (Other finite limits have been ruled out by [KoLu25], see below)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/893 。固定来源中的 erdos_893 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Does the limit $\\lim_{n\\to\\infty} \\frac{f(2n)}{f(n)}$ tend to infinity? (Other finite limits have been ruled out by [KoLu25], see below) Original question: https://www.erdosproblems.com/893"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/893.lean#L47",
+        "imports": [],
+        "module": "Conjectures.Erdos.P893",
+        "file": "lean/Conjectures/Erdos/P893.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p913",
+        "statement": "letI := Classical.propDecidable;\n{ n | Set.InjOn (n * (n + 1)).factorization (n * (n + 1)).primeFactors }.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #913 · 相邻整数乘积中的相异素因子指数",
+          "en": "Erdős #913 · Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/913 。固定来源中的 erdos_913 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct? Original question: https://www.erdosproblems.com/913"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/913.lean#L40",
+        "imports": [],
+        "module": "Conjectures.Erdos.P913",
+        "file": "lean/Conjectures/Erdos/P913.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p930",
+        "statement": "letI := Classical.propDecidable;\nopen Finset in\nlet IsPower (n : ℕ) : Prop :=\n  ∃ m l, 1 < l ∧ m^l = n;\n∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,\n      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →\n        (∀ i j : Fin r, i < j → I₂ i < I₁ j) →\n          ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m)",
+        "plain_statement": {
+          "zh": "Erdős #930 · 不相交整数区间的乘积",
+          "en": "Erdős #930 · Main statement (erdos_930)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/930 。固定来源中的 erdos_930 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that, for every $r$, there is a $k$ such that if $I_1,\\ldots,I_r$ are disjoint intervals of consecutive integers, all of length at least $k$, then $$ \\prod_{1\\leq i\\leq r}\\prod_{m\\in I_i}m $$ is not a perfect power? Original question: https://www.erdosproblems.com/930"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/930.lean#L49",
+        "imports": [],
+        "module": "Conjectures.Erdos.P930",
+        "file": "lean/Conjectures/Erdos/P930.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p932",
+        "statement": "{ r : ℕ | 2 ≤ (Finset.Ioo (r.nth Nat.Prime) (r.succ.nth Nat.Prime) |>.filter\n      (fun m => m.maxPrimeFac < r.succ.nth Nat.Prime - r.nth Nat.Prime)).card }.Infinite",
+        "plain_statement": {
+          "zh": "Erdős #932 · 素数间隔中的光滑数",
+          "en": "Erdős #932 · Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$."
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/932 。固定来源中的 erdos_932 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$. Original question: https://www.erdosproblems.com/932"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/932.lean#L35",
+        "imports": [],
+        "module": "Conjectures.Erdos.P932",
+        "file": "lean/Conjectures/Erdos/P932.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p933",
+        "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet k (n : ℕ) : ℕ := padicValNat 2 (n * (n + 1));\nlet l (n : ℕ) : ℕ := padicValNat 3 (n * (n + 1));\natTop.limsup (fun n : ℕ ↦\n      ((((2 ^ k n * 3 ^ l n : ℕ) : ℝ) / ((n : ℝ) * Real.log (n : ℝ))) : EReal)) = ⊤",
+        "plain_statement": {
+          "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
+          "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/933 。固定来源中的 erdos_933 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$? Original question: https://www.erdosproblems.com/933"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/933.lean#L47",
+        "imports": [],
+        "module": "Conjectures.Erdos.P933",
+        "file": "lean/Conjectures/Erdos/P933.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p945",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nlet τ  := fun (n : ℕ) => n.divisors.card;\nlet F (x : ℝ) : ℕ :=\n  sSup {k | ∃ (n : ℕ), n + k ≤ x ∧ (Set.Ioc n (n + k)).InjOn τ};\nlet Erdos945Prop : Prop := ∃ O : ℝ → ℝ, O =O[atTop] (1 : ℝ → ℝ) ∧ ∀ᶠ x in atTop, F x ≤ log x ^ O x;\nErdos945Prop",
+        "plain_statement": {
+          "zh": "Erdős #945 · 约数个数互异的连续区间",
+          "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/945.lean#L51",
+        "imports": [],
+        "module": "Conjectures.Erdos.P945",
+        "file": "lean/Conjectures/Erdos/P945.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p949",
+        "statement": "letI := Classical.propDecidable;\nopen Cardinal Filter in\nopen scoped Pointwise Topology in\n∀ S : Set ℝ, (∀ a ∈ S, ∀ b ∈ S, a + b ∉ S) → ∃ A ⊆ Sᶜ, #A = 𝔠 ∧ A + A ⊆ Sᶜ",
+        "plain_statement": {
+          "zh": "Erdős #949 · 无和集与实数子集",
+          "en": "Erdős #949 · Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/949 。固定来源中的 erdos_949 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$? Original question: https://www.erdosproblems.com/949"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/949.lean#L40",
+        "imports": [],
+        "module": "Conjectures.Erdos.P949",
+        "file": "lean/Conjectures/Erdos/P949.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p971",
+        "statement": "open Filter Finset Real in\nlet leastCongruentPrime (a d : ℕ) : ℕ :=\n  sInf {p : ℕ | p.Prime ∧ p ≡ a [MOD d]};\n∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ d in atTop,\n      C * (d.totient : ℝ) ≤\n        #{a < d | a.Coprime d ∧ (leastCongruentPrime a d : ℝ) > (1 + c) * d.totient * log d}",
+        "plain_statement": {
+          "zh": "Erdős #971 · 等差数列中的最小素数",
+          "en": "Erdős #971 · Let `p(a, d)` be the least prime congruent to `a (mod d)`. Does there exist a constant `c > 0` such that for all large `d`, `p(a, d) > (1 + c) * φ(d) * log d` for `≫ φ(d)` many values of `a`?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/971 。固定来源中的 erdos_971 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let `p(a, d)` be the least prime congruent to `a (mod d)`. Does there exist a constant `c > 0` such that for all large `d`, `p(a, d) > (1 + c) * φ(d) * log d` for `≫ φ(d)` many values of `a`? Original question: https://www.erdosproblems.com/971"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/971.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P971",
+        "file": "lean/Conjectures/Erdos/P971.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p972",
+        "statement": "letI := Classical.propDecidable;\nlet primeSet (α : ℝ) : Set ℕ :=\n  {p : ℕ | Nat.Prime p ∧ Nat.Prime ⌊ (α * p) ⌋₊};\n∀ α > 1, Irrational α → (primeSet α).Infinite",
+        "plain_statement": {
+          "zh": "Erdős #972 · 素数的无理倍数取整",
+          "en": "Erdős #972 · **Erdős problem 972.** Let $\\alpha > 1$ be irrational. Are there infinitely many primes $p$ such that $\\lfloor p\\alpha \\rfloor$ is also prime?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/972 。固定来源中的 erdos_972 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "**Erdős problem 972.** Let $\\alpha > 1$ be irrational. Are there infinitely many primes $p$ such that $\\lfloor p\\alpha \\rfloor$ is also prime? Original question: https://www.erdosproblems.com/972"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/972.lean#L42",
+        "imports": [],
+        "module": "Conjectures.Erdos.P972",
+        "file": "lean/Conjectures/Erdos/P972.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p975",
+        "statement": "letI := Classical.propDecidable;\nopen Filter Real Polynomial in\nopen scoped ArithmeticFunction.sigma Topology in\nlet Erdos975Sum (f : ℤ[X]) (x : ℝ) : ℝ :=\n  ∑ n ≤ ⌊x⌋₊, σ 0 ⌊f.eval ↑n⌋₊;\n∀ f : ℤ[X], f.natDegree ≠ 0 → Irreducible f → (∀ᶠ n in atTop, 1 ≤ f.eval n) →\n    ∃ c > (0 : ℝ), Tendsto (fun x ↦ Erdos975Sum f x / (x * log x)) atTop (𝓝 c)",
+        "plain_statement": {
+          "zh": "Erdős #975 · 不可约多项式值的约数和估计",
+          "en": "Erdős #975 · Main statement (erdos_975)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/975 。固定来源中的 erdos_975 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "For an irreducible polynomial $f \\in \\mathbb{Z}[x]$ with $f(n) \\ge 1$ for sufficiently large $n$, does there exists a constant $c = c(f) > 0$ such that $\\sum_{n \\le x} \\tau(f(n)) \\approx c \\cdot x \\log x$? Note that it is unclear whether the polynomial should have integer coefficients or merely be integer-valued. We assume the former. Original question: https://www.erdosproblems.com/975"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/975.lean#L58",
+        "imports": [],
+        "module": "Conjectures.Erdos.P975",
+        "file": "lean/Conjectures/Erdos/P975.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p979",
+        "statement": "letI := Classical.propDecidable;\nlet solutionSet (n k : ℕ) : Set (Multiset ℕ) :=\n  {P | P.card = k ∧ (∀ p ∈ P, Nat.Prime p) ∧ n = (P.map (. ^ k)).sum};\n∀ k ≥ 2, Filter.limsup (fun n => (solutionSet n k).encard) Filter.atTop = ⊤",
+        "plain_statement": {
+          "zh": "Erdős #979 · 素数幂之和的表示数",
+          "en": "Erdős #979 · Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$?"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/979 。固定来源中的 erdos_979 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$? Original question: https://www.erdosproblems.com/979"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/979.lean#L38",
+        "imports": [],
+        "module": "Conjectures.Erdos.P979",
+        "file": "lean/Conjectures/Erdos/P979.lean",
+        "track": "problems",
+        "route_source": "problems"
       }
     ],
     "roadmap": [
@@ -33224,6 +35164,601 @@
           }
         ],
         "route_source": "p1210"
+      },
+      {
+        "en": [
+          "Independent problems",
+          "Main statements indexed by their original Erdős problem numbers."
+        ],
+        "zh": [
+          "独立原题",
+          "按原题号登记的主命题。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-p1002",
+            "zh": "Erdős #1002 · 无理旋转的小数部分加权和",
+            "en": "Erdős #1002 · Main statement (erdos_1002)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1003",
+            "zh": "Erdős #1003 · 相邻整数的欧拉函数值",
+            "en": "Erdős #1003 · Are there infinitely many solutions to $\\phi(n) = \\phi(n+1)$, where $\\phi$ is the Euler totient function?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1004",
+            "zh": "Erdős #1004 · 欧拉函数值两两不同的区间",
+            "en": "Erdős #1004 · For any fixed c > 0, if x is sufficiently large then there exists n ≤ x such that the values of φ(n+k) are all distinct for 1 ≤ k ≤ (log x)^c. This is an open problem.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1049",
+            "zh": "Erdős #1049 · 除数函数生成级数的无理性",
+            "en": "Erdős #1049 · Let $t>1$ be a rational number. Is $\\sum_{n=1}^\\infty\\frac{1}{t^n-1}=\\sum_{n=1}^\\infty \\frac{\\tau(n)}{t^n}$ irrational, where $\\tau(n)$ counts the divisors of $n$? A conjecture of Chowla.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1052",
+            "zh": "Erdős #1052 · 酉完全数的有限性",
+            "en": "Erdős #1052 · Are there only finitely many unitary perfect numbers?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1056",
+            "zh": "Erdős #1056 · 连续区间乘积的素模同余",
+            "en": "Erdős #1056 · Let $k ≥ 2$. Does there exist a prime $p$ and consecutive intervals $I_0,\\dots,I_k$ such that $\\prod\\limits_{n{\\in}I_i}n \\equiv 1 \\mod n$ for all $1 \\le i \\le k$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1057",
+            "zh": "Erdős #1057 · 卡迈克尔数的计数函数",
+            "en": "Erdős #1057 · Is it true that $C(x)=x^{1-o(1)}$? This is discussed in problem A13 of Guy's collection [Gu04].",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1061",
+            "zh": "Erdős #1061 · 约数和满足加法等式的解数",
+            "en": "Erdős #1061 · How many (ordered) solutions are there to `σ(a) + σ(b) = σ(a + b)` with `a + b ≤ x`? Is it true that this number is asymptotic to `c * x` for some constant `c > 0`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1094",
+            "zh": "Erdős #1094 · 二项式系数的最小素因子",
+            "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p11",
+            "zh": "Erdős #11 · 平方自由数与二的幂",
+            "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p114",
+            "zh": "Erdős #114 · 首一多项式的等模曲线",
+            "en": "Erdős #114 · Main statement (erdos_114)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1142",
+            "zh": "Erdős #1142 · 同时减去二的幂得到素数",
+            "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)).",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1152",
+            "zh": "Erdős #1152 · 插值节点与多项式逼近",
+            "en": "Erdős #1152 · Main statement (erdos_1152)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1159",
+            "zh": "Erdős #1159 · 有限射影平面中的阻塞集",
+            "en": "Erdős #1159 · Main statement (erdos_1159)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1199",
+            "zh": "Erdős #1199 · 二着色中的无穷单色和集",
+            "en": "Erdős #1199 · Is it true that in any 2-colouring of $\\mathbb{N}$ there exists an infinite set $A$ such that all elements of $A+A$ are the same colour? A conjecture of Owings [Ow74].",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p120",
+            "zh": "Erdős #120 · 正测度集与无限集的相似拷贝",
+            "en": "Erdős #120 · Let $A \\subseteq \\mathbb{R}$ be an infinite set. Must there be a set $E \\subseteq \\mathbb{R}$ of positive measure which does not contain any set of the shape $a * A + b$ for some $a,b \\in \\mathbb{R}$ and $a \\neq 0$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1203",
+            "zh": "Erdős #1203 · 短偏移整数的不同素因子数",
+            "en": "Erdős #1203 · Prove that $F(n)\\to \\infty$ as $n\\to \\infty$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1210",
+            "zh": "Erdős #1210 · 两两互素集合的移位倒数和",
+            "en": "Erdős #1210 · Let $A\\subseteq [1,n)$ be a set of integers such that $(a,b)=1$ for all distinct $a,b\\in A$. Is it true that $\\sum_{a\\in A}\\frac{1}{n-a}\\leq \\sum_{p < n}\\frac{1}{p}+O(1)$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p128",
+            "zh": "Erdős #128 · 大诱导子图的边数与三角形",
+            "en": "Erdős #128 · Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p15",
+            "zh": "Erdős #15 · 素数构成的交错级数",
+            "en": "Erdős #15 · Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p17",
+            "zh": "Erdős #17 · 聚簇素数的无穷性",
+            "en": "Erdős #17 · **Erdős Problem 17.** Are there infinitely many cluster primes?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p203",
+            "zh": "Erdős #203 · 平滑数倍数加一的素性",
+            "en": "Erdős #203 · Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p212",
+            "zh": "Erdős #212 · 平面上的稠密有理距离集",
+            "en": "Erdős #212 · Is there a dense subset of ℝ^2 such that all pairwise distances are rational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p236",
+            "zh": "Erdős #236 · 素数加二的幂的表示数",
+            "en": "Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p247",
+            "zh": "Erdős #247 · 稀疏二进制级数的超越性",
+            "en": "Erdős #247 · Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p249",
+            "zh": "Erdős #249 · 欧拉函数的二进制加权和",
+            "en": "Erdős #249 · Is $$\\sum_{n} \\frac{\\phi(n)}{2^n}$$ irrational? Here $\\phi$ is the Euler totient function.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p251",
+            "zh": "Erdős #251 · 素数的二进制加权和",
+            "en": "Erdős #251 · Is $\\sum_{n=1}^\\infty \\frac{p_n}{2^n}$ irrational? Here $p_n$ is the $n$-th prime ($p_1=2, p_2=3, \\dots$).",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p252",
+            "zh": "Erdős #252 · 除数幂和的阶乘级数",
+            "en": "Erdős #252 · Erdős Problem 252: irrationality of the sum for a given $k$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p257",
+            "zh": "Erdős #257 · 梅森数倒数的无穷子级数",
+            "en": "Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p279",
+            "zh": "Erdős #279 · 素模数剩余类的覆盖",
+            "en": "Erdős #279 · Let $k\\geq 3$. Is there a choice of congruence classes $a_p\\pmod{p}$ for every prime $p$ such that all sufficiently large integers can be written as $a_p+tp$ for some prime $p$ and integer $t\\geq k$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p288",
+            "zh": "Erdős #288 · 两段连续整数的倒数和",
+            "en": "Erdős #288 · Is it true that there are only finitely many pairs of intervals $I_1$, $I_2$ such that $$ \\sum_{n_1 \\in I_1} \\frac{1}{n_1} + \\sum_{n_2 \\in I_2} \\frac{1}{n_2} \\in \\mathbb{N}? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p307",
+            "zh": "Erdős #307 · 两个有限素数集的倒数和之积",
+            "en": "Erdős #307 · Main statement (erdos_307)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p311",
+            "zh": "Erdős #311 · 埃及分数逼近一的最小误差",
+            "en": "Erdős #311 · Main statement (erdos_311)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p312",
+            "zh": "Erdős #312 · 用倒数子和从下方逼近一",
+            "en": "Erdős #312 · Main statement (erdos_312)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p313",
+            "zh": "Erdős #313 · 素数集合的整除条件",
+            "en": "Erdős #313 · Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p317",
+            "zh": "Erdős #317 · 带符号的调和和",
+            "en": "Erdős #317 · Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p322",
+            "zh": "Erdős #322 · 幂次和的表示数",
+            "en": "Erdős #322 · Main statement (erdos_322)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p324",
+            "zh": "Erdős #324 · 多项式值的两两和",
+            "en": "Erdős #324 · Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p325",
+            "zh": "Erdős #325 · 三个同次幂之和的计数",
+            "en": "Erdős #325 · Writing $f_{k, 3}(x)$ for the number of integers $\\leq x$ which are the sum of three $k$th powers, is it true that $f_{k, 3}(x) \\gg x ^ (3 / k)$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p373",
+            "zh": "Erdős #373 · 阶乘的阶乘乘积分解",
+            "en": "Erdős #373 · Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p375",
+            "zh": "Erdős #375 · 连续合数的互异素因子代表",
+            "en": "Erdős #375 · Is `Erdos375Prop` true?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p376",
+            "zh": "Erdős #376 · 与 105 互素的中心二项式系数",
+            "en": "Erdős #376 · Are there infinitely many $n$ such that ${2n\\choose n}$ is coprime to $105$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p377",
+            "zh": "Erdős #377 · 不整除中心二项式系数的素数",
+            "en": "Erdős #377 · Is there some absolute constant $C > 0$ such that $$ \\sum_{p \\leq n} 1_{p\\nmid {2n \\choose n}}\\frac{1}{p} \\leq C $$ for all $n$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p383",
+            "zh": "Erdős #383 · 连续整数乘积的最大素因子",
+            "en": "Erdős #383 · Is it true that for every $k$ there are infinitely many primes $p$ such that the largest prime divisor of $$ \\prod_{i = 0}^k (p ^ 2 + i) $$ is $p$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p386",
+            "zh": "Erdős #386 · 连续素数乘积与二项式系数",
+            "en": "Erdős #386 · Main statement (erdos_386)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p388",
+            "zh": "Erdős #388 · 两段连续整数的乘积相等",
+            "en": "Erdős #388 · Main statement (erdos_388)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p389",
+            "zh": "Erdős #389 · 相邻两段连续整数乘积的整除性",
+            "en": "Erdős #389 · Is it true that for every $n \\geq 1$ there is a $k$ such that $$ n(n + 1) \\cdots (n + k - 1) \\mid (n + k) \\cdots (n + 2k - 1)? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p396",
+            "zh": "Erdős #396 · 连续整数乘积整除中心二项式系数",
+            "en": "Erdős #396 · Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p398",
+            "zh": "Erdős #398 · 阶乘加一为完全平方数",
+            "en": "Erdős #398 · **Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p406",
+            "zh": "Erdős #406 · 二的幂的三进制数位",
+            "en": "Erdős #406 · Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p410",
+            "zh": "Erdős #410 · 迭代约数和的增长",
+            "en": "Erdős #410 · Main statement (erdos_410)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p428",
+            "zh": "Erdős #428 · 素数平移与集合密度",
+            "en": "Erdős #428 · Is there a set $A\\subseteq \\mathbb{N}$ such that, for infinitely many $n$, all of $n-a$ are prime for all $a\\in A$ with $0 < a < n$ and $$\\liminf\\frac{\\lvert A\\cap [1,x]\\rvert}{\\pi(x)}>0?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p445",
+            "zh": "Erdős #445 · 短区间中的模逆元",
+            "en": "Erdős #445 · Main statement (erdos_445)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p454",
+            "zh": "Erdős #454 · 素数序列上的上极限",
+            "en": "Erdős #454 · Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p455",
+            "zh": "Erdős #455 · 差分单调的素数列",
+            "en": "Erdős #455 · Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p458",
+            "zh": "Erdős #458 · 相邻素数间的最小公倍数增长",
+            "en": "Erdős #458 · Main statement (erdos_458)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p461",
+            "zh": "Erdős #461 · 整数的平滑部分",
+            "en": "Erdős #461 · Main statement (erdos_461)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p462",
+            "zh": "Erdős #462 · 短区间中最小素因子的加权和",
+            "en": "Erdős #462 · Let $p(n)$ denote the least prime factor of $n$. Is there a constant $C>0$ such that $$\\sum_{x\\leq n\\leq x+C\\sqrt{x}(\\log x)^2}\\frac{p(n)}{n}\\gg 1$$ for all sufficiently large $x$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p467",
+            "zh": "Erdős #467 · 素模数覆盖的划分",
+            "en": "Erdős #467 · Main statement (erdos_467)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p472",
+            "zh": "Erdős #472 · 可无限延伸的递推素数列",
+            "en": "Erdős #472 · Given a finite sequence of primes $q_1<\\cdots<q_m$, extend it by taking $q_{n+1}$ to be the smallest prime of the form $q_n+q_i-1$ for $n\\geq m$. Is there an initial sequence for which this process continues forever?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p478",
+            "zh": "Erdős #478 · 模素数的阶乘剩余数目",
+            "en": "Erdős #478 · Let $p$ be a prime and $$A_p = \\{ k! \\pmod{p} : 1\\leq k<p\\}.$$ Is it true that $$\\lvert A_p\\rvert \\sim (1-\\tfrac{1}{e})p?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p501",
+            "zh": "Erdős #501 · 有界小外测度集的独立集",
+            "en": "Erdős #501 · Main statement (erdos_501)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p51",
+            "zh": "Erdős #51 · 欧拉函数值的最小原像",
+            "en": "Erdős #51 · Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p52",
+            "zh": "Erdős #52 · 整数集的和积问题",
+            "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p535",
+            "zh": "Erdős #535 · 两两最大公约数相同的子集",
+            "en": "Erdős #535 · Main statement (erdos_535)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p60",
+            "zh": "Erdős #60 · 超过极值阈值的四圈数",
+            "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p624",
+            "zh": "Erdős #624 · 集合族实现的交集模式",
+            "en": "Erdős #624 · Main statement (erdos_624)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p627",
+            "zh": "Erdős #627 · 色数与团数之比",
+            "en": "Erdős #627 · Main statement (erdos_627)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p647",
+            "zh": "Erdős #647 · 整数加约数个数的最大值",
+            "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p663",
+            "zh": "Erdős #663 · 不整除给定乘积的最小素数",
+            "en": "Erdős #663 · Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p68",
+            "zh": "Erdős #68 · 阶乘减一的倒数和",
+            "en": "Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p695",
+            "zh": "Erdős #695 · 逐项满足同余条件的素数列",
+            "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p714",
+            "zh": "Erdős #714 · 完全二部图的极值数",
+            "en": "Erdős #714 · Is it true that $$\\mathrm{ex}(n; K_{r,r}) \\gg n^{2-1/r}?$$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p723",
+            "zh": "Erdős #723 · 有限射影平面的阶",
+            "en": "Erdős #723 · If there is a finite projective plane of order $n$ then must $n$ be a prime power?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p726",
+            "zh": "Erdős #726 · 模素数上半区间的倒数权重",
+            "en": "Erdős #726 · Main statement (erdos_726)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p727",
+            "zh": "Erdős #727 · 阶乘平方的整除性",
+            "en": "Erdős #727 · Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p810",
+            "zh": "Erdős #810 · 稠密图的结构",
+            "en": "Erdős #810 · Main statement (erdos_810)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p826",
+            "zh": "Erdős #826 · 平移整数的约数个数",
+            "en": "Erdős #826 · Are there infinitely many $n$ such that, for all $k\\geq 1$ $$ \\tau(n + k) \\ll k? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p835",
+            "zh": "Erdős #835 · 等大子集的着色",
+            "en": "Erdős #835 · Main statement (erdos_835)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p849",
+            "zh": "Erdős #849 · 二项式系数取同一值的重数",
+            "en": "Erdős #849 · Is it true that, for every integer $t\\geq1$, there is some integer $a$ such that ${n \\choose k} = a$ with $1\\leq k \\le \\frac{n}{2}$ has exactly $t$ solutions?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p850",
+            "zh": "Erdős #850 · 连续整数的素因子集合",
+            "en": "Erdős #850 · Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p855",
+            "zh": "Erdős #855 · 素数计数函数的次可加性",
+            "en": "Erdős #855 · Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p864",
+            "zh": "Erdős #864 · 有一个例外和的加法表示",
+            "en": "Erdős #864 · Main statement (erdos_864)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p886",
+            "zh": "Erdős #886 · 平方根上方短区间内的约数",
+            "en": "Erdős #886 · Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p889",
+            "zh": "Erdős #889 · 连续整数中新出现的素因子",
+            "en": "Erdős #889 · Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p891",
+            "zh": "Erdős #891 · 短区间中的不同素因子数",
+            "en": "Erdős #891 · Let $2=p_1 < p_2 < \\cdots$ be the primes and $k\\geq 2$. Is it true that, for all sufficiently large $n$, there must exist an integer in $[n,n+p_1\\cdots p_k)$ with $>k$ many prime factors?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p893",
+            "zh": "Erdős #893 · 计数函数在倍增自变量时的增长",
+            "en": "Erdős #893 · Does the limit $\\lim_{n\\to\\infty} \\frac{f(2n)}{f(n)}$ tend to infinity? (Other finite limits have been ruled out by [KoLu25], see below)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p913",
+            "zh": "Erdős #913 · 相邻整数乘积中的相异素因子指数",
+            "en": "Erdős #913 · Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p930",
+            "zh": "Erdős #930 · 不相交整数区间的乘积",
+            "en": "Erdős #930 · Main statement (erdos_930)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p932",
+            "zh": "Erdős #932 · 素数间隔中的光滑数",
+            "en": "Erdős #932 · Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p933",
+            "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
+            "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p945",
+            "zh": "Erdős #945 · 约数个数互异的连续区间",
+            "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p949",
+            "zh": "Erdős #949 · 无和集与实数子集",
+            "en": "Erdős #949 · Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p971",
+            "zh": "Erdős #971 · 等差数列中的最小素数",
+            "en": "Erdős #971 · Let `p(a, d)` be the least prime congruent to `a (mod d)`. Does there exist a constant `c > 0` such that for all large `d`, `p(a, d) > (1 + c) * φ(d) * log d` for `≫ φ(d)` many values of `a`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p972",
+            "zh": "Erdős #972 · 素数的无理倍数取整",
+            "en": "Erdős #972 · **Erdős problem 972.** Let $\\alpha > 1$ be irrational. Are there infinitely many primes $p$ such that $\\lfloor p\\alpha \\rfloor$ is also prime?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p975",
+            "zh": "Erdős #975 · 不可约多项式值的约数和估计",
+            "en": "Erdős #975 · Main statement (erdos_975)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p979",
+            "zh": "Erdős #979 · 素数幂之和的表示数",
+            "en": "Erdős #979 · Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$?",
+            "route_source": "problems"
+          }
+        ],
+        "route_source": "problems"
       }
     ]
   }

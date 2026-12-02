@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p11",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ᶠ n : ℕ in atTop, Odd n → ∃ k l : ℕ, Squarefree k ∧ n = k + 2 ^ l",
+  "plain_statement": {
+    "zh": "Erdős #11 · 平方自由数与二的幂",
+    "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/11 。固定来源中的 erdos_11 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is every large odd integer $n$ the sum of a squarefree number and a power of 2? Original question: https://www.erdosproblems.com/11"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/11.lean#L36",
+  "imports": []
+}

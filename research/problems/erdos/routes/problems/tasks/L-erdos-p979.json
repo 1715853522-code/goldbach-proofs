@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p979",
+  "statement": "letI := Classical.propDecidable;\nlet solutionSet (n k : ℕ) : Set (Multiset ℕ) :=\n  {P | P.card = k ∧ (∀ p ∈ P, Nat.Prime p) ∧ n = (P.map (. ^ k)).sum};\n∀ k ≥ 2, Filter.limsup (fun n => (solutionSet n k).encard) Filter.atTop = ⊤",
+  "plain_statement": {
+    "zh": "Erdős #979 · 素数幂之和的表示数",
+    "en": "Erdős #979 · Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/979 。固定来源中的 erdos_979 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$? Original question: https://www.erdosproblems.com/979"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/979.lean#L38",
+  "imports": []
+}

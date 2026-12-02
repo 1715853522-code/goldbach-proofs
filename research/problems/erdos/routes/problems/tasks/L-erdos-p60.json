@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p60",
+  "statement": "letI := Classical.propDecidable;\nopen SimpleGraph Filter in\nopen scoped Real in\n∃ c : ℝ, c > 0 ∧\n      ∀ᶠ n : ℕ in atTop,\n        ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],\n          (extremalNumber n (cycleGraph 4) < G.edgeFinset.card) →\n          (c * Real.sqrt (n : ℝ) ≤ ({ H' : G.Subgraph | Nonempty (H'.coe ≃g cycleGraph 4) }.ncard : ℝ))",
+  "plain_statement": {
+    "zh": "Erdős #60 · 超过极值阈值的四圈数",
+    "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/60 。固定来源中的 erdos_60 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$? Original question: https://www.erdosproblems.com/60"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/60.lean#L41",
+  "imports": []
+}

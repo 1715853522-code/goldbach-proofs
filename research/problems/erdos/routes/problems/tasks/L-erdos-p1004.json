@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1004",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Real Nat in\nlet IsDistinctTotientRun (n K : ℕ) : Prop :=\n  (Set.Icc (n + 1) (n + K)).InjOn totient;\n∀ c > (0 : ℝ), ∀ᶠ x in atTop, ∃ n ≤ x,\n      IsDistinctTotientRun n ⌊(Real.log (x : ℝ)) ^ c⌋₊",
+  "plain_statement": {
+    "zh": "Erdős #1004 · 欧拉函数值两两不同的区间",
+    "en": "Erdős #1004 · For any fixed c > 0, if x is sufficiently large then there exists n ≤ x such that the values of φ(n+k) are all distinct for 1 ≤ k ≤ (log x)^c. This is an open problem."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1004 。固定来源中的 erdos_1004 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For any fixed c > 0, if x is sufficiently large then there exists n ≤ x such that the values of φ(n+k) are all distinct for 1 ≤ k ≤ (log x)^c. This is an open problem. Original question: https://www.erdosproblems.com/1004"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1004.lean#L42",
+  "imports": []
+}

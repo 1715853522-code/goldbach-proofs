@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p726",
+  "statement": "open Nat Filter Finset in\nopen scoped Topology Asymptotics in\n(fun n : ℕ ↦ ∑ p ∈ (range (n + 1)).filter\n        (fun p : ℕ ↦ p.Prime ∧ (p : ℝ) / 2 < ((n % p : ℕ) : ℝ)),\n      (1 : ℝ) / (p : ℝ))\n    ~[atTop] (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)) / 2)",
+  "plain_statement": {
+    "zh": "Erdős #726 · 模素数上半区间的倒数权重",
+    "en": "Erdős #726 · Main statement (erdos_726)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/726 。固定来源中的 erdos_726 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "As $n\\to \\infty$ ranges over integers $\\sum_{p\\leq n}1_{n\\in (p/2,p)\\pmod{p}}\\frac{1}{p}\\sim \\frac{\\log\\log n}{2}$? A conjecture of Erdős, Graham, Ruzsa, and Straus [EGRS75]. By $n\\in (p/2,p)\\pmod{p}$ we mean $n\\equiv r\\pmod{p}$ for some integer $r$ with $p/2<r<p$. The remainder `n % p` is computed in `ℕ` before casting to `ℝ`. Original question: https://www.erdosproblems.com/726"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/726.lean#L46",
+  "imports": []
+}

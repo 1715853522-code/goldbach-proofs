@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1094",
+  "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\n{(n, k) : ℕ × ℕ | 0 < k ∧ 2 * k ≤ n ∧ (n.choose k).minFac > max (n / k) k}.Finite",
+  "plain_statement": {
+    "zh": "Erdős #1094 · 二项式系数的最小素因子",
+    "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1094 。固定来源中的 erdos_1094 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions. Original question: https://www.erdosproblems.com/1094"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1094.lean#L38",
+  "imports": []
+}

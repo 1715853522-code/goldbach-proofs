@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p663",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics in\nopen scoped BigOperators in\n∀ k ≥ 2, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop,\n      let P : ℕ := ∏ i ∈ Finset.Icc 1 k, (n + i)\n      ∃ q : ℕ, q.Prime ∧ ¬ q ∣ P ∧ (∀ p : ℕ, p.Prime → ¬ p ∣ P → q ≤ p) ∧\n        (q : ℝ) < (1 + error n) * Real.log n",
+  "plain_statement": {
+    "zh": "Erdős #663 · 不整除给定乘积的最小素数",
+    "en": "Erdős #663 · Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/663 。固定来源中的 erdos_663 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$? Original question: https://www.erdosproblems.com/663"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/663.lean#L43",
+  "imports": []
+}
