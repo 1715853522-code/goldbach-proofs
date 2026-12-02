@@ -15,5 +15,6 @@
   "role": "conditional",
   "parallel": true,
   "imports": [],
-  "depends_on": []
+  "depends_on": [],
+  "claims_closed": true
 }
