@@ -11,7 +11,7 @@ description: 为研究台上需要数千行 Lean 的困难命题组织多智能�
 
 ## 1. 盘点哪些命题可达
 
-1. 取一次任务列表（`python tools/goldbach.py tasks --limit <条数>`）和一次 `python tools/goldbach.py catalogue-status`，存盘后离线分析。用拆题模块 `lean/Conjectures/Cuts/Cut*.lean` 还原每棵树：哪条命题被哪套拆法分成哪些前提，哪些前提已证。[研究任务技能](../goldbach-research-tasks/SKILL.md)的 `frontier.py` 可以列出开放题和依赖。
+1. 取一次任务列表（`python tools/goldbach.py tasks --limit <条数>`）和一次 `python tools/goldbach.py catalogue-status`，存盘后离线分析。用拆题模块 `lean/Conjectures/Cuts/Cut*.lean` 还原每棵树：哪条命题被哪套拆法分成哪些前提，哪些前提已证。[研究任务技能](../goldbach-research-tasks/SKILL.md)的 `frontier.py` 可以列出开放题和依赖。 在仓库根目录运行 `python .agents/skills/goldbach-proof-teams/scripts/match_statements.py --tasks tasks.json --catalogue catalogue.json`，可按目录快照的 SHA-256 核对本地登记清单、拆题前提和结论，逐题输出匹配原文或缺失原因，加 `--ids ID1 ID2` 可只查看候选题。
 2. 按[评估说明](references/triage.md)给每条开放命题分类。**逐字读 Lean 声明**，量词、范围和常数常常决定难度，白话说明可能与声明有出入。只有能写出具体路线的才标记为可达：用到哪个均值估计，对什么取平均，哪个范围限制让它可证。
 3. 对每个可达叶子，沿树向上找**能证的最上层节点**：叶子加上已核验的拆题模块和已证兄弟能推出哪个祖先，就证明并提交那个祖先。父题被证明后，只通过它的拆法才用得到的子题随之关闭，所以一份证明解决整条链，不必为每一层各占一个租约。
 4. 记下每条「不可达」结论的理由和依据的工具。新的大模块合入后，只复查理由被它推翻的节点。
