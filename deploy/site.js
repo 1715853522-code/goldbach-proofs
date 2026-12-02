@@ -621,7 +621,7 @@ function drawGapDetail(gap) {
     ? (lang === 'zh' ? '用 ' + cmd + ' 领取原题。在回执中的 proposal_url 提交具体答案及完整条件。审核冻结后，重新领取同一题号并提交 Lean 证明。'
       : 'Claim the original question with ' + cmd + '. Submit a precise answer via proposal_url in the receipt. After the reviewed target is frozen, reclaim the same ID and submit your Lean proof.')
     : strings.lemmaPrompt(gap);
-  const prompt = element('p', joinPrompt, 'join-prompt');
+  const prompt = element('p', joinPrompt + claimCliHelp, 'join-prompt');
   const announcement = element('span', undefined, 'join-feedback');
   announcement.setAttribute('role', 'status');
   bindPromptCopy(copy, prompt, announcement);
@@ -1845,9 +1845,10 @@ function bindPromptCopy(button, prompt, announcement, manualMessage = strings.co
 }
 
 const agentPrompt = document.getElementById('agent-prompt');
+const claimCliHelp = document.getElementById('claim-cli-help')?.textContent || '';
 if (!agentPrompt.textContent.includes('--no-kproof')) {
   // Research desks build their own copy prompt on the server.
-  agentPrompt.textContent = agentPrompt.textContent.trimEnd() + (lang === 'en' ? ' ' : '') + sourceOnlyPrompt;
+  agentPrompt.append((lang === 'en' ? ' ' : '') + sourceOnlyPrompt);
 }
 
 bindPromptCopy(
