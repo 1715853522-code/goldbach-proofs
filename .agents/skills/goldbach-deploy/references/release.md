@@ -5,11 +5,11 @@
 | 发布内容 | 来源与目的地 | 核验 |
 | --- | --- | --- |
 | 网站模板、静态资源和 Python 模块 | `deploy/` 下需要发布的运行文件 → `/opt/goldbach-web/` | 主入口和子路径入口都能加载相关页面、样式、脚本与图片 |
-| 研究任务 | `research/gaps.json` 或 `research/problems.json` → `/opt/goldbach-web/` 同名文件 | 核对受影响问题的任务 ID、命题和公开状态 |
+| 研究任务 | `research/gaps.json`、`research/problems.json` → `/opt/goldbach-catalogues/<sha>/`，由 `deploy/publish_catalogue.py` 切换 `current` 链接并重启 `goldbach-web` | 核对 health 的 `catalogue_revision`、受影响问题的任务 ID、命题和公开状态 |
 | Jenkins、Lean 和 checker | `deploy/jenkins/`、`lean/`、`tools/` 中的 Git 文件 | 查看目标提交对应的 GitHub Check 与 Jenkins 构建结果 |
 | nginx 及 systemd | 逐项对照 `deploy/nginx/`、`deploy/goldbach-web.service` 与对应 drop-in | 代理配置先过 `nginx -t`，服务单元变更先执行 `systemctl daemon-reload` |
 
-在仓库查看 `git status --short`、`git diff --check` 和目标提交差异。只暂存本次文件，用 `git diff --cached --name-status` 核对范围。Python 认证测试可运行 `python -B -m unittest deploy.test_zhihu deploy.test_github_identity`，研究清单可运行 `python -B -m unittest research.test_catalogue`。对改动的 JS 运行 `node --check`。Lean 类型检查以本次目标提交对应的 `Goldbach CI / catalogue release` 结果为准。验证生成的命题通过类型检查与证明已获得权威核验是不同结果。
+在仓库查看 `git status --short`、`git diff --check` 和目标提交差异。只暂存本次文件，用 `git diff --cached --name-status` 核对范围。网站改动的完整检查是 `bash deploy/jenkins/check-site.sh`（需要 Pillow；它先 `python3 -m compileall -q deploy`、对 `deploy/*.js` 运行 `node --check`，再跑 `deploy.test_*` 和 `deploy/jenkins` 下的测试），对应 `.github/workflows/site-release.yml`。研究目录改动的完整检查是 `python3 -B research/build_catalogue.py` 加 `python3 -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk`，对应 `.github/workflows/catalogue.yml`；该工作流还用固定版本 Lean 逐条 elaborate 全部已发布命题。只改认证时仍可单独运行 `python -B -m unittest deploy.test_zhihu deploy.test_github_identity`。Lean 类型检查以本次目标提交对应的 `Goldbach CI / catalogue release` 结果为准。验证生成的命题通过类型检查与证明已获得权威核验是不同结果。
 
 ## 更新正在运行的网站
 
@@ -31,7 +31,7 @@ cmp "$app/site.css" "$backup/site.css.new"
 printf 'Rollback backup: %s\n' "$backup"
 ```
 
-静态资源由应用按请求读取。Python 模块、启动时读取的任务清单、地区数据或凭据更新后，重启 `goldbach-web` 并检查 `systemctl is-active goldbach-web`。仅在代理配置发生变化且 `nginx -t` 通过时运行 `systemctl reload nginx`。备份权限保持私有。生产 SQLite、OAuth 会话、管理员记录、证书私钥、签名密钥与统计密钥由运维独立管理。需要迁移数据时使用 SQLite 一致性备份并考虑写入窗口及数据库兼容性。
+静态资源由应用按请求读取。Python 模块、地区数据或凭据更新后，重启 `goldbach-web` 并检查 `systemctl is-active goldbach-web`。任务清单由目录发布器切换 `/opt/goldbach-catalogues/current` 后自行重启服务，不需要手动重启。仅在代理配置发生变化且 `nginx -t` 通过时运行 `systemctl reload nginx`。备份权限保持私有。生产 SQLite、OAuth 会话、管理员记录、证书私钥、签名密钥与统计密钥由运维独立管理。需要迁移数据时使用 SQLite 一致性备份并考虑写入窗口及数据库兼容性。
 
 ## 公网验收
 
@@ -42,7 +42,7 @@ curl -fsS https://www.goldbach.tech/api/overview -o /dev/null
 curl -fsS https://www.movan.tech/goldbach/api/overview -o /dev/null
 ```
 
-再检查这次变更的可见效果。页面用浏览器打开中英文入口及适用分站。任务台对照 `/problems/<slug>/api/catalogue-status` 返回的任务。更换讨论群时对照图片中的截止日期、两种入口的图片以及浮窗是否能展开。OAuth 用已登记的主域名，通过授权测试账号或隔离数据核对权限。裁决回传以确切提交的 `Goldbach CI / formal Lean verdict` 和任务台公开记录为准。
+再检查这次变更的可见效果。页面用浏览器打开中英文入口及适用分站。任务台对照主站 `/api/catalogue-status` 和分站 `/problems/<slug>/api/catalogue-status` 返回的任务；目录变更时 health 的 `catalogue_revision` 应等于本次目录提交。更换讨论群时对照图片中的截止日期、两种入口的图片以及浮窗是否能展开。OAuth 用已登记的主域名，通过授权测试账号或隔离数据核对权限。裁决回传以确切提交的 `Goldbach CI / formal Lean verdict` 和任务台公开记录为准。
 
 ## 回滚
 

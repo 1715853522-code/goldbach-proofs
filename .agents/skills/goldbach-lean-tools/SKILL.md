@@ -30,8 +30,8 @@ description: Derive new importable Lean tool modules from already-verified Goldb
 
 ## 3. 模块规范
 
-- 模块名 `Conjectures.<课题>.<引理>`（平台只接受这种三段式），文件 `lean/Conjectures/<课题>/<引理>.lean`，
-  主定理名与模块名一致。
+- 模块名 `Conjectures.<课题>.<引理>`（平台只接受这种三段式；后两段都必须大写字母开头、只含字母和数字，不能带下划线），
+  文件 `lean/Conjectures/<课题>/<引理>.lean`，主定理名与模块名一致。`verify_tool.py` 不检查模块名本身，命名后对照 `.github/scripts/outside-guard.mjs` 的 `FILE_RE`。
 - 文件顶部每行一个 `import`，之后**不得再出现 `import` 字样**。
 - 可复用定义与引理放在 `namespace Conjectures.Goldbach.<Lemma>_aux` 里，公开、不要 `private`。
 - 静态守卫红线（代码和注释都算）：禁用 `"`、`«»`、`x%y`（用 `Nat.mod`）、`native_decide`/`bv_decide`、
@@ -39,15 +39,23 @@ description: Derive new importable Lean tool modules from already-verified Goldb
   synthInstance.maxSize|synthInstance.maxHeartbeats N in`）、`axiom`、`sorry`、`admit`、`opaque`、
   `partial`、`unsafe`、`notation`/`macro`/`syntax`/`elab`/`attribute`、以 `#` 开头的命令（如 `#check`、`#eval`）、
   独立的 `Lean`/`IO`/`Meta`/`System`/`FS`/`Process`/`Lake`/`Elab`/`EIO` 词。文件不超过 2 MiB。
+- 同一份守卫还禁用（完整清单以 `tools/goldbach.py` 的 `_GUARD_FORBIDDEN` 为准）：`simproc`、`builtin_`、
+  `native`（任意出现，不只是 `native_decide`）、`ofReduce`、`reduceNat`、`reduceBool`、`_root_`、
+  `RealWorld`、`BaseIO`、`include_str`、`polyrith`、`initialize`、`run_cmd`/`run_tac`/`run_elab`/`run_meta`/`by_elab`、
+  `implemented_by`、`extern`、`register_`、`declare_`、`lcProof`、`lcUnreachable`、`infix`/`prefix`/`postfix`（独立词，注释里也不能写）、
+  `binder_predicate`、`unif_hint`、行首的 `add_…`、`unseal`、`compile_inductive`、`irreducible_def`，
+  以及控制字符和不可见字符；文件里至少要有一条 `theorem` 声明。
 - 冻结命题风格的主定理用 `let` 链写全定义，再用 `intro … ; dsimp only ; change …` 对到 `_aux` 定义。
 
 ## 4. 快速开发循环
 
 - `import Mathlib` 的文件每次 `lake env lean` 约 200 秒；**先在 `lean/scratch/` 下用定向
   `import Mathlib.<模块>` 写草稿**（约 10 秒一轮），定稿后再写成正式模块（`import Mathlib` + 社区 import）。
+  `lean/scratch/` 不在仓库里，也不在 `.gitignore` 里：先新建，用完删掉，不要提交。
   草稿里可以用 `axiom` 占位外部定理，定稿时换成真实 import。
-- `lake env lean <文件>` 用默认 200000 heartbeats；`lake build <模块>` 用 lakefile 的 4000000。
-  单条引理超时时加 `set_option maxHeartbeats 800000 in`（守卫允许）。
+- `lake env lean <文件>` 和 `lake build <模块>` 对 `Conjectures.*` 都用默认 200000 heartbeats
+  （`lakefile.toml` 末尾的 `[lean_lib.leanOptions]` 按 TOML 规则只属于最后一个 `[[lean_lib]]`，即 `GRH`）。
+  单条引理超时时在声明前加 `set_option maxHeartbeats 800000 in`（守卫允许）。
 - 多个智能体并行时共用同一个 `lean/.lake`：偶发 `failed to read file …Mathlib….olean` 之类的瞬时错误
   （别的进程正在写缓存），**重跑一次**即可确认；不要据此判定模块有缺陷。
 - `rw`/`simp` 不能把用 `/`（`HDiv.hDiv`）陈述的引理匹配到 `Nat.div` 目标上；除法步骤用 `exact`/`calc`
@@ -72,8 +80,11 @@ python .agents/skills/goldbach-lean-tools/scripts/verify_tool.py Conjectures.Gol
 ```
 
 它依次做：静态守卫与社区依赖闭包（复用 `tools/goldbach.py` 的规则）→ `lake build` →
-`#print axioms`（只允许 `propext, Classical.choice, Quot.sound`）→ 可选的 import 冒烟文件。
-`tools/check_goldbach_tool.py` 也能单独跑守卫与闭包检查。
+`#print axioms`（只允许 `propext, Classical.choice, Quot.sound`；主定理不依赖任何公理时 Lean 输出
+`does not depend on any axioms`，脚本按通过处理）→ 可选的 import 冒烟文件。
+`tools/check_goldbach_tool.py` 也能单独跑守卫与闭包检查。模块已构建过时可加 `--skip-build` 跳过 `lake build`。
+公理输出的解析有单测 `scripts/test_verify_tool.py`，改脚本后用
+`python -m unittest discover -s .agents/skills/goldbach-lean-tools/scripts -p 'test_*.py'` 跑一遍。
 
 ## 6. 数学复核清单
 

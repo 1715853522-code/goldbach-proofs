@@ -29,6 +29,7 @@ LEAN = ROOT / "lean"
 MAX_COMMUNITY_DEPS = 16
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 AXIOM_RE = re.compile(r"depends on axioms: \[(.*?)\]")
+NO_AXIOMS_RE = re.compile(r"does not depend on any axioms")
 
 
 @contextlib.contextmanager
@@ -133,6 +134,21 @@ def check_build(mod: str) -> bool:
     return True
 
 
+def axioms_from(output: str) -> tuple[bool, set[str], str]:
+    """Read a `#print axioms` output: (ok, axioms used, failure message)."""
+    match = AXIOM_RE.search(output)
+    if match:
+        used = {a.strip() for a in match.group(1).split(",") if a.strip()}
+        extra = used - ALLOWED_AXIOMS
+        if extra:
+            return False, used, f"unexpected {sorted(extra)}"
+        return True, used, ""
+    if NO_AXIOMS_RE.search(output):
+        # Lean prints this when the theorem rests on no axiom at all.
+        return True, set(), ""
+    return False, set(), "no `#print axioms` output found"
+
+
 def check_axioms(mod: str) -> bool:
     with probe_dir() as tmp:
         probe = tmp / "Axioms.lean"
@@ -142,14 +158,9 @@ def check_axioms(mod: str) -> bool:
         print("FAIL axioms: probe did not compile")
         print(out[-4000:])
         return False
-    match = AXIOM_RE.search(out)
-    if not match:
-        print("FAIL axioms: no `#print axioms` output found")
-        return False
-    used = {a.strip() for a in match.group(1).split(",") if a.strip()}
-    extra = used - ALLOWED_AXIOMS
-    if extra:
-        print(f"FAIL axioms: unexpected {sorted(extra)}")
+    ok, used, message = axioms_from(out)
+    if not ok:
+        print(f"FAIL axioms: {message}")
         return False
     print(f"PASS axioms: {sorted(used)}")
     return True

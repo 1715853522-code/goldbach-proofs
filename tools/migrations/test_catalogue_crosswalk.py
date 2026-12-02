@@ -1,3 +1,4 @@
+import contextlib
 import importlib.util
 import json
 import sqlite3
@@ -13,11 +14,22 @@ assert SPEC.loader is not None
 SPEC.loader.exec_module(CATALOGUE_CROSSWALK)
 
 
+@contextlib.contextmanager
+def connect(path):
+    """Commit on success and always close: sqlite3's own context manager only commits."""
+    connection = sqlite3.connect(path)
+    try:
+        with connection:
+            yield connection
+    finally:
+        connection.close()
+
+
 class RepairCutImportsTests(unittest.TestCase):
     def create_database(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         path = Path(directory) / "desk.sqlite3"
-        with sqlite3.connect(path) as connection:
+        with connect(path) as connection:
             connection.execute("CREATE TABLE cut_tasks (id TEXT PRIMARY KEY, descriptor TEXT NOT NULL)")
         return path
 
@@ -32,7 +44,7 @@ class RepairCutImportsTests(unittest.TestCase):
             "cut_origin": {"run": 17},
         }
         untouched = {"id": "L-goldbach-cut-clean", "imports": [canonical]}
-        with sqlite3.connect(path) as connection:
+        with connect(path) as connection:
             connection.executemany(
                 "INSERT INTO cut_tasks VALUES (?, ?)",
                 [(original["id"], json.dumps(original)), (untouched["id"], json.dumps(untouched))],
@@ -40,7 +52,7 @@ class RepairCutImportsTests(unittest.TestCase):
 
         aliases = {legacy: canonical}
         self.assertEqual(CATALOGUE_CROSSWALK.repair_cut_imports(path, aliases), 1)
-        with sqlite3.connect(path) as connection:
+        with connect(path) as connection:
             repaired = json.loads(connection.execute(
                 "SELECT descriptor FROM cut_tasks WHERE id=?", (original["id"],)
             ).fetchone()[0])
@@ -56,7 +68,7 @@ class RepairCutImportsTests(unittest.TestCase):
     def test_invalid_descriptor_rolls_back_all_updates(self):
         path = self.create_database()
         legacy = "PEqualNP.Outside.L_goldbach_frontier_skirt_polylog_moduli"
-        with sqlite3.connect(path) as connection:
+        with connect(path) as connection:
             connection.executemany(
                 "INSERT INTO cut_tasks VALUES (?, ?)",
                 [
@@ -69,7 +81,7 @@ class RepairCutImportsTests(unittest.TestCase):
             CATALOGUE_CROSSWALK.repair_cut_imports(
                 path, {legacy: "Conjectures.Goldbach.FrontierSkirtPolylogModuli"}
             )
-        with sqlite3.connect(path) as connection:
+        with connect(path) as connection:
             stored = connection.execute(
                 "SELECT descriptor FROM cut_tasks WHERE id='first'"
             ).fetchone()[0]

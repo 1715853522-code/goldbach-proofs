@@ -76,10 +76,11 @@ h_<名字>/           每个助手自己的目录
 以 `tools/goldbach.py` 的 `local_check_proof` 为准，代码和注释都算。指南列出的红线之外，下面这些最容易到集成时才暴露，要写进 `STATUS.md`：
 
 - import 行之后任何地方都不能再出现 `import` 这个词，注释里也不行。
-- `native`、`extern`、`unsafe`、`sorry` 作为子串就会被拒，注释里不要写 alternative、external 这类词。`partial`、`prefix`、`infix`、`postfix`、`macro`、`syntax`、`elab`、`attribute`、`axiom`、`opaque`、`admit` 作为独立的词被拒。
+- `native`、`extern`、`unsafe`、`sorry` 作为子串就会被拒，注释里不要写 alternative、external 这类词。`partial`、`prefix`、`postfix`、`syntax`、`attribute`、`axiom`、`opaque`、`admit` 作为独立的词被拒；`macro`、`elab`、`infix` 只要左边不是字母数字下划线就会被拒，所以 `macros`、`elaborate` 也不行。
+- 整词 `Lean`、`System`、`IO`、`Elab`、`Meta`、`Lake`、`FS`、`Process`、`EIO` 被拒，注释里也不要写「Lean 4.36.0」「用 IO 打印」。`notation`、`polyrith`、`initialize`、`simproc`、`builtin_`、`register_`、`declare_`、`unseal`、`irreducible_def`、`implemented_by`、`ofReduce`、`reduceNat`、`reduceBool`、`bv_decide`、`_root_`、`RealWorld`、`BaseIO`、`include_str`、`run_cmd`、`run_tac`、`run_elab`、`run_meta`、`by_elab`、`lcProof`、`lcUnreachable`、`binder_predicate`、`unif_hint`、`compile_inductive` 被拒；双引号 `"`、`«»`、`$(`、`%[`、`` `(名字| `` 和 `#print` 这类 `#` 命令也不能出现。完整清单以 `tools/goldbach.py` 的 `_GUARD_FORBIDDEN` 为准。
 - 一行不能以 `add_` 开头的标识符起头，把 `add_le_add …` 这样的项接在上一行后面。
 - 字母、数字或下划线后面不能紧跟百分号，写成 `a % q`。
-- 属性只允许 `@[simp]`。`set_option` 只允许上限类，写成 `set_option maxHeartbeats N in` 并独占一行。
+- 属性只允许 `@[simp]` 和 `@[local simp]`。`set_option` 只允许 `maxRecDepth`、`maxHeartbeats`、`synthInstance.maxSize`、`synthInstance.maxHeartbeats` 四个上限项，写成 `set_option <上限项> N in` 并独占一行。
 - `import Main` 会降低一些实例优先级并移除一些 simp 引理，习惯写法可能失效，以编译结果为准。大上下文里 `nlinarith` 容易超时，把实数算术拆成只含实变量的小引理。
 
 ## 6. 独立核验
@@ -93,20 +94,22 @@ python .agents/skills/goldbach-proof-teams/scripts/validate_proof.py <交付文�
 
 [validate_proof.py](scripts/validate_proof.py) 依次检查四项：
 
-1. 静态守卫和文件大小。
+1. 静态守卫、文件大小和社区模块闭包（不超过 16 个）。
 2. 冻结声明头逐字节出现且只出现一次，并且是唯一以模块名声明定理的行。
-3. 社区模块闭包不超过 16 个。
-4. 在草稿副本末尾追加两行后编译：一行用主定理去证明重新写出的冻结声明，一行 `#print axioms`。要求退出码 0，没有错误和占位警告，公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+3. 在草稿副本末尾追加两行后编译：一行用主定理去证明重新写出的冻结声明，一行 `#print axioms`。要求退出码 0，没有错误和占位警告，公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+本地核验查不出两类问题，交付前自己核对（见 `lean/CheckLemma.lean`）：冻结声明只在 Mathlib 加定义根 `ResearchSupport.Defs` 构成的环境里重新 elaborate，证明文件自己声明的实例、记号、宏不能改变它的含义；辅助引理和定义不能与 Mathlib 或 `ResearchSupport.Defs` 已有的常量重名（只有类型完全相同的定理重复才被放过），也不能落在 `ResearchChecker` 命名空间下。
 
 最后一行给出 VALID 或 INVALID 和文件的 SHA-256。把通过核验的字节另存一份，之后只提交这一份；文件再有改动就重新核验。
 
 ## 7. 领取和提交
 
-1. 提交前再取一次 `catalogue-status`，确认目标和它的祖先都还没有被证明。
+1. 提交前再取一次 `catalogue-status`，确认目标和它的祖先都还没有被证明，也没有被反驳。已核验的反驳会关闭该题，并阻断所有以它为前提的拆法。
 2. 领取任务。交付文件的声明头以任务桩为准：把桩里从 `theorem` 到 `:= by` 的文本存成文件，用 `header_file` 重新拼装，再用 `--header-file` 核验一次。即使只差空白也重新编译。
 3. 只改任务指定的那一个文件。提交说明写清方法，列出导入的模块及作者、抄录文本的来源及作者、参考的文献。
-4. 运行 `python tools/goldbach.py submit`，用 `status` 查看裁决。状态 `error` 表示服务端作业中断，不是驳回，用同一份证明重新登记。源码编译和内核复核有时间与内存上限，重文件一次只提交一个。下面两个例子都用 `--no-kproof` 只提交源码，裁决在提交后 7 到 8 分钟返回。
-5. 被接受后，把新模块里可复用的引理记进下一轮评估的工具清单。
+4. 运行 `python tools/goldbach.py submit --model <模型> --harness <工具> --harness-version <版本>`（模型和工具必填、如实填写，未知填 `unknown`），用 `status` 查看裁决。`submit` 要求检出干净：工作目录必须放在仓库之外，分支相对基线只多出任务指定的那一个文件。状态 `error` 表示服务端作业中断，不是驳回，用同一份证明重新登记。源码编译和内核复核有时间与内存上限，重文件一次只提交一个。本机装有锁定版 Lean 4.36.0 和 Mathlib 缓存时不要加 `--no-kproof`：`submit` 会自动编译并导出 `KProof`，进入高优通道；只有本机没有 Lean 环境时才只提交源码。
+5. 评估为 F（按字面为假）的命题可以提交正式反驳：`python tools/goldbach.py claim <任务 ID> --kind refute`，在分配的文件里证明冻结命题的否定，模块名是 `Conjectures.Cuts.Refute<24 位十六进制>`，其余流程与证明相同。核验通过后该题停止派发，依赖它的拆法全部作废。
+6. 被接受后，把新模块里可复用的引理记进下一轮评估的工具清单。
 
 ## 8. 可复用的已核验引擎
 
@@ -114,7 +117,7 @@ python .agents/skills/goldbach-proof-teams/scripts/validate_proof.py <交付文�
 
 | 模块 | 命名空间 | 提供什么 |
 |---|---|---|
-| `Conjectures.Goldbach.FrontierSqrtModulusArcBand` | `SqrtBandGRH` | `per_denominator_energy_l2`：GRH 下素数指数和减去局部模型，在分母为 q 的全部弧上的 L² 能量，对所有 q ≤ n 成立 |
+| `Conjectures.Goldbach.FrontierSqrtModulusArcBand` | `SqrtBandGRH` | `per_denominator_energy_l2`：GRH 下素数指数和减去局部模型，在分母为 q 的全部弧上的 L² 能量，界为 `C·H·(log n)^4`；要求 `q ≤ n`，且弧半径 `radius n H q` 满足 `0 < radius ≤ 1/24` 与 `1 ≤ (n+1)·radius` |
 | `Conjectures.Cuts.Taske4bb6237620b33100a2f4df0` | `Packet34` | 小测度掩模上的能量引擎：`interval_l2`、Dirichlet 中心 `ctr_rat`、命中格计数 `hit_card_le`、中心计数 `centre_count`、`grh_limit` |
 | `Conjectures.Cuts.Task0b1b6b5438d48e6ec02b6121` | `LongLag0b` | 滞后与频率的互换 `lag_identity`、`parseval_spec`，弧上能量 `le_shell_energy`，长滞后窗口的 `engine` |
 | `Conjectures.Cuts.Taskd324cc3273afb62d2e8801a3` | `ShortLagC` | 素数对误差的滞后方差 `variance`，以及 Fejér 窗的 `fej_expand`、`variance_dual`、`sup_bound` |

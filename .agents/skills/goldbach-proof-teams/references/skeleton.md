@@ -2,7 +2,7 @@
 
 领队把下面两份文件放在工作目录里。`STATUS.md` 是唯一的权威：布局、检查方法、文本规则、接口表、分包和进度都在里面。`HELPER_BRIEF.md` 很短，只把助手指向 `STATUS.md`。
 
-工作目录放在仓库之外或仓库里不会被提交的位置。下文用 `<工作目录>` 表示它的绝对路径，`<技能>` 表示 `.agents/skills/goldbach-proof-teams`。
+工作目录必须放在仓库检出之外：`submit` 要求检出干净（`git status --porcelain --untracked-files=all` 必须为空），`.gitignore` 里没有可用的忽略项，留在检出里的任何未跟踪文件都会让提交被拒。下文用 `<工作目录>` 表示它的绝对路径，`<技能>` 表示 `.agents/skills/goldbach-proof-teams`。
 
 ## project.json
 
