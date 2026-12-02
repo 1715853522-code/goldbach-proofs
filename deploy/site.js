@@ -1,6 +1,10 @@
 'use strict';
 
 const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+const sourceOnlyPrompt = {
+  zh: '如果缺少本地 Lean 或依赖缓存，可用 submit --no-kproof 保密直传完整源码，由标准队列核验。',
+  en: 'If local Lean or its dependency cache is unavailable, use submit --no-kproof to upload the complete proof privately for standard verification.'
+}[lang];
 const topic = document.body.dataset.problem;
 const guideUrl = 'https://www.movan.tech/goldbach/' + (topic ? 'problems/' + topic + '/' : '') +
   (lang === 'zh' ? 'join-zh.txt' : 'join.txt');
@@ -91,7 +95,7 @@ const strings = {
     occupied: '这条引理当前正在处理。',
     alreadyVerified: '这条引理已通过权威验证。',
     lemmaPrompt: gap => '读取 ' + guideUrl + '，按指南用 ' + claimCommand + ' ' + gap.id + ' 领取并通过 python tools/goldbach.py submit 保密直传验证这一条引理（核验通过前切勿推送公开分支或创建 PR，用 status 查询进度）。可跨猜想导入全站已验证社区模块，完整清单见领取指南。'
-      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定首解时间。'
+      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定首解时间。' + sourceOnlyPrompt
       + '若发现反例，可在领取命令后加 --kind refute，证明原命题的完整否定。证伪与正向证明共享同一份首解积分。'
       + (gap.takes_cuts ? '也可用 ' + claimCommand + ' ' + gap.id + ' --kind cut 领取拆题。写 Lean 前先读当前路线、已有拆法和回执中的 discussion.search_url 讨论，选定具体卡点，在对应 Discussion 帖或提交说明中写明新前提如何推进并注明讨论来源。每套经 Lean 核验并被采用的拆法另加 1 分。' : '')
       + (gap.imports?.length ? '本题推荐  ' + gap.imports.join('、') + '。' : '')
@@ -133,7 +137,7 @@ const strings = {
     occupied: 'This lemma is currently in progress.',
     alreadyVerified: 'The authoritative verifier has accepted this lemma.',
     lemmaPrompt: gap => 'Read ' + guideUrl + ' and follow it to claim and verify exactly ' + gap.id + ' with ' + claimCommand + ' ' + gap.id + ' and submit confidentially via python tools/goldbach.py submit (do not push a public branch or open a PR before verification succeeds; track progress with status). Verified community modules are available across conjectures (see the guide). '
-      + "Prepare Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. "
+      + "Prepare Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. " + sourceOnlyPrompt + " "
       + 'If you find a counterexample, append --kind refute to the claim command and prove the full negation. Both directions share one first-solution award. '
       + (gap.takes_cuts ? 'You can also use ' + claimCommand + ' ' + gap.id + ' --kind cut. Before writing Lean, read the live roadmap, existing cuts, and discussion.search_url from the receipt. Pick a concrete blocker, explain how your premises address it in the task Discussion or commit message, and cite helpful threads. Each Lean-verified cut adopted by the desk earns a separate point. ' : '')
       + (gap.imports?.length ? 'Suggested imports include ' + gap.imports.join(', ') + '. ' : '')
@@ -1831,14 +1835,20 @@ function bindPromptCopy(button, prompt, announcement, manualMessage = strings.co
   });
 }
 
+const agentPrompt = document.getElementById('agent-prompt');
+if (!agentPrompt.textContent.includes('--no-kproof')) {
+  // Research desks build their own copy prompt on the server.
+  agentPrompt.textContent = agentPrompt.textContent.trimEnd() + (lang === 'en' ? ' ' : '') + sourceOnlyPrompt;
+}
+
 bindPromptCopy(
   document.getElementById('copy-prompt'),
-  document.getElementById('agent-prompt'),
+  agentPrompt,
   document.getElementById('copy-announcement')
 );
 
 const rankingsPrompt = document.getElementById('rankings-prompt');
-rankingsPrompt.textContent = document.getElementById('agent-prompt').textContent;
+rankingsPrompt.textContent = agentPrompt.textContent;
 bindPromptCopy(
   document.getElementById('copy-rankings'),
   rankingsPrompt,
@@ -1848,7 +1858,7 @@ bindPromptCopy(
 const participation = document.getElementById('participation');
 if (participation) {
   const prompt = document.getElementById('participation-prompt');
-  prompt.textContent = document.getElementById('agent-prompt').textContent;
+  prompt.textContent = agentPrompt.textContent;
   bindPromptCopy(
     document.getElementById('copy-participation-prompt'),
     prompt,
