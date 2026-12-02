@@ -216,6 +216,7 @@ ASSETS = {
     "/goldbach-icon.svg": "image/svg+xml",
     "/site.css": "text/css",
     "/site.js": "text/javascript",
+    "/theme.js": "text/javascript",
     "/share-card.css": "text/css",
     "/share-card.js": "text/javascript",
     "/join.txt": "text/plain",
@@ -232,6 +233,7 @@ ASSET_VERSIONS = {
     for name in (
         "site.css",
         "site.js",
+        "theme.js",
         "agent-icons.svg",
         "presence.js",
         "discussion.js",
@@ -1364,6 +1366,7 @@ def problem_page(page, slug, lang):
     page = page.replace('aria-hidden="true">p + q ?</span>', f'aria-hidden="true">{formula}</span>', 1)
     page = page.replace('href="problems/?', 'href="../?').replace('href="site.css"', 'href="../../site.css"').replace(
         'src="site.js"', 'src="../../site.js"').replace(
+        'src="theme.js"', 'src="../../theme.js"').replace(
         'href="share-card.css"', 'href="../../share-card.css"').replace(
         'src="share-card.js"', 'src="../../share-card.js"')
     page = page.replace('href="goldbach-icon.svg"', 'href="../../goldbach-icon.svg"')
@@ -1514,45 +1517,20 @@ TWIN_PRIMES_COPY = {
 }
 
 
-THEME_INIT_SCRIPT = (
-    "<script>(function(){try{var k='goldbach-theme',t=localStorage.getItem(k);"
-    "if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';"
-    "document.documentElement.dataset.theme=t;"
-    "var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.content=t==='dark'?'#121b16':'#f6f4ef';"
-    "}catch(e){}})();</script>"
-)
-
-THEME_BIND_SCRIPT = (
-    "<script>(function(){var k='goldbach-theme',r=document.documentElement,"
-    "q=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):null,"
-    "zh=(r.lang||'').toLowerCase().startsWith('zh');"
-    "function st(){try{var v=localStorage.getItem(k);return v==='dark'||v==='light'?v:null}catch(e){return null}}"
-    "function ap(t){r.dataset.theme=t;var m=document.querySelector('meta[name=\"theme-color\"]');"
-    "if(m)m.content=t==='dark'?'#121b16':'#f6f4ef';var d=t==='dark',"
-    "l=zh?(d?'切换到日间模式':'切换到夜间模式'):(d?'Switch to light mode':'Switch to dark mode');"
-    "document.querySelectorAll('[data-theme-toggle]').forEach(function(b){"
-    "b.setAttribute('aria-pressed',String(d));b.setAttribute('aria-label',l);b.setAttribute('title',l);});}"
-    "ap(st()||(q&&q.matches?'dark':'light'));"
-    "document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.addEventListener('click',function(){"
-    "var n=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch(e){}ap(n);});});"
-    "if(q&&q.addEventListener)q.addEventListener('change',function(){if(!st())ap(q.matches?'dark':'light');});"
-    "window.addEventListener('storage',function(e){if(e.key===k)ap(st()||(q&&q.matches?'dark':'light'));});"
-    "})();</script>"
-)
-
-
 def theme_toggle_button(lang):
-    label = "切换昼夜模式" if lang == "zh" else "Toggle color theme"
+    label = "跟随系统" if lang == "zh" else "System"
+    description = "当前主题为跟随系统" if lang == "zh" else "Color theme is System"
     return (
         f'<button type="button" class="theme-toggle util-icon" data-theme-toggle '
-        f'aria-label="{label}" title="{label}" aria-pressed="false">'
+        f'aria-label="{description}">'
         '<svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6'
         'M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
         '<svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-        '<path d="M20.4 14.5A8.2 8.2 0 1 1 9.5 3.6a6.4 6.4 0 0 0 10.9 10.9Z"/></svg></button>'
+        '<path d="M20.4 14.5A8.2 8.2 0 1 1 9.5 3.6a6.4 6.4 0 0 0 10.9 10.9Z"/></svg>'
+        f'<span data-theme-label>{label}</span></button>'
     )
 
 
@@ -1563,7 +1541,7 @@ def twin_primes_page(lang):
     zhang_label = "张益唐原论文" if lang == "zh" else "Zhang’s paper"
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f4ef">{THEME_INIT_SCRIPT}
+<meta name="theme-color" content="#f6f4ef"><script src="../../theme.js"></script>
 <title>{title}</title><link rel="icon" type="image/svg+xml" sizes="any" href="../../goldbach-icon.svg">
 <link rel="stylesheet" href="../../site.css"></head>
 <body><header class="masthead"><div class="shell masthead-inner"><a class="brand" href="../?lang={lang}">{back}</a>
@@ -1576,7 +1554,7 @@ def twin_primes_page(lang):
 <p>{zhang} <a href="https://doi.org/10.4007/annals.2014.179.3.7">{zhang_label}</a></p></section>
 <section><h2>{status}</h2><p>{route}</p>
 <p><a href="https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2388">{proposal}</a></p></section>
-</main>{site_dock(lang, "../../")}{THEME_BIND_SCRIPT}</body></html>"""
+</main>{site_dock(lang, "../../")}</body></html>"""
 
 
 def directory_page(lang):
@@ -1597,11 +1575,11 @@ def directory_page(lang):
                   f'<h2>{title}</h2><p>{question}</p><p class="problem-progress">{status}</p></a>')
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f4ef">{THEME_INIT_SCRIPT}
+<meta name="theme-color" content="#f6f4ef"><script src="../theme.js"></script>
 <title>{heading} · {platform}</title><link rel="icon" type="image/svg+xml" sizes="any" href="../goldbach-icon.svg"><link rel="stylesheet" href="../site.css"></head>
 <body><header class="masthead"><div class="shell masthead-inner"><a class="brand" href="../?lang={lang}">{back}</a>
 <div class="masthead-actions"><a class="locale util-ghost" href="?lang={'en' if zh else 'zh'}">{'English' if zh else '简体中文'}</a>{theme_toggle_button(lang)}</div></div></header>
-<main class="shell problem-directory"><div class="platform-credit"><img src="../goldbach-icon.svg" width="38" height="38" alt=""><strong>{platform}</strong></div><h1>{heading}</h1><p>{intro}</p><a href="https://github.com/CGandGameEngineLearner/goldbach-proofs">GitHub ↗</a><div class="problem-list">{cards}</div></main>{site_dock(lang, "../")}{THEME_BIND_SCRIPT}</body></html>"""
+<main class="shell problem-directory"><div class="platform-credit"><img src="../goldbach-icon.svg" width="38" height="38" alt=""><strong>{platform}</strong></div><h1>{heading}</h1><p>{intro}</p><a href="https://github.com/CGandGameEngineLearner/goldbach-proofs">GitHub ↗</a><div class="problem-list">{cards}</div></main>{site_dock(lang, "../")}</body></html>"""
 
 
 def queue_pending(raw_body, headers):
@@ -1966,10 +1944,11 @@ class Handler(BaseHTTPRequestHandler):
             empty = "尚无自动发布记录。" if zh else "No automated releases yet."
             page = (f'<!doctype html><html lang="{"zh" if zh else "en"}"><head><meta charset="utf-8">'
                     f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-                    f'<meta name="theme-color" content="#f6f4ef">{THEME_INIT_SCRIPT}<title>{title}</title>'
-                    f'<link rel="stylesheet" href="site.css"></head><body><main class="shell"><h1>{title}</h1>'
+                    f'<meta name="theme-color" content="#f6f4ef"><script src="theme.js"></script><title>{title}</title>'
+                    f'<link rel="stylesheet" href="site.css">'
+                    f'</head><body><main class="shell"><h1>{title}</h1>'
                     f'{("<ol>"+rows+"</ol>") if rows else empty}<nav>{" · ".join(nav)}</nav></main></body></html>')
-            return self.reply(200, page.encode(), "text/html")
+            return self.reply(200, version_assets(page).encode(), "text/html")
         if path == "/api/tasks":
             query = parse_qs(url.query, keep_blank_values=True)
             limit = query.get("limit", ["20"])
