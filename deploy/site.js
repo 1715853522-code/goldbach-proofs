@@ -486,17 +486,17 @@ function chooseProgram(program) {
   for (const [key, button] of programs) {
     button.setAttribute('aria-pressed', String(key === program));
   }
-  mapContext.textContent = programName(program) || strings.allPrograms;
-  mapReset.hidden = !program;
+  if (mapContext) mapContext.textContent = programName(program) || strings.allPrograms;
+  if (mapReset) mapReset.hidden = !program;
   lemmaPage = 1;
   if (lemmaListRequested) renderLemmas();
-  researchMap.setProgram(program);
+  researchMap?.setProgram(program);
 }
 
 for (const [key, button] of programs) {
   button.addEventListener('click', () => chooseProgram(selectedProgram === key ? '' : key));
 }
-mapReset.addEventListener('click', () => {
+mapReset?.addEventListener('click', () => {
   programs.get(selectedProgram)?.focus();
   chooseProgram('');
 });
@@ -1450,6 +1450,7 @@ new IntersectionObserver(([entry]) => {
 
 let lemmaSearchTimer;
 const lemmaDisclosure = lemmaSearch.closest('details');
+if (!lemmaDisclosure) setPage(1);
 lemmaDisclosure?.addEventListener('toggle', () => {
   if (lemmaDisclosure.open && !lemmaListRequested) setPage(1);
 });
@@ -1528,6 +1529,7 @@ function renderExponent(record) {
 
 const researchMap = (() => {
 const root=document.getElementById('research-map-v4');
+if (!root) return null;
 let tracks=[],T=new Map(),G=new Map(),groups=new Map(),upstream=new Map(),initialized=false;
 let routeMetrics = {}, totalTasks = 0, trackData = null, trackPage = 1, trackRequest = 0;
 let trackSearchTimer, globalSearchTimer, globalSearchRequest = 0;
@@ -1766,7 +1768,7 @@ async function loadStatus() {
       : strings.noRecords;
     updateRouteActivity(data.panel_counts);
     if (data.tracks) overviewTracks = data.tracks;
-    researchMap.update(overviewTracks, data.route_counts, counts.published);
+    researchMap?.update(overviewTracks, data.route_counts, counts.published);
     renderProgramCounts(data.program_counts);
     if (lastGaps === null) {
       const requested = new URLSearchParams(window.location.search).get('lemma');
@@ -2252,7 +2254,7 @@ document.addEventListener('visibilitychange', () => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]');
     if (event.key === '/' && !typing) {
-      const search = document.getElementById('rm-search');
+      const search = document.getElementById('rm-search') || lemmaSearch;
       if (!search || !search.offsetParent) return;
       event.preventDefault();
       search.focus({preventScroll: true});
@@ -2263,7 +2265,7 @@ document.addEventListener('visibilitychange', () => {
         menu.setAttribute('aria-expanded', 'false');
         menu.focus();
       } else if (!typing && !document.querySelector('dialog[open]')) {
-        researchMap.clearFocus();
+        researchMap?.clearFocus();
       }
     }
   });
