@@ -33286,7 +33286,7 @@
       },
       {
         "id": "L-erdos-p1052",
-        "statement": "let properUnitaryDivisors (n : ℕ) : Finset ℕ :=\n  {d ∈ Finset.Ico 1 n | d ∣ n ∧ d.Coprime (n / d)};\nlet IsUnitaryPerfect (n : ℕ) : Prop :=\n  ∑ i ∈ properUnitaryDivisors n, i = n ∧ 0 < n;\n{n | IsUnitaryPerfect n}.Finite",
+        "statement": "let properUnitaryDivisors (n : ℕ) : Finset ℕ :=\n  (Finset.Ico 1 n).filter (fun d => d ∣ n ∧ d.Coprime (n / d));\nlet IsUnitaryPerfect (n : ℕ) : Prop :=\n  ∑ i ∈ properUnitaryDivisors n, i = n ∧ 0 < n;\n{n | IsUnitaryPerfect n}.Finite",
         "plain_statement": {
           "zh": "Erdős #1052 · 酉完全数的有限性",
           "en": "Erdős #1052 · Are there only finitely many unitary perfect numbers?"
