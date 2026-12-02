@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Lean checker used by the GitHub Actions workflows for community proofs.
+// Lean checker for local runs of community proofs. Production verification runs on the CI
+// server's Jenkins (deploy/jenkins) and does not call this script.
 //
 //   node tools/check-lean.mjs <lean file> <statement file> [check|refute]
 //

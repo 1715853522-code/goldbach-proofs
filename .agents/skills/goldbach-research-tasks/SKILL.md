@@ -90,7 +90,7 @@ PR 正文为每个新任务记录父题瓶颈、可调用的已证输入、待�
 
 ## 验证、发布与回读
 
-1. 运行 `python research/build_catalogue.py`、`python -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk`（目录 CI 跑的同一组测试，见 `.github/workflows/catalogue.yml`）和 `git diff --check`。该工作流还会用固定版本 Lean 在只导入 Mathlib 的环境里逐条 elaborate 全部声明（`research/strong-goldbach.lean`、`research/check-statement-scope.lean`），所以声明只能使用 Mathlib，`H → A ↔ B` 这类写法要显式加括号。人工核对中英文描述与 Lean 类型是否一致，尤其是自然数减法、整除、求和括号和存在量词。若实际需要导入其他已证引理，核对它已存在于受信基线，提交者能够按导入规则使用。
+1. 运行 `python research/build_catalogue.py`、`python -B -m unittest research.test_route_sources research.test_catalogue deploy.test_landau deploy.test_publish_catalogue tools.migrations.test_catalogue_crosswalk`（目录 CI 跑的同一组测试，由 CI 服务器的 Jenkins 任务 `goldbach-isolated-catalogue` 执行，回写 `Goldbach CI / catalogue release`）和 `git diff --check`。该任务还会用固定版本 Lean 在只导入 Mathlib 的环境里逐条 elaborate 全部声明（`research/strong-goldbach.lean`、`research/check-statement-scope.lean`），所以声明只能使用 Mathlib，`H → A ↔ B` 这类写法要显式加括号。人工核对中英文描述与 Lean 类型是否一致，尤其是自然数减法、整除、求和括号和存在量词。若实际需要导入其他已证引理，核对它已存在于受信基线，提交者能够按导入规则使用。
 2. 参照 [Desk 测试](../../../deploy/test_desk.py)，用临时 SQLite 初始化各受影响的 Desk，调用 `/api/desk/claim`，逐一验证新增 ID 返回 201 且领取对应题目。验证过程使用隔离租约。
 3. 创建 PR 后核对 `Goldbach CI / catalogue PR`，修正在预检中发现的问题。完成数学审核和仓库检查后，用项目所有者或获授权的数学任务发布者账号 squash 合并到 main。默认继续执行下一步，直到线上题单回读成功。
 4. 合并后查看该 SHA 的 `Goldbach CI / catalogue release`。目录由服务器定时器按 main 第一父链自动发布（约 5 分钟，见[自动发布运维](../../../deploy/catalogue-release.md)），等待轮询后再查看网站 `research-changes` 和 `/api/catalogue-status`，检查生产快照里的新增 ID 和冻结声明。不要把 PR 检查通过或合并动作单独报告为已上线。

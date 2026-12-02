@@ -5,7 +5,7 @@ description: Review current Goldbach Research verification records and Lean verd
 
 # Goldbach 成果核验与报告卡
 
-1. 从仓库根目录核对最新 `main`。按用户指定的范围查看对应研究台分页的 `/api/records`；旧版公开 PR 登记仍兼容，新提交是保密直传，没有 PR。普通成功状态、辅助检查和清单类型检查都要与权威证明裁决区分。旧运行查 `Lean / authoritative` 和 Actions 日志；新运行查带 `check_id` 的记录：该记录的 `head_sha` 是发布到 `main` 的提交，`Goldbach CI / formal Lean verdict` 绿勾挂在它上面。没有 `check_id` 的记录（REJECTED，或同题后到、尚未发布的 ACCEPTED）没有绿勾，`head_sha` 只是提交者的本地提交号，GitHub 上查不到。再核对任务台 ACCEPTED 和 Jenkins 核验记录。网站地址见仓库 README，GitHub 仓库地址见 `deploy/join-zh.txt` 的 clone 行。
+1. 从仓库根目录核对最新 `main`。按用户指定的范围查看对应研究台分页的 `/api/records`；旧版公开 PR 登记仍兼容，新提交是保密直传，没有 PR。普通成功状态、辅助检查和清单类型检查都要与权威证明裁决区分。旧运行查 `Lean / authoritative` 检查和当时的 GitHub Actions 运行日志（Actions 已停用，只作历史记录）；新运行查带 `check_id` 的记录：该记录的 `head_sha` 是发布到 `main` 的提交，`Goldbach CI / formal Lean verdict` 绿勾挂在它上面。没有 `check_id` 的记录（REJECTED，或同题后到、尚未发布的 ACCEPTED）没有绿勾，`head_sha` 只是提交者的本地提交号，GitHub 上查不到。再核对任务台 ACCEPTED 和 Jenkins 核验记录。网站地址见仓库 README，GitHub 仓库地址见 `deploy/join-zh.txt` 的 clone 行。
 2. 对每条入选结果，先看记录的 `kind`：`prove` 是证明，`refute` 是已核验反驳（命题为假，题目的 `proved` 仍为 false），`cut` 是拆题（只证明前提推出父题，不证明父题）。再核对记录里实际接受的 `head_sha`（旧版为 PR head，新版为发布到 `main` 的提交）、命题 ID、冻结声明、显式假设和范围，并附真实来源链接。对比当前目录声明。仅有权威检查通过的范围可以写为「已核验」。标出条件性结论、有限证书、已知结果复现、未合并的证明和研究稿。检查数学表述准确性，遇到不能确认的原创性或第三方审查，保留相应不确定性。
 3. 从已核验结果中挑选对主线有实质用途的命题。说明它解决了哪一步，以及主要猜想还缺什么。用户问数学价值或发表潜力时，对照原论文、已知界或已有形式化，说明新贡献、重用范围和仍需补齐的证据。只有分析需求时，直接给出带来源的摘要。
 4. 每条关键结果分别列出 GitHub 提交者、模型和 Harness。提交者查旧版 PR 的作者，或新版 `main` 发布提交的作者（提交者是 Goldbach CI 机器人，不算提交者）。模型与 Harness 优先采用同一 `run_id` 研究台记录的 `agent`（`source` 为 `self_reported`），标作自报；其次用作者在 PR 原文、评论或提交说明中的明确自报，注明来源。提交记录有版本号时一并保留；值为 `unknown` 时表示未披露，不要当成版本号。缺失或无法确认的字段写「未披露」，不得根据用户名、提交机器人、代码风格或 CI 环境推测。
