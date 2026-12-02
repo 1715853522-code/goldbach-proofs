@@ -5,7 +5,7 @@ description: Deploy or update the Goldbach Open Conjecture Platform, verify the 
 
 # Goldbach 项目部署
 
-日常网站更新经有发布权限的维护者合并 PR 到 `main` 后，Jenkins 核验确切提交并由 GitHub App 回写 `Goldbach CI / site release`，服务器定时器检查结果并发布。发布权限由服务器按 GitHub 用户 ID 核对。开发者用自己的 GitHub 账号开 PR。用公开健康接口的 `site_revision` 核对线上实际版本。[自动发布、安装与故障处理](../../../deploy/site-release.md)
+日常网站更新经有发布权限的维护者合并 PR 到 `main` 后，Jenkins 核验确切提交并由 GitHub App 回写 `Goldbach CI / site release`，CI 通过后，服务器维护者可立即运行 `sudo systemctl start goldbach-site-release.service` 发布。定时器每三分钟自动运行同一服务。发布权限由服务器按 GitHub 用户 ID 核对。开发者用自己的 GitHub 账号开 PR。用公开健康接口的 `site_revision` 核对线上实际版本。[自动发布、安装与故障处理](../../../deploy/site-release.md)
 
 从仓库根目录运行命令。部署步骤和按变更类型选择的检查见 [发布与回滚](references/release.md)。服务配置、依赖、凭据文件位置和双入口架构见仓库的 [部署文档](../../../deploy/README.md)。
 

@@ -49,8 +49,7 @@ KINDS = {
 # Sign-in round trips that come back to this desk: step name -> (state prefix, desk URL).
 SIGNIN_STEPS = {meta["step"]: (meta["state"], DESK + ("?kind=sponsor&lang={lang}" if kind == "sponsor" else "?lang={lang}"))
                 for kind, meta in KINDS.items()}
-BILIBILI_URL = ("https://www.bilibili.com/video/BV1wW1QzmE9x/"
-                "?spm_id_from=333.1387.upload.video_card.click&vd_source=d19f9eb8487289d500442719091db657")
+AFDIAN_URL = "https://ifdian.net/a/lifesize/plan"
 ZHIHU_PROFILE_URL = re.compile(r"https://www\.zhihu\.com/people/[\w-]{1,120}")
 ZHIHU_AVATAR_URL = re.compile(r"https://(?:[a-zA-Z0-9-]+\.)*zhimg\.com/[^\s\\]{1,1900}")
 
@@ -383,14 +382,14 @@ def upload_notice(status, lang, text, kind="participant"):
 
 
 def tip_notice(lang):
-    """Bilibili charge jar shown inside the submission form, just above the submit button."""
-    heading = ("Support on Bilibili" if lang == "en"
-               else "B站 UP 充电")
+    """Afdian tip shown just above the logo submission button."""
+    heading = ("Support on Afdian (for server operating costs)" if lang == "en"
+               else "爱发电赞助（用于服务器运营成本）")
     pitch = ("Could you buy the night-shift server maintainers a Luckin coffee? Thanks, meow! (Please add your organization name when sponsoring — review speed +10)" if lang == "en"
              else "可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好单位名称，审核通过速度+10）")
-    action = "Charge the maintainer on Bilibili" if lang == "en" else "前去给站长 UP 主充电"
+    action = "Go to Afdian" if lang == "en" else "前往赞助"
     return (f'<div class="tip"><div><strong>{heading}</strong><p>{pitch}</p>'
-            f'<p><a class="tip-button" href="{BILIBILI_URL}" target="_blank" rel="noopener noreferrer">{action}</a></p></div></div>')
+            f'<p><a class="tip-button" href="{AFDIAN_URL}" target="_blank" rel="noopener noreferrer">{action}</a></p></div></div>')
 
 
 def session_profile(row):

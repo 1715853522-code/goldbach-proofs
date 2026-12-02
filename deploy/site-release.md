@@ -5,13 +5,24 @@
 ## 开发者操作
 
 1. 创建分支并开 PR，说明改动和验收方式。尽量用 GitHub 的 squash merge 将一次发布合为单个 main 提交。
-2. 合并后查看同一 SHA 的 `Goldbach CI / site release` 检查。通过后等待服务器轮询。
+2. 合并后查看同一 SHA 的 `Goldbach CI / site release` 检查。通过后，服务器维护者可立即手动发布，定时器继续每三分钟检查一次。
 3. 打开两个入口的健康接口，确认 `site_revision` 是本次发布提交或其后续发布提交。访问改动页面确认效果。
 
 ```sh
 curl -fsS https://www.goldbach.tech/health
 curl -fsS https://www.movan.tech/goldbach/health
 ```
+
+## CI 通过后立即发布
+
+在网站服务器运行以下命令。第一条会等待本轮发布结束，第二条显示发布的 SHA、回滚快照路径或队列阻塞原因。
+
+```sh
+sudo systemctl start goldbach-site-release.service
+sudo journalctl -u goldbach-site-release.service -n 30 --no-pager
+```
+
+手动启动和定时器使用同一把锁，按 `main` 第一父链顺序处理。服务会核对合并人权限和每个网站提交对应的 CI 结果。若 GitHub 的提交关联列表漏掉 squash PR，发布器会用提交标题末尾的 PR 号查询详情，核对目标仓库、分支、合并 SHA 和合并时间。若队首仍在等待 CI，可在检查通过后再次启动服务。服务成功退出也可能表示正在等待 CI，最终以上述两个健康接口的 `site_revision` 为准。
 
 ## 服务器首次安装
 
