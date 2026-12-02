@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-chen-mid-range-grh",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ 4600 → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+    "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+  },
+  "brief": {
+    "zh": "待证。方法：把 log x 的区间分成有限个闭格，在每格上用陈氏切换（L-twin-primes-shifted-chen-switching）、线性筛的 Rosser 权、按本原特征合并的 GRH 余项（可用已验证的 Conjectures.Goldbach.GmUnsmoothPsiAp，剩余类取 −2 mod d）和有理区间算术给出正的净余量，log x ≥ 158 一段可改用单调性射线。上游已有覆盖本区间的 Python 有理数格子证书与浮点射线证书，见 source；Our-Proof 第 4 节对偶数 N 的验证器是同一方法的偶数版本。",
+    "en": "Open. Approach: cut the log x range into finitely many closed cells; on each cell combine Chen switching (L-twin-primes-shifted-chen-switching), Rosser linear-sieve weights, a GRH remainder that merges coefficients by primitive character (the verified Conjectures.Goldbach.GmUnsmoothPsiAp applies with residue −2 mod d) and rational interval arithmetic to get a positive net margin; above log x = 158 a monotone ray can replace the cells. Upstream has rational Python cell certificates and floating-point ray certificates for this range (see source); the Our-Proof Section 4 verifier is the even-N version of the same method."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-cells",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

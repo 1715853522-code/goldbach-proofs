@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-shifted-chen-switching",
+  "statement": "letI := Classical.propDecidable;\n∀ (ε h : ℤ) (x z y : ℕ) (w : ℕ → ℝ), (ε = 1 ∨ ε = -1) → 2 ≤ z → z ≤ y → (∀ p : ℕ, p ≤ x → ε * (p : ℤ) + h < (y : ℤ) ^ 3) → (∀ n : ℕ, 0 ≤ w n) →\nlet f : ℕ → ℕ := fun p => (ε * (p : ℤ) + h).toNat;\nlet P := (Finset.range (x + 1)).filter fun p : ℕ => p.Prime ∧ 2 ≤ ε * (p : ℤ) + h;\nlet S := P.filter fun p => ∀ q : ℕ, q.Prime → q ∣ f p → z ≤ q;\n(∑ p ∈ S, w p) - (1 / 2 : ℝ) * (∑ q ∈ (Finset.Ico z y).filter Nat.Prime, ∑ p ∈ S.filter (fun p => q ∣ f p), w p) - (1 / 2 : ℝ) * (∑ p ∈ S.filter (fun p => ∃ q₁ q₂ q₃ : ℕ, q₁.Prime ∧ q₂.Prime ∧ q₃.Prime ∧ z ≤ q₁ ∧ q₁ < y ∧ y ≤ q₂ ∧ q₂ ≤ q₃ ∧ f p = q₁ * q₂ * q₃), w p) - (∑ p ∈ S.filter (fun p => ¬ Squarefree (f p)), w p) ≤ ∑ p ∈ P.filter (fun p => Squarefree (f p) ∧ (f p).primeFactorsList.length ≤ 2), w p",
+  "plain_statement": {
+    "zh": "一般移位 f(p) = εp + h（ε = ±1）的加权陈氏切换不等式：若 2 ≤ z ≤ y 且所有 f(p) < y³，则 f(p) 无平方因子且 Ω(f(p)) ≤ 2 的素数 p 的权和，不小于 z-粗糙项的权和减去 ½·Σ_{z≤q<y} 被 q 整除项、½·形如 q₁q₂q₃（z ≤ q₁ < y ≤ q₂ ≤ q₃）项与非无平方因子项的权和。",
+    "en": "Weighted Chen switching inequality for a general shift f(p) = εp + h (ε = ±1): if 2 ≤ z ≤ y and every f(p) < y³, the weight of primes p with f(p) squarefree and Ω(f(p)) ≤ 2 is at least the weight of z-rough values minus ½ of the terms divisible by some prime q in [z, y), ½ of the values q₁q₂q₃ with z ≤ q₁ < y ≤ q₂ ≤ q₃, and the non-squarefree values."
+  },
+  "brief": {
+    "zh": "待证。逐点比较：对 z-粗糙的 n = f(p)，权 1 − ½·#{q ∣ n : z ≤ q < y} − ½·[n = q₁q₂q₃] − [n 非无平方因子] 在 Ω(n) ≥ 3 时 ≤ 0（n < y³ 迫使至少一个因子小于 y；恰一个时 n 正是 q₁q₂q₃ 型），在其余情形 ≤ 1。Goldbach（ε = −1，h = N）与孪生（ε = 1，h = 2）是两个实例；上游 k2 的 N−p 版和孪生分支的 p+2 版各自已证，本题把二者统一。",
+    "en": "Open. Compare pointwise: for a z-rough n = f(p), the weight 1 − ½·#{q ∣ n : z ≤ q < y} − ½·[n = q₁q₂q₃] − [n not squarefree] is ≤ 0 when Ω(n) ≥ 3 (n < y³ forces a factor below y, and with exactly one such factor n has the form q₁q₂q₃) and ≤ 1 otherwise. Goldbach (ε = −1, h = N) and twin primes (ε = 1, h = 2) are two instances; the upstream k2 N−p version and the twin-branch p+2 version are proved separately, and this task unifies them."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/k2/BuchstabSwitching/Sieve/OneStepSwitching.lean",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

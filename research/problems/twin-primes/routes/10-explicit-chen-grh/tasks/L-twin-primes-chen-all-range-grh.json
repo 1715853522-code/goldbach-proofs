@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-chen-all-range-grh",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ k ∈ ([(1, 2), (2, 8), (3, 35), (4, 205), (5, 1224), (6, 8169), (7, 58980), (8, 440312), (9, 3424506), (10, 27412679), (11, 224376048), (12, 1870585220), (13, 15834664872), (14, 135780321665), (15, 1177209242304), (16, 10304195697298), (17, 90948839353159), (18, 808675888577436)] : List (ℕ × ℕ)), k.2 ≤ ((Finset.range (10 ^ k.1)).filter fun p => p.Prime ∧ (p + 2).Prime).card) → ∀ x : ℕ, 3 ≤ x → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 Dirichlet L 函数的 GRH 与已发表的孪生素数计数 π₂(10^k)（k ≤ 18）下，对每个整数 x ≥ 3，满足 p ≤ x、p+2 无平方因子且至多两个素因子（计重数）的素数 p 至少有 x/(250 log²x) 个。",
+    "en": "Assuming GRH for Dirichlet L-functions and the published twin-prime counts π₂(10^k) for k ≤ 18, for every integer x ≥ 3 at least x/(250 log²x) primes p ≤ x have p+2 squarefree with at most two prime factors counted with multiplicity."
+  },
+  "brief": {
+    "zh": "待证。已知孪生陈氏结果（Chen 1973 的 0.335·C₂、Wu、Cai、Li 的改进）只对充分大的 x 成立，文献中没有显式阈值；本题对所有 x ≥ 3 成立。由 L-twin-primes-chen-all-range-reduction 拆为中段 L-twin-primes-chen-mid-range-grh 与尾段 L-twin-primes-chen-tail-grh，小范围在组合题内用计数表完成。计数表以下界形式给出，取自 OEIS A007508（Oliveira e Silva）。",
+    "en": "Open. Known twin Chen results (Chen 1973 with 0.335·C₂; Wu, Cai, Li) hold only for sufficiently large x with no explicit threshold; this target holds for all x ≥ 3. L-twin-primes-chen-all-range-reduction splits it into the middle range L-twin-primes-chen-mid-range-grh and the tail L-twin-primes-chen-tail-grh; the small range is handled inside the composition by the count table. The counts enter as lower bounds, from OEIS A007508 (Oliveira e Silva)."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-chen-all-range-reduction",
+  "statement": "letI := Classical.propDecidable;\n((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ 4600 → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4600 ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)) → (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → (∀ k ∈ ([(1, 2), (2, 8), (3, 35), (4, 205), (5, 1224), (6, 8169), (7, 58980), (8, 440312), (9, 3424506), (10, 27412679), (11, 224376048), (12, 1870585220), (13, 15834664872), (14, 135780321665), (15, 1177209242304), (16, 10304195697298), (17, 90948839353159), (18, 808675888577436)] : List (ℕ × ℕ)), k.2 ≤ ((Finset.range (10 ^ k.1)).filter fun p => p.Prime ∧ (p + 2).Prime).card) → ∀ x : ℕ, 3 ≤ x → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "组合引理：中段与尾段两题，加上孪生素数计数表，推出父题 L-twin-primes-chen-all-range-grh。",
+    "en": "Composition: the middle-range and tail tasks, together with the twin-prime count table, imply the target L-twin-primes-chen-all-range-grh."
+  },
+  "brief": {
+    "zh": "x ≥ 4·10²⁰ 时按 log x ≤ 4600 与否调用两个前提。x < 4·10²⁰ 时：孪生素数对的较小者都计入计数，计数关于 x 单调，x/log²x 在 x > e² 时递增，所以 [10^k, 10^{k+1}) 上的下界由 π₂(10^k) 给出，最后一段 [10¹⁸, 4·10²⁰) 用 π₂(10¹⁸)；各段余量至少 1.13 倍，x < 10 的部分直接验证。",
+    "en": "For x ≥ 4·10²⁰ apply the two premises according to whether log x ≤ 4600. For x < 4·10²⁰: the smaller member of each twin pair is counted, the count is monotone in x, and x/log²x increases for x > e², so on [10^k, 10^{k+1}) the bound follows from π₂(10^k), and on [10¹⁸, 4·10²⁰) from π₂(10¹⁸); every range has a margin of at least 1.13, and x < 10 is checked directly."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof/TwinSections/FullRange.lean",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

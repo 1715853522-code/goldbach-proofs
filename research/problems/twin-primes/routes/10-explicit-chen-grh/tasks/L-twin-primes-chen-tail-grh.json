@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-chen-tail-grh",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4600 ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 GRH 下，对 log x ≥ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+    "en": "Under GRH, for integers x with log x ≥ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+  },
+  "brief": {
+    "zh": "待证（上游已有 Lean 4.35 证明，常数 0.0059·𝔖(2) ≈ 0.00437 > 1/250，前提为本原 L 函数零点在临界线上）。方法是 Our-Proof 第 3 节的陈氏切换与 GRH 显式公式，把移位 N−p 换成 p+2：移位只在 N = 2 处实例化，长度参数取 x。提交时需把 GRH 写法换成本题的非消失形式（由函数方程可得），并压成单个文件。",
+    "en": "Open here; upstream has a Lean 4.35 proof with constant 0.0059·𝔖(2) ≈ 0.00437 > 1/250, assuming the zeros of primitive L-functions lie on the critical line. The method is Our-Proof Section 3 (Chen switching with the GRH explicit formula) with the shift N−p replaced by p+2: shift-only lemmas are instantiated at N = 2 and length parameters at x. A submission needs to restate the GRH input in the nonvanishing form used here (via the functional equation) and fit a single file."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}
