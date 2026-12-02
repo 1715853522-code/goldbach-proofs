@@ -21,7 +21,7 @@ ssh <网站服务器> 'systemctl show goldbach-site-release.service -p Environme
 ssh <网站服务器> 'systemctl show goldbach-catalogue.service -p Environment'
 ```
 
-新增或撤销授权由服务器维护者按 [网站自动发布](../../../../deploy/site-release.md) 修改 drop-in 并执行 `systemctl daemon-reload`，改前先备份原文件。协作者还需要仓库的合并权限。仓库里的 `write` 权限只允许合并 PR，不会让发布器放行。
+新增或撤销授权由服务器维护者按 [网站自动发布](../../../../deploy/site-release.md) 修改 drop-in 并执行 `systemctl daemon-reload`，改前先备份原文件。协作者还需要仓库的合并权限。仓库里的 `write` 权限只允许合并 PR，不会让发布器放行。任务清单发布器另外认可导入登记器对 `automation/proof-imports-*` 分支的自动合并（`GOLDBACH_CATALOGUE_AUTOMATION_ID`），这类 PR 不需要人工合并授权。
 
 ## 预发布（staging）
 
@@ -76,6 +76,27 @@ curl -fsS https://www.movan.tech/goldbach/api/overview -o /dev/null
 
 如果验证失败，保留必要的非敏感错误信息。把本次备份的文件逐个恢复到原位，并按改动类型重启项目服务或验证后重载 nginx。只在已确认没有调用方时移除本次新增的资源。再次运行公网验收。服务文件回滚和 Git 回滚分别处理，已发布的修正使用新的 revert 或修复提交。生产 SQLite 有新写入时，恢复旧数据库前先确认数据影响和恢复方案。
 
+## 网站服务器的 GitHub 出口
+
+网站服务器直连 `github.com`（git over HTTPS）时通时不通。发布器访问 GitHub 的方式：
+
+- **代理**：本机 mihomo（`mihomo.service`，配置在 `/etc/mihomo/`），混合端口 `127.0.0.1:7890`。订阅地址在 `/etc/mihomo/subscription.url`（0600）。`goldbach-mihomo-refresh.timer` 每天 04:30 运行 `/usr/local/sbin/goldbach-mihomo-refresh.py`：下载订阅、转换、`mihomo -t` 校验、备份到 `config.yaml.prev`、重启 mihomo，并验证经代理能访问 `github.com`；验证失败会恢复旧配置。
+- **发布器**：`goldbach-site-release`、`goldbach-catalogue`、`goldbach-site-staging` 各有一个 `proxy.conf` drop-in。git 流量（`github.com`）走代理；`api.github.com`、站点域名和回环地址直连，因为代理出口 IP 会被 `api.github.com` 限流（403）。
+- **取提交顺序**：网站发布器先查 `main` 的 SHA；`/opt/goldbach-site-releases/git` 里没有时从本机 `/opt/goldbach-catalogues/git` 取，本机也没有才从 GitHub 取。直接推 `main` 之后，任务清单发布器还没拉到新提交时，网站发布器必须走 GitHub。
+- 网站应用 `goldbach-web.service` 本身不经过代理，它的 GitHub 调用仍直连。
+
+核对代理和更换订阅：
+
+```sh
+curl -sS -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code} %{time_total}s\n' https://github.com
+systemctl status mihomo.service
+cp -p /etc/mihomo/subscription.url /etc/mihomo/subscription.url.prev-$(date -u +%Y%m%dT%H%M%SZ)
+printf '%s\n' '<新订阅链接>' > /etc/mihomo/subscription.url && chmod 0600 /etc/mihomo/subscription.url
+/usr/bin/python3 -B /usr/local/sbin/goldbach-mihomo-refresh.py
+```
+
+订阅链接是凭据，不要写进仓库、提交说明、日志或截图。
+
 ## 排障
 
 发布队列按 `main` 第一父链从检查点逐个提交处理：没有运行文件改动的提交只推进检查点（例如证明合并器直接推送的 `Verify L-…` 提交），有改动的提交必须通过合并授权和 `Goldbach CI / site release` 核验。遇到阻塞先看队列头：
@@ -100,5 +121,6 @@ journalctl -u goldbach-ci-staging-checks.service -n 50 --no-pager    # 回写 Gi
 | `Website changes at <sha> require a merged PR` | 运行文件改动不是经 PR 合并的提交 | 维护者核对并处理队列头；新改动一律走 PR |
 | `Live file differs from both Git versions: <文件>` | 线上文件被手工改过 | 保留现场，按网站自动发布文档核对并恢复一致 |
 | `Waiting for successful website verification for <sha>` | 该提交的 `Goldbach CI / site release` 还没成功 | 等待定时器重试；查 CI 服务器日志和该提交的 Check |
+| `Failed to connect to github.com port 443`、`URLError: The handshake operation timed out` | 网站服务器到 GitHub 的出口不通，发布器没拉到新提交 | 核对 mihomo 代理和发布器的 `proxy.conf`；定时器会重试 |
 
-网站发布器每 3 分钟重试一次，任务清单发布器每 5 分钟一次。前四种情况不会自行恢复，必须由维护者处理；只读排查不会影响线上。
+网站发布器每 3 分钟重试一次，任务清单发布器每 5 分钟一次。授权、合并方式和线上文件差异这三类不会自行恢复，必须由维护者处理；CI 未完成和出口问题在条件恢复后会自动追上。只读排查不会影响线上。
