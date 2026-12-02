@@ -695,8 +695,10 @@ theorem cont_FF (n : ℕ) : Continuous (FF n) := by
   fun_prop
 
 theorem coeff_eq (n : ℕ) :
-    intervalIntegral (FF n) (0:ℝ) 1 MeasureTheory.volume = ((MASS n : ℝ):ℂ) :=
-  C1.L_goldbach_circle_coefficient n W
+    intervalIntegral (FF n) (0:ℝ) 1 MeasureTheory.volume = ((MASS n : ℝ):ℂ) := by
+  have h := C1.CircleCoefficient n W
+  dsimp only [FF, SS, EE, MASS, W] at h ⊢
+  exact h
 
 theorem minor_eq (n : ℕ) :
     intervalIntegral (fun t => (ARCS n)ᶜ.indicator (FF n) t) (0:ℝ) 1 MeasureTheory.volume
@@ -713,18 +715,22 @@ theorem minor_eq (n : ℕ) :
   · simp only [Set.indicator_of_notMem ht]
 
 theorem bilinear_eq (n : ℕ) :
-    II n W W = II n (LOW n) (LOW n) + 2*II n (LOW n) (HIGH n) + II n (HIGH n) (HIGH n) :=
-  C3.L_goldbach_minor_bilinear_split n
+    II n W W = II n (LOW n) (LOW n) + 2*II n (LOW n) (HIGH n) + II n (HIGH n) (HIGH n) := by
+  have h := C3.MinorBilinearSplit n
+  dsimp only [II, SS, EE, QQ, ARCS, W, LOW, HIGH] at h ⊢
+  exact h
 
 theorem smallSmall : ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n ≥ N, ‖II n (LOW n) (LOW n)‖ ≤ e*(n:ℝ) := by
   intro e he
-  obtain ⟨N, hN⟩ := C4.L_goldbach_small_small_saving e he
-  exact ⟨N, fun n hn => hN n hn⟩
+  obtain ⟨N, hN⟩ := C4.SmallSmallSaving e he
+  dsimp only [II, SS, EE, QQ, ARCS, W, LOW, HIGH] at hN ⊢
+  exact ⟨N, hN⟩
 
 theorem smallBulk : ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n ≥ N, ‖II n (LOW n) (HIGH n)‖ ≤ e*(n:ℝ) := by
   intro e he
-  obtain ⟨N, hN⟩ := C5.L_goldbach_small_bulk_saving e he
-  exact ⟨N, fun n hn => hN n hn⟩
+  obtain ⟨N, hN⟩ := C5.SmallBulkSaving e he
+  dsimp only [II, SS, EE, QQ, ARCS, W, LOW, HIGH] at hN ⊢
+  exact ⟨N, hN⟩
 
 theorem core (c : ℝ) (hc : 0 < c)
     (hmajor : ∃ N₁ : ℕ, ∀ n : ℕ, N₁ ≤ n → Even n → c * (n : ℝ) ≤ (MAJOR n).re)
