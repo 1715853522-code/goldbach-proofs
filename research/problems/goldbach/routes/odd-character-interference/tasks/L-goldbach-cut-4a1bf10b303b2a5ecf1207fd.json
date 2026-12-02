@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-cut-4a1bf10b303b2a5ecf1207fd",
+  "statement": "∀ (x1 : ℝ), (0 : ℝ) < x1 → ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∑ x4 ∈ Finset.range ((2 : ℕ) ^ x3 + (1 : ℕ)) with (2 : ℕ) ^ x3 ≤ (3 : ℕ) * x4 ∧ (3 : ℕ) * x4 ≤ (2 : ℕ) * (2 : ℕ) ^ x3 ∧ x4 % (2 : ℕ) = (1 : ℕ), ((((2 : ℝ) * if Nat.Prime x4 then Real.log ↑x4 else (0 : ℝ)) + (2 : ℝ) * if Nat.Prime ((2 : ℕ) ^ x3 - x4) then Real.log ↑((2 : ℕ) ^ x3 - x4) else (0 : ℝ)) - (4 : ℝ)) ≤ ((2 / 3 : ℝ) + x1) * (2 : ℝ) ^ x3",
+  "plain_statement": {
+    "zh": "新路线 · 奇特征干涉 · OC-0109 · 奇数中央窗的一侧修正在素数定理精度下的上界",
+    "en": "New route · Odd-character interference · OC-0109 · One-sided correction on the odd central window at prime-number-theorem precision"
+  },
+  "brief": {
+    "zh": "已核验的软界只给 S≤(19/24)·n，而 19/24=2/3+1/8：缺口恰是 1/8，与冻结陈述在素数对质量上要求的 1/8 门槛同数，两者互相锁死。在 2/3+ε 处缺口变成 ε，可相对任意正的素数对质量常数取得任意小，于是常数匹配问题消失。仅用 θ(x)/x→1 的素数定理，不涉短区间估计。",
+    "en": "The verified soft bound gives only S <= 19/24 N, and 19/24 = 2/3 + 1/8: the shortfall is exactly the 1/8 that the frozen statement asks for on the prime-pair mass, so the two deficits are locked together. At 2/3 + eps the shortfall is eps instead, which can be made small relative to any positive constant on the prime-pair mass, and the constant matching problem disappears. Only the prime number theorem in the form theta x / x -> 1 is used; no short-interval estimate is involved."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-dyadic-central-prime-mass",
+  "program": "correlation",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Cuts.Task3b5d730214cde39610e5bf3f"
+  ],
+  "depends_on": [],
+  "role": "lemma",
+  "track": "odd-character-interference"
+}
