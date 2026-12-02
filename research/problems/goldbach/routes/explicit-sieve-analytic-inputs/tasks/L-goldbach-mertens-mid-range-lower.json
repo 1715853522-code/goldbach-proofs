@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-mertens-mid-range-lower",
+  "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+  "plain_statement": {
+    "en": "One-sided lower bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^12, log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p.",
+    "zh": "中段 Mertens 倒数素数和的单侧下界：对 exp(10) < x ≤ 10¹²，成立 log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。"
+  },
+  "brief": {
+    "en": "Keep only the lower side of the [x, inf) partial summation in L-goldbach-mertens-abel-bridge: feed the lower explicit Chebyshev bound for theta(t) - t at t >= x (Rosser-Schoenfeld / Buthe style, unconditional up to 10^12) and the negative envelope collapses to -2.964e-6 / log x.",
+    "zh": "在 L-goldbach-mertens-abel-bridge 的 [x, ∞) 分部求和里只保留下侧：对 t ≥ x 取显式切比雪夫界 θ(t) − t 的下界（Rosser–Schoenfeld / Büthe 一类 10¹² 以内的无条件显式估计），负向包络就只剩 −2.964×10⁻⁶/log x。"
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-abel-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.MertensAbelBridge"
+  ],
+  "parallel": true,
+  "source": "https://arxiv.org/abs/2207.09452",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma"
+}

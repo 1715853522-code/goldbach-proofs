@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "269e38f64789abe7074dd52bc69e376df9b5c300",
+  "request_id": "mertens-mid-range-one-sided-20261201",
+  "parent": {
+    "id": "L-goldbach-mertens-mid-range-bjv16",
+    "statement_sha256": "8cd9fdd6ab7de75da376f602211cab0c26e7ced38739187eb91f655fdc0fb881"
+  },
+  "motivation": {
+    "zh": "父题是一条双侧夹逼：下界走 2.964e-6/log x 的负向包络，上界走 2/(√x log x) 的正向包络。两侧的解析输入来自零自由区的不同方向，攻击方式也不同，拆开后每条都能被单个 x 的反例独立证伪。目录里 10^15 与 10^19 的 Mertens 题本来就是按单侧发布的（L-goldbach-cut-47d0aca2 与 L-goldbach-cut-0bd618e7 一对、L-goldbach-cut-3ee7d2dd 与 L-goldbach-cut-4f8c7de3 一对），中段沿用同一形状。",
+    "en": "The parent is a two-sided squeeze: the lower side is driven by the negative envelope 2.964e-6/log x, the upper side by the positive envelope 2/(√x log x). The two analytic inputs come from different directions of the zero-free region and are attacked differently, and each half is independently falsifiable by a single x. The catalogue already publishes the 10^15 and 10^19 Mertens bounds one-sided (L-goldbach-cut-47d0aca2 with L-goldbach-cut-0bd618e7, and L-goldbach-cut-3ee7d2dd with L-goldbach-cut-4f8c7de3); the mid range follows the same shape."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-mertens-mid-range-lower",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和的单侧下界：对 exp(10) < x ≤ 10¹²，成立 log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。",
+        "en": "One-sided lower bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x ≤ 10¹², log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p."
+      },
+      "brief": {
+        "zh": "在 L-goldbach-mertens-abel-bridge 的 [x, ∞) 分部求和里只保留下侧：对 t ≥ x 取显式切比雪夫界 θ(t) − t 的下界（Rosser–Schoenfeld / Büthe 一类 10¹² 以内的无条件显式估计），负向包络就只剩 −2.964×10⁻⁶/log x。可导入已验证社区模块（≤ 16 个）。",
+        "en": "In the [x, ∞) partial summation of L-goldbach-mertens-abel-bridge keep only the lower side: use the lower explicit Chebyshev bound for θ(t) − t at t ≥ x (Rosser–Schoenfeld / Büthe style, unconditional up to 10¹²), and the negative envelope collapses to −2.964×10⁻⁶/log x. Verified community imports (≤ 16 transitive) are permitted."
+      },
+      "source": "https://arxiv.org/abs/2207.09452",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和的单侧上界：对 exp(10) < x ≤ 10¹²，成立 ∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x ≤ 10¹², ∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)."
+      },
+      "brief": {
+        "zh": "同一条 Abel 求和里只保留上侧：对 t ≥ x 取 θ(t) − t 的上界，正向包络变成 2/(√x log x)，比下界的 1/log x 包络弱一个 √x 因子，所以这一侧不要求负向常数。可导入已验证社区模块（≤ 16 个）。",
+        "en": "In the same Abel summation keep only the upper side: use an upper bound for θ(t) − t at t ≥ x; the positive envelope becomes 2/(√x log x), which is a factor √x weaker than the 1/log x envelope on the lower side, so no negative constant is needed here. Verified community imports (≤ 16 transitive) are permitted."
+      },
+      "source": "https://arxiv.org/abs/2207.09452",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-assembly",
+      "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ∧ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x))",
+      "plain_statement": {
+        "zh": "组合引理：两条单侧中段界合起来给出冻结的双侧中段界。",
+        "en": "Assembly lemma: the two one-sided mid-range bounds together give the frozen two-sided mid-range bound."
+      },
+      "brief": {
+        "zh": "这是接口：引入两个前提，对同一个 x 展开外层 let M0 后取 ⟨下界, 上界⟩。没有新的数学内容，若维护者认为它属于薄接口，可直接并进组合证明而不单独发题。",
+        "en": "This is the interface: introduce the two hypotheses, unfold the outer let M0 at the same x, and pair the two sides. It carries no new mathematics; if the maintainer regards it as a thin interface it can be folded into the combination proof instead of being published."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-mid-range-lower",
+        "L-goldbach-mertens-mid-range-upper"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-goldbach-mertens-mid-range-lower",
+        "L-goldbach-mertens-mid-range-upper"
+      ],
+      "output": "L-goldbach-mertens-mid-range-bjv16",
+      "bridge": "L-goldbach-mertens-mid-range-assembly",
+      "explanation": {
+        "zh": "父题是同一个 x 上的合取，两条单侧界逐点配对即为父题，阈值与量词完全一致（exp 10 < x、x ≤ 10¹² 在三条里逐字相同）。",
+        "en": "The parent is a conjunction at the same x; pairing the two one-sided bounds pointwise gives it, with identical thresholds and quantifiers (exp 10 < x and x ≤ 10¹² are verbatim in all three statements)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "中段 Mertens 界按单侧拆分：负向包络与正向包络来自零自由区的两个方向，各自独立可证伪。下界侧沿用 Rosser–Schoenfeld / Büthe 的下侧显式切比雪夫界，上界侧只需上侧且包络弱一个 √x 因子。10^15 与 10^19 的尾段在目录里已是单侧形状，中段与之对齐。",
+    "en": "The mid-range Mertens bound is split one-sided: the negative and positive envelopes come from opposite directions of the zero-free region and are independently falsifiable. The lower task uses the lower side of the explicit Chebyshev bound (Rosser–Schoenfeld / Büthe); the upper task needs only the upper side, whose envelope is weaker by a factor √x. The 10^15 and 10^19 tails are already published one-sided, and the mid range now matches them."
+  }
+}

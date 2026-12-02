@@ -17284,6 +17284,31 @@
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
+      "id": "L-goldbach-mertens-mid-range-assembly",
+      "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ∧ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x))",
+      "plain_statement": {
+        "en": "Assembly lemma: the two one-sided mid-range bounds together give the frozen two-sided mid-range bound.",
+        "zh": "组合引理：两条单侧中段界合起来给出冻结的双侧中段界。"
+      },
+      "brief": {
+        "en": "Interface only: introduce the two hypotheses, drop the outer let M0 with dsimp, then pair the two sides at the same x. Checked in Lean 4.36.0 against the pinned Mathlib: the combination term elaborates as stated.",
+        "zh": "只是接口：引入两个前提，用 dsimp 去掉外层 let M0，再对同一个 x 取 ⟨下界, 上界⟩。已在 Lean 4.36.0 与锁定 Mathlib 下编译确认该组合类型可证。"
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-mid-range-lower",
+        "L-goldbach-mertens-mid-range-upper"
+      ],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "conditional",
+      "module": "Conjectures.Goldbach.MertensMidRangeAssembly",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeAssembly.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
       "id": "L-goldbach-mertens-mid-range-bjv16",
       "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ∧ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
       "plain_statement": {
@@ -17307,6 +17332,58 @@
       "role": "lemma",
       "file": "lean/Conjectures/Goldbach/MertensMidRangeBjv16.lean",
       "module": "Conjectures.Goldbach.MertensMidRangeBjv16",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-lower",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+      "plain_statement": {
+        "en": "One-sided lower bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^12, log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p.",
+        "zh": "中段 Mertens 倒数素数和的单侧下界：对 exp(10) < x ≤ 10¹²，成立 log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。"
+      },
+      "brief": {
+        "en": "Keep only the lower side of the [x, inf) partial summation in L-goldbach-mertens-abel-bridge: feed the lower explicit Chebyshev bound for theta(t) - t at t >= x (Rosser-Schoenfeld / Buthe style, unconditional up to 10^12) and the negative envelope collapses to -2.964e-6 / log x.",
+        "zh": "在 L-goldbach-mertens-abel-bridge 的 [x, ∞) 分部求和里只保留下侧：对 t ≥ x 取显式切比雪夫界 θ(t) − t 的下界（Rosser–Schoenfeld / Büthe 一类 10¹² 以内的无条件显式估计），负向包络就只剩 −2.964×10⁻⁶/log x。"
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeLower",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeLower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^12, sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x).",
+        "zh": "中段 Mertens 倒数素数和的单侧上界：对 exp(10) < x ≤ 10¹²，成立 ∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。"
+      },
+      "brief": {
+        "en": "Keep only the upper side of the same Abel summation: feed an upper bound for theta(t) - t at t >= x. The positive envelope becomes 2 / (sqrt x * log x), a factor sqrt x weaker than the 1 / log x envelope on the lower side, so no negative constant is needed here.",
+        "zh": "同一条 Abel 求和里只保留上侧：对 t ≥ x 取 θ(t) − t 的上界，正向包络变成 2/(√x log x)，比下界的 1/log x 包络弱一个 √x 因子，所以这一侧不要求负向常数。"
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeUpper",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeUpper.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {

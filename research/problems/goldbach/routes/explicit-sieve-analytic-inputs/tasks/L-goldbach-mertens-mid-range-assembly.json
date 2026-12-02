@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-mertens-mid-range-assembly",
+  "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ∧ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x))",
+  "plain_statement": {
+    "en": "Assembly lemma: the two one-sided mid-range bounds together give the frozen two-sided mid-range bound.",
+    "zh": "组合引理：两条单侧中段界合起来给出冻结的双侧中段界。"
+  },
+  "brief": {
+    "en": "Interface only: introduce the two hypotheses, drop the outer let M0 with dsimp, then pair the two sides at the same x. Checked in Lean 4.36.0 against the pinned Mathlib: the combination term elaborates as stated.",
+    "zh": "只是接口：引入两个前提，用 dsimp 去掉外层 let M0，再对同一个 x 取 ⟨下界, 上界⟩。已在 Lean 4.36.0 与锁定 Mathlib 下编译确认该组合类型可证。"
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-mid-range-lower",
+    "L-goldbach-mertens-mid-range-upper"
+  ],
+  "imports": [],
+  "parallel": true,
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "conditional"
+}

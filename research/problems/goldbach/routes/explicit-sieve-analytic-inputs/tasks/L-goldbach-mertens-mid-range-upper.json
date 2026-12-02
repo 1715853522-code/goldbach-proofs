@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-mertens-mid-range-upper",
+  "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+  "plain_statement": {
+    "en": "One-sided upper bound for the Mertens reciprocal prime sum in the mid range: for exp(10) < x <= 10^12, sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x).",
+    "zh": "中段 Mertens 倒数素数和的单侧上界：对 exp(10) < x ≤ 10¹²，成立 ∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。"
+  },
+  "brief": {
+    "en": "Keep only the upper side of the same Abel summation: feed an upper bound for theta(t) - t at t >= x. The positive envelope becomes 2 / (sqrt x * log x), a factor sqrt x weaker than the 1 / log x envelope on the lower side, so no negative constant is needed here.",
+    "zh": "同一条 Abel 求和里只保留上侧：对 t ≥ x 取 θ(t) − t 的上界，正向包络变成 2/(√x log x)，比下界的 1/log x 包络弱一个 √x 因子，所以这一侧不要求负向常数。"
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-abel-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.MertensAbelBridge"
+  ],
+  "parallel": true,
+  "source": "https://arxiv.org/abs/2207.09452",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma"
+}
