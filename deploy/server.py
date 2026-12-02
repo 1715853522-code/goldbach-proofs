@@ -1019,6 +1019,15 @@ def task_state(gap, assignments):
     return "target" if gap.get("role") == "target" else "available"
 
 
+def numbered_counts(gaps, assignments):
+    return {
+        "published": len(gaps),
+        "accepted": sum(g["proved"] for g in gaps),
+        "open": sum(not g["resolved"] for g in gaps),
+        "available": sum(claimable(g, assignments) for g in gaps),
+    }
+
+
 def board_overview(desk, data, lang=None, known_tracks=None):
     assignments = data["desk"]["assignments"]
     routes, programs, panels = {}, {}, {}
@@ -1048,6 +1057,10 @@ def board_overview(desk, data, lang=None, known_tracks=None):
         "route_counts": routes, "program_counts": programs, "panel_counts": panels,
         "available": sum(claimable(g, assignments) for g in data["gaps"]),
     }
+    if desk.slug == "erdos" and (originals := PROBLEMS["erdos"].get("original_questions")):
+        counts = numbered_counts([g for g in data["gaps"] if g["id"] in originals], assignments)
+        overview["available"] = counts.pop("available")
+        overview["counts"] = {**data["counts"], **counts}
     if lang:
         overview["desk"].pop("leaderboard", None)
         if known_tracks and known_tracks == data.get("catalogue_revision"):
@@ -1269,6 +1282,18 @@ def problem_formula(data):
 
 def flat_problem_list(page, lang):
     title = "全部题目" if lang == "zh" else "All problems"
+    labels = {
+        "当前路线已核验的引理": "已核验的原题", "当前路线已通过": "已核验原题",
+        "待证引理": "待证原题", "已发布命题": "已发布原题", "条引理可领取": "道原题可领取",
+        "搜索引理": "搜索原题", "引理编号、关键字或 Lean 命题": "题号、关键词或 Lean 命题",
+    } if lang == "zh" else {
+        "Verified lemmas on this roadmap": "Verified original problems",
+        "Verified on this roadmap": "Verified original problems", "Open lemmas": "Open problems",
+        "Published statements": "Published problems", "lemmas available": "problems available",
+        "Search lemmas": "Search problems", "Lemma ID, keyword, or Lean statement": "Problem number, keyword, or Lean statement",
+    }
+    for original, label in labels.items():
+        page = page.replace(original, label)
     # Keep the regular searchable task table, pagination and task dialog.
     page = re.sub(r'<div class="section-heading">\s*<div><h2 id="lemma-title">.*?<div class="desk">',
                   lambda _: f'<div class="section-heading"><h2 id="lemma-title">{title}</h2></div><div class="desk">',
@@ -1402,9 +1427,8 @@ def problem_card(slug, data, lang):
             for gap in meta["available_base"]
         )
         if slug == "erdos" and (originals := data.get("original_questions")):
-            published = len(originals)
-            verified = sum(meta["by_id"][key]["proved"] for key in originals)
-            available = sum(claimable(meta["by_id"][key], assignments) for key in originals)
+            counts = numbered_counts([meta["by_id"][key] for key in originals], assignments)
+            published, verified, available = counts["published"], counts["accepted"], counts["available"]
         active = assignments.keys() - meta["resolved_ids"]
     except sqlite3.Error:
         progress = "暂时无法读取进度" if zh else "Progress temporarily unavailable"
