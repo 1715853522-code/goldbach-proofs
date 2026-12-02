@@ -3619,8 +3619,8 @@
         "imports": [],
         "parallel": true,
         "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6733",
-        "module": "Conjectures.NoThreeInLine.CollinearDeletion",
         "file": "lean/Conjectures/NoThreeInLine/CollinearDeletion.lean",
+        "module": "Conjectures.NoThreeInLine.CollinearDeletion",
         "track": "prove-a-uniform-net-gain",
         "route_source": "prove-a-uniform-net-gain"
       },
@@ -7113,6 +7113,52 @@
         "route_source": "09-almost-prime-twins"
       },
       {
+        "id": "L-twin-primes-red-team-split-switch-bias",
+        "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs : ℕ → Finset (ℕ × ℕ) := fun X =>\n      ((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n        let r := rq.1\n        let q := rq.2\n        r.Prime ∧ q.Prime ∧ r < q ∧ (r*q-2).Prime ∧\n          X < 2*(r*q) ∧ r*q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49\n    let all : ℕ → ℝ := fun X => (pairs X).card\n    let marked : ℕ → ℝ := fun X => ((pairs X).filter (fun rq => rq.1 ≠ 229 ∧ split rq.1)).card\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n      |6 * marked X - all X| ≤ ((1 : ℝ)/50 + ε) * M X / 2",
+        "plain_statement": {
+          "zh": "红队 · 在同一差二切换带内，控制实际素数三元条件下的完全分裂偏差 |6T分裂−T|。",
+          "en": "Red team · Bound the split bias |6Tsplit−T| on the same band with all three primality conditions."
+        },
+        "brief": {
+          "zh": "设 r(p) 为 T³−4T+1 在模 p 的根数。未分歧处有 6·1分裂−1=2(r(p)−1)+χ₂₂₉(p)。用 import Main 的 Dirichlet GRH 处理二次符号的单素数平均。全实域 ERH 的范数扭曲与显式公式提供 r(p)−1 的单素数入口。留下 q 与 rq−2 同时为素时的带符号和。按原乘积盒分割，先验算非本原特征和高次素数幂的损失，再在变量余类上用色散。旧全带界只能给 |6T分裂−T|≤5T。目标是在保留三个素性条件时把偏差压到 (0.02+ε)M(X)/2。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "For unramified p, write 6 times the split indicator minus 1 as 2(r(p)−1)+χ₂₂₉(p). Use Dirichlet GRH for the quadratic term. Use totally real norm twists for the cubic root count. These inputs control one-prime sums. Bound the signed remainder with q and rq−2 both prime. Use the same product boxes in both counts. Control the error from imprimitive characters and prime powers before the dispersion estimate. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://arxiv.org/pdf/2405.05727v4#page=14",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "target",
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/RedTeamSplitSwitchBias.lean",
+        "module": "Conjectures.TwinPrimes.RedTeamSplitSwitchBias",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-red-team-split-switch-upper",
+        "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs : ℕ → Finset (ℕ × ℕ) := fun X =>\n      ((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n        let r := rq.1\n        let q := rq.2\n        r.Prime ∧ q.Prime ∧ r < q ∧ (r*q-2).Prime ∧\n          X < 2*(r*q) ∧ r*q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49\n    let all : ℕ → ℝ := fun X => (pairs X).card\n    let marked : ℕ → ℝ := fun X => ((pairs X).filter (fun rq => rq.1 ≠ 229 ∧ split rq.1)).card\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n      marked X ≤ ((91 : ℝ)/1000 + ε) * M X / 2",
+        "plain_statement": {
+          "zh": "红队 · 在差二 Chen 切换带内，将较小素因子完全分裂的计数压到 (0.091+ε)M(X)/2。",
+          "en": "Red team · Bound the split-prime part of the Chen switching band by (0.091+ε)M(X)/2."
+        },
+        "brief": {
+          "zh": "只计 X/2<rq≤X、X^(9/20)≤r≤X^(49/100)、r<q、r、q、rq−2 均为素数且 r≠229 的对。用 T³−4T+1 的三个不同模 r 根标记完全分裂。对标 Li II v4 的普通 Chen 计数与同一乘积带使用 Wu 水平的 0.606536 上界。先在 r 侧使用范数扭曲的素数计数取得 1/6 密度，再估直接带分裂标记的上筛余项。按真实筛重重做切换，目标系数为 0.091。与本组分裂偏差题同步取阈值后，整带系数至多 0.566+ε。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "Count prime factors r<q in the frozen product band with rq−2 prime. Mark r when T³−4T+1 has three distinct roots modulo r, away from 229. Compare Li II v4 and the bound from the Wu sieve level on the same band. Use norm twists to obtain the one-prime split density 1/6. Use the mark in the actual upper sieve weights. Bound the sieve remainder in the product band. Combine this bound with the split bias task to get 0.566+ε for the full band. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://arxiv.org/pdf/2405.05727v4#page=14",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "target",
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/RedTeamSplitSwitchUpper.lean",
+        "module": "Conjectures.TwinPrimes.RedTeamSplitSwitchUpper",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
         "id": "L-twin-primes-refined-chen-count-1715218",
         "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (9 : ℝ) / 250 * M X < (((Finset.range (X + 1)).filter fun p =>\n    p.Prime ∧ ∃ r q : ℕ, (r = 1 ∨ r.Prime) ∧ q.Prime ∧\n      p + 2 = r * q ∧ r^500000 ≤ q^357609).card : ℝ)",
         "plain_statement": {
@@ -7158,8 +7204,8 @@
         "parallel": true,
         "depends_on": [],
         "imports": [],
-        "module": "Conjectures.TwinPrimes.ChenAllRangeGrh",
         "file": "lean/Conjectures/TwinPrimes/ChenAllRangeGrh.lean",
+        "module": "Conjectures.TwinPrimes.ChenAllRangeGrh",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -7180,8 +7226,8 @@
         "parallel": true,
         "depends_on": [],
         "imports": [],
-        "module": "Conjectures.TwinPrimes.ChenAllRangeReduction",
         "file": "lean/Conjectures/TwinPrimes/ChenAllRangeReduction.lean",
+        "module": "Conjectures.TwinPrimes.ChenAllRangeReduction",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -7202,8 +7248,8 @@
         "parallel": true,
         "depends_on": [],
         "imports": [],
-        "module": "Conjectures.TwinPrimes.ChenMidRangeGrh",
         "file": "lean/Conjectures/TwinPrimes/ChenMidRangeGrh.lean",
+        "module": "Conjectures.TwinPrimes.ChenMidRangeGrh",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -7224,8 +7270,8 @@
         "parallel": true,
         "depends_on": [],
         "imports": [],
-        "module": "Conjectures.TwinPrimes.ChenTailGrh",
         "file": "lean/Conjectures/TwinPrimes/ChenTailGrh.lean",
+        "module": "Conjectures.TwinPrimes.ChenTailGrh",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -7246,8 +7292,8 @@
         "parallel": true,
         "depends_on": [],
         "imports": [],
-        "module": "Conjectures.TwinPrimes.ShiftedChenSwitching",
         "file": "lean/Conjectures/TwinPrimes/ShiftedChenSwitching.lean",
+        "module": "Conjectures.TwinPrimes.ShiftedChenSwitching",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       }
@@ -7918,17 +7964,29 @@
       {
         "en": [
           "Refined Chen counts at gap two",
-          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700."
+          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700. The red-team tasks bound the split-prime count and signed bias on the same switching band."
         ],
         "zh": [
           "差二的细化陈氏计数",
-          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。"
+          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。 红队任务在同一切换带控制完全分裂子计数和带符号偏差。"
         ],
         "tasks": [
           {
             "id": "L-twin-primes-balanced-switch-band-0568",
             "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
             "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-red-team-split-switch-bias",
+            "zh": "红队 · 在同一差二切换带内，控制实际素数三元条件下的完全分裂偏差 |6T分裂−T|。",
+            "en": "Red team · Bound the split bias |6Tsplit−T| on the same band with all three primality conditions.",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-red-team-split-switch-upper",
+            "zh": "红队 · 在差二 Chen 切换带内，将较小素因子完全分裂的计数压到 (0.091+ε)M(X)/2。",
+            "en": "Red team · Bound the split-prime part of the Chen switching band by (0.091+ε)M(X)/2.",
             "route_source": "09-almost-prime-twins"
           },
           {
@@ -18181,6 +18239,52 @@
         "route_source": "levent-prime-value-sieve"
       },
       {
+        "id": "L-quadratic-primes-red-team-cofactor-large-dispersion",
+        "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let rootCount : ℕ → ℕ := fun d =>\n      ((Finset.range d).filter (fun a => (a^2+1) % d = 0)).card\n    let mass : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      ((((Finset.Ioc x (2*x)).product (Finset.Ico P (2*P))).filter fun np =>\n        let n := np.1\n        let p := np.2\n        Even n ∧ p.Prime ∧ p ≤ n ∧ p ≠ 229 ∧ (if mark then split p else ¬split p) ∧ d*p ∣ n^2+1).card : ℝ)\n    let R : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      mass x P mark d - (rootCount d : ℝ) / (d : ℝ) * mass x P mark 1\n    ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ, 3 ≤ x₀ ∧\n      ∀ (x P : ℕ) (mark : Bool), x₀ ≤ x →\n        (x : ℝ) / (Real.log (2 + (x : ℝ)))^4 ≤ (P : ℝ) → P ≤ 2*x →\n        (∑ d ∈ (Finset.Ioc ⌊(Real.log (2 + (x : ℝ)))^16⌋₊ ⌊Real.rpow (x : ℝ) (1/100 : ℝ)⌋₊).filter (fun d => Odd d ∧ Squarefree d),\n          (3 : ℝ)^d.primeFactors.card * |R x P mark d|) ≤ C*(x : ℝ)/(Real.log (x : ℝ))^4",
+        "plain_statement": {
+          "zh": "红队 · 对相同二次余因子，在 log¹⁶(2+x)<d≤x^(1/100) 上证明真正的平均筛余项界。",
+          "en": "Red team · Bound the mean remainders for the same cofactors over log¹⁶(2+x)<d≤x^(1/100)."
+        },
+        "brief": {
+          "zh": "沿用小模数题的实际计数、分裂标记、误差归一和 d=1 模型。对互素 p,d 完备化后，处理模数带 dp 的平均，不能对每个 d 直接套用固定模数误差常数。尝试先拆平方自由 d 的卷积，再对 CRT 逆相位用色散或 Kloosterman 大筛。p 在 x 的对数量级以内，逐 p 的二次余因子序列太短。两段误差合并后可筛到 x 的固定正幂。再以 ρ(d) 的一维局部积为分母，把每个首因子带的真半素数损失压到 O(x/log²x)。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "Use the same counts, marks, and model as in the small modulus task. Complete the CRT sums for coprime p and d. Average the resulting terms over the products dp. Try squarefree divisor factorizations and dispersion for the inverse phases. The cofactor sequence at a fixed p is short. Combine both remainder bounds to sieve to a fixed power of x. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://doi.org/10.2307/2118527",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "target",
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/QuadraticPrimes/RedTeamCofactorLargeDispersion.lean",
+        "module": "Conjectures.QuadraticPrimes.RedTeamCofactorLargeDispersion",
+        "track": "levent-prime-value-sieve",
+        "route_source": "levent-prime-value-sieve"
+      },
+      {
+        "id": "L-quadratic-primes-red-team-cofactor-small-dispersion",
+        "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let rootCount : ℕ → ℕ := fun d =>\n      ((Finset.range d).filter (fun a => (a^2+1) % d = 0)).card\n    let mass : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      ((((Finset.Ioc x (2*x)).product (Finset.Ico P (2*P))).filter fun np =>\n        let n := np.1\n        let p := np.2\n        Even n ∧ p.Prime ∧ p ≤ n ∧ p ≠ 229 ∧ (if mark then split p else ¬split p) ∧ d*p ∣ n^2+1).card : ℝ)\n    let R : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      mass x P mark d - (rootCount d : ℝ) / (d : ℝ) * mass x P mark 1\n    ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ, 3 ≤ x₀ ∧\n      ∀ (x P : ℕ) (mark : Bool), x₀ ≤ x →\n        (x : ℝ) / (Real.log (2 + (x : ℝ)))^4 ≤ (P : ℝ) → P ≤ 2*x →\n        (∑ d ∈ (Finset.Icc 3 ⌊(Real.log (2 + (x : ℝ)))^16⌋₊).filter (fun d => Odd d ∧ Squarefree d),\n          (3 : ℝ)^d.primeFactors.card * |R x P mark d|) ≤ C*(x : ℝ)/(Real.log (x : ℝ))^4",
+        "plain_statement": {
+          "zh": "红队 · 对近平衡的二次余因子，在小模数 d≤log¹⁶(2+x) 上证明带分裂标记的筛余项界。",
+          "en": "Red team · Bound the marked cofactor sieve remainders for d≤log¹⁶(2+x) in the near-balanced range."
+        },
+        "brief": {
+          "zh": "在偶 n∈(x,2x]、素数 p∈[P,2P)、p≤n 计 dp∣n²+1。P≥x/log⁴(2+x)。按三次多项式的完全分裂与补类分别计数。用 ρ(d)/d 倍同标记 d=1 计数作模型，目标加权绝对误差 O(x/log⁴x)。在 d 较小时用 CRT 展开 p 处的实际二次根与 d 处的剩余类。对标 DFI 的素数模根分布，固定次数的模 p 相位还须变成随 d 移动的相位。从 Dirichlet GRH 与全实三次域范数扭曲供给单素数项和标记基线，再处理含根的项。保留 p≤n 的移动端点。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "Count even n in (x,2x] and primes p in [P,2P) with p≤n and dp dividing n²+1. Treat the split mark and its complement separately. Use ρ(d)/d times the count at d=1 as the model. Expand the roots by CRT. Compare with Duke–Friedlander–Iwaniec for roots at prime moduli. Use Dirichlet GRH and cubic norm twists for the one-prime terms. Control the phases that depend on the roots and the moving endpoint p≤n. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://doi.org/10.2307/2118527",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "target",
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/QuadraticPrimes/RedTeamCofactorSmallDispersion.lean",
+        "module": "Conjectures.QuadraticPrimes.RedTeamCofactorSmallDispersion",
+        "track": "levent-prime-value-sieve",
+        "route_source": "levent-prime-value-sieve"
+      },
+      {
         "id": "L-quadratic-primes-semiprime-gap-conic-bijection",
         "statement": "∀ n p q : ℕ, Even n → p.Prime → q.Prime → p < q → n^2+1 = p*q → ∃ h v : ℕ, Even h ∧ Odd v ∧ v*(2*n+v)=h^2+1 ∧ p+h=n+v ∧ q=n+v+h ∧ 2*n ≤ h^2",
         "plain_statement": {
@@ -20901,11 +21005,11 @@
       {
         "en": [
           "A natural extension of Levent’s GRH methods for sieving quadratic prime values",
-          "Sieve 4k²+1 on the even-parameter part of the sequence. Summed small-divisor errors and the local factors from the mod-four prime sums supply the initial sieve. The final range uses the actual least prime factor, the primality of the cofactor and the Möbius sign. Bounding the losses to first hits remains necessary before claiming prime values."
+          "Sieve 4k²+1 on the even-parameter part of the sequence. Summed small-divisor errors and the local factors from the mod-four prime sums supply the initial sieve. The final range uses the actual least prime factor, the primality of the cofactor and the Möbius sign. Bounding the losses to first hits remains necessary before claiming prime values. The red-team tasks bound the near-balance cofactor sieve remainders in two modulus ranges."
         ],
         "zh": [
           "Levent GRH 的自然推广：近平方素数值的筛法",
-          "对偶参数 n=2k 筛 4k²+1。累计小除数误差和模四局部因子支撑初筛。末段由真实最小素因子、余因子素性和 Möbius 符号共同决定。下界初筛与到达全素数终点之间仍缺首次命中损失的估计。"
+          "对偶参数 n=2k 筛 4k²+1。累计小除数误差和模四局部因子支撑初筛。末段由真实最小素因子、余因子素性和 Möbius 符号共同决定。下界初筛与到达全素数终点之间仍缺首次命中损失的估计。 红队任务分两段估计近平衡首因子对应的余因子筛误差。"
         ],
         "tasks": [
           {
@@ -20960,6 +21064,18 @@
             "id": "L-quadratic-primes-quadratic-mangoldt-exact-support",
             "zh": "新路线 · Levent GRH 方法与自然推广 · 二次 Mangoldt 权的精确支撑",
             "en": "New route · Levent GRH methods and extensions · Identify the exact support of the quadratic Mangoldt weight",
+            "route_source": "levent-prime-value-sieve"
+          },
+          {
+            "id": "L-quadratic-primes-red-team-cofactor-large-dispersion",
+            "zh": "红队 · 对相同二次余因子，在 log¹⁶(2+x)<d≤x^(1/100) 上证明真正的平均筛余项界。",
+            "en": "Red team · Bound the mean remainders for the same cofactors over log¹⁶(2+x)<d≤x^(1/100).",
+            "route_source": "levent-prime-value-sieve"
+          },
+          {
+            "id": "L-quadratic-primes-red-team-cofactor-small-dispersion",
+            "zh": "红队 · 对近平衡的二次余因子，在小模数 d≤log¹⁶(2+x) 上证明带分裂标记的筛余项界。",
+            "en": "Red team · Bound the marked cofactor sieve remainders for d≤log¹⁶(2+x) in the near-balanced range.",
             "route_source": "levent-prime-value-sieve"
           },
           {
@@ -29604,8 +29720,8 @@
         "depends_on": [],
         "imports": [],
         "reductions": true,
-        "module": "Conjectures.LogRank.FiniteEventPosteriorCoupling",
         "file": "lean/Conjectures/LogRank/FiniteEventPosteriorCoupling.lean",
+        "module": "Conjectures.LogRank.FiniteEventPosteriorCoupling",
         "track": "general-monochromatic-rectangles",
         "route_source": "general-monochromatic-rectangles"
       },
@@ -29648,8 +29764,8 @@
         "depends_on": [],
         "imports": [],
         "reductions": true,
-        "module": "Conjectures.LogRank.KlStablePosteriorGain",
         "file": "lean/Conjectures/LogRank/KlStablePosteriorGain.lean",
+        "module": "Conjectures.LogRank.KlStablePosteriorGain",
         "track": "general-monochromatic-rectangles",
         "route_source": "general-monochromatic-rectangles"
       }
@@ -31399,6 +31515,57 @@
         "route_source": "03-local-generation"
       },
       {
+        "id": "L-joshi-abc-red-team-tame-root-orbit-index",
+        "statement": "by\n  classical\n  exact\n    ∀ (p : ℕ) [Fact (Nat.Prime p)],\n      ∀ (K : Type) [NontriviallyNormedField K] [NormedAlgebra (Padic p) K]\n        [CompleteSpace K] [IsUltrametricDist K] [CharZero K],\n      let emb := fun (a : PadicInt p) => algebraMap (Padic p) K (a : Padic p)\n      let tau := fun (x : K) =>\n        (∑' k : ℕ, (-1 : K)^k * ((p : K)*x)^(k+1) / ((k+1 : ℕ) : K)) / (p : K)\n      let span := fun (e : ℕ) (f : Fin e → K) => AddSubgroup.closure\n        (Set.range (fun a : Fin e → PadicInt p => ∑ j, emb (a j) * f j))\n    ∀ (e : ℕ) (pi : K) (eta alpha z : PadicInt p) (t : ℕ),\n      2 ≤ e → e < p → IsUnit eta → IsUnit alpha → IsPrimitiveRoot z e →\n      pi^e = (p : K)*emb eta → 0 < ‖pi‖ → ‖pi‖ < 1 →\n      (∀ x : K, ‖x‖ ≤ 1 → ∃ a : PadicInt p, ‖x - emb a‖ ≤ ‖pi‖) →\n      let r := (p : K)^t * emb alpha * pi\n      ∀ (hr : 0 < ‖r‖), ‖r‖ < 1 →\n      let W := (IsUltrametricDist.closedBall_openAddSubgroup K hr).toAddSubgroup\n      let C := span e (fun j => tau ((emb z)^j.val * r))\n      C ≤ W ∧ C.relIndex W = p^(e*(e-1)/2*(t+1))",
+        "plain_statement": {
+          "zh": "红队 · 计算任意温和全分歧次数 e 下整个根分支轨道的整格指数 p^[e(e−1)(t+1)/2]。",
+          "en": "Red team · Compute the integral index p^[e(e−1)(t+1)/2] of the full tame root orbit."
+        },
+        "brief": {
+          "zh": "设 r=pᵗαπ，πᵉ=pη，ζ 是系数域中的本原 e 次单位根，e<p。取所有 τₚ(ζʲr) 的 ℤₚ 线性组合，计算在完整 W=r𝒪 中的指数。用 ℤₚ 上的循环 Fourier 矩阵投影。在 j=1,…,e 模 e 的频类中，首项系数为 (−1)ʲ⁻¹pʲ⁻¹rʲ/j。证明同频尾项不改变其估值，再在 r,rπ,…,rπᵉ⁻¹ 的整基中作行列式。对标 Joshi II 的单点范数及已核验的浅层根分支共线结论。新指数给出所有深度的对数 Haar 缺额。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "Take all scaled logs τₚ(ζʲr) for r=pᵗαπ and πᵉ=pη. Use the cyclic Fourier matrix over ℤₚ. For each frequency j=1,…,e, isolate the term (−1)ʲ⁻¹pʲ⁻¹rʲ/j. Show the other terms preserve its valuation. Compute the determinant in the basis r,rπ,…,rπᵉ⁻¹. The index gives the Haar deficit at every depth. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://arxiv.org/abs/2303.01662v3",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "target",
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/JoshiAbc/RedTeamTameRootOrbitIndex.lean",
+        "module": "Conjectures.JoshiAbc.RedTeamTameRootOrbitIndex",
+        "track": "03-local-generation",
+        "route_source": "03-local-generation"
+      },
+      {
+        "id": "L-joshi-abc-red-team-tame-theta-orbit-deficit",
+        "statement": "by\n  classical\n  exact\n    ∀ (p : ℕ) [Fact (Nat.Prime p)],\n      ∀ (K : Type) [NontriviallyNormedField K] [NormedAlgebra (Padic p) K]\n        [CompleteSpace K] [IsUltrametricDist K] [CharZero K],\n      let emb := fun (a : PadicInt p) => algebraMap (Padic p) K (a : Padic p)\n      let tau := fun (x : K) =>\n        (∑' k : ℕ, (-1 : K)^k * ((p : K)*x)^(k+1) / ((k+1 : ℕ) : K)) / (p : K)\n      let span := fun (e : ℕ) (f : Fin e → K) => AddSubgroup.closure\n        (Set.range (fun a : Fin e → PadicInt p => ∑ j, emb (a j) * f j))\n    let theta := fun (q v : K) => ∑' n : ℤ, q^(n*(n+1)/2) * v^(2*n+1)\n    ∀ (pi : K) (eta alpha z : PadicInt p) (t : ℕ),\n      7 < p → IsUnit eta → IsUnit alpha → IsPrimitiveRoot z 7 →\n      pi^7 = (p : K)*emb eta → 0 < ‖pi‖ → ‖pi‖ < 1 →\n      (∀ x : K, ‖x‖ ≤ 1 → ∃ a : PadicInt p, ‖x - emb a‖ ≤ ‖pi‖) →\n      let r := (p : K)^t * emb alpha * pi\n      ∀ (hr : 0 < ‖r‖), ‖r‖ < 1 →\n      let q := r^14\n      let W := (IsUltrametricDist.closedBall_openAddSubgroup K hr).toAddSubgroup\n      let y : Fin 7 → K := fun j => (emb z)^j.val * r\n      let R := span 7 (fun j => tau (y j))\n      let T := span 7 (fun j => tau (theta q (emb z) / theta q ((y j)^2 * emb z)))\n      let U := span 7 (fun j => tau (theta q (y j * emb z) / theta q ((y j)^2 * emb z)))\n      let C := R ⊔ T ⊔ U\n      (∀ j : Fin 7, theta q ((y j)^2 * emb z) ≠ 0) ∧\n        C ≤ W ∧ p^(21*t) ≤ C.relIndex W ∧ C.relIndex W ≤ p^(21*t+3)",
+        "plain_statement": {
+          "zh": "红队 · 在七次分歧的真实 Θ 级数局部模型中，把全根轨道和两个 Θ 比值轨道的指数夹在 p^(21t) 与 p^(21t+3) 之间。",
+          "en": "Red team · Bound the index of the full root orbit and two theta ratio orbits between p^(21t) and p^(21t+3)."
+        },
+        "brief": {
+          "zh": "固定 ℓ=7、r=pᵗαπ、π⁷=pη、q=r¹⁴。q 的有理 p 阶为 14t+2，与 Frey 奇坏处的偶阶相容。在同一局部域沿 ζʲr 计算 τₚ(r)、τₚ(ξ₂)、τₚ(u₂)。先用原级数证明分母非零。对 ξ₂ 的频类 2、6 以及 u₂ 的频类 1、3、5、7 取单位首项，其余频类 4 由根轨道支付。用所有见证均落入 rℤₚ[r] 给指数下界。与三点深层证书相比，此题读完整轨道的整格，给出缺额的准确深度斜率。并入实际 Joshi 包络时仍需核对同一标记与允许运算。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+          "en": "Fix ℓ=7, π⁷=pη, r=pᵗαπ, and q=r¹⁴. The rational p-valuation 14t+2 fits the even Frey valuation. Use the actual theta series for the two ratios on each root branch. Prove the denominators are nonzero. Project the ξ₂ orbit to frequencies 2 and 6, and the u₂ orbit to 1, 3, 5, and 7. Use the root orbit for frequency 4. All witnesses lie in rℤₚ[r], which gives the lower bound for the index. Check marked membership separately in the actual Joshi hull. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+        },
+        "source": "https://arxiv.org/abs/2303.01662v3",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [
+          "L-joshi-abc-red-team-tame-root-orbit-index",
+          "L-joshi-abc-deep-theta-witness-index"
+        ],
+        "role": "target",
+        "imports": [
+          "Conjectures.JoshiAbc.DeepThetaWitnessIndex"
+        ],
+        "challenge_only": true,
+        "file": "lean/Conjectures/JoshiAbc/RedTeamTameThetaOrbitDeficit.lean",
+        "module": "Conjectures.JoshiAbc.RedTeamTameThetaOrbitDeficit",
+        "track": "03-local-generation",
+        "route_source": "03-local-generation"
+      },
+      {
         "id": "L-joshi-abc-seventh-root",
         "statement": "let z : ZMod 29 := 7; orderOf z = 7 ∧ z^2 ≠ 0 ∧ 1+z^2 ≠ 0",
         "plain_statement": {
@@ -32540,11 +32707,11 @@
       {
         "en": [
           "Local theta generation and counterfamilies",
-          "Start with shallow 29-adic generation. Compare the lattice of three theta witnesses and the bound for any three witnesses in the 29-adic degree-14 and 337-adic degree-7 ramified models."
+          "Start with shallow 29-adic generation. Compare the lattice of three theta witnesses and the bound for any three witnesses in the 29-adic degree-14 and 337-adic degree-7 ramified models. The red-team tasks compute the lattice indices for the full root orbit and two theta ratio orbits."
         ],
         "zh": [
           "局部 Θ 生成与反例族",
-          "从 29 进浅层生成出发，比较 29 进十四次分歧与 337 进七次分歧模型中三个实际 Θ 见证的张成格及任意三个见证的覆盖上限。"
+          "从 29 进浅层生成出发，比较 29 进十四次分歧与 337 进七次分歧模型中三个实际 Θ 见证的张成格及任意三个见证的覆盖上限。 红队任务计算整个根分支与两个 Θ 比值轨道的深层整格指数。"
         ],
         "tasks": [
           {
@@ -32593,6 +32760,18 @@
             "id": "L-joshi-abc-ramified-layers",
             "zh": "新路线 · 29 进生成与反例族 · JA-0018 · 数出主理想两层之间的精确指数",
             "en": "New route · 29-adic generation and counterfamilies · JA-0018 · Count the exact index between powers of the uniformizer",
+            "route_source": "03-local-generation"
+          },
+          {
+            "id": "L-joshi-abc-red-team-tame-root-orbit-index",
+            "zh": "红队 · 计算任意温和全分歧次数 e 下整个根分支轨道的整格指数 p^[e(e−1)(t+1)/2]。",
+            "en": "Red team · Compute the integral index p^[e(e−1)(t+1)/2] of the full tame root orbit.",
+            "route_source": "03-local-generation"
+          },
+          {
+            "id": "L-joshi-abc-red-team-tame-theta-orbit-deficit",
+            "zh": "红队 · 在七次分歧的真实 Θ 级数局部模型中，把全根轨道和两个 Θ 比值轨道的指数夹在 p^(21t) 与 p^(21t+3) 之间。",
+            "en": "Red team · Bound the index of the full root orbit and two theta ratio orbits between p^(21t) and p^(21t+3).",
             "route_source": "03-local-generation"
           },
           {

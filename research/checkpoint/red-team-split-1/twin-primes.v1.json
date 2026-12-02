@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "9f6ccbb52afbd571588d9aa7d852151f4eb1f767",
+  "request_id": "red-team-split-1-twin-primes",
+  "parent": {
+    "id": "L-twin-primes-endpoint",
+    "statement_sha256": "aca0c3a13dd85aa8a693edac45d658012847fb4736f94451f7f634a36a1290e0"
+  },
+  "motivation": {
+    "zh": "假设孪生素数最终消失。已核验 Chen 尾段仍给出正量级的平方自由半素数邻居。逼近 Chen 切换带的一个可量化损失，将反例必须依赖的较小因子区继续压缩。",
+    "en": "Assume no twin primes above a threshold. The verified Chen tail gives many squarefree semiprime neighbors. Reduce one switching loss to narrow the possible factor range."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-red-team-split-switch-upper",
+      "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs : ℕ → Finset (ℕ × ℕ) := fun X =>\n      ((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n        let r := rq.1\n        let q := rq.2\n        r.Prime ∧ q.Prime ∧ r < q ∧ (r*q-2).Prime ∧\n          X < 2*(r*q) ∧ r*q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49\n    let all : ℕ → ℝ := fun X => (pairs X).card\n    let marked : ℕ → ℝ := fun X => ((pairs X).filter (fun rq => rq.1 ≠ 229 ∧ split rq.1)).card\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n      marked X ≤ ((91 : ℝ)/1000 + ε) * M X / 2",
+      "plain_statement": {
+        "zh": "红队 · 在差二 Chen 切换带内，将较小素因子完全分裂的计数压到 (0.091+ε)M(X)/2。",
+        "en": "Red team · Bound the split-prime part of the Chen switching band by (0.091+ε)M(X)/2."
+      },
+      "brief": {
+        "zh": "只计 X/2<rq≤X、X^(9/20)≤r≤X^(49/100)、r<q、r、q、rq−2 均为素数且 r≠229 的对。用 T³−4T+1 的三个不同模 r 根标记完全分裂。对标 Li II v4 的普通 Chen 计数与同一乘积带使用 Wu 水平的 0.606536 上界。先在 r 侧使用范数扭曲的素数计数取得 1/6 密度，再估直接带分裂标记的上筛余项。按真实筛重重做切换，目标系数为 0.091。与本组分裂偏差题同步取阈值后，整带系数至多 0.566+ε。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "Count prime factors r<q in the frozen product band with rq−2 prime. Mark r when T³−4T+1 has three distinct roots modulo r, away from 229. Compare Li II v4 and the bound from the Wu sieve level on the same band. Use norm twists to obtain the one-prime split density 1/6. Use the mark in the actual upper sieve weights. Bound the sieve remainder in the product band. Combine this bound with the split bias task to get 0.566+ε for the full band. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://arxiv.org/pdf/2405.05727v4#page=14",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "09-almost-prime-twins"
+    },
+    {
+      "id": "L-twin-primes-red-team-split-switch-bias",
+      "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs : ℕ → Finset (ℕ × ℕ) := fun X =>\n      ((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n        let r := rq.1\n        let q := rq.2\n        r.Prime ∧ q.Prime ∧ r < q ∧ (r*q-2).Prime ∧\n          X < 2*(r*q) ∧ r*q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49\n    let all : ℕ → ℝ := fun X => (pairs X).card\n    let marked : ℕ → ℝ := fun X => ((pairs X).filter (fun rq => rq.1 ≠ 229 ∧ split rq.1)).card\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n      |6 * marked X - all X| ≤ ((1 : ℝ)/50 + ε) * M X / 2",
+      "plain_statement": {
+        "zh": "红队 · 在同一差二切换带内，控制实际素数三元条件下的完全分裂偏差 |6T分裂−T|。",
+        "en": "Red team · Bound the split bias |6Tsplit−T| on the same band with all three primality conditions."
+      },
+      "brief": {
+        "zh": "设 r(p) 为 T³−4T+1 在模 p 的根数。未分歧处有 6·1分裂−1=2(r(p)−1)+χ₂₂₉(p)。用 import Main 的 Dirichlet GRH 处理二次符号的单素数平均。全实域 ERH 的范数扭曲与显式公式提供 r(p)−1 的单素数入口。留下 q 与 rq−2 同时为素时的带符号和。按原乘积盒分割，先验算非本原特征和高次素数幂的损失，再在变量余类上用色散。旧全带界只能给 |6T分裂−T|≤5T。目标是在保留三个素性条件时把偏差压到 (0.02+ε)M(X)/2。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "For unramified p, write 6 times the split indicator minus 1 as 2(r(p)−1)+χ₂₂₉(p). Use Dirichlet GRH for the quadratic term. Use totally real norm twists for the cubic root count. These inputs control one-prime sums. Bound the signed remainder with q and rq−2 both prime. Use the same product boxes in both counts. Control the error from imprimitive characters and prime powers before the dispersion estimate. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://arxiv.org/pdf/2405.05727v4#page=14",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "09-almost-prime-twins"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-red-team-split-switch-upper",
+        "L-twin-primes-red-team-split-switch-bias"
+      ],
+      "output": "L-twin-primes-balanced-switch-band-0568",
+      "explanation": {
+        "zh": "取 ε/7 分账，6×0.091+0.02=0.566<0.568。两题合计能兑现这一带的公开题目标。",
+        "en": "Use ε/7 for each input. The coefficient 0.566 fits the 0.568 target for this band."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-twin-primes-balanced-switch-band-0568",
+        "L-twin-primes-chen-tail-grh"
+      ],
+      "output": "L-twin-primes-endpoint",
+      "explanation": {
+        "zh": "压低半素数切换亏损并和 Li II 全窗正质量比较。若真素对最终消失，改进后的正质量仍须由更不平衡的半素数承担。",
+        "en": "The gain narrows the remaining semiprime branch under eventual absence of twins."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队任务在同一切换带控制完全分裂子计数和带符号偏差。",
+    "en": "The red-team tasks bound the split-prime count and signed bias on the same switching band."
+  }
+}

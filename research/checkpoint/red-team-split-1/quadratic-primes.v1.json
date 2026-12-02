@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "problem": "quadratic-primes",
+  "base_revision": "9f6ccbb52afbd571588d9aa7d852151f4eb1f767",
+  "request_id": "red-team-split-1-quadratic-primes",
+  "parent": {
+    "id": "L-quadratic-primes-lpf-endpoint",
+    "statement_sha256": "4ad61d45caf5726439943cd41a4b6aeb74e7463e7ad54833cf5e08a0ffc4245d"
+  },
+  "motivation": {
+    "zh": "假设偶参数的二次素数值最终消失。终端筛幸存者必须含两个实际素因子。在首因子靠近平方根的范围，分开解决小模数归一和增长模数上的色散，把这一端带的损失降为低阶项。",
+    "en": "Assume no prime values above a threshold. Late sieve survivors must have two prime factors. Control the cofactor sieve near the square root in two modulus ranges."
+  },
+  "tasks": [
+    {
+      "id": "L-quadratic-primes-red-team-cofactor-small-dispersion",
+      "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let rootCount : ℕ → ℕ := fun d =>\n      ((Finset.range d).filter (fun a => (a^2+1) % d = 0)).card\n    let mass : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      ((((Finset.Ioc x (2*x)).product (Finset.Ico P (2*P))).filter fun np =>\n        let n := np.1\n        let p := np.2\n        Even n ∧ p.Prime ∧ p ≤ n ∧ p ≠ 229 ∧ (if mark then split p else ¬split p) ∧ d*p ∣ n^2+1).card : ℝ)\n    let R : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      mass x P mark d - (rootCount d : ℝ) / (d : ℝ) * mass x P mark 1\n    ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ, 3 ≤ x₀ ∧\n      ∀ (x P : ℕ) (mark : Bool), x₀ ≤ x →\n        (x : ℝ) / (Real.log (2 + (x : ℝ)))^4 ≤ (P : ℝ) → P ≤ 2*x →\n        (∑ d ∈ (Finset.Icc 3 ⌊(Real.log (2 + (x : ℝ)))^16⌋₊).filter (fun d => Odd d ∧ Squarefree d),\n          (3 : ℝ)^d.primeFactors.card * |R x P mark d|) ≤ C*(x : ℝ)/(Real.log (x : ℝ))^4",
+      "plain_statement": {
+        "zh": "红队 · 对近平衡的二次余因子，在小模数 d≤log¹⁶(2+x) 上证明带分裂标记的筛余项界。",
+        "en": "Red team · Bound the marked cofactor sieve remainders for d≤log¹⁶(2+x) in the near-balanced range."
+      },
+      "brief": {
+        "zh": "在偶 n∈(x,2x]、素数 p∈[P,2P)、p≤n 计 dp∣n²+1。P≥x/log⁴(2+x)。按三次多项式的完全分裂与补类分别计数。用 ρ(d)/d 倍同标记 d=1 计数作模型，目标加权绝对误差 O(x/log⁴x)。在 d 较小时用 CRT 展开 p 处的实际二次根与 d 处的剩余类。对标 DFI 的素数模根分布，固定次数的模 p 相位还须变成随 d 移动的相位。从 Dirichlet GRH 与全实三次域范数扭曲供给单素数项和标记基线，再处理含根的项。保留 p≤n 的移动端点。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "Count even n in (x,2x] and primes p in [P,2P) with p≤n and dp dividing n²+1. Treat the split mark and its complement separately. Use ρ(d)/d times the count at d=1 as the model. Expand the roots by CRT. Compare with Duke–Friedlander–Iwaniec for roots at prime moduli. Use Dirichlet GRH and cubic norm twists for the one-prime terms. Control the phases that depend on the roots and the moving endpoint p≤n. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://doi.org/10.2307/2118527",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "levent-prime-value-sieve"
+    },
+    {
+      "id": "L-quadratic-primes-red-team-cofactor-large-dispersion",
+      "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let rootCount : ℕ → ℕ := fun d =>\n      ((Finset.range d).filter (fun a => (a^2+1) % d = 0)).card\n    let mass : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      ((((Finset.Ioc x (2*x)).product (Finset.Ico P (2*P))).filter fun np =>\n        let n := np.1\n        let p := np.2\n        Even n ∧ p.Prime ∧ p ≤ n ∧ p ≠ 229 ∧ (if mark then split p else ¬split p) ∧ d*p ∣ n^2+1).card : ℝ)\n    let R : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      mass x P mark d - (rootCount d : ℝ) / (d : ℝ) * mass x P mark 1\n    ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ, 3 ≤ x₀ ∧\n      ∀ (x P : ℕ) (mark : Bool), x₀ ≤ x →\n        (x : ℝ) / (Real.log (2 + (x : ℝ)))^4 ≤ (P : ℝ) → P ≤ 2*x →\n        (∑ d ∈ (Finset.Ioc ⌊(Real.log (2 + (x : ℝ)))^16⌋₊ ⌊Real.rpow (x : ℝ) (1/100 : ℝ)⌋₊).filter (fun d => Odd d ∧ Squarefree d),\n          (3 : ℝ)^d.primeFactors.card * |R x P mark d|) ≤ C*(x : ℝ)/(Real.log (x : ℝ))^4",
+      "plain_statement": {
+        "zh": "红队 · 对相同二次余因子，在 log¹⁶(2+x)<d≤x^(1/100) 上证明真正的平均筛余项界。",
+        "en": "Red team · Bound the mean remainders for the same cofactors over log¹⁶(2+x)<d≤x^(1/100)."
+      },
+      "brief": {
+        "zh": "沿用小模数题的实际计数、分裂标记、误差归一和 d=1 模型。对互素 p,d 完备化后，处理模数带 dp 的平均，不能对每个 d 直接套用固定模数误差常数。尝试先拆平方自由 d 的卷积，再对 CRT 逆相位用色散或 Kloosterman 大筛。p 在 x 的对数量级以内，逐 p 的二次余因子序列太短。两段误差合并后可筛到 x 的固定正幂。再以 ρ(d) 的一维局部积为分母，把每个首因子带的真半素数损失压到 O(x/log²x)。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+        "en": "Use the same counts, marks, and model as in the small modulus task. Complete the CRT sums for coprime p and d. Average the resulting terms over the products dp. Try squarefree divisor factorizations and dispersion for the inverse phases. The cofactor sequence at a fixed p is short. Combine both remainder bounds to sieve to a fixed power of x. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+      },
+      "source": "https://doi.org/10.2307/2118527",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "levent-prime-value-sieve"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-quadratic-primes-red-team-cofactor-small-dispersion",
+        "L-quadratic-primes-red-team-cofactor-large-dispersion"
+      ],
+      "output": "L-quadratic-primes-separated-semiprime-conic-budget",
+      "explanation": {
+        "zh": "合并同一首因子带的两段筛余项。近平衡端带至多 O(x log log x/log²x)，其余远因子带仍需另估。",
+        "en": "Combine both errors in each factor band. The total near-balance contribution is lower order. The farther bands need a separate bound."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-quadratic-primes-separated-semiprime-conic-budget"
+      ],
+      "output": "L-quadratic-primes-lpf-endpoint",
+      "explanation": {
+        "zh": "与已有初筛、首次命中中段及合成预算保持同窗同尺度。",
+        "en": "Use the same window and scale as the existing initial sieve and first-hit bounds."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队任务分两段估计近平衡首因子对应的余因子筛误差。",
+    "en": "The red-team tasks bound the near-balance cofactor sieve remainders in two modulus ranges."
+  }
+}

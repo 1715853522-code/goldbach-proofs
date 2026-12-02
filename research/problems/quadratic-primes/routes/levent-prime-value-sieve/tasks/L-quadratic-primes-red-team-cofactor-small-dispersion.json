@@ -1,0 +1,19 @@
+{
+  "id": "L-quadratic-primes-red-team-cofactor-small-dispersion",
+  "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let rootCount : ℕ → ℕ := fun d =>\n      ((Finset.range d).filter (fun a => (a^2+1) % d = 0)).card\n    let mass : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      ((((Finset.Ioc x (2*x)).product (Finset.Ico P (2*P))).filter fun np =>\n        let n := np.1\n        let p := np.2\n        Even n ∧ p.Prime ∧ p ≤ n ∧ p ≠ 229 ∧ (if mark then split p else ¬split p) ∧ d*p ∣ n^2+1).card : ℝ)\n    let R : ℕ → ℕ → Bool → ℕ → ℝ := fun x P mark d =>\n      mass x P mark d - (rootCount d : ℝ) / (d : ℝ) * mass x P mark 1\n    ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ, 3 ≤ x₀ ∧\n      ∀ (x P : ℕ) (mark : Bool), x₀ ≤ x →\n        (x : ℝ) / (Real.log (2 + (x : ℝ)))^4 ≤ (P : ℝ) → P ≤ 2*x →\n        (∑ d ∈ (Finset.Icc 3 ⌊(Real.log (2 + (x : ℝ)))^16⌋₊).filter (fun d => Odd d ∧ Squarefree d),\n          (3 : ℝ)^d.primeFactors.card * |R x P mark d|) ≤ C*(x : ℝ)/(Real.log (x : ℝ))^4",
+  "plain_statement": {
+    "zh": "红队 · 对近平衡的二次余因子，在小模数 d≤log¹⁶(2+x) 上证明带分裂标记的筛余项界。",
+    "en": "Red team · Bound the marked cofactor sieve remainders for d≤log¹⁶(2+x) in the near-balanced range."
+  },
+  "brief": {
+    "zh": "在偶 n∈(x,2x]、素数 p∈[P,2P)、p≤n 计 dp∣n²+1。P≥x/log⁴(2+x)。按三次多项式的完全分裂与补类分别计数。用 ρ(d)/d 倍同标记 d=1 计数作模型，目标加权绝对误差 O(x/log⁴x)。在 d 较小时用 CRT 展开 p 处的实际二次根与 d 处的剩余类。对标 DFI 的素数模根分布，固定次数的模 p 相位还须变成随 d 移动的相位。从 Dirichlet GRH 与全实三次域范数扭曲供给单素数项和标记基线，再处理含根的项。保留 p≤n 的移动端点。 可引用全站已核验的模块。到 https://www.goldbach.tech/verified-imports.json 核对模块名，并在 Lean 文件顶部单独导入。gap.imports 列出推荐项。社区模块的直接和间接依赖合计最多 16 个。",
+    "en": "Count even n in (x,2x] and primes p in [P,2P) with p≤n and dp dividing n²+1. Treat the split mark and its complement separately. Use ρ(d)/d times the count at d=1 as the model. Expand the roots by CRT. Compare with Duke–Friedlander–Iwaniec for roots at prime moduli. Use Dirichlet GRH and cubic norm twists for the one-prime terms. Control the phases that depend on the roots and the moving endpoint p≤n. Use verified modules from any desk. Find the module names at https://www.goldbach.tech/verified-imports.json. Use one import per line. See gap.imports for suggested modules. The limit is 16 transitive community imports."
+  },
+  "source": "https://doi.org/10.2307/2118527",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": true
+}
