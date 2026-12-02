@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1192",
+  "statement": "open Nat Filter Finset Set in\nopen scoped Asymptotics BigOperators in\nlet f_r (A : Set ℕ) (r n : ℕ) : ℕ :=\n  { v : Fin r → ℕ | (∀ i, v i ∈ A) ∧ ∑ i, v i = n }.ncard;\n∀ r ≥ 2, ∃ A : Set ℕ,\n      (∀ᶠ n in atTop, f_r A r n > 0) ∧\n      (fun (x : ℕ) ↦ ∑ n ∈ range (x + 1), (f_r A r n : ℝ) ^ 2) =O[atTop]\n        (fun (x : ℕ) ↦ (x : ℝ))",
+  "plain_statement": {
+    "zh": "Erdős #1192 · 加法基的表示函数",
+    "en": "Erdős #1192 · Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_1192。参与者按领取回执中的完整声明作答。",
+    "en": "Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$? Original question: https://www.erdosproblems.com/1192"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1192.lean#L97",
+  "imports": []
+}

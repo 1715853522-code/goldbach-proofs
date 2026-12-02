@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p393",
+  "statement": "open Filter Asymptotics in\nopen scoped Nat in\nlet f (n : ℕ) : ℕ :=\n  sInf {m : ℕ | 1 ≤ m ∧ ∃ a : ℕ, ∃ s ⊆ Finset.Icc a (a + m), a ∈ s ∧ a + m ∈ s ∧\n    ∏ i ∈ s, i = n !};\nTendsto f atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #393 · 阶乘分解中因子的跨度",
+    "en": "Erdős #393 · Main statement erdos_393"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_393。参与者按领取回执中的完整声明作答。",
+    "en": "Let $f(n)$ denote the minimal $m\\geq 1$ such that $$n! = a_1\\cdots a_t$$ with $a_1<\\cdots <a_t=a_1+m$. What is the behaviour of $f(n)$? We formalise the question as: does $f(n) \\to \\infty$? A result of Luca [Lu02] implies a positive answer, conditional on the $abc$ conjecture (see `Erdos393.erdos_393.variants.luca`). Original question: https://www.erdosproblems.com/393"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/393.lean#L117",
+  "imports": []
+}

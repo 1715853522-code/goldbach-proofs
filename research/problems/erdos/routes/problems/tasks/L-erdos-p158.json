@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p158",
+  "statement": "open Filter Real in\nlet B2 (g : ℕ) (A : Set ℕ) : Prop :=\n  ∀ n, {x : ℕ × ℕ | x.1 + x.2 = n ∧ x.1 ≤ x.2 ∧ x.1 ∈ A ∧ x.2 ∈ A}.encard ≤ g;\n∀ A : Set ℕ, A.Infinite → B2 2 A →\n    liminf (fun N : ℕ => (A ∩ .Iio N).ncard * (N : ℝ) ^ (- 1 / 2 : ℝ)) atTop = 0",
+  "plain_statement": {
+    "zh": "Erdős #158 · 无限 B₂[2] 集的下密度",
+    "en": "Erdős #158 · Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_158。参与者按领取回执中的完整声明作答。",
+    "en": "Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`? Original question: https://www.erdosproblems.com/158"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/158.lean#L60",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p423",
+  "statement": "open Finset BigOperators Filter Asymptotics in\nlet IsConsecutiveBlockSum (a : ℕ → ℕ) (k : ℕ) (m : ℕ) : Prop :=\n  ∃ i j : ℕ, 1 ≤ i ∧ i + 1 ≤ j ∧ j + 1 ≤ k ∧\n    m = ∑ l ∈ Finset.Icc i j, a l;\nlet IsHofstadterSeq (a : ℕ → ℕ) : Prop :=\n  a 1 = 1 ∧ a 2 = 2 ∧\n  ∀ k : ℕ, 3 ≤ k →\n    IsConsecutiveBlockSum a k (a k) ∧\n    a (k - 1) < a k ∧\n    ∀ m : ℕ, a (k - 1) < m → m < a k → ¬IsConsecutiveBlockSum a k m;\n∀ a : ℕ → ℕ, IsHofstadterSeq a →\n    (fun n : ℕ => (a n : ℝ) - n) =o[atTop] (fun n : ℕ => (n : ℝ))",
+  "plain_statement": {
+    "zh": "Erdős #423 · 递推数列中的连续项之和",
+    "en": "Erdős #423 · Main statement erdos_423"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_423。参与者按领取回执中的完整声明作答。",
+    "en": "Erdős Problem 423 [Er77c, p.71; ErGr80, p.83]: Let $a(1) = 1$, $a(2) = 2$, and for $k \\ge 3$ let $a(k)$ be the least integer greater than $a(k-1)$ that is a sum of at least two consecutive terms of the sequence. What is the asymptotic behaviour of this sequence? It seems likely that $a_n = n + o(n)$. Original question: https://www.erdosproblems.com/423"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/423.lean#L110",
+  "imports": []
+}

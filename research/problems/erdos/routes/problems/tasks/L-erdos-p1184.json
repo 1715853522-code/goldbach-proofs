@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1184",
+  "statement": "open Filter in\nopen scoped Topology in\nlet f (n k : ℕ) : ℕ :=\n  ((Finset.Icc 1 k).filter fun i => k < (n + i).maxPrimeFac).card;\nlet IsDickman (ρ : ℝ → ℝ) : Prop :=\n  ContinuousOn ρ (Set.Ici 0) ∧ (∀ u ∈ Set.Icc (0 : ℝ) 1, ρ u = 1) ∧\n    ∀ u : ℝ, 1 ≤ u → u * ρ u = ∫ t in (u - 1)..u, ρ t;\n∀ ρ : ℝ → ℝ, IsDickman ρ → ∀ α : ℝ, 1 < α → ∀ n : ℕ → ℕ,\n      Tendsto (fun k : ℕ => Real.log (n k) / Real.log k) atTop (𝓝 α) →\n        Tendsto (fun k : ℕ => (f (n k) k : ℝ) / k) atTop (𝓝 (1 - ρ α))",
+  "plain_statement": {
+    "zh": "Erdős #1184 · 短区间内具有大素因子的整数",
+    "en": "Erdős #1184 · Main statement erdos_1184"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_1184。参与者按领取回执中的完整声明作答。",
+    "en": "Let $f(n,k)$ count the number of $1\\leq i\\leq k$ such that $P(n+i)>k$ (where $P(m)$ is the largest prime divisor of $m$). Is it true that, if $\\alpha>1$ is such that $n=k^{\\alpha+o(1)}$, then $$f(n,k)=(1-\\rho(\\alpha)+o(1))k,$$ where $\\rho$ is the Dickman function? Erdős [Er76e, p. 272] writes that it seems certain that $f(n,k)=(1-c_\\alpha+o(1))k$ for $\\log n=(\\alpha+o(1))\\log k$, where $U(k^\\alpha,k)=(c_\\alpha+o(1))k^\\alpha$ and $U(x,k)$ counts the $m\\leq x$ with $P(m)\\leq k$; so $c_\\alpha=\\rho(\\alpha)$. He also reports that Ramachandra, Shorey and Tijdeman proved $f(n,k)\\geq k-\\pi(k)$ for $n>\\exp(c(\\log k)^2)$. We read $n=k^{\\alpha+o(1)}$ as: $n=n(k)$ is any function of $k$ with $\\log n(k)/\\log k\\to\\alpha$. The conclusion is $f(n(k),k)/k\\to 1-\\rho(\\alpha)$. This is equivalent to the uniform statement: for every $\\varepsilon>0$ there are $\\delta>0$ and $K$ such that $\\lvert f(n,k)/k-(1-\\rho(\\alpha))\\rvert<\\varepsilon$ whenever $k\\ge K$ and $\\lvert\\log n/\\log k-\\alpha\\rvert<\\delta$. The Dickman function is given by `IsDickman`, which has exactly one solution on $[0,\\infty)$, so the hypothesis `IsDickman ρ` is satisfiable and determines $\\rho(\\alpha)$ for $\\alpha>1$. Original question: https://www.erdosproblems.com/1184"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1184.lean#L86",
+  "imports": []
+}

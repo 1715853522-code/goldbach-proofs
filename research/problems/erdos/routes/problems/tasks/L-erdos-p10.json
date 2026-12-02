@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p10",
+  "statement": "open Filter in\nlet sumPrimeAndTwoPows (k : ℕ) : Set ℕ :=\n  { p + (pows.map (2 ^ ·)).sum | (p : ℕ) (pows : Multiset ℕ) (_ : p.Prime)\n    (_ : pows.card ≤ k)};\n∃ k, ∀ᶠ n : ℕ in atTop, n ∈ sumPrimeAndTwoPows k",
+  "plain_statement": {
+    "zh": "Erdős #10 · 素数与有限个二的幂的加法表示",
+    "en": "Erdős #10 · Is there some $k$ such that every large integer is the sum of a prime and at most $k$ powers of $2$?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_10。参与者按领取回执中的完整声明作答。",
+    "en": "Is there some $k$ such that every large integer is the sum of a prime and at most $k$ powers of $2$? Original question: https://www.erdosproblems.com/10"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/10.lean#L63",
+  "imports": []
+}

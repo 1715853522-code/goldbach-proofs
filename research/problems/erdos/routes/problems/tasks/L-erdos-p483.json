@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p483",
+  "statement": "(\nlet HasTriple {k N : ℕ} (χ : Fin N → Fin k) : Prop :=\n  ∃ a b c : Fin N, (a.val + 1) + (b.val + 1) = c.val + 1 ∧\n    χ a = χ b ∧ χ b = χ c;\nlet Forces (k N : ℕ) : Prop := ∀ χ : Fin N → Fin k, HasTriple χ;\n∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 0 < k →\n      ∃ N : ℕ, (N : ℝ) < C ^ k ∧ Forces k N\n)",
+  "plain_statement": {
+    "zh": "Erdős #483 · 舒尔数的增长",
+    "en": "Erdős #483 · Main statement erdos_483"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_483。参与者按领取回执中的完整声明作答。",
+    "en": "Let $f(k)$ be the minimal $N$ such that if $\\{1,\\ldots,N\\}$ is $k$-coloured then there is a monochromatic solution to $a+b=c$. Estimate $f(k)$. In particular, is it true that $f(k) < c^k$ for some constant $c>0$? The exponential bound is stated directly: for every positive number of colours, there is a forcing interval of length strictly below $c^k$. This is equivalent to the bound on the least forcing threshold and avoids choosing a default value for that threshold. Original question: https://www.erdosproblems.com/483"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/483.lean#L64",
+  "imports": []
+}

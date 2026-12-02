@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p699",
+  "statement": "∀ n i j : ℕ,\n      1 ≤ i →\n      i < j →\n      j ≤ n / 2 →\n      ∃ p : ℕ, p.Prime ∧ i ≤ p ∧ p ∣ Nat.gcd (Nat.choose n i) (Nat.choose n j)",
+  "plain_statement": {
+    "zh": "Erdős #699 · 同一行两个二项式系数的公共大素因子",
+    "en": "Erdős #699 · **Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$?"
+  },
+  "brief": {
+    "zh": "原题号对应固定版本中的 erdos_699。参与者按领取回执中的完整声明作答。",
+    "en": "**Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$? Original question: https://www.erdosproblems.com/699"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/699.lean#L42",
+  "imports": []
+}
