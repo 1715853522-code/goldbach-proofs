@@ -5,7 +5,7 @@
     "en": "Refined Chen counts at gap two"
   },
   "description": {
-    "zh": "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。 红队任务在同一切换带控制完全分裂子计数和带符号偏差。",
-    "en": "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700. The red-team tasks bound the split-prime count and signed bias on the same switching band."
+    "zh": "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。 红队任务在同一切换带控制完全分裂子计数和带符号偏差。 在真实 p+2 上同时改变区间、余类、平方层和阻尼，检验 Möbius 通道对孪生素数是否有辨别力。",
+    "en": "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700. The red-team tasks bound the split-prime count and signed bias on the same switching band. Vary the interval, residue, square layer and damping on p+2 and test what the Möbius channel implies for twin primes."
   }
 }

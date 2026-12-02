@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-liouville-red2-missed-target",
+  "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.range X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => X - n\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n < X ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ N : ℕ, 4 ≤ N → Even N →\n      (∀ p : ℕ, p < N → p.Prime → ¬(N-p).Prime) →\n      ¬ (∀ b : Bool, pass N (fun _ => 1) b (scale N))",
+  "plain_statement": {
+    "zh": "红队 2 · 一个真实的 Goldbach 漏点是否必然违反本点的至少一项蓝组估计？",
+    "en": "Red 2 · Must a genuine missing even integer violate a blue estimate at that same integer?"
+  },
+  "brief": {
+    "zh": "冻结待检验的排除方向。否定该命题恰好要给一个 N≥4、无素数表示、且通过两种权及所有窗口的偶数。蓝组的渐近起点在这里不能排除任何小 N。可从已验收五次粗筛恒等式 2P=M−L−2T₃ 出发，在 P=0 时寻找把剩余偏差转到某个可测试窗口的下界；原粗筛集合和本题窗口之间还缺局部化估计。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+    "en": "The formal target asks for exclusion. Its negation exhibits a single even N≥4 with no representation that passes both channels in every window. Start with the verified fifth-root sieve identity 2P=M−L−2T₃ at P=0. Locate a large signed residual in a permitted window. Transferring from the rough support to such a window is part of the mathematical problem. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7587e22da46e6ebb3ce9eb983c1315633a9f61b4/lean/Conjectures/Goldbach/RoughFifthBridge.lean",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-rough-fifth-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ],
+  "role": "target",
+  "track": "rough-fifth-parity",
+  "reductions": true
+}

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "problem": "quadratic-primes",
+  "base_revision": "7587e22da46e6ebb3ce9eb983c1315633a9f61b4",
+  "request_id": "liouville-split-1-quadratic-primes",
+  "parent": {
+    "id": "L-quadratic-primes-lpf-endpoint",
+    "statement_sha256": "4ad61d45caf5726439943cd41a4b6aeb74e7463e7ad54833cf5e08a0ffc4245d"
+  },
+  "motivation": {
+    "zh": "比较 n²+1 的真实因子数矩与一个使用相同整除根、最终只给合数值正权的模型。",
+    "en": "Compare the true factor-count moments of n²+1 with a weight on the same divisibility roots that eventually gives mass only to composite values."
+  },
+  "tasks": [
+    {
+      "id": "L-quadratic-primes-liouville-quadratic-moments",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (X : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n^2 + 1\n          let S := (Finset.Ioc l u).filter (fun n => n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+      "plain_statement": {
+        "zh": "蓝组 · 在 n²+1 的同余根与平方层上量出阻尼 Liouville 和 Möbius 消去的精度。",
+        "en": "Blue · Bound damped Liouville and Möbius sums on the roots and square layers of n²+1."
+      },
+      "brief": {
+        "zh": "所有正 n∈(l,u] 均入样，按 n≡r (mod q)、d²∣n²+1 取实际二次根。对商的两种阻尼符号同时求 o(X/log log(X+16))。d=q=t=1 的 Liouville 通道要求两种符号各占一半，严格细化 Srinivasan 对 D=1 的无穷变号。可先用 CRT 分开根和平方层，再研究每个根上的符号。Iwaniec 的二殆素数结论可供比较；原值素性需要 d=1 的同支撑单侧预算。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "Sample all positive n in each interval and retain actual roots d² dividing n²+1 with n in a prescribed residue. Require little-o of X/log log(X+16) for both damped signs of the quotient. At d=q=t=1 the Liouville signs must each have density one half, strengthening Srinivasan’s infinite sign changes at D=1. Split the square layers by CRT and study the sign on each root. Compare Iwaniec’s almost-prime theorem and use d=1 for a prime-value certificate. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1090/proc/15939",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-quadratic-primes-sieve-mobius-count"
+      ],
+      "route": "levent-prime-value-sieve",
+      "assumptions": [],
+      "reductions": true
+    },
+    {
+      "id": "L-quadratic-primes-liouville-red3-factor-distribution",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (X : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n^2 + 1\n          let S := (Finset.Ioc l u).filter (fun n => n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∃ (w : ℕ → ℝ) (B : ℕ), (∀ n, 0 ≤ w n ∧ w n ≤ 2) ∧\n      (∀ n > B, (n^2+1).Prime → w n = 0) ∧\n      (∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun n => w n - 1) b (ε * scale X)) ∧\n      ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n        (∑ e ∈ Finset.Icc 1 X.sqrt.sqrt,\n          |∑ n ∈ (Finset.Icc 1 X).filter (fun n => e ∣ n^2+1), (w n - 1)|) ≤\n          (X : ℝ) / (Real.log ((X : ℝ) + 2))^2",
+      "plain_statement": {
+        "zh": "红队 3 · 构造保留蓝组全部相关性和小因子计数、但最终对素数值赋零权的因子数分布。",
+        "en": "Red 3 · Construct a factor-count distribution that preserves all blue correlations and small-divisor counts while eventually assigning zero weight to prime values."
+      },
+      "brief": {
+        "zh": "同一个 0≤w(n)≤2 用于全部 X 与全部探针。把 w(n) 放在真实 Ω(n²+1) 层，要求 w−1 在全部蓝组测试中为小 o，故只要原样本通过，模型也通过。到 X^(1/4) 的实际整除计数总误差至多 X/log²(X+2)；e=1 保证总质量为 X+O(X/log²X)。这比在平均容差内简单删点更精细。可用真实根的筛权先补偿删去的质量，再检验符号矩。模型中正权的素数值只有有限个。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "Use one weight 0≤w≤2 at every scale and put its mass in the true layer Ω(n²+1). The difference w−1 has little-o error in every blue test, so cancellation transfers from the original sample. Match actual divisibility counts through X^(1/4) with total error X/log²(X+2). The e=1 term fixes total mass. Try to compensate for deleted mass with sieve weights on actual quadratic roots, then control both sign channels. Only finitely many prime values carry positive model mass. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://ford126.web.illinois.edu/wwwpapers/asymsieve.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-quadratic-primes-sieve-mobius-count"
+      ],
+      "route": "levent-prime-value-sieve",
+      "assumptions": [],
+      "reductions": true
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-quadratic-primes-liouville-quadratic-moments"
+      ],
+      "output": "L-quadratic-primes-lpf-endpoint",
+      "explanation": {
+        "zh": "蓝组 · 在 n²+1 的同余根与平方层上量出阻尼 Liouville 和 Möbius 消去的精度。",
+        "en": "Blue · Bound damped Liouville and Möbius sums on the roots and square layers of n²+1."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-quadratic-primes-liouville-red3-factor-distribution"
+      ],
+      "output": "L-quadratic-primes-lpf-endpoint",
+      "explanation": {
+        "zh": "红队 3 · 构造保留蓝组全部相关性和小因子计数、但最终对素数值赋零权的因子数分布。",
+        "en": "Red 3 · Construct a factor-count distribution that preserves all blue correlations and small-divisor counts while eventually assigning zero weight to prime values."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "比较 n²+1 的真实因子数矩与一个使用相同整除根、最终只给合数值正权的模型。",
+    "en": "Compare the true factor-count moments of n²+1 with a weight on the same divisibility roots that eventually gives mass only to composite values."
+  }
+}

@@ -5,8 +5,8 @@
     "en": "Distinguish primes from triple products at a fixed even target"
   },
   "description": {
-    "zh": "中央粗筛候选数已有下界，逐点目标仍缺三因子比例和同支撑的 Liouville 单侧界。固定差模型先按 p+2 的平方因子分层检验真实 Möbius 权。 用无素数权重检验局部符号统计的辨别力。",
-    "en": "The central rough count has a lower bound. The pointwise route still needs the triple-product proportion and a one-sided Liouville bound on the same support. In the fixed-shift model, test the actual Möbius weight on square-divisor layers of p+2. Test local sign statistics against prime-free weights."
+    "zh": "中央粗筛候选数已有下界，逐点目标仍缺三因子比例和同支撑的 Liouville 单侧界。固定差模型先按 p+2 的平方因子分层检验真实 Möbius 权。 用无素数权重检验局部符号统计的辨别力。 在每个固定偶数的真实反射序列上比较阻尼 Liouville 矩和平方自由矩，问一个漏点能否通过同一组有限尺度的不等式。",
+    "en": "The central rough count has a lower bound. The pointwise route still needs the triple-product proportion and a one-sided Liouville bound on the same support. In the fixed-shift model, test the actual Möbius weight on square-divisor layers of p+2. Test local sign statistics against prime-free weights. Compare damped Liouville and squarefree moments at each even target and ask whether a missing integer can pass every test at its own scale."
   },
   "feeds": [
     "representations",

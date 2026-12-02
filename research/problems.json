@@ -7113,6 +7113,52 @@
         "route_source": "09-almost-prime-twins"
       },
       {
+        "id": "L-twin-primes-liouville-red1-finite-twins",
+        "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.Icc 1 X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n + 2\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    (∃ B : ℕ, ∀ p > B, p.Prime → ¬(p+2).Prime) →\n      ¬ (∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → pass X (fun _ => 1) true (ε * scale X))",
+        "plain_statement": {
+          "zh": "红队 1 · 若真实孪生素数只有有限对，所有蓝组 Möbius 平均能否同时消去？",
+          "en": "Red 1 · Can all blue Möbius averages cancel if the actual twin primes are finite?"
+        },
+        "brief": {
+          "zh": "正向提交须从最后一对孪生素数的上界推出某个固定 ε>0 及无界多个失效尺度；窗口、余类、平方层和阻尼可随尺度变化。只使用蓝组的 Möbius 通道。可按最小素因子分解负号样本，寻找不能由平方自由奇合数补齐的质量。删去所有 p+2 为素数的输入只改变 O(X/log²X) 项，这说明加权模型有盲点；正式结论量化真实素数集。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+          "en": "Prove that a last twin forces some fixed positive ε and arbitrarily large test failures. The interval, residue, square layer and damping may vary with the scale. Use exactly the blue Möbius channel. Try to bound how much negative mass squarefree odd composites can supply. Deleting true twin inputs costs O(X/log²X) bounded terms in a weighted model. The frozen implication concerns the actual primes. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://arxiv.org/html/2610.20242v2",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "role": "target",
+        "reductions": true,
+        "file": "lean/Conjectures/TwinPrimes/LiouvilleRed1FiniteTwins.lean",
+        "module": "Conjectures.TwinPrimes.LiouvilleRed1FiniteTwins",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-liouville-shift-two-moments",
+        "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.Icc 1 X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n + 2\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+        "plain_statement": {
+          "zh": "蓝组 · 在 p+2 的平方层和余类内，对整族阻尼符号给出一致消去。",
+          "en": "Blue · Prove uniform cancellation for damped signs on the square layers and residue classes of p+2."
+        },
+        "brief": {
+          "zh": "在所有 p∈(l,u]、p≡r (mod q)、d²∣p+2 上，比较 (-t)^Ω 与 μ·t^Ω，两者均取在 (p+2)/d²。目标是相对 π(X)/log log(X+16) 的一致小 o。Lü–Wang–Wu v2 定理 1 给出 q=d=t=1、整段的 Möbius 小 o(π(X))；注 1–2 讨论函数推广及速度。可从该文 Type I/II 分解入手，跟踪余类、端点和 t。陈氏候选的总数还需按 Ω 分层才能用单侧界提取孪生素数。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+          "en": "On primes p in each interval and residue with d² dividing p+2, evaluate both damped signs on the quotient. The required uniform error is little-o of π(X)/log log(X+16). Theorem 1 of Lü–Wang–Wu v2 gives the undamped full-interval Möbius case with error o(π(X)). Track the moduli, endpoints and damping in their Type I/II argument. A Chen count still needs a factor-layer estimate on the same sample for prime extraction. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://arxiv.org/html/2610.20242v2",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "role": "target",
+        "reductions": true,
+        "file": "lean/Conjectures/TwinPrimes/LiouvilleShiftTwoMoments.lean",
+        "module": "Conjectures.TwinPrimes.LiouvilleShiftTwoMoments",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
         "id": "L-twin-primes-red-team-split-switch-bias",
         "statement": "by\n  classical\n  exact\n    let split : ℕ → Prop := fun p =>\n      ((Finset.range p).filter (fun a => (a^3+1) % p = (4*a) % p)).card = 3\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs : ℕ → Finset (ℕ × ℕ) := fun X =>\n      ((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n        let r := rq.1\n        let q := rq.2\n        r.Prime ∧ q.Prime ∧ r < q ∧ (r*q-2).Prime ∧\n          X < 2*(r*q) ∧ r*q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49\n    let all : ℕ → ℝ := fun X => (pairs X).card\n    let marked : ℕ → ℝ := fun X => ((pairs X).filter (fun rq => rq.1 ≠ 229 ∧ split rq.1)).card\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n      |6 * marked X - all X| ≤ ((1 : ℝ)/50 + ε) * M X / 2",
         "plain_statement": {
@@ -7962,17 +8008,29 @@
       {
         "en": [
           "Refined Chen counts at gap two",
-          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700. The red-team tasks bound the split-prime count and signed bias on the same switching band."
+          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700. The red-team tasks bound the split-prime count and signed bias on the same switching band. Vary the interval, residue, square layer and damping on p+2 and test what the Möbius channel implies for twin primes."
         ],
         "zh": [
           "差二的细化陈氏计数",
-          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。 红队任务在同一切换带控制完全分裂子计数和带符号偏差。"
+          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。 红队任务在同一切换带控制完全分裂子计数和带符号偏差。 在真实 p+2 上同时改变区间、余类、平方层和阻尼，检验 Möbius 通道对孪生素数是否有辨别力。"
         ],
         "tasks": [
           {
             "id": "L-twin-primes-balanced-switch-band-0568",
             "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
             "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-liouville-red1-finite-twins",
+            "zh": "红队 1 · 若真实孪生素数只有有限对，所有蓝组 Möbius 平均能否同时消去？",
+            "en": "Red 1 · Can all blue Möbius averages cancel if the actual twin primes are finite?",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-liouville-shift-two-moments",
+            "zh": "蓝组 · 在 p+2 的平方层和余类内，对整族阻尼符号给出一致消去。",
+            "en": "Blue · Prove uniform cancellation for damped signs on the square layers and residue classes of p+2.",
             "route_source": "09-almost-prime-twins"
           },
           {
@@ -18111,6 +18169,60 @@
         "route_source": "levent-prime-value-sieve"
       },
       {
+        "id": "L-quadratic-primes-liouville-quadratic-moments",
+        "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (X : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n^2 + 1\n          let S := (Finset.Ioc l u).filter (fun n => n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+        "plain_statement": {
+          "zh": "蓝组 · 在 n²+1 的同余根与平方层上量出阻尼 Liouville 和 Möbius 消去的精度。",
+          "en": "Blue · Bound damped Liouville and Möbius sums on the roots and square layers of n²+1."
+        },
+        "brief": {
+          "zh": "所有正 n∈(l,u] 均入样，按 n≡r (mod q)、d²∣n²+1 取实际二次根。对商的两种阻尼符号同时求 o(X/log log(X+16))。d=q=t=1 的 Liouville 通道要求两种符号各占一半，严格细化 Srinivasan 对 D=1 的无穷变号。可先用 CRT 分开根和平方层，再研究每个根上的符号。Iwaniec 的二殆素数结论可供比较；原值素性需要 d=1 的同支撑单侧预算。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+          "en": "Sample all positive n in each interval and retain actual roots d² dividing n²+1 with n in a prescribed residue. Require little-o of X/log log(X+16) for both damped signs of the quotient. At d=q=t=1 the Liouville signs must each have density one half, strengthening Srinivasan’s infinite sign changes at D=1. Split the square layers by CRT and study the sign on each root. Compare Iwaniec’s almost-prime theorem and use d=1 for a prime-value certificate. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.1090/proc/15939",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [
+          "L-quadratic-primes-sieve-mobius-count"
+        ],
+        "imports": [
+          "Conjectures.QuadraticPrimes.SieveMobiusCount"
+        ],
+        "role": "target",
+        "reductions": true,
+        "file": "lean/Conjectures/QuadraticPrimes/LiouvilleQuadraticMoments.lean",
+        "module": "Conjectures.QuadraticPrimes.LiouvilleQuadraticMoments",
+        "track": "levent-prime-value-sieve",
+        "route_source": "levent-prime-value-sieve"
+      },
+      {
+        "id": "L-quadratic-primes-liouville-red3-factor-distribution",
+        "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (X : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n^2 + 1\n          let S := (Finset.Ioc l u).filter (fun n => n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∃ (w : ℕ → ℝ) (B : ℕ), (∀ n, 0 ≤ w n ∧ w n ≤ 2) ∧\n      (∀ n > B, (n^2+1).Prime → w n = 0) ∧\n      (∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun n => w n - 1) b (ε * scale X)) ∧\n      ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n        (∑ e ∈ Finset.Icc 1 X.sqrt.sqrt,\n          |∑ n ∈ (Finset.Icc 1 X).filter (fun n => e ∣ n^2+1), (w n - 1)|) ≤\n          (X : ℝ) / (Real.log ((X : ℝ) + 2))^2",
+        "plain_statement": {
+          "zh": "红队 3 · 构造保留蓝组全部相关性和小因子计数、但最终对素数值赋零权的因子数分布。",
+          "en": "Red 3 · Construct a factor-count distribution that preserves all blue correlations and small-divisor counts while eventually assigning zero weight to prime values."
+        },
+        "brief": {
+          "zh": "同一个 0≤w(n)≤2 用于全部 X 与全部探针。把 w(n) 放在真实 Ω(n²+1) 层，要求 w−1 在全部蓝组测试中为小 o，故只要原样本通过，模型也通过。到 X^(1/4) 的实际整除计数总误差至多 X/log²(X+2)；e=1 保证总质量为 X+O(X/log²X)。这比在平均容差内简单删点更精细。可用真实根的筛权先补偿删去的质量，再检验符号矩。模型中正权的素数值只有有限个。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+          "en": "Use one weight 0≤w≤2 at every scale and put its mass in the true layer Ω(n²+1). The difference w−1 has little-o error in every blue test, so cancellation transfers from the original sample. Match actual divisibility counts through X^(1/4) with total error X/log²(X+2). The e=1 term fixes total mass. Try to compensate for deleted mass with sieve weights on actual quadratic roots, then control both sign channels. Only finitely many prime values carry positive model mass. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://ford126.web.illinois.edu/wwwpapers/asymsieve.pdf",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [
+          "L-quadratic-primes-sieve-mobius-count"
+        ],
+        "imports": [
+          "Conjectures.QuadraticPrimes.SieveMobiusCount"
+        ],
+        "role": "target",
+        "reductions": true,
+        "file": "lean/Conjectures/QuadraticPrimes/LiouvilleRed3FactorDistribution.lean",
+        "module": "Conjectures.QuadraticPrimes.LiouvilleRed3FactorDistribution",
+        "track": "levent-prime-value-sieve",
+        "route_source": "levent-prime-value-sieve"
+      },
+      {
         "id": "L-quadratic-primes-middle-first-factor-switched-budget",
         "statement": "∃ a : ℝ, 0≤a ∧ a<1 ∧ ∃ N : ℕ, ∀ x z : ℕ, N≤x → 4*x^2+1≤z^3 → (z-1)^3<4*x^2+1 → let F := fun k : ℕ => 4*k^2+1; let z₀ := Nat.nthRoot 5 (x^2); let H := x / (Nat.log 2 (2+x))^2; let K := Finset.Ioc (x/2) x; let R := (K.filter fun k => z₀ < (F k).minFac).card; ((K.filter fun k => 2*z₀ < (F k).minFac ∧ (F k).minFac≤z).card : ℝ) ≤ a*R",
         "plain_statement": {
@@ -21001,11 +21113,11 @@
       {
         "en": [
           "A natural extension of Levent’s GRH methods for sieving quadratic prime values",
-          "Sieve 4k²+1 on the even-parameter part of the sequence. Summed small-divisor errors and the local factors from the mod-four prime sums supply the initial sieve. The final range uses the actual least prime factor, the primality of the cofactor and the Möbius sign. Bounding the losses to first hits remains necessary before claiming prime values. The red-team tasks bound the near-balance cofactor sieve remainders in two modulus ranges."
+          "Sieve 4k²+1 on the even-parameter part of the sequence. Summed small-divisor errors and the local factors from the mod-four prime sums supply the initial sieve. The final range uses the actual least prime factor, the primality of the cofactor and the Möbius sign. Bounding the losses to first hits remains necessary before claiming prime values. The red-team tasks bound the near-balance cofactor sieve remainders in two modulus ranges. Compare the true factor-count moments of n²+1 with a weight on the same divisibility roots that eventually gives mass only to composite values."
         ],
         "zh": [
           "Levent GRH 的自然推广：近平方素数值的筛法",
-          "对偶参数 n=2k 筛 4k²+1。累计小除数误差和模四局部因子支撑初筛。末段由真实最小素因子、余因子素性和 Möbius 符号共同决定。下界初筛与到达全素数终点之间仍缺首次命中损失的估计。 红队任务分两段估计近平衡首因子对应的余因子筛误差。"
+          "对偶参数 n=2k 筛 4k²+1。累计小除数误差和模四局部因子支撑初筛。末段由真实最小素因子、余因子素性和 Möbius 符号共同决定。下界初筛与到达全素数终点之间仍缺首次命中损失的估计。 红队任务分两段估计近平衡首因子对应的余因子筛误差。 比较 n²+1 的真实因子数矩与一个使用相同整除根、最终只给合数值正权的模型。"
         ],
         "tasks": [
           {
@@ -21030,6 +21142,18 @@
             "id": "L-quadratic-primes-gaussian-conjugate-coprime-even",
             "zh": "新路线 · Levent GRH 方法与自然推广 · 高斯共轭互素",
             "en": "New route · Levent GRH methods and extensions · Coprimality of Gaussian conjugates",
+            "route_source": "levent-prime-value-sieve"
+          },
+          {
+            "id": "L-quadratic-primes-liouville-quadratic-moments",
+            "zh": "蓝组 · 在 n²+1 的同余根与平方层上量出阻尼 Liouville 和 Möbius 消去的精度。",
+            "en": "Blue · Bound damped Liouville and Möbius sums on the roots and square layers of n²+1.",
+            "route_source": "levent-prime-value-sieve"
+          },
+          {
+            "id": "L-quadratic-primes-liouville-red3-factor-distribution",
+            "zh": "红队 3 · 构造保留蓝组全部相关性和小因子计数、但最终对素数值赋零权的因子数分布。",
+            "en": "Red 3 · Construct a factor-count distribution that preserves all blue correlations and small-divisor counts while eventually assigning zero weight to prime values.",
             "route_source": "levent-prime-value-sieve"
           },
           {
@@ -32346,8 +32470,8 @@
         "program": "correlation",
         "role": "target",
         "parallel": true,
-        "module": "Conjectures.JoshiAbc.RedTeamOrderSaturation",
         "file": "lean/Conjectures/JoshiAbc/RedTeamOrderSaturation.lean",
+        "module": "Conjectures.JoshiAbc.RedTeamOrderSaturation",
         "track": "06-common-hull-and-szpiro",
         "route_source": "06-common-hull-and-szpiro"
       },
@@ -32599,8 +32723,8 @@
         "program": "correlation",
         "role": "target",
         "parallel": true,
-        "module": "Conjectures.JoshiAbc.RedTeamJointThetaMinors",
         "file": "lean/Conjectures/JoshiAbc/RedTeamJointThetaMinors.lean",
+        "module": "Conjectures.JoshiAbc.RedTeamJointThetaMinors",
         "track": "07-global-heights",
         "route_source": "07-global-heights"
       },

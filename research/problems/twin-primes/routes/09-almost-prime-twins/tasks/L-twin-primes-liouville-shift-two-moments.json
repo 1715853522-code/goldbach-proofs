@@ -1,0 +1,19 @@
+{
+  "id": "L-twin-primes-liouville-shift-two-moments",
+  "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.Icc 1 X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n + 2\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+  "plain_statement": {
+    "zh": "蓝组 · 在 p+2 的平方层和余类内，对整族阻尼符号给出一致消去。",
+    "en": "Blue · Prove uniform cancellation for damped signs on the square layers and residue classes of p+2."
+  },
+  "brief": {
+    "zh": "在所有 p∈(l,u]、p≡r (mod q)、d²∣p+2 上，比较 (-t)^Ω 与 μ·t^Ω，两者均取在 (p+2)/d²。目标是相对 π(X)/log log(X+16) 的一致小 o。Lü–Wang–Wu v2 定理 1 给出 q=d=t=1、整段的 Möbius 小 o(π(X))；注 1–2 讨论函数推广及速度。可从该文 Type I/II 分解入手，跟踪余类、端点和 t。陈氏候选的总数还需按 Ω 分层才能用单侧界提取孪生素数。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+    "en": "On primes p in each interval and residue with d² dividing p+2, evaluate both damped signs on the quotient. The required uniform error is little-o of π(X)/log log(X+16). Theorem 1 of Lü–Wang–Wu v2 gives the undamped full-interval Möbius case with error o(π(X)). Track the moduli, endpoints and damping in their Type I/II argument. A Chen count still needs a factor-layer estimate on the same sample for prime extraction. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.20242v2",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "target",
+  "reductions": true
+}

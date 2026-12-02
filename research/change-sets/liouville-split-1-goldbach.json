@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "7587e22da46e6ebb3ce9eb983c1315633a9f61b4",
+  "request_id": "liouville-split-1-goldbach",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "在每个固定偶数的真实反射序列上比较阻尼 Liouville 矩和平方自由矩，问一个漏点能否通过同一组有限尺度的不等式。",
+    "en": "Compare damped Liouville and squarefree moments at each even target and ask whether a missing integer can pass every test at its own scale."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-liouville-reflected-moments",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.range X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => X - n\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n < X ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∀ b : Bool, pass N (fun _ => 1) b (scale N)",
+      "plain_statement": {
+        "zh": "蓝组 · 给每个充分大偶数的反射补数建立一致的阻尼 Liouville 与 Möbius 界。",
+        "en": "Blue · Bound the damped Liouville and Möbius sums of reflected complements at every sufficiently large even target."
+      },
+      "brief": {
+        "zh": "固定 N，取 p<N，在任意 (l,u] 和 p≡r (mod q) 上按 d²∣N−p 分层。两种权取在 m=(N−p)/d² 上。q,d≤log(N+2)，0≤t≤1，共用 π(<N)/log log(N+16) 的误差。取整段、q=d=1、Möbius 权和 t=1 恢复全补数消去；实际反射有移动移位。可先把大 d 层用计数排除，再对小 d 的反射双线性和控最大区间。要提取原数的素性，取 d=1，并在同一批候选上比较二因子质量与奇合数尾。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "Use primes p<N on every interval and residue, restricted by d² dividing N−p. Evaluate both weights on the quotient. The moduli and square layers reach log(N+2), and damping runs from zero to one with budget π(<N)/log log(N+16). The whole interval with q=d=t=1 recovers ordinary Möbius cancellation. Bound sparse large d by counting and treat small d by reflected bilinear sums. To extract primality of the original complement, use d=1 and compare semiprime mass with odd composite mass on that same sample. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7587e22da46e6ebb3ce9eb983c1315633a9f61b4/research/problems/goldbach/routes/rough-fifth-parity/tasks/L-goldbach-moebius-goldbach-complement.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": [],
+      "reductions": true
+    },
+    {
+      "id": "L-goldbach-liouville-red2-missed-target",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.range X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => X - n\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n < X ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ N : ℕ, 4 ≤ N → Even N →\n      (∀ p : ℕ, p < N → p.Prime → ¬(N-p).Prime) →\n      ¬ (∀ b : Bool, pass N (fun _ => 1) b (scale N))",
+      "plain_statement": {
+        "zh": "红队 2 · 一个真实的 Goldbach 漏点是否必然违反本点的至少一项蓝组估计？",
+        "en": "Red 2 · Must a genuine missing even integer violate a blue estimate at that same integer?"
+      },
+      "brief": {
+        "zh": "冻结待检验的排除方向。否定该命题恰好要给一个 N≥4、无素数表示、且通过两种权及所有窗口的偶数。蓝组的渐近起点在这里不能排除任何小 N。可从已验收五次粗筛恒等式 2P=M−L−2T₃ 出发，在 P=0 时寻找把剩余偏差转到某个可测试窗口的下界；原粗筛集合和本题窗口之间还缺局部化估计。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "The formal target asks for exclusion. Its negation exhibits a single even N≥4 with no representation that passes both channels in every window. Start with the verified fifth-root sieve identity 2P=M−L−2T₃ at P=0. Locate a large signed residual in a permitted window. Transferring from the rough support to such a window is part of the mathematical problem. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7587e22da46e6ebb3ce9eb983c1315633a9f61b4/lean/Conjectures/Goldbach/RoughFifthBridge.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "route": "rough-fifth-parity",
+      "assumptions": [],
+      "reductions": true
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-liouville-reflected-moments"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "蓝组 · 给每个充分大偶数的反射补数建立一致的阻尼 Liouville 与 Möbius 界。",
+        "en": "Blue · Bound the damped Liouville and Möbius sums of reflected complements at every sufficiently large even target."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-liouville-red2-missed-target"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "红队 2 · 一个真实的 Goldbach 漏点是否必然违反本点的至少一项蓝组估计？",
+        "en": "Red 2 · Must a genuine missing even integer violate a blue estimate at that same integer?"
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在每个固定偶数的真实反射序列上比较阻尼 Liouville 矩和平方自由矩，问一个漏点能否通过同一组有限尺度的不等式。",
+    "en": "Compare damped Liouville and squarefree moments at each even target and ask whether a missing integer can pass every test at its own scale."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-quadratic-primes-liouville-quadratic-moments",
+  "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (X : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n^2 + 1\n          let S := (Finset.Ioc l u).filter (fun n => n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+  "plain_statement": {
+    "zh": "蓝组 · 在 n²+1 的同余根与平方层上量出阻尼 Liouville 和 Möbius 消去的精度。",
+    "en": "Blue · Bound damped Liouville and Möbius sums on the roots and square layers of n²+1."
+  },
+  "brief": {
+    "zh": "所有正 n∈(l,u] 均入样，按 n≡r (mod q)、d²∣n²+1 取实际二次根。对商的两种阻尼符号同时求 o(X/log log(X+16))。d=q=t=1 的 Liouville 通道要求两种符号各占一半，严格细化 Srinivasan 对 D=1 的无穷变号。可先用 CRT 分开根和平方层，再研究每个根上的符号。Iwaniec 的二殆素数结论可供比较；原值素性需要 d=1 的同支撑单侧预算。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+    "en": "Sample all positive n in each interval and retain actual roots d² dividing n²+1 with n in a prescribed residue. Require little-o of X/log log(X+16) for both damped signs of the quotient. At d=q=t=1 the Liouville signs must each have density one half, strengthening Srinivasan’s infinite sign changes at D=1. Split the square layers by CRT and study the sign on each root. Compare Iwaniec’s almost-prime theorem and use d=1 for a prime-value certificate. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1090/proc/15939",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-quadratic-primes-sieve-mobius-count"
+  ],
+  "imports": [
+    "Conjectures.QuadraticPrimes.SieveMobiusCount"
+  ],
+  "role": "target",
+  "reductions": true
+}

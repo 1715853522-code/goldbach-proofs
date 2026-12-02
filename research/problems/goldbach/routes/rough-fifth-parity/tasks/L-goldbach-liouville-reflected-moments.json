@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-liouville-reflected-moments",
+  "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.range X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => X - n\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n < X ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∀ b : Bool, pass N (fun _ => 1) b (scale N)",
+  "plain_statement": {
+    "zh": "蓝组 · 给每个充分大偶数的反射补数建立一致的阻尼 Liouville 与 Möbius 界。",
+    "en": "Blue · Bound the damped Liouville and Möbius sums of reflected complements at every sufficiently large even target."
+  },
+  "brief": {
+    "zh": "固定 N，取 p<N，在任意 (l,u] 和 p≡r (mod q) 上按 d²∣N−p 分层。两种权取在 m=(N−p)/d² 上。q,d≤log(N+2)，0≤t≤1，共用 π(<N)/log log(N+16) 的误差。取整段、q=d=1、Möbius 权和 t=1 恢复全补数消去；实际反射有移动移位。可先把大 d 层用计数排除，再对小 d 的反射双线性和控最大区间。要提取原数的素性，取 d=1，并在同一批候选上比较二因子质量与奇合数尾。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+    "en": "Use primes p<N on every interval and residue, restricted by d² dividing N−p. Evaluate both weights on the quotient. The moduli and square layers reach log(N+2), and damping runs from zero to one with budget π(<N)/log log(N+16). The whole interval with q=d=t=1 recovers ordinary Möbius cancellation. Bound sparse large d by counting and treat small d by reflected bilinear sums. To extract primality of the original complement, use d=1 and compare semiprime mass with odd composite mass on that same sample. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7587e22da46e6ebb3ce9eb983c1315633a9f61b4/research/problems/goldbach/routes/rough-fifth-parity/tasks/L-goldbach-moebius-goldbach-complement.json",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "target",
+  "track": "rough-fifth-parity",
+  "reductions": true
+}

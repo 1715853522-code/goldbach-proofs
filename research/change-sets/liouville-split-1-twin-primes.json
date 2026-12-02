@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "7587e22da46e6ebb3ce9eb983c1315633a9f61b4",
+  "request_id": "liouville-split-1-twin-primes",
+  "parent": {
+    "id": "L-twin-primes-endpoint",
+    "statement_sha256": "aca0c3a13dd85aa8a693edac45d658012847fb4736f94451f7f634a36a1290e0"
+  },
+  "motivation": {
+    "zh": "在真实 p+2 上同时改变区间、余类、平方层和阻尼，检验 Möbius 通道对孪生素数是否有辨别力。",
+    "en": "Vary the interval, residue, square layer and damping on p+2 and test what the Möbius channel implies for twin primes."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-liouville-shift-two-moments",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.Icc 1 X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n + 2\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ b : Bool, pass X (fun _ => 1) b (ε * scale X)",
+      "plain_statement": {
+        "zh": "蓝组 · 在 p+2 的平方层和余类内，对整族阻尼符号给出一致消去。",
+        "en": "Blue · Prove uniform cancellation for damped signs on the square layers and residue classes of p+2."
+      },
+      "brief": {
+        "zh": "在所有 p∈(l,u]、p≡r (mod q)、d²∣p+2 上，比较 (-t)^Ω 与 μ·t^Ω，两者均取在 (p+2)/d²。目标是相对 π(X)/log log(X+16) 的一致小 o。Lü–Wang–Wu v2 定理 1 给出 q=d=t=1、整段的 Möbius 小 o(π(X))；注 1–2 讨论函数推广及速度。可从该文 Type I/II 分解入手，跟踪余类、端点和 t。陈氏候选的总数还需按 Ω 分层才能用单侧界提取孪生素数。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "On primes p in each interval and residue with d² dividing p+2, evaluate both damped signs on the quotient. The required uniform error is little-o of π(X)/log log(X+16). Theorem 1 of Lü–Wang–Wu v2 gives the undamped full-interval Möbius case with error o(π(X)). Track the moduli, endpoints and damping in their Type I/II argument. A Chen count still needs a factor-layer estimate on the same sample for prime extraction. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2610.20242v2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "09-almost-prime-twins",
+      "assumptions": [],
+      "reductions": true
+    },
+    {
+      "id": "L-twin-primes-liouville-red1-finite-twins",
+      "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.Icc 1 X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => n + 2\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    (∃ B : ℕ, ∀ p > B, p.Prime → ¬(p+2).Prime) →\n      ¬ (∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → pass X (fun _ => 1) true (ε * scale X))",
+      "plain_statement": {
+        "zh": "红队 1 · 若真实孪生素数只有有限对，所有蓝组 Möbius 平均能否同时消去？",
+        "en": "Red 1 · Can all blue Möbius averages cancel if the actual twin primes are finite?"
+      },
+      "brief": {
+        "zh": "正向提交须从最后一对孪生素数的上界推出某个固定 ε>0 及无界多个失效尺度；窗口、余类、平方层和阻尼可随尺度变化。只使用蓝组的 Möbius 通道。可按最小素因子分解负号样本，寻找不能由平方自由奇合数补齐的质量。删去所有 p+2 为素数的输入只改变 O(X/log²X) 项，这说明加权模型有盲点；正式结论量化真实素数集。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+        "en": "Prove that a last twin forces some fixed positive ε and arbitrarily large test failures. The interval, residue, square layer and damping may vary with the scale. Use exactly the blue Möbius channel. Try to bound how much negative mass squarefree odd composites can supply. Deleting true twin inputs costs O(X/log²X) bounded terms in a weighted model. The frozen implication concerns the actual primes. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2610.20242v2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "09-almost-prime-twins",
+      "assumptions": [],
+      "reductions": true
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-liouville-shift-two-moments"
+      ],
+      "output": "L-twin-primes-endpoint",
+      "explanation": {
+        "zh": "蓝组 · 在 p+2 的平方层和余类内，对整族阻尼符号给出一致消去。",
+        "en": "Blue · Prove uniform cancellation for damped signs on the square layers and residue classes of p+2."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-twin-primes-liouville-red1-finite-twins"
+      ],
+      "output": "L-twin-primes-endpoint",
+      "explanation": {
+        "zh": "红队 1 · 若真实孪生素数只有有限对，所有蓝组 Möbius 平均能否同时消去？",
+        "en": "Red 1 · Can all blue Möbius averages cancel if the actual twin primes are finite?"
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在真实 p+2 上同时改变区间、余类、平方层和阻尼，检验 Möbius 通道对孪生素数是否有辨别力。",
+    "en": "Vary the interval, residue, square layer and damping on p+2 and test what the Möbius channel implies for twin primes."
+  }
+}
