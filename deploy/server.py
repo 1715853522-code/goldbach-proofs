@@ -1146,6 +1146,11 @@ def task_page(desk, data, query):
             *(() if route else (gap["statement"], gap["plain_statement"].get("zh", ""),
                                  gap["plain_statement"].get("en", ""), program_key(gap))),
         ))]
+    if desk.slug == "erdos" and not route:
+        def problem_order(gap):
+            number = re.match(r"L-erdos-p(\d+)(?:-|$)", gap["id"])
+            return int(number[1]) if number else sys.maxsize, gap["id"]
+        source = sorted(source, key=problem_order)
     if focus:
         page = next((i // limit + 1 for i, gap in enumerate(source) if gap["id"] == focus), page)
     total = len(source)
@@ -1258,6 +1263,20 @@ def problem_formula(data):
     return escape(formula)
 
 
+def flat_problem_list(page, lang):
+    title = "全部题目" if lang == "zh" else "All problems"
+    # Keep the regular searchable task table, pagination and task dialog.
+    page = re.sub(r'<div class="section-heading">\s*<div><h2 id="lemma-title">.*?<div class="desk">',
+                  lambda _: f'<div class="section-heading"><h2 id="lemma-title">{title}</h2></div><div class="desk">',
+                  page, count=1, flags=re.S)
+    page = re.sub(r'(</nav>\s*</div>)\s*</details>(\s*</section>\s*<dialog class="lemma-dialog")',
+                  r'\1\2', page, count=1)
+    page = re.sub(r'<section class="section road-section" id="roadmap".*?</section>', '', page, count=1, flags=re.S)
+    page = re.sub(r'<a href="#roadmap">[^<]*</a>', '', page)
+    page = re.sub(r'(<a[^>]* href="#lemmas">)[^<]*(</a>)', lambda m: m[1] + title + m[2], page)
+    return page
+
+
 def problem_page(page, slug, lang):
     data = PROBLEMS[slug]
     title, question, description = (escape(data[key][lang]) for key in ("title", "question", "summary"))
@@ -1358,7 +1377,7 @@ def problem_page(page, slug, lang):
               "Follow the static guard and moderation rules: tampering permanently bans your GitHub UID immediately, and repeated timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs escalate from throttling to 24h and permanent bans.")
     page = re.sub(r'(<p id="agent-prompt"[^>]*>).*?(</p>)', lambda m: m[1] + escape(prompt) + m[2], page)
     page = re.sub(r'<(a|button)\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</\1>', "", page, flags=re.S)
-    return page
+    return flat_problem_list(page, lang) if slug == "erdos" else page
 
 
 def problem_card(slug, data, lang):
@@ -1381,9 +1400,10 @@ def problem_card(slug, data, lang):
         running = [title for _, title, _, tasks, _ in desk_routes(slug, lang) if active.intersection(tasks)]
         activity = ("进行中 · " if zh else "In progress · ") + ("、" if zh else ", ").join(running) if running else (
             "当前无活跃路线" if zh else "No active routes")
-        progress += f'<span class="desk-running">{escape(activity)}</span>'
+        if slug != "erdos":
+            progress += f'<span class="desk-running">{escape(activity)}</span>'
     url = "../" if slug == "goldbach" else slug + "/"
-    anchor = "#lemmas" if slug == "goldbach" else "#roadmap"
+    anchor = "#lemmas" if slug in {"goldbach", "erdos"} else "#roadmap"
     return (f'<a class="problem-card" href="{url}?lang={lang}{anchor}"><span class="problem-formula">{problem_formula(data)}</span>'
             f'<h2>{escape(data["title"][lang])}</h2><p>{escape(data["question"][lang])}</p>'
             f'<p class="problem-progress">{progress}</p></a>')

@@ -33154,17 +33154,17 @@
       "en": "Erdős Problems"
     },
     "question": {
-      "zh": "这些以原题号记录的 Erdős 问题，各自还缺哪一步证明？",
-      "en": "Which estimates are still missing for these numbered Erdős problems?"
+      "zh": "你想研究哪一道 Erdős 开放问题？",
+      "en": "Which Erdős problem would you like to work on?"
     },
     "formula": "Erdős",
     "summary": {
-      "zh": "按 Erdős 原题号选择研究路线，查看原题、已知结果和可领取的 Lean 命题。第一条路线研究第 1210 题中的移位倒数和。",
-      "en": "Choose a route by its original Erdős problem number to read the question, inspect known results and claim a Lean task. The first route studies shifted reciprocal sums in problem 1210."
+      "zh": "按原题号查找独立问题，查看题面、领取任务并提交 Lean 证明。",
+      "en": "Find an independent problem by its original number, read its statement, claim it and submit a Lean proof."
     },
     "background": {
-      "zh": "第 1210 题要求同一个常数适用于每个 n 和每个合法集合。Li 给出了平均阶、几乎处处的估计，以及对所有 n 成立但主项系数较大的上界。路线中的窗口估计若获证，将把逐点上界的主项系数降至 1。",
-      "en": "Problem 1210 asks for one constant valid for every n and admissible set. Li obtained an average order, an almost-all estimate and a pointwise upper bound with a larger leading coefficient. The proposed window estimate would bring the pointwise leading coefficient down to one."
+      "zh": "每道题的数学目标由原题给出。任务详情列出固定的 Lean 声明和原始来源。第 1210 题的窗口估计是它的一个子题。",
+      "en": "Each original problem sets its own mathematical goal. Task details give the frozen Lean statement and source. The window estimate for problem 1210 is a subproblem."
     },
     "materials": [
       {
