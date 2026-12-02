@@ -123,6 +123,33 @@ python .agents/skills/goldbach-proof-teams/scripts/validate_proof.py <交付文�
 | `Conjectures.Cuts.Taskd324cc3273afb62d2e8801a3` | `ShortLagC` | 素数对误差的滞后方差 `variance`，以及 Fejér 窗的 `fej_expand`、`variance_dual`、`sup_bound` |
 | `Conjectures.Cuts.Task0fd259722c38628d1a0550f9` | `BShift` | 从模 M 剩余类到圆周的离散转连续 `transfer`，倾斜半平面的覆盖引理 `cover` |
 
+### 外部社区工具链：`Crescent12138/goldbach-grh-circle-toolkit`
+
+做可达性评估、写 `DECISION.md` 或搭 `dev/P0_*.lean` 前，先查该社区工具链（Lean `v4.36.0` + 锁定 Mathlib，0 `sorry`，仅标准三公理），避免重复造轮子。将其浅克隆到**任务工作目录之外**（不要放进待提交工作树）：
+
+- **离线检索入口**：读 `docs/tool_catalog.json` / `docs/tooling/AGENT_TOOL_WORKFLOWS.md`，或运行：
+  ```sh
+  python scripts/tool_catalog.py --kind lean --stage <harmonic|residue|sieve-linnik|explicit-bounds|polynomial>
+  python scripts/tool_catalog.py --query <关键词>
+  ```
+- **核心数学模块覆盖**：
+  - `harmonic`：Farey 剖分与短窗 Sobolev、Fejér 核与大筛、Vinogradov 倒数和、Plancherel/Mellin、van der Corput、Bartlett 平滑核、Type-II 近对角、任意子窗口素数幂修正。
+  - `residue`：同余类 Type-I、纤维 Gauss 和与 $q$-缩放 GRH、奇异级数下界与 Vaughan 分解、Ramanujan 和、Pólya–Vinogradov、Kloosterman 四阶矩与跨模色散。
+  - `sieve-linnik`：Selberg 筛权、无平方轮模、有序幂和纤维、二幂移位桥、零对角 Parseval、贪心命中集。
+  - `explicit-bounds`：Chebyshev $\psi/\theta$、Mertens 极限收口、阶跃端点、缺失类 Fourier 峰值；另含 `lean/TwistedPrimeSumGRH/`（依赖上游 `GmSmoothedExplicitFormula`，配套 `skills/twisted-prime-sums/SKILL.md`，提供显式常数 GRH 扭曲素数和与平台题面主弧积分）。
+  - `polynomial`：二次黑盒矩障碍、重整除纤维剥离、Eisenstein 整数范数除数界、全次数 $E_2/E_3$、Weyl 差分与全次数 Hua 引理。
+- **合规复用流程（禁止直接 `import`）**：
+  1. 查导出拓扑序：`python scripts/plan_fragments.py --module <模块名>`
+  2. 剥离文件头与局部 `import` 并跑主仓静态守卫：
+     `python scripts/to_delivery_fragment.py --module <模块名> --repo <主仓路径> --drop-header --out <临时目录>`
+  3. 按拓扑序抄录进 `dev/P0_*.lean`（单文件交付、独立命名空间），在提交说明或 Discussion 注明来源仓库、模块名与作者。
+- **本地加速与复验脚本**：`build_grh_stub.py` + `compile_fast.py` 可做秒级增量编译；`verify_full_mathlib.py` + `check_guards.py` 做提交前全量复验。**硬约束**：GRH 签名桩仅限本地迭代、严禁提交，最终送审前必须切回真实 `Main` + 全量 `Mathlib` 核验；禁止调用 `desk_radar.py --allow-loop` 轮询研究台。
+- **反哺工具链（主动向人类申请提 PR）**：本轮攻关中若发现或沉淀出以下**脱离具体单题仍通用**的成果，在汇报时**主动向人类提议并申请向 `Crescent12138/goldbach-grh-circle-toolkit` 提交 PR**：
+  - 新的纯 Mathlib Lean 4.36.0 通用定理模块或 GRH 桥接工具（`lean/`）；
+  - 前沿证明思路、可复现定量负结果/障碍分析或可编译归约接口（`docs/attempts/`、`docs/`）；
+  - 离线加速、核验、检索或协作类工程基建脚本（`scripts/`，纯 Python 标准库 + `tests/` 离线单测）。
+  - **提交门槛**：须先获人类确认；严禁夹带主仓未验收（`open`/`submitted`）任务的证明源码或剧透；提交前遵循该仓 `AGENTS.md` 与 `CONTRIBUTING.md`，跑通 `main_guard.py`、`check_tool_catalog.py`、`unittest`（改 `lean/` 须另跑 `verify.py --project <主仓>/lean`）并在 PR 正文贴真实命令输出、模型/Harness 声明与归属信息。
+
 ## 9. 两个完整的例子
 
 - `L-goldbach-cut-d324cc3273afb62d2e8801a3`，6,574 行。决策稿指出余量只有 n 的 0.00038 次幂，方差的每一步都不能损失幂。骨架 28 个接口块，领队留 2 块，8 个助手 24 分钟交付其余全部。叶子证完后沿两个已核验的拆题模块和两个已证兄弟向上推了两层，提交的是最上面那一层。
