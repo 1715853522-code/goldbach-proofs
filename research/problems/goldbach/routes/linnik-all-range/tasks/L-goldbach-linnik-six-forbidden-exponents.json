@@ -15,7 +15,7 @@
   "depends_on": [
     "L-goldbach-central-sieve-upper"
   ],
-  "track": "minor-truncation",
+  "track": "linnik-all-range",
   "role": "conditional",
   "imports": [
     "Conjectures.Goldbach.CentralSieveUpper",

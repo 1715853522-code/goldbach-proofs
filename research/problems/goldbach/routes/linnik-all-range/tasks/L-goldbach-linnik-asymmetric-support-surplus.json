@@ -13,7 +13,7 @@
   "imports": [],
   "source": "https://arxiv.org/html/2610.15784v1#S2",
   "program": "exceptions",
-  "track": "exceptions",
+  "track": "linnik-all-range",
   "role": "target",
   "parallel": true,
   "challenge_only": true
