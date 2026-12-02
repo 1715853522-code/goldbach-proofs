@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-macroscopic-mixed-obstruction",
+  "statement": "by\n  classical\n  exact\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let b : ℝ → ℝ := fun u => rho (64 * u - 1)\n    let mixed : ℕ → ℝ := fun N =>\n      (∑ m ∈ (Finset.Ico 1 N).filter (fun m => Nat.Coprime m N),\n        b ((m : ℝ) / N) * theta m * (theta (N - m) - theta (N + m))) / N\n    Multipliable twin ∧ ∃ c : ℝ, 0 < c ∧\n      ∀ K : ℕ, ∃ N : ℕ, K ≤ N ∧ Even N ∧ Real.exp 10 < (N : ℝ) ∧\n        localGRH N ∧ 0 < sigma N ∧ c * sigma N ≤ |mixed N|",
+  "plain_statement": {
+    "zh": "红队 I。证明固定宏观光滑权下，真素数的 N−m 与 N+m 混合差在无界多个合格偶数上至少为 c𝔖(N)。",
+    "en": "Red team I. Show a mixed true-prime imbalance of at least c𝔖(N) for arbitrarily large eligible even N, with a fixed weight."
+  },
+  "brief": {
+    "zh": "令 ρ(t)=exp(−1/[t(1−t)])（0<t<1），其余取 0。固定 b(u)=ρ(64u−1)。权只读真素数。对标 Yilin Liu v1 引理 2.1、定理 1.1(2) 的无界模数结论，以及 Fu 的 norm_lower_on_original。用加权高次素数幂计数替换 θ 为 Λ，误差 O(log²N/√N)。取第二个 Hardy 权在 1±supp b 上等于 1，连续模型精确相消。两个向量的范数一致有界，故得到 ‖T_N‖≥c′𝔖(N)，排除任意合格 h 的 S(h)。尝试在两条加法直线共用同一主弧后，寻找仍保持符号的余项。已知 Maier 短窗的归一化下界为对数幂除以 √N，该尺度还不能排除慢速 h。 可使用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 核对模块名，在 Lean 文件顶部单独导入。gap.imports 给出本题推荐项，社区模块的直接和间接依赖合计最多 16 个。 生产的 grh_show_term 可用 import Main。LFunction_eq_zero_re_of_isPrimitive 兑现局部 GRH，LFunction_ne_zero_of_half_lt_re 兑现奇特征的移线无零条件。",
+    "en": "Put ρ(t)=exp(−1/[t(1−t)]) for 0<t<1, and zero elsewhere. Fix b(u)=ρ(64u−1). Use prime-only weights. Compare Liu v1, Lemma 2.1 and the cofinal norm conclusion of Theorem 1.1(2). Fu records that norm conclusion in norm_lower_on_original. The prime-power error is O(log²N/√N). Choose a second Hardy weight equal to one on 1±supp b. The continuous model cancels. Both Hardy norms have constant bounds. The result gives ‖T_N‖≥c′𝔖(N) and rules out S(h) for every admissible h. Look for a signed remainder after sharing the major arcs of the two shifts. The short-window lower bound leaves slow h open. Use verified modules from any desk. Find each module at https://jenkins-hook.goldbach.tech/verified-imports.json and import it on a separate line. See gap.imports for suggested modules. The limit is 16 transitive community imports, including direct imports. Import Main from grh_show_term. Use LFunction_eq_zero_re_of_isPrimitive for local GRH. Use LFunction_ne_zero_of_half_lt_re to shift the odd-character contours."
+  },
+  "depends_on": [],
+  "source": "https://hexagonmath.org/pdf/2611.00788v1#page=2",
+  "program": "grh",
+  "imports": [],
+  "role": "target",
+  "parallel": true,
+  "challenge_only": true
+}
