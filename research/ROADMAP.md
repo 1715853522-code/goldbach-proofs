@@ -165,3 +165,13 @@ The target is pointwise positivity of the convolution of the prime-supported log
 中央粗筛集已有质量下界及恒等式 $2P=M-L-2T_3$。逐点攻关集中在同一偶数的 $L$ 与 $T_3$。作为单独的固定差实验，令 $p+2=d^2m$，固定奇数 $d$，检验 $d^2m-2$ 为素数时的 $\mu(m)$ 抵消。$d=1$ 是文献基线，$d>1$ 触及原 Möbius 权为零的样本。先截断平方因子再处理尾项可服务于移位 Liouville 父题。从差 2 迁移到 $N-p$ 的中央粗筛集仍是开放步骤。[平方因子层任务](problems/goldbach/routes/rough-fifth-parity/tasks/L-goldbach-shifted-prime-square-layers.json)
 
 截断的次序可以明确写出。先固定 $D$，各个 $d\le D$ 的阈值取最大值。对 $D<d\le x^{1/4}$ 的奇数，用 Brun–Titchmarsh 在模 $d^2$ 的既约类 $-2$ 上计数，归一化后的上界为 $O(\sum_{d>D}1/\varphi(d^2))$，随 $D$ 增大趋零。对 $x^{1/4}<d\le\sqrt{x+2}$ 用整数计数，相加为 $O(x^{3/4}+\sqrt{x})$。偶数层只有 $p=2$ 的有限贡献。此尾界允许逐层阈值依赖 $d$。
+
+### 用无素数模型检验局部奇偶信息
+
+对补数变量记权重为 $a(n)$。新探索题要求构造同一个 $0\le a\le2$，在所有素数上取零。在每个模数 $q\le(\log X)^K$ 的每个余类里，$a-1$ 在整除纤维上的误差绝对值之和（$d\le X^\theta$），以及 $a\mu$ 和 $a\lambda$ 的和的绝对值，都应为 $O_B(X/\log^B X)$。每个固定 $0<\theta<1$ 和 $K,B$ 共用这一个序列。若成立，把这些统计作为输入的通用判素法在模型上会给出错误结论。真实权 $1_{N-n\text{ 为素数}}$ 的局部密度须另作匹配；模型上的反例不会证伪实际补数命题。[任务声明](problems/goldbach/routes/rough-fifth-parity/tasks/L-goldbach-wheel-local-parity-countermodel.json)
+
+**可精确检查的一步。** 选有限辅助素数集 $T$，且各素数与待测轮模互素。令 $G$ 是没有 $T$ 中素因子的集合，$S$ 是没有 $T$ 中素数平方因子的集合。完整周期 $\prod_{t\in T}t^2$ 上的密度分别是 $g=\prod(1-1/t)$ 和 $s=\prod(1-1/t^2)$。在 $G,S\setminus G,S^c$ 上分别令 $h=1,-g/(s-g),0$。于是 $h$ 和 $1_Sh$ 的周期平均值均为零，且 $g/s\le 1/2$ 时 $|h|\le1$。中国剩余定理使这两项等式在与周期互素的每个固定轮模的每个余类内都成立。例如轮模 30 可选从 7 至 101 的全部素数，$g/s\approx0.469482$。用 $a=1+\lambda h$，有 $a\lambda=\lambda+h$ 和 $a\mu=\mu+\mu^2 h$（$n\ge1$），对 $T$ 以外的素数有 $a(p)=0$。
+
+**仍需证明的步骤。** 一个固定辅助集合会被包含其素因子的测试模数识破。要在连续尺度上更换 $T$，使块内素数都在 $T$ 之外，又要控制截断展开的尾项、$d$ 与辅助素数的公因子、平方自由权中的其余平方因子，以及不完整块的误差。有限周期的配平只解决局部密度问题。若所有这样的模型均不可能，则应从同一批测试抽出定量的素数检测不等式；否定某个特定的 $h$ 无法证明普遍的不可能性。
+
+**文献定位。** Selberg 的 $1+\lambda$ 已给出任意固定 $\theta<1$ 的普通整除分布及零素数质量，但 $a\mu=\mu+\mu^2$ 有线性主项。Ford 定理 2 给出整体 Möbius 平衡而高阶广义 von Mangoldt 渐近失败的序列，文中该构造在一阶仍有正确渐近。Aquila 定理 A 的预印本报告了半级 Type I、特定 Type II 区间和幂尺度 Hooley 条件并存的反例。此题要求近一级的 Type I、每个对数级余类里的两种符号测试和跨尺度同一权重；没有假设其 Type II 条件。对实际 Goldbach，Huang–Li 推论 1 的输入涉及反射权在幂尺度模数上的分布。[Ford，定理 2 和第 1665–1666 页](https://ford126.web.illinois.edu/wwwpapers/asymsieve.pdf) · [Aquila，定理 A](https://hexagonmath.org/2611.00798v1) · [Huang–Li，推论 1](https://arxiv.org/pdf/2005.03811)
