@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p458",
+  "statement": "letI := Classical.propDecidable;\nlet lcm_upto (n : ℕ) : ℕ :=\n  (Finset.Icc 1 n).lcm id;\n∀ k : ℕ, lcm_upto ((k + 1).nth Prime - 1)\n     < k.nth Prime * lcm_upto (k.nth Prime)",
+  "plain_statement": {
+    "zh": "Erdős #458 · 相邻素数间的最小公倍数增长",
+    "en": "Erdős #458 · Main statement (erdos_458)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/458 。固定来源中的 erdos_458 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $\\operatorname{lcm}(1, \\dots, n)$ denote the least common multiple of $\\{1, \\dots, n\\}$. Let $p_k$ be the $k$-th prime. Is it true that for all $k \\geq 1$, $\\operatorname{lcm}(1, \\dots, p_{k+1}-1) < p_k \\cdot \\operatorname{lcm}(1, \\dots, p_k)$? Original question: https://www.erdosproblems.com/458"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/458.lean#L41",
+  "imports": []
+}

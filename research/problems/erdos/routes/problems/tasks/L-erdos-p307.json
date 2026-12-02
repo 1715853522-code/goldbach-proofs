@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p307",
+  "statement": "letI := Classical.propDecidable;\nopen scoped Finset in\n∃ P Q : Finset ℕ, (∀ p ∈ P, p.Prime) ∧ (∀ q ∈ Q, q.Prime) ∧\n    1 = (∑ p ∈ P, (p : ℚ)⁻¹) * (∑ q ∈ Q, (q : ℚ)⁻¹)",
+  "plain_statement": {
+    "zh": "Erdős #307 · 两个有限素数集的倒数和之积",
+    "en": "Erdős #307 · Main statement (erdos_307)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/307 。固定来源中的 erdos_307 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Are there two finite set of primes $P$ and $Q$ such that $$ 1 = \\left( \\sum_{p \\in P} \\frac{1}{p} \\right) \\left( \\sum_{q \\in Q} \\frac{1}{q} \\right) $$ ? Asked by Barbeau [Ba76]. [Ba76] Barbeau, E. J., _Computer challenge corner: Problem 477: A brute force program._ Original question: https://www.erdosproblems.com/307"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/307.lean#L45",
+  "imports": []
+}

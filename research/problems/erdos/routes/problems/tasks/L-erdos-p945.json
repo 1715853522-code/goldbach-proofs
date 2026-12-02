@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p945",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nlet τ  := fun (n : ℕ) => n.divisors.card;\nlet F (x : ℝ) : ℕ :=\n  sSup {k | ∃ (n : ℕ), n + k ≤ x ∧ (Set.Ioc n (n + k)).InjOn τ};\nlet Erdos945Prop : Prop := ∃ O : ℝ → ℝ, O =O[atTop] (1 : ℝ → ℝ) ∧ ∀ᶠ x in atTop, F x ≤ log x ^ O x;\nErdos945Prop",
+  "plain_statement": {
+    "zh": "Erdős #945 · 约数个数互异的连续区间",
+    "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/945.lean#L51",
+  "imports": []
+}

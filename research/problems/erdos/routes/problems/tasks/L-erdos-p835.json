@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p835",
+  "statement": "open Finset SimpleGraph in\nopen scoped Nat in\nlet Property (k : ℕ) : Prop :=\n  let K := {s : Finset (Fin (2 * k)) // s.card = k}\n  ∃ c : K → Fin (k + 1),\n    ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →\n      (image c {s : K | s.val ⊂ A}) = (univ : Finset (Fin (k+1)));\n∃ k > 2, Property k",
+  "plain_statement": {
+    "zh": "Erdős #835 · 等大子集的着色",
+    "en": "Erdős #835 · Main statement (erdos_835)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/835 。固定来源中的 erdos_835 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Does there exist a $k>2$ such that the $k$-sized subsets of {1,...,2k} can be coloured with $k+1$ colours such that for every $A\\subset \\{1,\\ldots,2k\\}$ with $\\lvert A\\rvert=k+1$ all $k+1$ colours appear among the $k$-sized subsets of $A$? Original question: https://www.erdosproblems.com/835"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/835.lean#L52",
+  "imports": []
+}

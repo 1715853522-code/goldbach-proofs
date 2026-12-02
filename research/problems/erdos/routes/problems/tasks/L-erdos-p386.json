@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p386",
+  "statement": "letI := Classical.propDecidable;\nopen Nat in\n∃ᶠ n in .atTop, ∃ k ≥ 2,\n      k ≤ n - 2 ∧ ∃ p q : ℕ, n.choose k = ∏ i ∈ .Ico p q, nth Nat.Prime i",
+  "plain_statement": {
+    "zh": "Erdős #386 · 连续素数乘积与二项式系数",
+    "en": "Erdős #386 · Main statement (erdos_386)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/386 。固定来源中的 erdos_386 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $2 \\le k \\le n - 2$. Can $\\binom{n}{k}$ be the product of consecutive primes infinitely often? Here $k$ may vary with $n$: the question asks for infinitely many admissible binomial coefficients, not for a single $k$ that works infinitely often. Original question: https://www.erdosproblems.com/386"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/386.lean#L38",
+  "imports": []
+}

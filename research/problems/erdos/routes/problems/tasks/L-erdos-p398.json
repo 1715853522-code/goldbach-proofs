@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p398",
+  "statement": "letI := Classical.propDecidable;\nopen Nat in\n{n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}",
+  "plain_statement": {
+    "zh": "Erdős #398 · 阶乘加一为完全平方数",
+    "en": "Erdős #398 · **Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/398 。固定来源中的 erdos_398 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "**Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$? Original question: https://www.erdosproblems.com/398"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/398.lean#L39",
+  "imports": []
+}

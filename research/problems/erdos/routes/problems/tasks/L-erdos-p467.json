@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p467",
+  "statement": "open Filter in\nlet primesUpTo (x : ℕ) : Finset ℕ :=\n  (Finset.Icc 2 x).filter Nat.Prime;\nlet PrimePartitionUpTo (x : ℕ) (A B : Finset ℕ) : Prop :=\n  A.Nonempty ∧\n    B.Nonempty ∧\n      A ∪ B = primesUpTo x ∧\n        A ∩ B = ∅;\nlet CongruenceCover (x : ℕ) (residue : ℕ → ℕ) (A B : Finset ℕ) : Prop :=\n  ∀ n : ℕ,\n    n < x →\n      (∃ p : ℕ, p ∈ A ∧ n % p = residue p % p) ∧\n        ∃ q : ℕ, q ∈ B ∧ n % q = residue q % q;\n∀ᶠ x in atTop, ∃ residue : ℕ → ℕ, ∃ A B : Finset ℕ,\n      PrimePartitionUpTo x A B ∧ CongruenceCover x residue A B",
+  "plain_statement": {
+    "zh": "Erdős #467 · 素模数覆盖的划分",
+    "en": "Erdős #467 · Main statement (erdos_467)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/467 。固定来源中的 erdos_467 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For every sufficiently large $x$, choose a congruence class $a_p\\pmod p$ for each prime $p\\leq x$. Can the primes be decomposed into two nonempty sets $A$ and $B$ such that every $n<x$ lies in a chosen class from $A$ and in a chosen class from $B$? This follows the interpretation on the Erdős Problems website, which notes that the original source omits some crucial quantifiers. Original question: https://www.erdosproblems.com/467"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/467.lean#L62",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p203",
+  "statement": "letI := Classical.propDecidable;\n∃ m, m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime",
+  "plain_statement": {
+    "zh": "Erdős #203 · 平滑数倍数加一的素性",
+    "en": "Erdős #203 · Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/203 。固定来源中的 erdos_203 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$? Original question: https://www.erdosproblems.com/203"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/203.lean#L35",
+  "imports": []
+}

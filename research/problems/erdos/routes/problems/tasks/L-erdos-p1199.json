@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1199",
+  "statement": "letI := Classical.propDecidable;\nopen Pointwise in\n∀ (color : ℕ → Fin 2), ∃ (A : Set ℕ),\n    A.Infinite ∧ ∀ n ∈ (A+A), ∀ m ∈ (A+A), color n = color m",
+  "plain_statement": {
+    "zh": "Erdős #1199 · 二着色中的无穷单色和集",
+    "en": "Erdős #1199 · Is it true that in any 2-colouring of $\\mathbb{N}$ there exists an infinite set $A$ such that all elements of $A+A$ are the same colour? A conjecture of Owings [Ow74]."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1199 。固定来源中的 erdos_1199 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that in any 2-colouring of $\\mathbb{N}$ there exists an infinite set $A$ such that all elements of $A+A$ are the same colour? A conjecture of Owings [Ow74]. Original question: https://www.erdosproblems.com/1199"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1199.lean#L43",
+  "imports": []
+}

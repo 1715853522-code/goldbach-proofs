@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p445",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet Erdos445Prop (c : ℝ) (p n : ℕ) : Prop :=\n  ∃ a b : ℕ,\n    n < a ∧ (a : ℝ) < (n : ℝ) + (p : ℝ) ^ c ∧\n    n < b ∧ (b : ℝ) < (n : ℝ) + (p : ℝ) ^ c ∧\n    a * b ≡ 1 [MOD p];\n∀ c : ℝ, c > 1 / 2 →\n      ∀ᶠ p : ℕ in atTop, p.Prime → ∀ n : ℕ, Erdos445Prop c p n",
+  "plain_statement": {
+    "zh": "Erdős #445 · 短区间中的模逆元",
+    "en": "Erdős #445 · Main statement (erdos_445)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/445 。固定来源中的 erdos_445 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that, for any $c>1/2$, if $p$ is a sufficiently large prime then, for any $n\\geq 0$, there exist $a,b\\in(n,n+p^c)$ such that $ab\\equiv 1\\pmod{p}$? This is discussed in this MathOverflow question [MathOverflow]. Original question: https://www.erdosproblems.com/445"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/445.lean#L53",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p886",
+  "statement": "open Nat Filter in\nlet Erdos886Divisors (n : ℕ) (ε : ℝ) (C : ℝ) : Finset ℕ :=\n  (divisors n).filter (fun d =>\n    (n : ℝ) ^ (1/2 : ℝ) < d ∧ (d : ℝ) < (n : ℝ) ^ (1/2 : ℝ) + C * (n : ℝ) ^ (1/2 - ε));\n∀ ε > 0, ∃ K : ℕ, ∀ᶠ n in atTop, (Erdos886Divisors n ε 1).card ≤ K",
+  "plain_statement": {
+    "zh": "Erdős #886 · 平方根上方短区间内的约数",
+    "en": "Erdős #886 · Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/886 。固定来源中的 erdos_886 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $\\epsilon>0$. Is it true that, for all large $n$, the number of divisors of $n$ in $(n^{1/2},n^{1/2}+n^{1/2-\\epsilon})$ is $O_\\epsilon(1)$? Erdős attributes this conjecture to Ruzsa. Original question: https://www.erdosproblems.com/886"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/886.lean#L49",
+  "imports": []
+}

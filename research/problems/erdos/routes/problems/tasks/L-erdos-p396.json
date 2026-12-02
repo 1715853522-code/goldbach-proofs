@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p396",
+  "statement": "letI := Classical.propDecidable;\nopen Nat in\n∀ k : ℕ, ∃ n : ℕ, descFactorial n (k + 1) ∣ centralBinom n",
+  "plain_statement": {
+    "zh": "Erdős #396 · 连续整数乘积整除中心二项式系数",
+    "en": "Erdős #396 · Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/396 。固定来源中的 erdos_396 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that for every $k$ there exists $n$ such that $$\\prod_{0\\leq i\\leq k}(n-i) \\mid \\binom{2n}{n}?$$ Original question: https://www.erdosproblems.com/396"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/396.lean#L37",
+  "imports": []
+}

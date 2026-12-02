@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p312",
+  "statement": "letI := Classical.propDecidable;\n∃ (c : ℝ), 0 < c ∧\n      ∀ (K : ℝ), 1 < K →\n        ∃ (N₀ : ℕ),\n          ∀ (n : ℕ) (a : Fin n → ℕ),\n            (n ≥ N₀ ∧ (∑ i : Fin n, (a i : ℝ)⁻¹) > K) →\n              ∃ (S : Finset (Fin n)),\n                1 - Real.exp (-(c * K)) < (∑ i ∈ S, (a i : ℝ)⁻¹) ∧\n                ∑ i ∈ S, (a i : ℝ)⁻¹ ≤ 1",
+  "plain_statement": {
+    "zh": "Erdős #312 · 用倒数子和从下方逼近一",
+    "en": "Erdős #312 · Main statement (erdos_312)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/312 。固定来源中的 erdos_312 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Does there exist a constant `c > 0` such that, for any `K > 1`, whenever `A` is a sufficiently large finite multiset of integers with $\\sum_{n \\in A} 1/n > K$ there exists some $S \\subseteq A$ such that $1 - \\exp(-(c*K)) < \\sum_{n \\in S} 1/n \\le 1$? Original question: https://www.erdosproblems.com/312"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/312.lean#L36",
+  "imports": []
+}

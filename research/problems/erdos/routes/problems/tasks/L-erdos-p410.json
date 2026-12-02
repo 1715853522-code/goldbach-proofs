@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p410",
+  "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction Filter in\n∀ n > 1,\n    Tendsto (fun k : ℕ ↦ ((sigma 1)^[k] n : ℝ) ^ (1 / (k : ℝ))) atTop atTop",
+  "plain_statement": {
+    "zh": "Erdős #410 · 迭代约数和的增长",
+    "en": "Erdős #410 · Main statement (erdos_410)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/410 。固定来源中的 erdos_410 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $σ_1(n) = σ(n)$, the sum of divisors function, and $σ_k(n) = σ(σ_{k-1}(n))$. Is it true that $\\lim_{k → ∞} σ_k(n)^{\\frac 1 k} = ∞$? This is problem (iii) from Erdos, Granville, Pomerance, Spiro \"On the normal behavior of the iterates of some arithmetical functions\" (page 169 of the book \"Analytic Number Theory\", 1990). Original question: https://www.erdosproblems.com/410"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/410.lean#L43",
+  "imports": []
+}

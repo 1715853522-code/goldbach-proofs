@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p933",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet k (n : ℕ) : ℕ := padicValNat 2 (n * (n + 1));\nlet l (n : ℕ) : ℕ := padicValNat 3 (n * (n + 1));\natTop.limsup (fun n : ℕ ↦\n      ((((2 ^ k n * 3 ^ l n : ℕ) : ℝ) / ((n : ℝ) * Real.log (n : ℝ))) : EReal)) = ⊤",
+  "plain_statement": {
+    "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
+    "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/933 。固定来源中的 erdos_933 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$? Original question: https://www.erdosproblems.com/933"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/933.lean#L47",
+  "imports": []
+}

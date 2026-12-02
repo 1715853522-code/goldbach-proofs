@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p52",
+  "statement": "open scoped Pointwise in\n∀ (ε : ℝ), 0 < ε → ε < 1 → ∃ (C : ℝ), 0 < C ∧ ∀ (A : Finset ℤ),\n    (max (A + A).card (A * A).card : ℝ) ≥ C * (A.card : ℝ) ^ (2 - ε)",
+  "plain_statement": {
+    "zh": "Erdős #52 · 整数集的和积问题",
+    "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/52 。固定来源中的 erdos_52 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$ Original question: https://www.erdosproblems.com/52"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/52.lean#L37",
+  "imports": []
+}

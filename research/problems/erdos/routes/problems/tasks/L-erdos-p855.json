@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p855",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat.Prime in\n∀ᶠ (xy : ℕ × ℕ) in atTop ×ˢ atTop, π (xy.1 + xy.2) ≤ π xy.1 + π xy.2",
+  "plain_statement": {
+    "zh": "Erdős #855 · 素数计数函数的次可加性",
+    "en": "Erdős #855 · Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$."
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/855 。固定来源中的 erdos_855 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$. Original question: https://www.erdosproblems.com/855"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/855.lean#L41",
+  "imports": []
+}

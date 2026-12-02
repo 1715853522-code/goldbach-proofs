@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p627",
+  "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\nopen scoped Topology Asymptotics in\nlet maxChromaticCliqueRatio (n : ℕ) : ℝ :=\n  ⨆ G : SimpleGraph (Fin n), (G.chromaticNumber.toNat : ℝ) / (G.cliqueNum : ℝ);\n∃ L : ℝ, Tendsto (fun n : ℕ ↦ maxChromaticCliqueRatio n / ((n : ℝ) / Real.logb 2 n ^ 2))\n      atTop (𝓝 L)",
+  "plain_statement": {
+    "zh": "Erdős #627 · 色数与团数之比",
+    "en": "Erdős #627 · Main statement (erdos_627)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/627 。固定来源中的 erdos_627 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $\\omega(G)$ denote the clique number of $G$ and $\\chi(G)$ the chromatic number. If $f(n)$ is the maximum value of $\\chi(G)/\\omega(G)$, as $G$ ranges over all graphs on $n$ vertices, then does $$\\lim_{n\\to\\infty}\\frac{f(n)}{n/(\\log_2n)^2}$$ exist? Since $f(n) \\asymp n/(\\log_2 n)^2$ (see `Erdos627.erdos_627.variants.theta`), the limit, if it exists, is a finite real number. Original question: https://www.erdosproblems.com/627"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/627.lean#L67",
+  "imports": []
+}

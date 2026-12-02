@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p377",
+  "statement": "open Filter in\nopen scoped Topology in\nlet sumInvPrimesNotDvdCentralBinom (n : ℕ) : ℝ :=\n  ∑ p ∈ Finset.Icc 1 n with p.Prime, if p ∣ n.centralBinom then 0 else (1 : ℝ) / p;\n∃ C > (0 : ℝ), ∀ (n : ℕ), sumInvPrimesNotDvdCentralBinom n ≤ C",
+  "plain_statement": {
+    "zh": "Erdős #377 · 不整除中心二项式系数的素数",
+    "en": "Erdős #377 · Is there some absolute constant $C > 0$ such that $$ \\sum_{p \\leq n} 1_{p\\nmid {2n \\choose n}}\\frac{1}{p} \\leq C $$ for all $n$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/377 。固定来源中的 erdos_377 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is there some absolute constant $C > 0$ such that $$ \\sum_{p \\leq n} 1_{p\\nmid {2n \\choose n}}\\frac{1}{p} \\leq C $$ for all $n$? Original question: https://www.erdosproblems.com/377"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/377.lean#L49",
+  "imports": []
+}

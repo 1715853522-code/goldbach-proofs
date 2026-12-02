@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p120",
+  "statement": "letI := Classical.propDecidable;\nopen Set MeasureTheory in\nlet Erdos120For (A : Set ℝ) : Prop := ∃ E : Set ℝ,\n  MeasurableSet E ∧ 0 < volume E ∧ ∀ a b : ℝ, a ≠ 0 → ¬ .image (fun x => a * x + b) A ⊆ E;\n∀ A : Set ℝ, A.Infinite → Erdos120For A",
+  "plain_statement": {
+    "zh": "Erdős #120 · 正测度集与无限集的相似拷贝",
+    "en": "Erdős #120 · Let $A \\subseteq \\mathbb{R}$ be an infinite set. Must there be a set $E \\subseteq \\mathbb{R}$ of positive measure which does not contain any set of the shape $a * A + b$ for some $a,b \\in \\mathbb{R}$ and $a \\neq 0$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/120 。固定来源中的 erdos_120 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $A \\subseteq \\mathbb{R}$ be an infinite set. Must there be a set $E \\subseteq \\mathbb{R}$ of positive measure which does not contain any set of the shape $a * A + b$ for some $a,b \\in \\mathbb{R}$ and $a \\neq 0$? Original question: https://www.erdosproblems.com/120"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/120.lean#L48",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p889",
+  "statement": "open Finset Nat Filter Topology in\nlet v (n k : ℕ) : ℕ :=\n  ((n + k).primeFactors.filter (fun p =>\n    ∀ i ∈ range k, ¬ p ∣ n + i)).card;\nlet v₀ (n : ℕ) : ℕ∞ :=\n  ⨆ k, (v n k : ℕ∞);\nTendsto v₀ atTop (𝓝 ⊤)",
+  "plain_statement": {
+    "zh": "Erdős #889 · 连续整数中新出现的素因子",
+    "en": "Erdős #889 · Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/889 。固定来源中的 erdos_889 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$? Original question: https://www.erdosproblems.com/889"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/889.lean#L52",
+  "imports": []
+}

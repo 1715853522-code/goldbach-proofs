@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p317",
+  "statement": "letI := Classical.propDecidable;\nopen Finset in\nopen Filter in\n∃ c > 0, ∀ n ≥ 1, ∃ δ : Fin n → ℚ,\n      Set.range δ ⊆ {-1, 0, 1} ∧\n      letI lhs : ℝ := |∑ k, (δ k) / (k + 1)|\n      0 < lhs ∧ lhs < c / 2^n",
+  "plain_statement": {
+    "zh": "Erdős #317 · 带符号的调和和",
+    "en": "Erdős #317 · Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/317 。固定来源中的 erdos_317 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$ Original question: https://www.erdosproblems.com/317"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/317.lean#L37",
+  "imports": []
+}

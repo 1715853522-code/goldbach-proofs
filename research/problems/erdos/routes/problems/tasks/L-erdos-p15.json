@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p15",
+  "statement": "letI := Classical.propDecidable;\nopen Filter Topology in\n∃ l : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N,\n      (-1 : ℝ) ^ (k + 1) * (k + 1) / (k.nth Nat.Prime)) atTop (𝓝 l)",
+  "plain_statement": {
+    "zh": "Erdős #15 · 素数构成的交错级数",
+    "en": "Erdős #15 · Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/15 。固定来源中的 erdos_15 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes? Note: In the problem statement, $p_n$ is the $n$-th prime, indexed such that $p_1=2, p_2=3, \\ldots$. We 0-index here to reflect how Nat.nth works. Note: convergence here is convergence of the sequence of partial sums, which is what the problem asks about. `Summable` would be the wrong notion: it is unconditional summability, equivalent over $\\mathbb{R}$ to absolute convergence, and $\\sum_n n/p_n$ diverges. Original question: https://www.erdosproblems.com/15"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/15.lean#L44",
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p501",
+  "statement": "letI := Classical.propDecidable;\nopen Set MeasureTheory in\nopen scoped Cardinal ENNReal in\n∀ (A : ℝ → Set ℝ),\n      (∀ x, Bornology.IsBounded (A x)) →\n      (∀ x, volume.toOuterMeasure (A x) < 1) →\n      ∃ X : Set ℝ, X.Infinite ∧ X.Pairwise (fun x y => x ∉ A y)",
+  "plain_statement": {
+    "zh": "Erdős #501 · 有界小外测度集的独立集",
+    "en": "Erdős #501 · Main statement (erdos_501)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/501 。固定来源中的 erdos_501 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "For every $x \\in \\mathbb{R}$ let $A_x \\subset \\mathbb{R}$ be a bounded set with outer measure $< 1$. Must there exist an infinite independent set, that is, some infinite $X \\subseteq \\mathbb{R}$ such that $x \\notin A_y$ for all $x \\neq y \\in X$? If the sets $A_x$ are closed and have measure $< 1$, then must there exist an independent set of size $3$? Known results: Erdős–Hajnal [ErHa60] proved the existence of arbitrarily large finite independent sets. Hechler [He72] showed the answer is **no** assuming the continuum hypothesis. Original question: https://www.erdosproblems.com/501"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/501.lean#L71",
+  "imports": []
+}

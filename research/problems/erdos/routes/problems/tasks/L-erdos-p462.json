@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p462",
+  "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped BigOperators in\n∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ᶠ x : ℕ in atTop,\n      c ≤ ∑ n ∈ Finset.Icc x\n        ⌊(x : ℝ) + C * Real.sqrt x * (Real.log x) ^ 2⌋₊, (n.minFac : ℝ) / n",
+  "plain_statement": {
+    "zh": "Erdős #462 · 短区间中最小素因子的加权和",
+    "en": "Erdős #462 · Let $p(n)$ denote the least prime factor of $n$. Is there a constant $C>0$ such that $$\\sum_{x\\leq n\\leq x+C\\sqrt{x}(\\log x)^2}\\frac{p(n)}{n}\\gg 1$$ for all sufficiently large $x$?"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/462 。固定来源中的 erdos_462 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Let $p(n)$ denote the least prime factor of $n$. Is there a constant $C>0$ such that $$\\sum_{x\\leq n\\leq x+C\\sqrt{x}(\\log x)^2}\\frac{p(n)}{n}\\gg 1$$ for all sufficiently large $x$? Original question: https://www.erdosproblems.com/462"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/462.lean#L39",
+  "imports": []
+}
