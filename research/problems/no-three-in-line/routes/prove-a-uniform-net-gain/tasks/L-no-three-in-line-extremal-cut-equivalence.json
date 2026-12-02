@@ -1,0 +1,19 @@
+{
+  "id": "L-no-three-in-line-extremal-cut-equivalence",
+  "statement": "let valid := (fun (n : ℕ) (S : Finset (ℕ × ℕ)) => (∀ z ∈ S, z.1 < n ∧ z.2 < n) ∧ (∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, a ≠ b → a ≠ c → b ≠ c → ((b.1 : ℤ) - (a.1 : ℤ)) * ((c.2 : ℤ) - (a.2 : ℤ)) ≠ ((b.2 : ℤ) - (a.2 : ℤ)) * ((c.1 : ℤ) - (a.1 : ℤ)))); ((∀ x1 : ℕ, ∃ x2 : ℕ, x1 < x2 ∧ ∃ S : Finset (ℕ × ℕ), (∀ z ∈ S, z.1 < x2 ∧ z.2 < x2) ∧ (2 : ℝ) * (x2 : ℝ) + (↑{t ∈ (S ×ˢ S) ×ˢ S | (t.1.1.1 < t.1.2.1 ∨ t.1.1.1 = t.1.2.1 ∧ t.1.1.2 < t.1.2.2) ∧ (t.1.2.1 < t.2.1 ∨ t.1.2.1 = t.2.1 ∧ t.1.2.2 < t.2.2) ∧ ((↑t.1.2.1 : ℤ) - (↑t.1.1.1 : ℤ)) * ((↑t.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) = ((↑t.1.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) * ((↑t.2.1 : ℤ) - (↑t.1.1.1 : ℤ))}.card : ℝ) ≤ (↑S.card : ℝ)) ↔ (∀ B : ℕ, ∃ n : ℕ, B < n ∧ ∃ S : Finset (ℕ × ℕ), valid n S ∧ S.card = 2 * n))",
+  "plain_statement": {
+    "zh": "「2 倍边长加上共线三元组数不超过点数」与「存在任意大的 n，使 n×n 网格能放下 2n 个无三点共线的点」等价。",
+    "en": "The triple-corrected inequality 2n + T ≤ |S| is equivalent to attaining 2n points with no three collinear on an unbounded set of side lengths."
+  },
+  "brief": {
+    "zh": "本条是 L-no-three-in-line-collinear-deletion 的推论。删除引理给出：cut L-no-three-in-line-cut-f1691f82f65b7aafb6a76d53 的前提 2·x2 + T ≤ |S| 蕴含 S' = S \\ D 满足 |S'| ≥ 2·x2 且无共线三元组，删至 2·x2 点即得右侧的极值构型；反向取 2n 点无三线共点的格点集，则 T = 0，不等式成为等式。原先按列分组、用 k − C(k,3) 峰值 2 的初等论证保留在 research/notes/ntil-cut-f1691f82-audit-2026-12-01.md，作为该引理的一个特化。注意：等价于极值猜想不等同于反驳该前提。",
+    "en": "This is a corollary of L-no-three-in-line-collinear-deletion. The deletion lemma shows that the premise 2·x2 + T ≤ |S| of cut L-no-three-in-line-cut-f1691f82f65b7aafb6a76d53 yields S' = S \\ D with |S'| ≥ 2·x2 and no collinear triple, and trimming to 2·x2 points gives the extremal configuration on the right; conversely, a 2n-point collinear-free grid set has T = 0 and the inequality is an identity. The earlier column-by-column argument via the peak 2 of k − C(k,3) is kept in research/notes/ntil-cut-f1691f82-audit-2026-12-01.md as a specialization of the lemma. Note that equivalence with the extremal conjecture is not a refutation of the premise."
+  },
+  "program": "foundation",
+  "imports": [],
+  "parallel": true,
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6733",
+  "depends_on": [
+    "L-no-three-in-line-collinear-deletion"
+  ]
+}

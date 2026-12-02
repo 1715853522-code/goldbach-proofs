@@ -1,0 +1,16 @@
+{
+  "id": "L-no-three-in-line-collinear-deletion",
+  "statement": "∀ S : Finset (ℕ × ℕ), let T := ({t ∈ (S ×ˢ S) ×ˢ S | (t.1.1.1 < t.1.2.1 ∨ t.1.1.1 = t.1.2.1 ∧ t.1.1.2 < t.1.2.2) ∧ (t.1.2.1 < t.2.1 ∨ t.1.2.1 = t.2.1 ∧ t.1.2.2 < t.2.2) ∧ ((↑t.1.2.1 : ℤ) - (↑t.1.1.1 : ℤ)) * ((↑t.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) = ((↑t.1.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) * ((↑t.2.1 : ℤ) - (↑t.1.1.1 : ℤ))}); let D := (T.image (fun t => t.1.1)); (D ⊆ S ∧ D.card ≤ T.card ∧ {t ∈ ((S \\ D) ×ˢ (S \\ D)) ×ˢ (S \\ D) | (t.1.1.1 < t.1.2.1 ∨ t.1.1.1 = t.1.2.1 ∧ t.1.1.2 < t.1.2.2) ∧ (t.1.2.1 < t.2.1 ∨ t.1.2.1 = t.2.1 ∧ t.1.2.2 < t.2.2) ∧ ((↑t.1.2.1 : ℤ) - (↑t.1.1.1 : ℤ)) * ((↑t.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) = ((↑t.1.2.2 : ℤ) - (↑t.1.1.2 : ℤ)) * ((↑t.2.1 : ℤ) - (↑t.1.1.1 : ℤ))} = ∅ ∧ (S \\ D).card + T.card ≥ S.card)",
+  "plain_statement": {
+    "zh": "删去每个（字典序递增的）共线三元组的最小点后，剩下的点集不含任何共线三元组，且删去的点数不超过共线三元组的个数。",
+    "en": "Deleting the lexicographically least point of every collinear triple removes all collinear triples, and costs at most one point per collinear triple."
+  },
+  "brief": {
+    "zh": "设 T 为共线三元组集、D 为 T 中每个三元组最小点的像、S' = S \\ D。D ⊆ S 与 |D| ≤ |T| 直接可得。若 S' 仍含共线三元组，它属于 T，其最小点落在 D 中而不在 S' 中，矛盾，故 T(S') = ∅。又因 D ⊆ S 有 |S| = |S'| + |D|，故 |S'| + |T| ≥ |S|。这是 cut L-no-three-in-line-cut-f1691f82f65b7aafb6a76d53 审计的可复用形式：把该 cut 的前提 2·x2 + T ≤ |S| 代入即得 |S'| ≥ 2·x2，不需要组合数估计，也不需要逐列等号分析。",
+    "en": "Let T be the set of lex-increasing collinear triples, D the image of their least points, and S' = S \\ D. Then D ⊆ S and |D| ≤ |T| are immediate. A collinear triple of S' would belong to T with its least point in D, hence not in S', a contradiction, so T(S') = ∅. Since D ⊆ S gives |S| = |S'| + |D|, we get |S'| + |T| ≥ |S|. This is the reusable form of the audit of cut L-no-three-in-line-cut-f1691f82f65b7aafb6a76d53: substituting the cut's premise 2·x2 + T ≤ |S| yields |S'| ≥ 2·x2, with no binomial estimate and no column-by-column equality analysis."
+  },
+  "program": "foundation",
+  "imports": [],
+  "parallel": true,
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6733"
+}

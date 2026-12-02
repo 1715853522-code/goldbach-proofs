@@ -1,0 +1,12 @@
+{
+  "id": "prove-a-uniform-net-gain",
+  "title": {
+    "zh": "证明无穷族有固定净增益",
+    "en": "Prove a uniform net gain"
+  },
+  "description": {
+    "zh": "开放步骤。给出同一条选点、删点规则，在无穷多个素数上证明 |U|−|D|≥ηp，η>0 固定。配合预算引理得 δ=η/4。若一个模板中匹配下界已耗尽新增点数，记录障碍后更换模板。其他构造可直接提交总目标。",
+    "en": "Open step. Give a uniform rule with |U|−|D|≥ηp for infinitely many primes and one η>0. The budget gives δ=η/4. If a matching lower bound exhausts the additions for a template, record the obstruction and change the template. Other families can address the endpoint directly."
+  },
+  "existing_stage_en": "Prove a uniform net gain"
+}
