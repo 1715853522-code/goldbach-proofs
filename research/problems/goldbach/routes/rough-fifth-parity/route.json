@@ -5,8 +5,8 @@
     "en": "Distinguish primes from triple products at a fixed even target"
   },
   "description": {
-    "zh": "在同一粗筛候选集上估计三因子项数和反射的刘维尔函数和，以恢复中央素数对的下界。",
-    "en": "Control triple products and the reflected Liouville sum on the same sifted support to recover central prime pairs."
+    "zh": "中央粗筛候选数已有下界，逐点目标仍缺三因子比例和同支撑的 Liouville 单侧界。固定差模型先按 p+2 的平方因子分层检验真实 Möbius 权。",
+    "en": "The central rough count has a lower bound. The pointwise route still needs the triple-product proportion and a one-sided Liouville bound on the same support. In the fixed-shift model, test the actual Möbius weight on square-divisor layers of p+2."
   },
   "feeds": [
     "representations",

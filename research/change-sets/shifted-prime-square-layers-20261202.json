@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "e55f64b25c0c67ffaa128397db985d1e37bb21a8",
+  "request_id": "shifted-prime-square-layers-20261202",
+  "parent": {
+    "id": "L-goldbach-liouville-shifted-primes",
+    "statement_sha256": "f0bf47cb3f01c1cae03d5b64686a585adeac4be9bcfc3492e10955e52d47d6e1"
+  },
+  "motivation": {
+    "zh": "中央粗筛候选数已有下界，逐点目标仍缺三因子比例和同支撑的 Liouville 单侧界。固定差模型先按 p+2 的平方因子分层检验真实 Möbius 权。",
+    "en": "The central rough count has a lower bound. The pointwise route still needs the triple-product proportion and a one-sided Liouville bound on the same support. In the fixed-shift model, test the actual Möbius weight on square-divisor layers of p+2."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-shifted-prime-square-layers",
+      "statement": "by\n  classical\n  exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    let P := (Finset.Icc 1 x).filter Nat.Prime\n    |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ)",
+      "plain_statement": {
+        "zh": "对每个固定奇数 d，在 d² 整除 p+2 的素数上证明商的 Möbius 符号和为 o(π(x))。",
+        "en": "For each fixed odd d, prove Möbius cancellation of the quotient on primes with d² dividing p+2, at scale o(π(x))."
+      },
+      "brief": {
+        "zh": "待证。d=1 恢复 Lü–Wang–Wu v2 定理 1。d>1 时原权 μ(p+2) 在整层为零，换元后要估计 d²m−2 为素数时的 μ(m)。先固定 d，把素数指标换成 Λ(d²m−2)，去掉素数幂并用部分求和，检查双线性估计中依赖 d 的局部余类。阈值可依赖 d。利用 λ(n)=Σ_{d²∣n} μ(n/d²)，固定截断以内只需有限多个此类估计。父题为固定差 2 的模型，反射和粗筛权仍需独立估计。",
+        "en": "Pending. At d=1 this recovers Theorem 1 of Lü–Wang–Wu v2. For d>1 their weight vanishes on the entire layer. Substitute p=d²m−2 and study μ(m) against Λ(d²m−2), allowing d-dependent local factors in the bilinear estimates. Remove higher prime powers and use partial summation. The threshold may depend on d. The square-divisor expansion of λ uses only finitely many such estimates below a fixed cutoff. The parent models shift 2. Reflection and the rough support require separate estimates."
+      },
+      "source": "https://arxiv.org/html/2610.20242v2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-shifted-prime-square-layers"
+      ],
+      "output": "L-goldbach-liouville-shifted-primes",
+      "explanation": {
+        "zh": "固定 D 后控制前 D 层。大平方因子尾项还要按模 d² 的素数上界求和，再令 D 趋于无穷。",
+        "en": "Fix D and control the first D layers. Sum prime progression bounds for the large-square tail before letting D tend to infinity."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "中央粗筛候选数已有下界，逐点目标仍缺三因子比例和同支撑的 Liouville 单侧界。固定差模型先按 p+2 的平方因子分层检验真实 Möbius 权。",
+    "en": "The central rough count has a lower bound. The pointwise route still needs the triple-product proportion and a one-sided Liouville bound on the same support. In the fixed-shift model, test the actual Möbius weight on square-divisor layers of p+2."
+  }
+}

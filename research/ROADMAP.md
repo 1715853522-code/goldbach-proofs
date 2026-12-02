@@ -159,3 +159,9 @@ The target is pointwise positivity of the convolution of the prime-supported log
 ## 核验预算 / Verification budget
 
 按 2,000 runner 分钟作预算，只计纯检查且每次分别固定 75、250、848 秒，可做 1,600、480、141 次。设三个独立并行槽并同时收到 300 份等时提交，清空用时分别为 2 小时 5 分、6 小时 56 分 40 秒、23 小时 33 分 20 秒。实际容量取决于完整 job 时长、队列、缓存和 runner 并发。These scenarios use fixed service times, and do not estimate the mean from a median or percentile.
+
+### 固定移位的平方因子层
+
+中央粗筛集已有质量下界及恒等式 $2P=M-L-2T_3$。逐点攻关集中在同一偶数的 $L$ 与 $T_3$。作为单独的固定差实验，令 $p+2=d^2m$，固定奇数 $d$，检验 $d^2m-2$ 为素数时的 $\mu(m)$ 抵消。$d=1$ 是文献基线，$d>1$ 触及原 Möbius 权为零的样本。先截断平方因子再处理尾项可服务于移位 Liouville 父题。从差 2 迁移到 $N-p$ 的中央粗筛集仍是开放步骤。[平方因子层任务](problems/goldbach/routes/rough-fifth-parity/tasks/L-goldbach-shifted-prime-square-layers.json)
+
+截断的次序可以明确写出。先固定 $D$，各个 $d\le D$ 的阈值取最大值。对 $D<d\le x^{1/4}$ 的奇数，用 Brun–Titchmarsh 在模 $d^2$ 的既约类 $-2$ 上计数，归一化后的上界为 $O(\sum_{d>D}1/\varphi(d^2))$，随 $D$ 增大趋零。对 $x^{1/4}<d\le\sqrt{x+2}$ 用整数计数，相加为 $O(x^{3/4}+\sqrt{x})$。偶数层只有 $p=2$ 的有限贡献。此尾界允许逐层阈值依赖 $d$。
