@@ -88,12 +88,12 @@ function renderQrTile(tile) {
   const units = size + 2 * QR_QUIET;
   qrGradientCount += 1;
   const gradientId = `qr-gradient-${qrGradientCount}`;
-  const fill = style.gradient ? `url(#${gradientId})` : style.dark;
+  const fill = style.gradient ? `url(#${gradientId})` : `var(--qr-ink, ${style.dark})`;
   const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${units} ${units}" aria-hidden="true" focusable="false">`
-    + '<rect width="100%" height="100%" fill="#ffffff"/>'];
+    + '<rect width="100%" height="100%" fill="var(--qr-bg, #ffffff)"/>'];
   if (style.gradient) {
     const stops = style.gradient
-      .map((colour, index) => `<stop offset="${index / (style.gradient.length - 1)}" stop-color="${colour}"/>`)
+      .map((colour, index) => `<stop offset="${index / (style.gradient.length - 1)}" stop-color="var(--qr-qq-${index}, ${colour})"/>`)
       .join('');
     parts.push(`<defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${units}" y2="${units}">${stops}</linearGradient></defs>`);
   }
@@ -119,11 +119,11 @@ function renderQrTile(tile) {
         const centreX = qrNumber(x + 3.5);
         const centreY = qrNumber(y + 3.5);
         parts.push(`<circle cx="${centreX}" cy="${centreY}" r="3.5" fill="${fill}"/>`
-          + `<circle cx="${centreX}" cy="${centreY}" r="2.45" fill="#ffffff"/>`
+          + `<circle cx="${centreX}" cy="${centreY}" r="2.45" fill="var(--qr-bg, #ffffff)"/>`
           + `<circle cx="${centreX}" cy="${centreY}" r="1.5" fill="${fill}"/>`);
       } else {
         parts.push(`<rect x="${x}" y="${y}" width="7" height="7" rx="1.6" fill="${fill}"/>`
-          + `<rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1" fill="#ffffff"/>`
+          + `<rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1" fill="var(--qr-bg, #ffffff)"/>`
           + `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="0.6" fill="${fill}"/>`);
       }
     }
@@ -134,10 +134,14 @@ function renderQrTile(tile) {
     const side = Math.max(6, Math.round(size * 0.22));
     const centre = units / 2;
     const outer = side + 2 * 0.9;
-    parts.push(`<rect x="${qrNumber(centre - outer / 2)}" y="${qrNumber(centre - outer / 2)}" width="${qrNumber(outer)}" height="${qrNumber(outer)}" rx="${qrNumber(outer * 0.24)}" fill="#ffffff"/>`
-      + `<rect x="${qrNumber(centre - side / 2)}" y="${qrNumber(centre - side / 2)}" width="${side}" height="${side}" rx="${qrNumber(side * 0.22)}" fill="${mark.background}"/>`
+    const badgeBg = style.badge === 'wechat'
+      ? `var(--qr-ink, ${mark.background})`
+      : (style.badge === 'qq' ? `var(--qr-qq-badge, ${mark.background})` : mark.background);
+    const badgeFg = `var(--qr-badge-fg, ${mark.fill})`;
+    parts.push(`<rect x="${qrNumber(centre - outer / 2)}" y="${qrNumber(centre - outer / 2)}" width="${qrNumber(outer)}" height="${qrNumber(outer)}" rx="${qrNumber(outer * 0.24)}" fill="var(--qr-bg, #ffffff)"/>`
+      + `<rect x="${qrNumber(centre - side / 2)}" y="${qrNumber(centre - side / 2)}" width="${side}" height="${side}" rx="${qrNumber(side * 0.22)}" fill="${badgeBg}"/>`
       + `<svg x="${qrNumber(centre - side / 2)}" y="${qrNumber(centre - side / 2)}" width="${side}" height="${side}" viewBox="0 0 24 24">`
-      + `<path fill="${mark.fill}" d="${mark.path}"/></svg>`);
+      + `<path fill="${badgeFg}" d="${mark.path}"/></svg>`);
   }
   parts.push('</svg>');
   tile.innerHTML = parts.join('');

@@ -27,6 +27,13 @@
   --line-soft: #e6e3d8;
   --line-metric: #d2d5c9;
   --qr-frame: #e6e3d8;
+  --qr-bg: #ffffff;
+  --qr-ink: #000000;
+  --qr-qq-0: #67e1ee;
+  --qr-qq-1: #67b2f6;
+  --qr-qq-2: #b3aaf4;
+  --qr-qq-badge: #59b5f6;
+  --qr-badge-fg: #ffffff;
   --gold-text: #7c6228;
   --focus-ring: #ba542d;
   --btn-primary-ink: #fff;
@@ -2950,7 +2957,8 @@ html:has(dialog[open]) .to-top { opacity: 0; pointer-events: none; }
 .metrics > div:nth-child(n + 3) { border-top-color: var(--line-metric); }
 .method-note, .research-brief .method-note { background: var(--surface-note); }
 .desk-rail { background: var(--surface-rail); }
-.community-qr { border-color: var(--qr-frame); background: #fff; }
+.community-qr { border-color: var(--qr-frame); background: var(--qr-bg); }
+.core-qr img, .core-qr svg { background: var(--qr-bg); }
 .community-band-cell + .community-band-cell { border-left-color: var(--line-soft); }
 .community-band-inline .band-stats,
 .community-band-cell.band-stats { border-bottom-color: var(--line-soft); }
@@ -3103,7 +3111,14 @@ dialog[open]::backdrop, .stage-news::backdrop { background: var(--backdrop); }
   --surface-header-line: #314137;
   --line-soft: #314137;
   --line-metric: #38493e;
-  --qr-frame: #9c967c;
+  --qr-frame: #7a7662;
+  --qr-bg: #ded9c8;
+  --qr-ink: #13211a;
+  --qr-qq-0: #1f7c99;
+  --qr-qq-1: #2b63a8;
+  --qr-qq-2: #5c51a8;
+  --qr-qq-badge: #2b63a8;
+  --qr-badge-fg: #ebe6d8;
   --gold-text: #e3c580;
   --focus-ring: #e3c580;
   --btn-primary-ink: #121b16;
@@ -3223,7 +3238,14 @@ dialog[open]::backdrop, .stage-news::backdrop { background: var(--backdrop); }
     --surface-header-line: #314137;
     --line-soft: #314137;
     --line-metric: #38493e;
-    --qr-frame: #9c967c;
+    --qr-frame: #7a7662;
+    --qr-bg: #ded9c8;
+    --qr-ink: #13211a;
+    --qr-qq-0: #1f7c99;
+    --qr-qq-1: #2b63a8;
+    --qr-qq-2: #5c51a8;
+    --qr-qq-badge: #2b63a8;
+    --qr-badge-fg: #ebe6d8;
     --gold-text: #e3c580;
     --focus-ring: #e3c580;
     --btn-primary-ink: #121b16;
