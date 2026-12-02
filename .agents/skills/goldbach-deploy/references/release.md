@@ -4,7 +4,7 @@
 
 | 发布内容 | 来源与目的地 | 核验 |
 | --- | --- | --- |
-| 网站模板、静态资源和 Python 模块 | `deploy/` 下需要发布的运行文件 → `/opt/goldbach-web/` | 主入口和子路径入口都能加载相关页面、样式、脚本与图片 |
+| 网站模板、静态资源和 Python 模块 | `deploy/` 下匹配 `deploy/publish_site.py` 的 `RUNTIME` 的运行文件（`*.html/js/css/png/svg`、`join.txt`/`join-zh.txt`、`china-apnic.txt`、`model-aliases.json`，以及 `server`、`desk`、`reductions`、`presence`、`landau`、`github_identity`、`zhihu_oauth`、`sponsors`、`ban_actor`、`qr` 十个 `.py`）→ `/opt/goldbach-web/` | 主入口和子路径入口都能加载相关页面、样式、脚本与图片 |
 | 研究任务 | `research/gaps.json`、`research/problems.json` → `/opt/goldbach-catalogues/<sha>/`，由 `deploy/publish_catalogue.py` 切换 `current` 链接并重启 `goldbach-web` | 核对 health 的 `catalogue_revision`、受影响问题的任务 ID、命题和公开状态 |
 | Jenkins、Lean 和 checker | `deploy/jenkins/`、`lean/`、`tools/` 中的 Git 文件 | 查看目标提交对应的 GitHub Check 与 Jenkins 构建结果 |
 | nginx 及 systemd | 逐项对照 `deploy/nginx/`、`deploy/goldbach-web.service` 与对应 drop-in | 代理配置先过 `nginx -t`，服务单元变更先执行 `systemctl daemon-reload` |

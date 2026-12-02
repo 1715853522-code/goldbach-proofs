@@ -37,3 +37,6 @@ goldbach-lease.json
 
 # Python bytecode
 __pycache__/
+
+# Scratch directories created by the skill verification scripts
+scratch/
