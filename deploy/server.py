@@ -121,6 +121,30 @@ with closing(sqlite3.connect(PAGE_VIEWS_DB, timeout=10)) as conn, conn:
     conn.execute("CREATE TABLE IF NOT EXISTS page_views (source TEXT PRIMARY KEY, total INTEGER NOT NULL)")
     conn.execute("INSERT OR IGNORE INTO page_views VALUES ('live', 0)")
 
+LINK_CLICKS_DB = DB.with_name("link-clicks.sqlite3")
+TRACK_KEYS = ("zhihu-question",)
+TRACK_BODY_LIMIT = 1024
+with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("CREATE TABLE IF NOT EXISTS link_clicks (key TEXT PRIMARY KEY, total INTEGER NOT NULL DEFAULT 0)")
+
+
+def record_link_click(key):
+    with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
+        conn.execute('INSERT INTO link_clicks (key, total) VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET total = total + 1',
+                     (key,))
+
+
+def read_link_clicks():
+    clicks = dict.fromkeys(TRACK_KEYS, 0)
+    with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn:
+        for key, total in conn.execute('SELECT key, total FROM link_clicks'):
+            if key in clicks:
+                clicks[key] = total
+    return clicks
+
+
 def read_presence_counts(visitor=None):
     counts = PRESENCE.snapshot(visitor)
     try:
@@ -1806,10 +1830,43 @@ class Handler(BaseHTTPRequestHandler):
         counts = read_presence_counts(visitor)
         return self.reply(200, json.dumps(counts).encode())
 
+    def reply_link_clicks(self):
+        try:
+            clicks = read_link_clicks()
+        except (sqlite3.Error, OSError):
+            self.log_error("Link click counter unavailable")
+            return self.reply(503, b'{"error":"clicks unavailable"}')
+        return self.reply(200, json.dumps({"clicks": clicks}).encode())
+
+    def track_post(self):
+        try:
+            self.connection.settimeout(10)
+            size = int(self.headers.get("Content-Length", "0"))
+            if size > TRACK_BODY_LIMIT:
+                remaining = min(size, 262144)
+                while remaining > 0:
+                    chunk = self.rfile.read(min(remaining, 65536))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                return self.reply(413, b'{"error":"payload too large"}')
+            body = json.loads(self.rfile.read(max(size, 0)))
+            if not isinstance(body, dict) or not isinstance(body.get("key"), str) or body["key"] not in TRACK_KEYS:
+                raise ValueError()
+            record_link_click(body["key"])
+        except (ValueError, TypeError, KeyError, OSError, RecursionError):
+            return self.reply(400, b'{"error":"invalid request body"}')
+        except sqlite3.Error:
+            self.log_error("Link click counter unavailable")
+            return self.reply(503, b'{"error":"clicks unavailable"}')
+        return self.reply(200, b'{"ok":true}')
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/presence":
             return self.reply_presence()
+        if url.path == "/api/track":
+            return self.reply_link_clicks()
         logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})\.png", url.path)
         if logo:
             try:
@@ -2346,6 +2403,8 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[0-9a-f]{32}", visitor):
                 return self.reply(400, b'{"error":"invalid presence identifier"}')
             return self.reply_presence(visitor)
+        if urlsplit(self.path).path == "/api/track":
+            return self.track_post()
         if self.path.startswith(ZHIHU_PATH + "/"):
             return self.zhihu_request(urlsplit(self.path).path)
         desk, path, slug = self.scope(self.path)
