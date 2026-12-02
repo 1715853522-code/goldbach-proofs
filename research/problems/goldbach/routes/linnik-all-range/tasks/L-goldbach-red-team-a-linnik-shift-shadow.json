@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-team-a-linnik-shift-shadow",
+  "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let w := fun n p : ℕ => if p ≤ n ∧ p.Prime then Real.log p else 0\n    let rep := fun (v : ℕ → ℝ) (m : ℕ) => ∑ k ∈ Finset.range (m+1), v k * v (m-k)\n    let pairs := fun n m : ℕ => ((Finset.range (m+1)).filter (fun k =>\n      k ≤ n ∧ m-k ≤ n ∧ k.Prime ∧ (m-k).Prime)).card\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∃ h : ℕ → ℝ, (∀ k, 0 ≤ h k ∧ h k ≤ 2*w n k) ∧ rep h n = 0 ∧\n        (∀ t : ℝ, ‖∑ k ∈ Finset.range (n+1), ((h k - w n k : ℝ) : ℂ)*e (k*t)‖\n          ≤ C * Real.sqrt n * (Real.log n)^2) ∧\n        ∀ m ≤ 2*n, m ≠ n →\n          |rep h m - rep (w n) m| ≤ C*(Real.log n)^2 *\n            (1 + Real.sqrt ((pairs n m:ℝ)*Real.log n))",
+  "plain_statement": {
+    "zh": "红队 A · Linnik 与加性组合。令指定系数为零，同时逼近真素数的整个 Fourier 和及所有其他移位的二元质量。",
+    "en": "Red A · Linnik and additive combinatorics. Force one zero coefficient while tracking the whole prime Fourier sum and every other shifted binary mass."
+  },
+  "brief": {
+    "zh": "同一个非负 h 支撑在真实素数上，逐点至多为原权的两倍。在 n 的反射轨道内反向抽样，单独处理固定点和移位卷积的对角。对每个 m≠n，误差随该 m 的真实有序素数对数 Kₘ 为 log²n·O(1+√(Kₘ log n))。用有界依赖的浓缩与频率网格同时控制所有移位和频率。任何在此精度下仅使用非零二幂移位及 Fourier 近似的稳健证书都须面对 h。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Sample opposite orientations within each reflection orbit and handle the midpoint and the diagonal separately. Control every off-target convolution at its own ordered representation count and discretize the Fourier variable. A single nonnegative weight on true primes must pass every test while the target coefficient vanishes. Any argument using nonzero binary shifts with these error allowances must distinguish this weight. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-goldbach-log-correlation-iff",
+    "L-goldbach-linnik-five-unconditional"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.LogCorrelationIff",
+    "Conjectures.Goldbach.LinnikFiveUnconditional"
+  ],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ef74d88fb2db6f3a5ce1ee340b06f037e31216d0/lean/Conjectures/Goldbach/LinnikFiveUnconditional.lean",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

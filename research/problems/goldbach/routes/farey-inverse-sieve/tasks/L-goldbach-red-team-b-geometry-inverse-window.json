@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-team-b-geometry-inverse-window",
+  "statement": "by\n  classical\n  exact\n    let z := fun n : ℕ => ⌊(n:ℝ)^(1/20:ℝ)⌋₊\n    let U := fun (n H y : ℕ) =>\n      (Finset.Icc ((n+2)/3) ((2*n)/3)).filter (fun u => u.Coprime n ∧\n        (∃ a ∈ Finset.Ico y (y+H), a*u % n = 1) ∧ z n < (u*(n-u)).minFac)\n    let F := fun (n H y : ℕ) => (U n H y).image (fun u => (u*(n-u)).minFac)\n    let miss := fun n : ℕ => ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n\n    (∀ n : ℕ, 64 ≤ n → Even n → miss n → ∀ H y : ℕ, ∀ p ∈ F n H y,\n      p.Prime ∧ z n < p ∧ p ≤ Nat.sqrt n) ∧\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H y : ℕ, n^2 ≤ H^3 → y+H ≤ n →\n        c*H/(Real.log n)^2 ≤ ((U n H y).card:ℝ) ∧\n        (miss n → (n:ℝ)^(1/24:ℝ) ≤ ((F n H y).card:ℝ))",
+  "plain_statement": {
+    "zh": "红队 B · 结构几何。每个长 n^(2/3) 的逆元窗须留下粗筛质量；若 n 漏表，求其中不同首次命中素数的下界。",
+    "en": "Red B · Geometry. Lower-bound rough survivors in every inverse window of length at least n^(2/3) and count distinct first-hit primes at a miss."
+  },
+  "brief": {
+    "zh": "固定 n 和逆元窗 [y,y+H)，用同一批中央 Farey 分母筛至 n^(1/20)。先无条件交付 cH/log²n 个幸存者。若 n 漏表，这些点全部首次死于 (n^(1/20),√n]，每个窗至少涉及 n^(1/24) 个不同素数。先对模双曲线矩形的余项作带筛权平均，再逐素数控制窗内命中数。同一偶数、每一窗口的不同素数计数保留了漏点的几何信息。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Fix both n and the inverse window. Sieve the central Farey denominators to n^(1/20) and obtain cH/log²n survivors unconditionally. At a miss they must have at least n^(1/24) distinct first-hit primes up to √n in each window. Average modular-hyperbola rectangle errors with the sieve weights and bound the multiplicity of a fixed first prime in the same window. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-goldbach-farey-hyperbola-rectangles",
+    "L-goldbach-farey-terminal-survivors"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FareyHyperbolaRectangles",
+    "Conjectures.Goldbach.FareyTerminalSurvivors"
+  ],
+  "source": "https://arxiv.org/abs/1103.2879",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

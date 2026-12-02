@@ -1,0 +1,22 @@
+{
+  "id": "L-joshi-abc-red-team-order-saturation",
+  "statement": "by\n  classical\n  letI : Fact (Nat.Prime 337) := ⟨by norm_num⟩\n  exact\n    let freyJ := fun (a b : ℕ) =>\n      256 * ((a : ℚ)^2 + a*b + (b : ℚ)^2)^3 / ((a : ℚ)*b*(a+b))^2\n    let tate := fun (q : Padic 337) (J : ℚ) =>\n      let e := fun n : ℕ => (↑((n+1).divisors.sum (fun d => d^3)) : Padic 337) * q^(n+1)\n      let u := fun n : ℕ => (1 - q^(n+1))^24\n      0 < ‖q‖ ∧ ‖q‖ < 1 ∧ Summable e ∧ Multipliable u ∧ (∏' n : ℕ, u n) ≠ 0 ∧\n        (1 + 240 * ∑' n : ℕ, e n)^3 = (J : Padic 337) * q * ∏' n : ℕ, u n\n    ∃ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic 337) E)\n      (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n      Module.finrank (Padic 337) E = 7 ∧ ∃ π₀ : E, π₀ ^ 7 = 337 ∧\n      let emb := fun (a : PadicInt 337) => algebraMap (Padic 337) E (a : Padic 337)\n      let term := fun (q x : E) (n : ℤ) =>\n        q^(n*(n+1)/2) * x^(2*n+1)\n      let theta := fun (q x : E) => ∑' n : ℤ, term q x n\n      let logTerm := fun (x : E) (n : ℕ) => (-1:E)^n * (337*x)^(n+1) / (↑(n+1) : E)\n      let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / 337\n      (∃ z : PadicInt 337, IsPrimitiveRoot z 7) ∧ ∀ t : ℕ,\n        let a := 16 * 337^(7*t+1)\n        ∃ b : ℕ, b.Prime ∧ a ≤ b ∧ b % 337 = 1 ∧ Nat.Coprime a b ∧\n          ∃ q : Padic 337, tate q (freyJ a b) ∧ ‖q‖ = (337 : ℝ)⁻¹ ^ (14*t+2) ∧\n            let Q := algebraMap (Padic 337) E q\n            ∃ r : E, r^14 = Q ∧ ∃ hr : 0 < ‖r‖,\n              let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n              let ratio := fun (y z : E) (i j : ℕ) => theta Q (y^i*z) / theta Q (y^j*z)\n              let values : Set E := {x |\n                (∃ y : E, y^14 = Q ∧ x = tau y) ∨\n                ∃ (y : E) (z : PadicInt 337) (i j : ℕ), y^14 = Q ∧\n                  IsPrimitiveRoot z 7 ∧ i < j ∧ j ≤ 3 ∧ x = tau (ratio y (emb z) i j)}\n              let C := (AddSubgroup.closure {x : E |\n                ∃ (s : PadicInt 337) (v : E), v ∈ values ∧ x = emb s * v}).topologicalClosure\n              (∀ (y : E) (z : PadicInt 337), y^14 = Q → IsPrimitiveRoot z 7 →\n                Summable (logTerm y) ∧\n                (∀ i : ℕ, i ≤ 3 → Summable (term Q (y^i*emb z)) ∧ theta Q (y^i*emb z) ≠ 0) ∧\n                ∀ i j : ℕ, i < j → j ≤ 3 → Summable (logTerm (ratio y (emb z) i j))) ∧\n              C ≤ W ∧ 337^(21*t) ≤ C.relIndex W ∧ C.relIndex W ≤ 337^(21*t+3) ∧\n              ∀ s : ℕ, s ≤ t →\n                let basis := fun i : Fin 7 => ((337:E)^s * π₀)^i.val\n                let ord := fun x : E => ∃ a : Fin 7 → PadicInt 337, x = ∑ i : Fin 7, emb (a i)*basis i\n                let B := (AddSubgroup.closure {x : E | ∃ u v : E, ord u ∧ v ∈ values ∧ x=u*v}).topologicalClosure\n                B ≤ W ∧ (∀ x : E, x ∈ B ↔ ∃ u : E, ord u ∧ x=r*u) ∧ B.relIndex W = 337^(21*s)",
+  "plain_statement": {
+    "zh": "abc 红队 A · 在已证的同一 Frey 轨道上，求全部中间系数序饱和之后的精确格指数。",
+    "en": "ABC red A · Determine the exact lattice index after saturating the verified Frey orbit by every intermediate coefficient order."
+  },
+  "brief": {
+    "zh": "沿用 p=337、π⁷=p、r¹⁴=q 的七次域、同一 Frey 曲线和全部标记。对每个 0≤s≤t，把系数放大到 Dₛ=ℤₚ[pˢπ]。求扩张格恰为 rDₛ 且指数精确为 p^(21s)。用旧包含、τ(r)/r 在 Dₛ 中可逆及幂基的行列式分开证明上下包含与指数。线性体积缺额变为 (3s−t−1/7)log p，给出这族系数序需要补偿的临界深度。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Use the same Frey curve, seventh-degree field and full marked orbit at p=337. Enlarge the coefficient ring to Dₛ=ℤₚ[pˢπ] for every s≤t. Prove equality with rDₛ, then compute the exact index p^(21s). Use the old containment, invert τ(r)/r inside Dₛ, and compute the determinant in the power basis. The normalized deficit is (3s−t−1/7)log p. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-joshi-abc-red-team-frey-orbit-radical-obstruction"
+  ],
+  "imports": [
+    "Conjectures.JoshiAbc.RedTeamFreyOrbitRadicalObstruction"
+  ],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ef74d88fb2db6f3a5ce1ee340b06f037e31216d0/lean/Conjectures/JoshiAbc/RedTeamFreyOrbitRadicalObstruction.lean",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

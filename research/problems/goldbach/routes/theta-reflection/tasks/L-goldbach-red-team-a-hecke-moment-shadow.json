@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-team-a-hecke-moment-shadow",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let x := fun p : ℕ => (tau p : ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      let P := (Finset.Icc ((n+2)/3) ((2*n)/3)).filter Nat.Prime\n      let d := ⌊(Real.log n)^(1/8:ℝ)⌋₊\n      ∃ h : ℕ → ℝ, (∀ p, 0 ≤ h p ∧ h p ≤ 3) ∧ (∀ p, p ∉ P → h p = 0) ∧\n        (∀ p ∈ P, h p * h (n-p) = 0) ∧\n        ∀ a : Fin 30, ∀ k : ℕ, k ≤ 2*d →\n          let F := P.filter (fun p => p%30 = a.val)\n          (∑ p ∈ F, h p * Real.log p * (x p)^k) = ∑ p ∈ F, Real.log p * (x p)^k",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8002 · 红队 A · 自守形式。保持 Δ 的增长阶 Hecke 矩和全部模 30 标签，构造中央素数支撑上无反射配对的非负权。",
+    "en": "TH-8002 · Red A · Automorphic forms. Match growing Hecke moments of Δ in every class modulo 30 with a nonnegative central prime weight that has no reflected pair."
+  },
+  "brief": {
+    "zh": "τ(p) 取判别式尖点形式 Δ 的真实整系数。每类上精确匹配到 2⌊(log n)^(1/8)⌋ 次，故任意两支至 d 次实 Hecke 多项式的共同 Gram 数据完全相同。把配对稀薄性、有效 Sato–Tate 分布与分扇区采样结合，然后用正权修正解矩方程，0≤h≤3。成功将排除只读这些单素数 Gram 数据的正性证书。直接含反射配对的混合测试仍需算术匹配。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Use the actual Fourier coefficients of the cusp form Δ. Match every moment through degree 2d in each residue class. This matches the Gram matrix of every pair of Hecke polynomials of degree at most d. Combine sparsity of reflected prime pairs, effective Sato–Tate estimates and sampling by sector. Solve the remaining moment equations with weights between zero and three. This tests certificates that use only the specified one-prime Gram data. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-goldbach-theta-fiber-projection",
+    "L-goldbach-reflection-energy"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.ThetaFiberProjection",
+    "Conjectures.Goldbach.ReflectionEnergy"
+  ],
+  "source": "https://arxiv.org/abs/2002.10450v5",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

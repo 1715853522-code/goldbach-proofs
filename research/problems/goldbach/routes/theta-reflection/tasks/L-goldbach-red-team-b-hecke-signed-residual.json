@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-team-b-hecke-signed-residual",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let w := fun (s : Bool) (p : ℕ) =>\n      if p.Prime ∧ decide (0 ≤ tau p) = s then Real.log p else 0\n    let F := fun n q r : ℕ => (Finset.range (n+1)).filter (fun k => k%q=r)\n    let avg := fun (s : Bool) (n q k : ℕ) =>\n      let D := F n q (k%q)\n      (∑ i ∈ D, w s i)/(D.card:ℝ)\n    let G := fun (s t : Bool) (n q : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), avg s n q k * avg t n q (n-k)\n    let E := fun (s t : Bool) (n q : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), (w s k - avg s n q k) * (w t (n-k) - avg t n q (n-k))\n    (∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ p+r=n) →\n      ∀ q : ℕ, 0 < q → ∀ s t : Bool, E s t n q = -(G s t n q)) ∧\n    ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      let Q := n/(Nat.log 2 n)^8\n      let ok := fun q : ℕ => ∀ s t : Bool, (n:ℝ)/16 < G s t n q ∧\n        ((¬ ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ p+r=n) → E s t n q = -(G s t n q))\n      (((Finset.Ioc Q (2*Q)).filter (fun q => ¬ ok q)).card : ℝ) ≤ (Q:ℝ)/Real.log (Real.log n)",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8003 · 红队 B · 自守形式。按 τ(p) 的符号给出四个同时正的投影；若 n 漏表，四个反射残差各自等量抵消。",
+    "en": "TH-8003 · Red B · Automorphic forms. Obtain four simultaneous positive projections by the sign of τ(p) and identify each cancelling residual at a miss."
+  },
+  "brief": {
+    "zh": "按 τ(p)≥0 或 <0 分割真素数，使用同一模数的纤维平均。令 Q=n/⌊log₂n⌋⁸，在 (Q,2Q] 除至多 Q/log log n 个模数外，四种有序符号格各有 G>n/16。在缺少表示的该 n 上，每格真实反射相关为零，正交分解于是给 E=−G。把未分标记的模数块均方估计升级到 Δ 两种符号的进程方差，给出实数误差及坏模数交集。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Split the logarithmic prime weight by the sign of τ(p), assigning zero to the nonnegative class. Use one modulus for all four ordered sign pairs. Show G>n/16 in every cell outside a common exceptional set of size at most Q/log log n. At a missing target each true reflected product vanishes, which forces E=−G cell by cell. Estimate the progression variance for each Hecke sign before taking the common good set. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-goldbach-coset-block-most-positive",
+    "L-goldbach-theta-orthogonal-residual"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.CosetBlockMostPositive",
+    "Conjectures.Goldbach.ThetaOrthogonalResidual"
+  ],
+  "source": "https://arxiv.org/abs/2002.10450v5",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

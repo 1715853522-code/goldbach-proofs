@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-red-team-a-geometry-progression-shadow",
+  "statement": "by\n  classical\n  exact\n    let prog := fun (l h q r : ℕ) => (Finset.Icc l h).filter (fun k => k % q = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ k ∈ U, n-k ∉ U) ∧\n          ∀ l h q r : ℕ, l ≤ h → h ≤ n → 0 < q → r < q →\n            let d := |2 * ((U ∩ prog l h q r).card:ℝ) - ((E ∩ prog l h q r).card:ℝ)|\n            d ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) → d ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+  "plain_statement": {
+    "zh": "红队 A · 结构几何。在所有进程窗上同时保持半数计数，同时避开指定反射和。",
+    "en": "Red A · Geometry. Preserve half the counts in every progression window while avoiding the prescribed reflected sum."
+  },
+  "brief": {
+    "zh": "任给 E⊆[0,n]，找同一个 U⊆E 保留全部进程窗的半数计数，且 U 中两项不能和为 n。一般 E 的误差为 O(n^(1/4))，素数子集还须节省 log^(1/8)n。将 {p,n−p} 绑成一对异号列，单独剔除中点，用部分染色及素数支撑的短进程占用率控制误差。取 E 为所有真素数后得到几何边缘计数无法识别配对的精度门槛。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+    "en": "Color the reflection pairs with opposite signs and delete the fixed midpoint. Apply partial coloring to progression intervals and exploit sparse prime occupancy. A single subset must meet all windows. Recover ordinary progression discrepancy by placing the ground set in the lower half. On prime subsets gain a factor of log^(1/8)n. Weights 2·1_U then imitate all the specified one-point counts while their exact coefficient at n vanishes. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "depends_on": [
+    "L-goldbach-beaumont-quotient-obstruction",
+    "L-goldbach-theta-residue-overlap-minimum"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.BeaumontQuotientObstruction",
+    "Conjectures.Goldbach.ThetaResidueOverlapMinimum"
+  ],
+  "source": "https://doi.org/10.1090/S0894-0347-96-00175-0",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true
+}

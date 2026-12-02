@@ -10,6 +10,12 @@
 
 对每个偶数 $n\ge4$，要证明存在素数 $p,q$ 使 $p+q=n$。取素数权 $w(p)=\log p$，非素数处令 $w=0$。定义 $R(n)=\sum_{p=0}^n w(p)w(n-p)$。每项非负，每个真正的素数对贡献严格正值，故目标精确地等价于 $R(n)>0$。这给出了所有分析任务共用的终点。[强哥德巴赫命题](strong-goldbach.lean)
 
+## 红队任务拆解 #2 / Red-team questions #2
+
+A 组检验次弧绝对质量、非零 Linnik 移位、进程计数及单素数 Hecke 矩分别能否决定目标偶数的二元系数。B 组在一个假定漏点上寻找同一截断的次弧抵消、短五幂移位的振荡、逆元窗内的首次命中素数及四个 Hecke 标签的反射残差。[冻结题与文献对标](checkpoint/红队任务拆解2.md)
+
+Group A asks which proof strategies can distinguish zero from positive binary mass using their stated inputs. Group B seeks four measurable consequences at the same hypothetical missing even integer. Each task has an English statement and allows ordinary parallel claims. [Task catalogue](change-sets/red-team-split-2-goldbach.json)
+
 ## 接手研究路线 / Where to contribute
 
 | 工作 | 证明完成后交出什么 |

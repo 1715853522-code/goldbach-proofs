@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "ef74d88fb2db6f3a5ce1ee340b06f037e31216d0",
+  "request_id": "red-team-split-2-goldbach",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "审计三类二元正性证书所需的信息，并从同一反例倒推可量化的约束。",
+    "en": "Audit the information used in three binary positivity arguments and derive quantitative constraints at the same hypothetical miss."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-circle-absolute-mass",
+      "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let mass := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) =>\n      intervalIntegral ((A n Q r).indicator (fun t => ‖S n t‖^2)) (0:ℝ) 1 MeasureTheory.volume\n    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∀ Q : ℕ, (Nat.log 2 (n+2))^2 ≤ Q → Q^12 ≤ n →\n        (∀ r : ℕ → ℕ → ℝ, (∀ q a, 1/2 ≤ r q a ∧ r q a ≤ 2) →\n          |mass n Q r - n * Real.log Q| ≤ C*n) ∧\n        c*n ≤ mass n Q (fun _ _ => 2) - mass n Q (fun _ _ => 1/2)",
+      "plain_statement": {
+        "zh": "红队 A · 圆法。求逐分数调宽主弧上的素数平方质量，并给加宽弧带的线性下界。",
+        "en": "Red A · Circle method. Estimate prime square mass uniformly over individual arc widths and give a linear lower bound on the added bands."
+      },
+      "brief": {
+        "zh": "保持真素数对数权。在 log₂²(n+2)≤Q≤n^(1/12) 的整段上，求主弧绝对质量 n log Q+O(n)，再证明宽度从 1/2 到 2 至少增加 cn。先按约分分母合并 |μ(q)/φ(q)|² 主项，用筛或特征均值控制平方误差，单独估计 Q/2<q≤Q 的弧带。Parseval 给全周期质量渐近 n log n，因而该族中任何调宽选择都无法用整个次弧的绝对值预算压过主弧。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Use true prime logarithms. Obtain n log Q+O(n) throughout the range from the frozen logarithmic cutoff to n^(1/12). Widening all arcs from one half to two must add at least cn. Sum the squared rational main terms by reduced denominator and bound the mean square error. Inspect the outer denominator band separately. Parseval gives total mass asymptotic to n log n. Every mask in this class therefore loses the pointwise comparison if the entire minor integral is bounded by its absolute mass. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1305.2897",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-arc-disjoint"
+      ],
+      "route": "arc-budget",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-b-circle-signed-miss",
+      "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    (∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n      ∀ Q : ℕ, ∀ u : ℝ, minor n Q u = -major n Q u) ∧\n    Multipliable twin ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      1 ≤ ss n ∧ ∀ Q : ℕ, n ≤ Q^16 → Q^12 ≤ n → ∀ u : ℝ, 1/2 ≤ u → u ≤ 2 →\n        |minor n Q u - (R n - n * ss n)| ≤ C*n/(Real.log n)^2 ∧\n        ((¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n          |minor n Q u + n * ss n| ≤ C*n/(Real.log n)^2)",
+      "plain_statement": {
+        "zh": "红队 B · 圆法。若同一个大偶数漏表，在一整段幂次分母截断上确定其次弧的有符号主项。",
+        "en": "Red B · Circle method. Determine the signed minor-arc main term at the same missing even target over a polynomial range of cutoffs."
+      },
+      "brief": {
+        "zh": "先交每个大偶数的误差公式，再令实际表示质量 R(n)=0。Q 从 n^(1/16) 至 n^(1/12)，公共半径乘子遍历 [1/2,2]，同一常数控制 Cn/log²n。按分母合并 Ramanujan 和，分别估计素数进程误差和奇异级数尾项。已核验的全周期系数提取给出真漏点处的符号。逐点的次弧下界若与该负主项冲突，即排除这个 n。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "First estimate the error for every large even n. At a miss the actual representation mass R(n) vanishes. The same constant must work from n^(1/16) to n^(1/12) and for every common width between one half and two. Combine the Ramanujan sums by denominator, then bound progression errors and the singular-series tail. A signed lower bound incompatible with the resulting negative main term would exclude that target. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2607.27282v2",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-log-correlation-iff",
+        "L-goldbach-minor-saving-iff-major-upper"
+      ],
+      "route": "arc-budget",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-a-geometry-progression-shadow",
+      "statement": "by\n  classical\n  exact\n    let prog := fun (l h q r : ℕ) => (Finset.Icc l h).filter (fun k => k % q = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ k ∈ U, n-k ∉ U) ∧\n          ∀ l h q r : ℕ, l ≤ h → h ≤ n → 0 < q → r < q →\n            let d := |2 * ((U ∩ prog l h q r).card:ℝ) - ((E ∩ prog l h q r).card:ℝ)|\n            d ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) → d ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+      "plain_statement": {
+        "zh": "红队 A · 结构几何。在所有进程窗上同时保持半数计数，同时避开指定反射和。",
+        "en": "Red A · Geometry. Preserve half the counts in every progression window while avoiding the prescribed reflected sum."
+      },
+      "brief": {
+        "zh": "任给 E⊆[0,n]，找同一个 U⊆E 保留全部进程窗的半数计数，且 U 中两项不能和为 n。一般 E 的误差为 O(n^(1/4))，素数子集还须节省 log^(1/8)n。将 {p,n−p} 绑成一对异号列，单独剔除中点，用部分染色及素数支撑的短进程占用率控制误差。取 E 为所有真素数后得到几何边缘计数无法识别配对的精度门槛。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Color the reflection pairs with opposite signs and delete the fixed midpoint. Apply partial coloring to progression intervals and exploit sparse prime occupancy. A single subset must meet all windows. Recover ordinary progression discrepancy by placing the ground set in the lower half. On prime subsets gain a factor of log^(1/8)n. Weights 2·1_U then imitate all the specified one-point counts while their exact coefficient at n vanishes. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1090/S0894-0347-96-00175-0",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-beaumont-quotient-obstruction",
+        "L-goldbach-theta-residue-overlap-minimum"
+      ],
+      "route": "representations",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-b-geometry-inverse-window",
+      "statement": "by\n  classical\n  exact\n    let z := fun n : ℕ => ⌊(n:ℝ)^(1/20:ℝ)⌋₊\n    let U := fun (n H y : ℕ) =>\n      (Finset.Icc ((n+2)/3) ((2*n)/3)).filter (fun u => u.Coprime n ∧\n        (∃ a ∈ Finset.Ico y (y+H), a*u % n = 1) ∧ z n < (u*(n-u)).minFac)\n    let F := fun (n H y : ℕ) => (U n H y).image (fun u => (u*(n-u)).minFac)\n    let miss := fun n : ℕ => ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n\n    (∀ n : ℕ, 64 ≤ n → Even n → miss n → ∀ H y : ℕ, ∀ p ∈ F n H y,\n      p.Prime ∧ z n < p ∧ p ≤ Nat.sqrt n) ∧\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H y : ℕ, n^2 ≤ H^3 → y+H ≤ n →\n        c*H/(Real.log n)^2 ≤ ((U n H y).card:ℝ) ∧\n        (miss n → (n:ℝ)^(1/24:ℝ) ≤ ((F n H y).card:ℝ))",
+      "plain_statement": {
+        "zh": "红队 B · 结构几何。每个长 n^(2/3) 的逆元窗须留下粗筛质量；若 n 漏表，求其中不同首次命中素数的下界。",
+        "en": "Red B · Geometry. Lower-bound rough survivors in every inverse window of length at least n^(2/3) and count distinct first-hit primes at a miss."
+      },
+      "brief": {
+        "zh": "固定 n 和逆元窗 [y,y+H)，用同一批中央 Farey 分母筛至 n^(1/20)。先无条件交付 cH/log²n 个幸存者。若 n 漏表，这些点全部首次死于 (n^(1/20),√n]，每个窗至少涉及 n^(1/24) 个不同素数。先对模双曲线矩形的余项作带筛权平均，再逐素数控制窗内命中数。同一偶数、每一窗口的不同素数计数保留了漏点的几何信息。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Fix both n and the inverse window. Sieve the central Farey denominators to n^(1/20) and obtain cH/log²n survivors unconditionally. At a miss they must have at least n^(1/24) distinct first-hit primes up to √n in each window. Average modular-hyperbola rectangle errors with the sieve weights and bound the multiplicity of a fixed first prime in the same window. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1103.2879",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-farey-hyperbola-rectangles",
+        "L-goldbach-farey-terminal-survivors"
+      ],
+      "route": "farey-inverse-sieve",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-a-hecke-moment-shadow",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let x := fun p : ℕ => (tau p : ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      let P := (Finset.Icc ((n+2)/3) ((2*n)/3)).filter Nat.Prime\n      let d := ⌊(Real.log n)^(1/8:ℝ)⌋₊\n      ∃ h : ℕ → ℝ, (∀ p, 0 ≤ h p ∧ h p ≤ 3) ∧ (∀ p, p ∉ P → h p = 0) ∧\n        (∀ p ∈ P, h p * h (n-p) = 0) ∧\n        ∀ a : Fin 30, ∀ k : ℕ, k ≤ 2*d →\n          let F := P.filter (fun p => p%30 = a.val)\n          (∑ p ∈ F, h p * Real.log p * (x p)^k) = ∑ p ∈ F, Real.log p * (x p)^k",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8002 · 红队 A · 自守形式。保持 Δ 的增长阶 Hecke 矩和全部模 30 标签，构造中央素数支撑上无反射配对的非负权。",
+        "en": "TH-8002 · Red A · Automorphic forms. Match growing Hecke moments of Δ in every class modulo 30 with a nonnegative central prime weight that has no reflected pair."
+      },
+      "brief": {
+        "zh": "τ(p) 取判别式尖点形式 Δ 的真实整系数。每类上精确匹配到 2⌊(log n)^(1/8)⌋ 次，故任意两支至 d 次实 Hecke 多项式的共同 Gram 数据完全相同。把配对稀薄性、有效 Sato–Tate 分布与分扇区采样结合，然后用正权修正解矩方程，0≤h≤3。成功将排除只读这些单素数 Gram 数据的正性证书。直接含反射配对的混合测试仍需算术匹配。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Use the actual Fourier coefficients of the cusp form Δ. Match every moment through degree 2d in each residue class. This matches the Gram matrix of every pair of Hecke polynomials of degree at most d. Combine sparsity of reflected prime pairs, effective Sato–Tate estimates and sampling by sector. Solve the remaining moment equations with weights between zero and three. This tests certificates that use only the specified one-prime Gram data. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2002.10450v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-theta-fiber-projection",
+        "L-goldbach-reflection-energy"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-b-hecke-signed-residual",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let w := fun (s : Bool) (p : ℕ) =>\n      if p.Prime ∧ decide (0 ≤ tau p) = s then Real.log p else 0\n    let F := fun n q r : ℕ => (Finset.range (n+1)).filter (fun k => k%q=r)\n    let avg := fun (s : Bool) (n q k : ℕ) =>\n      let D := F n q (k%q)\n      (∑ i ∈ D, w s i)/(D.card:ℝ)\n    let G := fun (s t : Bool) (n q : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), avg s n q k * avg t n q (n-k)\n    let E := fun (s t : Bool) (n q : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), (w s k - avg s n q k) * (w t (n-k) - avg t n q (n-k))\n    (∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ p+r=n) →\n      ∀ q : ℕ, 0 < q → ∀ s t : Bool, E s t n q = -(G s t n q)) ∧\n    ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      let Q := n/(Nat.log 2 n)^8\n      let ok := fun q : ℕ => ∀ s t : Bool, (n:ℝ)/16 < G s t n q ∧\n        ((¬ ∃ p r : ℕ, p.Prime ∧ r.Prime ∧ p+r=n) → E s t n q = -(G s t n q))\n      (((Finset.Ioc Q (2*Q)).filter (fun q => ¬ ok q)).card : ℝ) ≤ (Q:ℝ)/Real.log (Real.log n)",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8003 · 红队 B · 自守形式。按 τ(p) 的符号给出四个同时正的投影；若 n 漏表，四个反射残差各自等量抵消。",
+        "en": "TH-8003 · Red B · Automorphic forms. Obtain four simultaneous positive projections by the sign of τ(p) and identify each cancelling residual at a miss."
+      },
+      "brief": {
+        "zh": "按 τ(p)≥0 或 <0 分割真素数，使用同一模数的纤维平均。令 Q=n/⌊log₂n⌋⁸，在 (Q,2Q] 除至多 Q/log log n 个模数外，四种有序符号格各有 G>n/16。在缺少表示的该 n 上，每格真实反射相关为零，正交分解于是给 E=−G。把未分标记的模数块均方估计升级到 Δ 两种符号的进程方差，给出实数误差及坏模数交集。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Split the logarithmic prime weight by the sign of τ(p), assigning zero to the nonnegative class. Use one modulus for all four ordered sign pairs. Show G>n/16 in every cell outside a common exceptional set of size at most Q/log log n. At a missing target each true reflected product vanishes, which forces E=−G cell by cell. Estimate the progression variance for each Hecke sign before taking the common good set. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2002.10450v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-coset-block-most-positive",
+        "L-goldbach-theta-orthogonal-residual"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-a-linnik-shift-shadow",
+      "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let w := fun n p : ℕ => if p ≤ n ∧ p.Prime then Real.log p else 0\n    let rep := fun (v : ℕ → ℝ) (m : ℕ) => ∑ k ∈ Finset.range (m+1), v k * v (m-k)\n    let pairs := fun n m : ℕ => ((Finset.range (m+1)).filter (fun k =>\n      k ≤ n ∧ m-k ≤ n ∧ k.Prime ∧ (m-k).Prime)).card\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∃ h : ℕ → ℝ, (∀ k, 0 ≤ h k ∧ h k ≤ 2*w n k) ∧ rep h n = 0 ∧\n        (∀ t : ℝ, ‖∑ k ∈ Finset.range (n+1), ((h k - w n k : ℝ) : ℂ)*e (k*t)‖\n          ≤ C * Real.sqrt n * (Real.log n)^2) ∧\n        ∀ m ≤ 2*n, m ≠ n →\n          |rep h m - rep (w n) m| ≤ C*(Real.log n)^2 *\n            (1 + Real.sqrt ((pairs n m:ℝ)*Real.log n))",
+      "plain_statement": {
+        "zh": "红队 A · Linnik 与加性组合。令指定系数为零，同时逼近真素数的整个 Fourier 和及所有其他移位的二元质量。",
+        "en": "Red A · Linnik and additive combinatorics. Force one zero coefficient while tracking the whole prime Fourier sum and every other shifted binary mass."
+      },
+      "brief": {
+        "zh": "同一个非负 h 支撑在真实素数上，逐点至多为原权的两倍。在 n 的反射轨道内反向抽样，单独处理固定点和移位卷积的对角。对每个 m≠n，误差随该 m 的真实有序素数对数 Kₘ 为 log²n·O(1+√(Kₘ log n))。用有界依赖的浓缩与频率网格同时控制所有移位和频率。任何在此精度下仅使用非零二幂移位及 Fourier 近似的稳健证书都须面对 h。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Sample opposite orientations within each reflection orbit and handle the midpoint and the diagonal separately. Control every off-target convolution at its own ordered representation count and discretize the Fourier variable. A single nonnegative weight on true primes must pass every test while the target coefficient vanishes. Any argument using nonzero binary shifts with these error allowances must distinguish this weight. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ef74d88fb2db6f3a5ce1ee340b06f037e31216d0/lean/Conjectures/Goldbach/LinnikFiveUnconditional.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-log-correlation-iff",
+        "L-goldbach-linnik-five-unconditional"
+      ],
+      "route": "linnik-all-range",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-red-team-b-linnik-five-shift-profile",
+      "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if p.Prime then Real.log p else 0\n    let R := fun m : ℕ => ∑ k ∈ Finset.range (m+1), w k * w (m-k)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let L := Nat.log 2 n / 20\n      let D := ((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, 2^j)\n      let W := D.filter (fun d => d < n ∧ c*n ≤ R (n-d))\n      c*(L:ℝ)^5 ≤ (W.card:ℝ) ∧\n        ((¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n          R n = 0 ∧ c^3*(n:ℝ)^2*(L:ℝ)^5 ≤ ∑ d ∈ W, (R (n-d) - R n)^2)",
+      "plain_statement": {
+        "zh": "红队 B · Linnik 与加性组合。为每个大偶数找正比例的五幂小移位，在一个二元漏点测量它们的平方差。",
+        "en": "Red B · Linnik and additive combinatorics. Find many short five-power shifts for each large even target and quantify the squared differences at a binary miss."
+      },
+      "brief": {
+        "zh": "从 1 至 L=⌊(log₂n)/20⌋ 选五个不同指数，按二幂和去重。须有至少 cL⁵ 个不同 d 使同一目标的 R(n−d)≥cn。先估计受限五幂核的一阶矩，再用同一带的二阶矩或上筛控制重数。如此恢复充分大偶数五幂表示，且在未移位真漏点上产生至少 c³n²L⁵ 的平方差。 可跨题引用全站已核验的模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，在文件顶部逐行导入。gap.imports 列出推荐项。社区模块的直接与间接依赖合计最多 16 个。",
+        "en": "Choose five distinct exponents up to L=floor(log₂n/20) and count the shift values themselves. Seek cL⁵ different d with R(n−d)≥cn for the same n. Estimate the restricted first moment and control its second moment or upper tail. This recovers an eventual five-power representation and forces a squared difference of at least c³n²L⁵ at a true miss. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2610.15784v1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-linnik-five-unconditional",
+        "L-goldbach-log-correlation-iff"
+      ],
+      "route": "linnik-all-range",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-circle-absolute-mass"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "排除整片次弧取绝对值的充分性比较，允许逐分数选宽。",
+        "en": "Rules out the whole-minor-arc absolute-value comparison for every allowed width choice."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-b-circle-signed-miss"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "在一个实际漏点固定次弧抵消的规模、符号和截断稳定性。",
+        "en": "Pins down the sign, size and cutoff stability of cancellation at a single genuine miss."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "排除对给定误差范围内的所有进程边缘统计稳健的逐点配对判据。",
+        "en": "Excludes pointwise pair certificates robust to these simultaneous progression-count errors."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-b-geometry-inverse-window"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "同一漏点在每个逆元窗都需要许多不同的中大素因子覆盖。",
+        "en": "A miss requires many distinct medium or large prime divisors in every inverse window."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-hecke-moment-shadow"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "给同一单素数 Hecke 测试空间构造零配对权，检验哪些自守输入能区分配对。",
+        "en": "Supplies a zero-pair weight for the same one-prime Hecke test space."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-b-hecke-signed-residual"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "同一批模数在四个自守标签上分别承担负残差，总正投影超过 n/4。",
+        "en": "On the same good moduli all four Hecke cells carry negative residuals and their projections sum to more than n/4."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-a-linnik-shift-shadow"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "在所有非零 Linnik 移位同时有数据时，仍须能分辨未移位目标的配对。",
+        "en": "Tests whether even all off-target Linnik data at these tolerances distinguish the unshifted pair."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-team-b-linnik-five-shift-profile"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "每个移位都指向同一 n，得到五幂表示和假定二元漏点必须承受的邻近振荡。",
+        "en": "Recovers a five-power representation and measures the surrounding oscillation at a single missing n."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "审计三类二元正性证书所需的信息，并从同一反例倒推可量化的约束。",
+    "en": "Audit the information used in three binary positivity arguments and derive quantitative constraints at the same hypothetical miss."
+  }
+}
