@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p545",
+  "plain_statement": {
+    "zh": "Erdős #545 · 给定边数的图的最大 Ramsey 数",
+    "en": "Erdős #545 · Maximizing diagonal Ramsey numbers at fixed edge count"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/545 。给定边数的图的最大 Ramsey 数。",
+    "en": "Let $G$ be a graph with $m$ edges and no isolated vertices. Is the Ramsey number $R(G)$ maximised when $G$ is 'as complete as possible'? That is, if $m=\\binom{n}{2}+t$ edges with $0\\leq t<n$ then is\\[R(G)\\leq R(H),\\]where $H$ is the graph formed by connecting a new vertex to $t$ of the vertices of $K_n$? Original question: https://www.erdosproblems.com/545"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet H (n t : ℕ) := SimpleGraph.fromRel (fun a b : Fin (n+1) =>\n  (a.val < n ∧ b.val < n) ∨ (a.val = n ∧ b.val < t) ∨ (a.val < t ∧ b.val = n));\nlet bound (m : ℕ) := ∀ n t : ℕ, t < n → m = n.choose 2 + t →\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V), (∀ v, ∃ w, G.Adj v w) → G.edgeSet.ncard = m →\n  graphRamsey G G ≤ graphRamsey (H n t) (H n t);\n(¬ ∀ m : ℕ, bound m) ∧ (∀ᶠ m : ℕ in atTop, bound m)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/545.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

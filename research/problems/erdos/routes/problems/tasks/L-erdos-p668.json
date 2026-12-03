@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p668",
+  "plain_statement": {
+    "zh": "Erdős #668 · 达到最多单位距离的平面构型数",
+    "en": "Erdős #668 · Counting optimal unit-distance configurations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/668 。达到最多单位距离的平面构型数。",
+    "en": "Is it true that the number of incongruent sets of $n$ points in $\\mathbb{R}^2$ which maximise the number of unit distances tends to infinity as $n\\to\\infty$? Is it always $>1$ for $n>3$? Original question: https://www.erdosproblems.com/668"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet unitDistNum (A : Finset Plane) := (A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card / 2;\nlet maxUnitDistances (n : ℕ) := sSup {m : ℕ | ∃ A : Finset Plane, A.card = n ∧ unitDistNum A = m};\n(∀ m : ℕ, ∀ᶠ n in atTop, ∃ A : Fin m → Finset Plane,\n      (∀ i, (A i).card = n ∧ unitDistNum (A i) = maxUnitDistances n) ∧\n      ∀ i j, i ≠ j → ¬ ∃ f : Plane ≃ᵢ Plane, f '' A i = A j) ∧\n(¬ ∀ n : ℕ, 3 < n → ∃ A B : Finset Plane, A.card = n ∧ B.card = n ∧\n      unitDistNum A = maxUnitDistances n ∧ unitDistNum B = maxUnitDistances n ∧\n      ¬ ∃ f : Plane ≃ᵢ Plane, f '' A = B)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/668.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

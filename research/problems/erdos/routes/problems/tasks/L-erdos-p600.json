@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p600",
+  "plain_statement": {
+    "zh": "Erdős #600 · 多个三角形共享一条边的阈值",
+    "en": "Erdős #600 · Thresholds for triangles sharing an edge"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/600 。多个三角形共享一条边的阈值。",
+    "en": "Let $e(n,r)$ be minimal such that every graph on $n$ vertices with at least $e(n,r)$ edges, each edge contained in at least one triangle, must have an edge contained in at least $r$ triangles. Let $r\\geq 2$. Is it true that\\[e(n,r+1)-e(n,r)\\to \\infty\\]as $n\\to \\infty$? Is it true that\\[\\frac{e(n,r+1)}{e(n,r)}\\to 1\\]as $n\\to \\infty$? Original question: https://www.erdosproblems.com/600"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet tri {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) :=\n  (Finset.univ.filter (fun w => G.Adj u w ∧ G.Adj v w)).card;\nlet eFunction (n r : ℕ) := sInf {e : ℕ | ∀ G : SimpleGraph (Fin n), e ≤ G.edgeSet.ncard →\n  (∀ u v, G.Adj u v → 0 < tri G u v) → ∃ u v, G.Adj u v ∧ r ≤ tri G u v};\n(∀ r : ℕ, 2 ≤ r →\n      Tendsto (fun (n : ℕ) ↦ (eFunction n (r + 1) : ℝ) - (eFunction n r : ℝ)) atTop atTop) ∧\n(∀ r : ℕ, 2 ≤ r →\n      Tendsto (fun (n : ℕ) ↦ (eFunction n (r + 1) : ℝ) / (eFunction n r : ℝ)) atTop (𝓝 1))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/600.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

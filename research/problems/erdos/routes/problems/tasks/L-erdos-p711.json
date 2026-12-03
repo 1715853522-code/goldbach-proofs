@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p711",
+  "plain_statement": {
+    "zh": "Erdős #711 · 容纳不同倍数的最短区间",
+    "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/711 。容纳不同倍数的最短区间。",
+    "en": "Let $f(n,m)$ be minimal such that in $(m,m+f(n,m))$ there exist distinct integers $a_1,\\ldots,a_n$ such that $k\\mid a_k$ for all $1\\leq k\\leq n$. Prove that\\[\\max_m f(n,m) \\leq n^{1+o(1)}\\]and that\\[\\max_m (f(n,m)-f(n,n))\\to \\infty.\\] Original question: https://www.erdosproblems.com/711"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet HasDivisibleDistinctTuple (n m L : ℕ) : Prop :=\n  ∃ a : Fin n → ℕ,\n    Function.Injective a ∧\n      ∀ i : Fin n, m < a i ∧ a i < m + L ∧ (i.val + 1) ∣ a i;\nlet IsMinimalIntervalLength (n m L : ℕ) : Prop :=\n  HasDivisibleDistinctTuple n m L ∧\n    ∀ L', HasDivisibleDistinctTuple n m L' → L ≤ L';\n(∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop, ∀ m, ∃ L,\n      HasDivisibleDistinctTuple n m L ∧ (L : ℝ) ≤ Real.rpow n (1 + error n)) ∧\n(∀ B : ℕ, ∀ᶠ n in atTop,\n    ∃ m Lm Ln : ℕ, IsMinimalIntervalLength n m Lm ∧\n      IsMinimalIntervalLength n n Ln ∧ B ≤ Lm - Ln)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/711.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -34747,8 +34747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P129",
         "file": "lean/Conjectures/Erdos/P129.lean",
+        "module": "Conjectures.Erdos.P129",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34767,8 +34767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P132",
         "file": "lean/Conjectures/Erdos/P132.lean",
+        "module": "Conjectures.Erdos.P132",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35267,8 +35267,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P218",
         "file": "lean/Conjectures/Erdos/P218.lean",
+        "module": "Conjectures.Erdos.P218",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35447,8 +35447,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P244",
         "file": "lean/Conjectures/Erdos/P244.lean",
+        "module": "Conjectures.Erdos.P244",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35607,8 +35607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P263",
         "file": "lean/Conjectures/Erdos/P263.lean",
+        "module": "Conjectures.Erdos.P263",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35627,8 +35627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P264",
         "file": "lean/Conjectures/Erdos/P264.lean",
+        "module": "Conjectures.Erdos.P264",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35647,8 +35647,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P269",
         "file": "lean/Conjectures/Erdos/P269.lean",
+        "module": "Conjectures.Erdos.P269",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36007,8 +36007,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P323",
         "file": "lean/Conjectures/Erdos/P323.lean",
+        "module": "Conjectures.Erdos.P323",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36087,8 +36087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P332",
         "file": "lean/Conjectures/Erdos/P332.lean",
+        "module": "Conjectures.Erdos.P332",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36147,8 +36147,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P354",
         "file": "lean/Conjectures/Erdos/P354.lean",
+        "module": "Conjectures.Erdos.P354",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36647,8 +36647,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P417",
         "file": "lean/Conjectures/Erdos/P417.lean",
+        "module": "Conjectures.Erdos.P417",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36667,8 +36667,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P420",
         "file": "lean/Conjectures/Erdos/P420.lean",
+        "module": "Conjectures.Erdos.P420",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36847,8 +36847,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P456",
         "file": "lean/Conjectures/Erdos/P456.lean",
+        "module": "Conjectures.Erdos.P456",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37173,6 +37173,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p509",
+        "plain_statement": {
+          "zh": "Erdős #509 · 首一多项式单位次水平集的圆盘覆盖",
+          "en": "Erdős #509 · Disc covers of unit sublevel sets of monic polynomials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/509 。首一多项式单位次水平集的圆盘覆盖。",
+          "en": "Let $f(z)\\in\\mathbb{C}[z]$ be a monic non-constant polynomial. Can the set\\[\\{ z\\in \\mathbb{C} : \\lvert f(z)\\rvert \\leq 1\\}\\]be covered by a set of circles the sum of whose radii is $\\leq 2$? Original question: https://www.erdosproblems.com/509"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →\n  ∃ (I : Type) (c : I → ℂ) (r : I → ℝ), (∀ i, 0 < r i) ∧ Summable r ∧\n    (∑' i, r i) ≤ 2 ∧ {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/509.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P509",
+        "file": "lean/Conjectures/Erdos/P509.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p51",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat in\n∃ A : Set ℕ, ∃ n : A → ℕ,\n      A.Infinite ∧\n      (∀ a : A, IsLeast (φ ⁻¹' {(a : ℕ)}) (n a)) ∧\n      Tendsto (fun a : A => (n a : ℝ) / (a : ℝ)) atTop atTop",
         "plain_statement": {
@@ -37247,8 +37267,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P529",
         "file": "lean/Conjectures/Erdos/P529.lean",
+        "module": "Conjectures.Erdos.P529",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37289,6 +37309,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P544.lean",
         "module": "Conjectures.Erdos.P544",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p545",
+        "plain_statement": {
+          "zh": "Erdős #545 · 给定边数的图的最大 Ramsey 数",
+          "en": "Erdős #545 · Maximizing diagonal Ramsey numbers at fixed edge count"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/545 。给定边数的图的最大 Ramsey 数。",
+          "en": "Let $G$ be a graph with $m$ edges and no isolated vertices. Is the Ramsey number $R(G)$ maximised when $G$ is 'as complete as possible'? That is, if $m=\\binom{n}{2}+t$ edges with $0\\leq t<n$ then is\\[R(G)\\leq R(H),\\]where $H$ is the graph formed by connecting a new vertex to $t$ of the vertices of $K_n$? Original question: https://www.erdosproblems.com/545"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet H (n t : ℕ) := SimpleGraph.fromRel (fun a b : Fin (n+1) =>\n  (a.val < n ∧ b.val < n) ∨ (a.val = n ∧ b.val < t) ∨ (a.val < t ∧ b.val = n));\nlet bound (m : ℕ) := ∀ n t : ℕ, t < n → m = n.choose 2 + t →\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V), (∀ v, ∃ w, G.Adj v w) → G.edgeSet.ncard = m →\n  graphRamsey G G ≤ graphRamsey (H n t) (H n t);\n(¬ ∀ m : ℕ, bound m) ∧ (∀ᶠ m : ℕ in atTop, bound m)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/545.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P545",
+        "file": "lean/Conjectures/Erdos/P545.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37349,6 +37389,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P556.lean",
         "module": "Conjectures.Erdos.P556",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p561",
+        "plain_statement": {
+          "zh": "Erdős #561 · 星森林的大小 Ramsey 数",
+          "en": "Erdős #561 · Size Ramsey numbers of star forests"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/561 。星森林的大小 Ramsey 数。",
+          "en": "Let $\\hat{R}(G)$ denote the size Ramsey number, the minimal number of edges $m$ such that there is a graph $H$ with $m$ edges such that in any $2$-colouring of the edges of $H$ there is a monochromatic copy of $G$. Let $F_1$ and $F_2$ be the union of stars. More precisely, let $F_1=\\cup_{i\\leq s} K_{1,n_i}$ and $F_2=\\cup_{j\\leq t} K_{1,m_j}$ with $n_1\\geq \\cdots \\geq n_s\\geq 1$ and $m_1\\geq \\cdots \\geq m_t\\geq 1$. Prove that\\[\\hat{R}(F_1,F_2) = \\sum_{2\\leq k\\leq s+t}l_k\\]where\\[l_k=\\max\\{n_i+m_j-1 : i+j=k\\}.\\] Original question: https://www.erdosproblems.com/561"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sr {V W : Type} (G : SimpleGraph V) (J : SimpleGraph W) := sInf {m : ℕ |\n  ∃ (n : ℕ) (H : SimpleGraph (Fin n)), H.edgeSet.ncard = m ∧\n    ∀ R : SimpleGraph (Fin n), R ≤ H → G.IsContained R ∨ J.IsContained (H \\ R)};\nlet forest {s : ℕ} (n : Fin s → ℕ) := SimpleGraph.fromRel (fun u v : Σ i : Fin s, Fin (n i + 1) =>\n  u.1 = v.1 ∧ (u.2.val = 0 ∨ v.2.val = 0));\n(∀ (s t : ℕ), 1 ≤ s → 1 ≤ t →\n    ∀ (n : Fin s → ℕ) (m : Fin t → ℕ),\n      Antitone n → Antitone m → (∀ i, 1 ≤ n i) → (∀ j, 1 ≤ m j) →\n      sr (forest n) (forest m) =\n        ∑ k ∈ Finset.Icc 2 (s + t),\n          ((Finset.univ : Finset (Fin s × Fin t)).filter\n            (fun p ↦ (p.1.val + 1) + (p.2.val + 1) = k)).sup\n              (fun p ↦ n p.1 + m p.2 - 1))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/561.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P561",
+        "file": "lean/Conjectures/Erdos/P561.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37429,6 +37489,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P566.lean",
         "module": "Conjectures.Erdos.P566",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p567",
+        "plain_statement": {
+          "zh": "Erdős #567 · 三种固定图的线性 Ramsey 界",
+          "en": "Erdős #567 · Linear edge-count Ramsey bounds for three fixed graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/567 。三种固定图的线性 Ramsey 界。",
+          "en": "Let $G$ be either $Q_3$ or $K_{3,3}$ or $H_5$ (the last formed by adding two vertex-disjoint chords to $C_5$). Is it true that, if $H$ has $m$ edges and no isolated vertices, then\\[R(G,H)\\ll m?\\] Original question: https://www.erdosproblems.com/567"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet linear {V : Type} [Fintype V] (G : SimpleGraph V) := ∃ c : ℝ, 0 < c ∧\n  ∀ (n : ℕ) (H : SimpleGraph (Fin n)), (∀ v, ∃ w, H.Adj v w) → (graphRamsey G H : ℝ) ≤ c * H.edgeSet.ncard;\nlet cube := SimpleGraph.fromRel (fun u v : Fin 3 → Bool =>\n  (Finset.univ.filter (fun i => u i ≠ v i)).card = 1);\nlet H : SimpleGraph (Fin 5) := SimpleGraph.cycleGraph 5 ⊔ SimpleGraph.edge 0 2 ⊔ SimpleGraph.edge 1 3;\nlinear cube ∧ linear (SimpleGraph.fromRel (fun u v : Bool × Fin 3 => u.1 ≠ v.1)) ∧ linear H\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/567.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P567",
+        "file": "lean/Conjectures/Erdos/P567.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37593,6 +37673,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p593",
+        "plain_statement": {
+          "zh": "Erdős #593 · 不可数色数三元超图中必现的有限超图",
+          "en": "Erdős #593 · Finite triple systems obligatory in uncountably chromatic triple systems"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/593 。不可数色数三元超图中必现的有限超图。",
+          "en": "Characterize those finite 3-uniform hypergraphs which appear in every 3-uniform hypergraph of chromatic number $>\\aleph_0$. Original question: https://www.erdosproblems.com/593"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (n : ℕ) (F : Finset (Finset (Fin n))), (∀ e ∈ F, e.card = 3) →\n  let obligatory := ∀ (W : Type) (H : Set (Finset W)), (∀ e ∈ H, e.card = 3) →\n    (∀ c : W → ℕ, ∃ e ∈ H, ∃ i : ℕ, ∀ v ∈ e, c v = i) →\n    ∃ f : Fin n ↪ W, ∀ e ∈ F, e.image f ∈ H\n  let Point := {v : Fin n // ∃ e ∈ F, v ∈ e}\n  let L := SimpleGraph.fromRel (fun a b : Point ⊕ ↥F => match a,b with\n    | Sum.inl v, Sum.inr e => v.val ∈ e.val\n    | Sum.inr e, Sum.inl v => v.val ∈ e.val\n    | _,_ => False)\n  obligatory ↔\n    ((∀ e ∈ F, ∀ f ∈ F, e ≠ f → (e ∩ f).card ≤ 1) ∧\n     (∀ e : ↥F, ∃ v : Point, v.val ∈ e.val ∧ L.IsBridge s(Sum.inl v, Sum.inr e)) ∧\n     (∀ (z : Point ⊕ ↥F) (w : L.Walk z z), w.IsCycle → 4 ∣ w.length))\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7554",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P593",
+        "file": "lean/Conjectures/Erdos/P593.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p595",
         "plain_statement": {
           "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
@@ -37669,6 +37769,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P60.lean",
         "module": "Conjectures.Erdos.P60",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p600",
+        "plain_statement": {
+          "zh": "Erdős #600 · 多个三角形共享一条边的阈值",
+          "en": "Erdős #600 · Thresholds for triangles sharing an edge"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/600 。多个三角形共享一条边的阈值。",
+          "en": "Let $e(n,r)$ be minimal such that every graph on $n$ vertices with at least $e(n,r)$ edges, each edge contained in at least one triangle, must have an edge contained in at least $r$ triangles. Let $r\\geq 2$. Is it true that\\[e(n,r+1)-e(n,r)\\to \\infty\\]as $n\\to \\infty$? Is it true that\\[\\frac{e(n,r+1)}{e(n,r)}\\to 1\\]as $n\\to \\infty$? Original question: https://www.erdosproblems.com/600"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet tri {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) :=\n  (Finset.univ.filter (fun w => G.Adj u w ∧ G.Adj v w)).card;\nlet eFunction (n r : ℕ) := sInf {e : ℕ | ∀ G : SimpleGraph (Fin n), e ≤ G.edgeSet.ncard →\n  (∀ u v, G.Adj u v → 0 < tri G u v) → ∃ u v, G.Adj u v ∧ r ≤ tri G u v};\n(∀ r : ℕ, 2 ≤ r →\n      Tendsto (fun (n : ℕ) ↦ (eFunction n (r + 1) : ℝ) - (eFunction n r : ℝ)) atTop atTop) ∧\n(∀ r : ℕ, 2 ≤ r →\n      Tendsto (fun (n : ℕ) ↦ (eFunction n (r + 1) : ℝ) / (eFunction n r : ℝ)) atTop (𝓝 1))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/600.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P600",
+        "file": "lean/Conjectures/Erdos/P600.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38073,6 +38193,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p668",
+        "plain_statement": {
+          "zh": "Erdős #668 · 达到最多单位距离的平面构型数",
+          "en": "Erdős #668 · Counting optimal unit-distance configurations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/668 。达到最多单位距离的平面构型数。",
+          "en": "Is it true that the number of incongruent sets of $n$ points in $\\mathbb{R}^2$ which maximise the number of unit distances tends to infinity as $n\\to\\infty$? Is it always $>1$ for $n>3$? Original question: https://www.erdosproblems.com/668"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet unitDistNum (A : Finset Plane) := (A.offDiag.filter (fun p => dist p.1 p.2 = 1)).card / 2;\nlet maxUnitDistances (n : ℕ) := sSup {m : ℕ | ∃ A : Finset Plane, A.card = n ∧ unitDistNum A = m};\n(∀ m : ℕ, ∀ᶠ n in atTop, ∃ A : Fin m → Finset Plane,\n      (∀ i, (A i).card = n ∧ unitDistNum (A i) = maxUnitDistances n) ∧\n      ∀ i j, i ≠ j → ¬ ∃ f : Plane ≃ᵢ Plane, f '' A i = A j) ∧\n(¬ ∀ n : ℕ, 3 < n → ∃ A B : Finset Plane, A.card = n ∧ B.card = n ∧\n      unitDistNum A = maxUnitDistances n ∧ unitDistNum B = maxUnitDistances n ∧\n      ¬ ∃ f : Plane ≃ᵢ Plane, f '' A = B)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/668.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P668",
+        "file": "lean/Conjectures/Erdos/P668.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p672",
         "plain_statement": {
           "zh": "Erdős #672 · 互素等差数列之积与完全幂",
@@ -38253,6 +38393,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p685",
+        "plain_statement": {
+          "zh": "Erdős #685 · 二项式系数的不同素因子数",
+          "en": "Erdős #685 · Distinct prime factors of binomial coefficients"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/685 。二项式系数的不同素因子数。",
+          "en": "Let $\\epsilon>0$ and $n$ be large depending on $\\epsilon$. Is it true that for all $n^\\epsilon<k\\leq n^{1-\\epsilon}$ the number of distinct prime divisors of $\\binom{n}{k}$ is\\[(1+o(1))k\\sum_{k<p<n}\\frac{1}{p}?\\]Or perhaps even when $k \\geq (\\log n)^c$? Original question: https://www.erdosproblems.com/685"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primeRecipSum (k n : ℕ) : ℝ :=\n  ∑ p ∈ (Finset.Ioo k n).filter Nat.Prime, (1 : ℝ) / p;\n(∀ ε > (0 : ℝ), ∀ δ > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,\n      (n : ℝ) ^ ε < (k : ℝ) → (k : ℝ) ≤ (n : ℝ) ^ (1 - ε) →\n        |((n.choose k).primeFactors.card : ℝ) - (k : ℝ) * primeRecipSum k n| ≤\n          δ * ((k : ℝ) * primeRecipSum k n)) ∧\n(∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ δ > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,\n      Real.log (n : ℝ) ^ c ≤ (k : ℝ) → (k : ℝ) ≤ (n : ℝ) ^ (1 - ε) →\n        |((n.choose k).primeFactors.card : ℝ) - (k : ℝ) * primeRecipSum k n| ≤\n          δ * ((k : ℝ) * primeRecipSum k n))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/685.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P685",
+        "file": "lean/Conjectures/Erdos/P685.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p686",
         "plain_statement": {
           "zh": "Erdős #686 · 两个连续整数乘积之比",
@@ -38353,6 +38513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p711",
+        "plain_statement": {
+          "zh": "Erdős #711 · 容纳不同倍数的最短区间",
+          "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/711 。容纳不同倍数的最短区间。",
+          "en": "Let $f(n,m)$ be minimal such that in $(m,m+f(n,m))$ there exist distinct integers $a_1,\\ldots,a_n$ such that $k\\mid a_k$ for all $1\\leq k\\leq n$. Prove that\\[\\max_m f(n,m) \\leq n^{1+o(1)}\\]and that\\[\\max_m (f(n,m)-f(n,n))\\to \\infty.\\] Original question: https://www.erdosproblems.com/711"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet HasDivisibleDistinctTuple (n m L : ℕ) : Prop :=\n  ∃ a : Fin n → ℕ,\n    Function.Injective a ∧\n      ∀ i : Fin n, m < a i ∧ a i < m + L ∧ (i.val + 1) ∣ a i;\nlet IsMinimalIntervalLength (n m L : ℕ) : Prop :=\n  HasDivisibleDistinctTuple n m L ∧\n    ∀ L', HasDivisibleDistinctTuple n m L' → L ≤ L';\n(∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop, ∀ m, ∃ L,\n      HasDivisibleDistinctTuple n m L ∧ (L : ℝ) ≤ Real.rpow n (1 + error n)) ∧\n(∀ B : ℕ, ∀ᶠ n in atTop,\n    ∃ m Lm Ln : ℕ, IsMinimalIntervalLength n m Lm ∧\n      IsMinimalIntervalLength n n Ln ∧ B ≤ Lm - Ln)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/711.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P711",
+        "file": "lean/Conjectures/Erdos/P711.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p714",
         "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\n∀ r : ℕ, 2 ≤ r → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      c * (n : ℝ) ^ ((2 : ℝ) - 1 / (r : ℝ)) ≤\n        (extremalNumber n (completeBipartiteGraph (Fin r) (Fin r)) : ℝ)",
         "plain_statement": {
@@ -38373,6 +38553,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p719",
+        "plain_statement": {
+          "zh": "Erdős #719 · 一致超图分拆为不交的完全子超图",
+          "en": "Erdős #719 · Edge partitions of uniform hypergraphs into complete pieces"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/719 。一致超图分拆为不交的完全子超图。",
+          "en": "Let $\\mathrm{ex}_r(n;K_{r+1}^r)$ be the maximum number of $r$-edges that can be placed on $n$ vertices without forming a $K_{r+1}^r$ (the $r$-uniform complete graph on $r+1$ vertices).Is every $r$-hypergraph $G$ on $n$ vertices the union of at most $\\mathrm{ex}_{r}(n;K_{r+1}^r)$ many copies of $K_r^r$ and $K_{r+1}^r$, no two of which share a $K_r^r$? Original question: https://www.erdosproblems.com/719"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) :=\n  let free (H : Finset (Finset (Fin n))) := ¬ ∃ S : Finset (Fin n), S.card = r+1 ∧ S.powersetCard r ⊆ H\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter free).sup Finset.card;\n∀ r : ℕ, 2 ≤ r → ∀ (n : ℕ) (H : Finset (Finset (Fin n))), (∀ e ∈ H, e.card = r) →\n  ∃ D : Finset (Finset (Fin n)), D.card ≤ ex n r ∧\n    (∀ S ∈ D, (S.card = r ∨ S.card = r+1) ∧ S.powersetCard r ⊆ H) ∧\n    (∀ e ∈ H, ∃! S : Finset (Fin n), S ∈ D ∧ e ⊆ S)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/719.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P719",
+        "file": "lean/Conjectures/Erdos/P719.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p723",
         "statement": "letI := Classical.propDecidable;\nopen Configuration in\n∀ {P L : Type} (_: Membership P L) (_ : Fintype P) (_ : Fintype L),\n      ∀ pp : ProjectivePlane P L, IsPrimePow pp.order",
         "plain_statement": {
@@ -38389,6 +38589,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P723.lean",
         "module": "Conjectures.Erdos.P723",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p724",
+        "plain_statement": {
+          "zh": "Erdős #724 · 两两正交的拉丁方数",
+          "en": "Erdős #724 · Number of mutually orthogonal Latin squares"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/724 。两两正交的拉丁方数。",
+          "en": "Let $f(n)$ be the maximum number of mutually orthogonal Latin squares of order $n$. Is it true that\\[f(n) \\gg n^{1/2}?\\] Original question: https://www.erdosproblems.com/724"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet latin {n : ℕ} (L : Fin n → Fin n → Fin n) :=\n  (∀ i, Function.Injective (L i)) ∧ ∀ j, Function.Injective (fun i => L i j);\n∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∃ S : Finset (Fin n → Fin n → Fin n),\n  c * Real.sqrt n ≤ S.card ∧ (∀ L ∈ S, latin L) ∧\n  ∀ L ∈ S, ∀ M ∈ S, L ≠ M → Function.Injective (fun p : Fin n × Fin n => (L p.1 p.2, M p.1 p.2))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/724.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P724",
+        "file": "lean/Conjectures/Erdos/P724.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38867,8 +39087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P830",
         "file": "lean/Conjectures/Erdos/P830.lean",
+        "module": "Conjectures.Erdos.P830",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39113,6 +39333,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p870",
+        "plain_statement": {
+          "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
+          "en": "Erdős #870 · Minimal bases inside additive bases with many representations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/870 。表示数充足的加法基中的极小基。",
+          "en": "Let $k\\geq 3$ and $A$ be an additive basis of order $k$. Does there exist a constant $c=c(k)>0$ such that if $r(n)\\geq c\\log n$ for all large $n$ then $A$ must contain a minimal basis of order $k$? (Here $r(n)$ counts the number of representations of $n$ as the sum of at most $k$ elements from $A$.) Original question: https://www.erdosproblems.com/870"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet reps (k : ℕ) (A : Set ℕ) (n : ℕ) := {S : Multiset ℕ | S.card ≤ k ∧ (∀ a ∈ S, a ∈ A) ∧ S.sum = n};\nlet basis (k : ℕ) (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, (reps k A n).Nonempty;\n∀ k : ℕ, 3 ≤ k → ∃ c : ℝ, 0 < c ∧ ∀ A : Set ℕ, basis k A →\n  (∀ᶠ n : ℕ in atTop, c * Real.log n ≤ ((reps k A n).ncard : ℝ)) →\n  ∃ B ⊆ A, basis k B ∧ ∀ C : Set ℕ, C ⊂ B → ¬ basis k C\n)",
+        "source": "https://www.erdosproblems.com/870",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P870",
+        "file": "lean/Conjectures/Erdos/P870.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p873",
         "plain_statement": {
           "zh": "Erdős #873 · 连续子段最小公倍数的计数",
@@ -39149,6 +39389,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P881.lean",
         "module": "Conjectures.Erdos.P881",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p883",
+        "plain_statement": {
+          "zh": "Erdős #883 · 互素图中的奇圈与完全三部子图",
+          "en": "Erdős #883 · Odd cycles and complete tripartite subgraphs in coprime graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/883 。互素图中的奇圈与完全三部子图。",
+          "en": "For $A\\subseteq \\{1,\\ldots,n\\}$ let $G(A)$ be the graph with vertex set $A$, where two integers are joined by an edge if they are coprime.Is it true that if\\[\\lvert A\\rvert >\\lfloor\\tfrac{n}{2}\\rfloor+\\lfloor\\tfrac{n}{3}\\rfloor-\\lfloor\\tfrac{n}{6}\\rfloor\\]then $G(A)$ contains all odd cycles of length $\\leq \\frac{n}{3}+1$?Is it true that, for every $\\ell\\geq 1$, if $n$ is sufficiently large and\\[\\lvert A\\rvert >\\lfloor\\tfrac{n}{2}\\rfloor+\\lfloor\\tfrac{n}{3}\\rfloor-\\lfloor\\tfrac{n}{6}\\rfloor\\]then $G(A)$ must contain a complete $(1,\\ell,\\ell)$ triparite graph on $2\\ell+1$ vertices? Original question: https://www.erdosproblems.com/883"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet coprimeGraph : SimpleGraph ℕ := SimpleGraph.fromRel Nat.Coprime;\n(∀ (n : ℕ) (A : Finset ℕ),\n      A ⊆ Finset.Icc 1 n →\n      n / 2 + n / 3 - n / 6 < A.card →\n      ∀ l : ℕ, Odd l → 3 ≤ l → l ≤ n / 3 + 1 →\n        (SimpleGraph.cycleGraph l).IsContained (coprimeGraph.induce (A : Set ℕ))) ∧\n(∀ l : ℕ, 1 ≤ l → ∀ᶠ n : ℕ in atTop, ∀ A : Finset ℕ,\n      A ⊆ Finset.Icc 1 n →\n      n / 2 + n / 3 - n / 6 < A.card →\n      (SimpleGraph.completeMultipartiteGraph (fun i : Fin 3 ↦ Fin (![1, l, l] i))).IsContained\n        (coprimeGraph.induce (A : Set ℕ)))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/883.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P883",
+        "file": "lean/Conjectures/Erdos/P883.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39433,6 +39693,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p919",
+        "plain_statement": {
+          "zh": "Erdős #919 · 序数平方上子图的色数",
+          "en": "Erdős #919 · Chromatic cardinals on the square of the second uncountable ordinal"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/919 。序数平方上子图的色数。",
+          "en": "Is there a graph $G$ with vertex set $\\omega_2^2$ and chromatic number $\\aleph_2$ such that every subgraph whose vertices have a lesser type has chromatic number $\\leq \\aleph_0$?What if instead we ask for $G$ to have chromatic number $\\aleph_1$? Original question: https://www.erdosproblems.com/919"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Ordinal in\nopen scoped Ordinal in\nlet α : Ordinal.{0} := (ω_ 2) ^ (2 : ℕ);\nlet possible (k : Cardinal.{0}) := ∃ G : SimpleGraph α.ToType, chi G = k ∧\n  ∀ S : Set α.ToType, typeLT S < α → chi (G.induce S) ≤ ℵ₀;\npossible (ℵ_ 2) ∧ possible (ℵ_ 1)\n)",
+        "source": "https://www.erdosproblems.com/919",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P919",
+        "file": "lean/Conjectures/Erdos/P919.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p930",
         "statement": "letI := Classical.propDecidable;\nopen Finset in\nlet IsPower (n : ℕ) : Prop :=\n  ∃ m l, 1 < l ∧ m^l = n;\n∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,\n      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →\n        (∀ i j : Fin r, i < j → I₂ i < I₁ j) →\n          ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m)",
         "plain_statement": {
@@ -39513,6 +39793,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p935",
+        "plain_statement": {
+          "zh": "Erdős #935 · 连续整数乘积的强数部分",
+          "en": "Erdős #935 · The powerful part of a product of consecutive integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/935 。连续整数乘积的强数部分。",
+          "en": "For any integer $n=\\prod p^{k_p}$ let $Q_2(n)$ be the powerful part of $n$, so that\\[Q_2(n) = \\prod_{\\substack{p\\\\ k_p\\geq 2}}p^{k_p}.\\]Is it true that, for every $\\epsilon>0$ and $\\ell\\geq 1$, if $n$ is sufficiently large then\\[Q_2(n(n+1)\\cdots(n+\\ell))<n^{2+\\epsilon}?\\]If $\\ell\\geq 2$ then is\\[\\limsup_{n\\to \\infty}\\frac{Q_2(n(n+1)\\cdots(n+\\ell))}{n^2}\\]infinite? If $\\ell\\geq 2$ then is\\[\\lim_{n\\to \\infty}\\frac{Q_2(n(n+1)\\cdots(n+\\ell))}{n^{\\ell+1}}=0?\\] Original question: https://www.erdosproblems.com/935"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet B (k n : ℕ) := ∏ p ∈ n.primeFactors.filter (fun p => k ≤ n.factorization p), p ^ n.factorization p;\n(∀ ε : ℝ, 0 < ε → ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ᶠ n : ℕ in atTop,\n      ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) < (n : ℝ) ^ (2 + ε)) ∧\n(∀ ℓ : ℕ, 2 ≤ ℓ → ∀ C : ℝ, ∃ᶠ n : ℕ in atTop,\n      C * (n : ℝ) ^ 2 < ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ)) ∧\n(∀ ℓ : ℕ, 2 ≤ ℓ → Tendsto\n      (fun n : ℕ ↦ ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) / (n : ℝ) ^ (ℓ + 1))\n      atTop (nhds 0))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/935.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P935",
+        "file": "lean/Conjectures/Erdos/P935.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p936",
         "plain_statement": {
           "zh": "Erdős #936 · 阶乘及二的幂加减一中的强数",
@@ -39587,8 +39887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P943",
         "file": "lean/Conjectures/Erdos/P943.lean",
+        "module": "Conjectures.Erdos.P943",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41078,6 +41378,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p509",
+            "zh": "Erdős #509 · 首一多项式单位次水平集的圆盘覆盖",
+            "en": "Erdős #509 · Disc covers of unit sublevel sets of monic polynomials",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p51",
             "zh": "Erdős #51 · 欧拉函数值的最小原像",
             "en": "Erdős #51 · Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$?",
@@ -41114,6 +41420,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p545",
+            "zh": "Erdős #545 · 给定边数的图的最大 Ramsey 数",
+            "en": "Erdős #545 · Maximizing diagonal Ramsey numbers at fixed edge count",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p551",
             "zh": "Erdős #551 · 圈与完全图的 Ramsey 数",
             "en": "Erdős #551 · erdos_551",
@@ -41129,6 +41441,12 @@
             "id": "L-erdos-p556",
             "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
             "en": "Erdős #556 · A three-color Ramsey bound for cycles",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p561",
+            "zh": "Erdős #561 · 星森林的大小 Ramsey 数",
+            "en": "Erdős #561 · Size Ramsey numbers of star forests",
             "route_source": "problems"
           },
           {
@@ -41153,6 +41471,12 @@
             "id": "L-erdos-p566",
             "zh": "Erdős #566 · 稀疏子图条件下的线性 Ramsey 界",
             "en": "Erdős #566 · Ramsey bounds under local sparsity",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p567",
+            "zh": "Erdős #567 · 三种固定图的线性 Ramsey 界",
+            "en": "Erdős #567 · Linear edge-count Ramsey bounds for three fixed graphs",
             "route_source": "problems"
           },
           {
@@ -41204,6 +41528,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p593",
+            "zh": "Erdős #593 · 不可数色数三元超图中必现的有限超图",
+            "en": "Erdős #593 · Finite triple systems obligatory in uncountably chromatic triple systems",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p595",
             "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
             "en": "Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs",
@@ -41225,6 +41555,12 @@
             "id": "L-erdos-p60",
             "zh": "Erdős #60 · 超过极值阈值的四圈数",
             "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p600",
+            "zh": "Erdős #600 · 多个三角形共享一条边的阈值",
+            "en": "Erdős #600 · Thresholds for triangles sharing an edge",
             "route_source": "problems"
           },
           {
@@ -41348,6 +41684,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p668",
+            "zh": "Erdős #668 · 达到最多单位距离的平面构型数",
+            "en": "Erdős #668 · Counting optimal unit-distance configurations",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p672",
             "zh": "Erdős #672 · 互素等差数列之积与完全幂",
             "en": "Erdős #672 · Perfect powers among products of coprime progressions",
@@ -41402,6 +41744,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p685",
+            "zh": "Erdős #685 · 二项式系数的不同素因子数",
+            "en": "Erdős #685 · Distinct prime factors of binomial coefficients",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p686",
             "zh": "Erdős #686 · 两个连续整数乘积之比",
             "en": "Erdős #686 · Ratios of products of consecutive integers",
@@ -41432,15 +41780,33 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p711",
+            "zh": "Erdős #711 · 容纳不同倍数的最短区间",
+            "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p714",
             "zh": "Erdős #714 · 完全二部图的极值数",
             "en": "Erdős #714 · Is it true that $$\\mathrm{ex}(n; K_{r,r}) \\gg n^{2-1/r}?$$",
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p719",
+            "zh": "Erdős #719 · 一致超图分拆为不交的完全子超图",
+            "en": "Erdős #719 · Edge partitions of uniform hypergraphs into complete pieces",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p723",
             "zh": "Erdős #723 · 有限射影平面的阶",
             "en": "Erdős #723 · If there is a finite projective plane of order $n$ then must $n$ be a prime power?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p724",
+            "zh": "Erdős #724 · 两两正交的拉丁方数",
+            "en": "Erdős #724 · Number of mutually orthogonal Latin squares",
             "route_source": "problems"
           },
           {
@@ -41660,6 +42026,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p870",
+            "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
+            "en": "Erdős #870 · Minimal bases inside additive bases with many representations",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p873",
             "zh": "Erdős #873 · 连续子段最小公倍数的计数",
             "en": "Erdős #873 · Counting least common multiples in consecutive blocks",
@@ -41669,6 +42041,12 @@
             "id": "L-erdos-p881",
             "zh": "Erdős #881 · 移去无穷子集后的极小加法基",
             "en": "Erdős #881 · Removing infinite subsets of minimal additive bases",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p883",
+            "zh": "Erdős #883 · 互素图中的奇圈与完全三部子图",
+            "en": "Erdős #883 · Odd cycles and complete tripartite subgraphs in coprime graphs",
             "route_source": "problems"
           },
           {
@@ -41756,6 +42134,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p919",
+            "zh": "Erdős #919 · 序数平方上子图的色数",
+            "en": "Erdős #919 · Chromatic cardinals on the square of the second uncountable ordinal",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p930",
             "zh": "Erdős #930 · 不相交整数区间的乘积",
             "en": "Erdős #930 · Main statement (erdos_930)",
@@ -41777,6 +42161,12 @@
             "id": "L-erdos-p933",
             "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
             "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p935",
+            "zh": "Erdős #935 · 连续整数乘积的强数部分",
+            "en": "Erdős #935 · The powerful part of a product of consecutive integers",
             "route_source": "problems"
           },
           {

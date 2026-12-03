@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p724",
+  "plain_statement": {
+    "zh": "Erdős #724 · 两两正交的拉丁方数",
+    "en": "Erdős #724 · Number of mutually orthogonal Latin squares"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/724 。两两正交的拉丁方数。",
+    "en": "Let $f(n)$ be the maximum number of mutually orthogonal Latin squares of order $n$. Is it true that\\[f(n) \\gg n^{1/2}?\\] Original question: https://www.erdosproblems.com/724"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet latin {n : ℕ} (L : Fin n → Fin n → Fin n) :=\n  (∀ i, Function.Injective (L i)) ∧ ∀ j, Function.Injective (fun i => L i j);\n∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∃ S : Finset (Fin n → Fin n → Fin n),\n  c * Real.sqrt n ≤ S.card ∧ (∀ L ∈ S, latin L) ∧\n  ∀ L ∈ S, ∀ M ∈ S, L ≠ M → Function.Injective (fun p : Fin n × Fin n => (L p.1 p.2, M p.1 p.2))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/724.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

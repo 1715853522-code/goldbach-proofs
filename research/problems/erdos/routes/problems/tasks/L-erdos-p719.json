@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p719",
+  "plain_statement": {
+    "zh": "Erdős #719 · 一致超图分拆为不交的完全子超图",
+    "en": "Erdős #719 · Edge partitions of uniform hypergraphs into complete pieces"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/719 。一致超图分拆为不交的完全子超图。",
+    "en": "Let $\\mathrm{ex}_r(n;K_{r+1}^r)$ be the maximum number of $r$-edges that can be placed on $n$ vertices without forming a $K_{r+1}^r$ (the $r$-uniform complete graph on $r+1$ vertices).Is every $r$-hypergraph $G$ on $n$ vertices the union of at most $\\mathrm{ex}_{r}(n;K_{r+1}^r)$ many copies of $K_r^r$ and $K_{r+1}^r$, no two of which share a $K_r^r$? Original question: https://www.erdosproblems.com/719"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) :=\n  let free (H : Finset (Finset (Fin n))) := ¬ ∃ S : Finset (Fin n), S.card = r+1 ∧ S.powersetCard r ⊆ H\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter free).sup Finset.card;\n∀ r : ℕ, 2 ≤ r → ∀ (n : ℕ) (H : Finset (Finset (Fin n))), (∀ e ∈ H, e.card = r) →\n  ∃ D : Finset (Finset (Fin n)), D.card ≤ ex n r ∧\n    (∀ S ∈ D, (S.card = r ∨ S.card = r+1) ∧ S.powersetCard r ⊆ H) ∧\n    (∀ e ∈ H, ∃! S : Finset (Fin n), S ∈ D ∧ e ⊆ S)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/719.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p561",
+  "plain_statement": {
+    "zh": "Erdős #561 · 星森林的大小 Ramsey 数",
+    "en": "Erdős #561 · Size Ramsey numbers of star forests"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/561 。星森林的大小 Ramsey 数。",
+    "en": "Let $\\hat{R}(G)$ denote the size Ramsey number, the minimal number of edges $m$ such that there is a graph $H$ with $m$ edges such that in any $2$-colouring of the edges of $H$ there is a monochromatic copy of $G$. Let $F_1$ and $F_2$ be the union of stars. More precisely, let $F_1=\\cup_{i\\leq s} K_{1,n_i}$ and $F_2=\\cup_{j\\leq t} K_{1,m_j}$ with $n_1\\geq \\cdots \\geq n_s\\geq 1$ and $m_1\\geq \\cdots \\geq m_t\\geq 1$. Prove that\\[\\hat{R}(F_1,F_2) = \\sum_{2\\leq k\\leq s+t}l_k\\]where\\[l_k=\\max\\{n_i+m_j-1 : i+j=k\\}.\\] Original question: https://www.erdosproblems.com/561"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sr {V W : Type} (G : SimpleGraph V) (J : SimpleGraph W) := sInf {m : ℕ |\n  ∃ (n : ℕ) (H : SimpleGraph (Fin n)), H.edgeSet.ncard = m ∧\n    ∀ R : SimpleGraph (Fin n), R ≤ H → G.IsContained R ∨ J.IsContained (H \\ R)};\nlet forest {s : ℕ} (n : Fin s → ℕ) := SimpleGraph.fromRel (fun u v : Σ i : Fin s, Fin (n i + 1) =>\n  u.1 = v.1 ∧ (u.2.val = 0 ∨ v.2.val = 0));\n(∀ (s t : ℕ), 1 ≤ s → 1 ≤ t →\n    ∀ (n : Fin s → ℕ) (m : Fin t → ℕ),\n      Antitone n → Antitone m → (∀ i, 1 ≤ n i) → (∀ j, 1 ≤ m j) →\n      sr (forest n) (forest m) =\n        ∑ k ∈ Finset.Icc 2 (s + t),\n          ((Finset.univ : Finset (Fin s × Fin t)).filter\n            (fun p ↦ (p.1.val + 1) + (p.2.val + 1) = k)).sup\n              (fun p ↦ n p.1 + m p.2 - 1))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/561.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

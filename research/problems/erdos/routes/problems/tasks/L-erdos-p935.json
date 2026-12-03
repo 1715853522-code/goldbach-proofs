@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p935",
+  "plain_statement": {
+    "zh": "Erdős #935 · 连续整数乘积的强数部分",
+    "en": "Erdős #935 · The powerful part of a product of consecutive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/935 。连续整数乘积的强数部分。",
+    "en": "For any integer $n=\\prod p^{k_p}$ let $Q_2(n)$ be the powerful part of $n$, so that\\[Q_2(n) = \\prod_{\\substack{p\\\\ k_p\\geq 2}}p^{k_p}.\\]Is it true that, for every $\\epsilon>0$ and $\\ell\\geq 1$, if $n$ is sufficiently large then\\[Q_2(n(n+1)\\cdots(n+\\ell))<n^{2+\\epsilon}?\\]If $\\ell\\geq 2$ then is\\[\\limsup_{n\\to \\infty}\\frac{Q_2(n(n+1)\\cdots(n+\\ell))}{n^2}\\]infinite? If $\\ell\\geq 2$ then is\\[\\lim_{n\\to \\infty}\\frac{Q_2(n(n+1)\\cdots(n+\\ell))}{n^{\\ell+1}}=0?\\] Original question: https://www.erdosproblems.com/935"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet B (k n : ℕ) := ∏ p ∈ n.primeFactors.filter (fun p => k ≤ n.factorization p), p ^ n.factorization p;\n(∀ ε : ℝ, 0 < ε → ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ᶠ n : ℕ in atTop,\n      ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) < (n : ℝ) ^ (2 + ε)) ∧\n(∀ ℓ : ℕ, 2 ≤ ℓ → ∀ C : ℝ, ∃ᶠ n : ℕ in atTop,\n      C * (n : ℝ) ^ 2 < ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ)) ∧\n(∀ ℓ : ℕ, 2 ≤ ℓ → Tendsto\n      (fun n : ℕ ↦ ((B 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) / (n : ℝ) ^ (ℓ + 1))\n      atTop (nhds 0))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/935.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

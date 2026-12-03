@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p567",
+  "plain_statement": {
+    "zh": "Erdős #567 · 三种固定图的线性 Ramsey 界",
+    "en": "Erdős #567 · Linear edge-count Ramsey bounds for three fixed graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/567 。三种固定图的线性 Ramsey 界。",
+    "en": "Let $G$ be either $Q_3$ or $K_{3,3}$ or $H_5$ (the last formed by adding two vertex-disjoint chords to $C_5$). Is it true that, if $H$ has $m$ edges and no isolated vertices, then\\[R(G,H)\\ll m?\\] Original question: https://www.erdosproblems.com/567"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet linear {V : Type} [Fintype V] (G : SimpleGraph V) := ∃ c : ℝ, 0 < c ∧\n  ∀ (n : ℕ) (H : SimpleGraph (Fin n)), (∀ v, ∃ w, H.Adj v w) → (graphRamsey G H : ℝ) ≤ c * H.edgeSet.ncard;\nlet cube := SimpleGraph.fromRel (fun u v : Fin 3 → Bool =>\n  (Finset.univ.filter (fun i => u i ≠ v i)).card = 1);\nlet H : SimpleGraph (Fin 5) := SimpleGraph.cycleGraph 5 ⊔ SimpleGraph.edge 0 2 ⊔ SimpleGraph.edge 1 3;\nlinear cube ∧ linear (SimpleGraph.fromRel (fun u v : Bool × Fin 3 => u.1 ≠ v.1)) ∧ linear H\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/567.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
