@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1020",
+  "plain_statement": {
+    "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
+    "en": "Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1020 。不含给定匹配的一致超图极值。",
+    "en": "Let $f(n;r,k)$ be the maximal number of edges in an $r$-uniform hypergraph which contains no set of $k$ many independent edges. For all $r\\geq 3$,\\[f(n;r,k)=\\max\\left(\\binom{rk-1}{r}, \\binom{n}{r}-\\binom{n-k+1}{r}\\right).\\] Original question: https://www.erdosproblems.com/1020"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) (P : Finset (Finset (Fin n)) → Prop) :=\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter P).sup Finset.card;\nlet f (n r k : ℕ) := ex n r (fun H => ¬ ∃ M ⊆ H, M.card = k ∧ (M : Set (Finset (Fin n))).Pairwise Disjoint);\n∀ n r k : ℕ, 3 ≤ r → 1 ≤ k →\n  f n r k = if n < r*k-1 then n.choose r else max ((r*k-1).choose r) (n.choose r - (n-k+1).choose r)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1020.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

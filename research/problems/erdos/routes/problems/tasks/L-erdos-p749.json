@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p749",
+  "plain_statement": {
+    "zh": "Erdős #749 · 高下密度和集与有界表示数",
+    "en": "Erdős #749 · Dense sumsets with bounded representation counts"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/749 。高下密度和集与有界表示数。",
+    "en": "Let $\\epsilon>0$. Does there exist $A\\subseteq \\mathbb{N}$ such that the lower density of $A+A$ is at least $1-\\epsilon$ and yet $1_A\\ast 1_A(n) \\ll_\\epsilon 1$ for all $n$? Original question: https://www.erdosproblems.com/749"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet rep (A : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card;\n∀ ε : ℝ, 0 < ε → ∃ A : Set ℕ, (∃ C : ℕ, ∀ n, rep A n ≤ C) ∧\n  1 - ε ≤ liminf (fun N : ℕ => (((Finset.range N).filter (fun n => 0 < rep A n)).card : ℝ) / N) atTop\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/749.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

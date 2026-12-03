@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1218",
+  "plain_statement": {
+    "zh": "Erdős #1218 · 广义连续统假设下的三元组负划分关系",
+    "en": "Erdős #1218 · A negative triple partition relation under GCH"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1218 。广义连续统假设下的三元组负划分关系。",
+    "en": "Assume GCH and put $\\beta=\\omega_{\\omega+1}$. Does $\\aleph_{\\beta+1}\\not\\to(\\aleph_\\beta,4,4,\\ldots)^3$ hold for countably many targets of size four? Original question: https://www.erdosproblems.com/1218"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order.succ o);\nlet β : Ordinal.{0} := ω_ (ω + 1);\nlet κ : Cardinal.{0} := ℵ_ (β+1);\nGCH → ∃ c : {S : Finset κ.ord.ToType // S.card = 3} → ℕ,\n  ¬ ∃ (i : ℕ) (H : Set κ.ord.ToType), Cardinal.mk H = (if i = 0 then ℵ_ β else 4) ∧\n    ∀ S : Finset κ.ord.ToType, ∀ h : S.card = 3, (S : Set κ.ord.ToType) ⊆ H → c ⟨S,h⟩ = i\n)",
+  "source": "https://www.erdosproblems.com/1218",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

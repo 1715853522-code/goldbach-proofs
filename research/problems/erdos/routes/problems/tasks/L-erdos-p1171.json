@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1171",
+  "plain_statement": {
+    "zh": "Erdős #1171 · 有限多色下的序数平方划分",
+    "en": "Erdős #1171 · Finite-color partitions of the square of the first uncountable ordinal"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1171 。有限多色下的序数平方划分。",
+    "en": "Is it true that, for all finite $k<\\omega$,\\[\\omega_1^2\\to (\\omega_1\\omega, 3,\\ldots,3)_{k+1}^2?\\] Original question: https://www.erdosproblems.com/1171"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalMultiColorRamsey (α β : Ordinal.{0}) (γ : Cardinal.{0}) (k : ℕ) : Prop :=\n  ∀ col : Sym2 α.ToType → Fin (k + 1),\n    (∃ A : Set α.ToType,\n      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = 0) ∧\n      typeLT A = β) ∨\n    (∃ (i : Fin k) (A : Set α.ToType),\n      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = i.succ) ∧\n      #A = γ);\n∀ k : ℕ, OrdinalMultiColorRamsey (ω_ 1 ^ (2 : ℕ)) (ω_ 1 * ω) 3 k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1171.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

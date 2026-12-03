@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p554",
+  "plain_statement": {
+    "zh": "Erdős #554 · 奇圈与三角形多色 Ramsey 数之比",
+    "en": "Erdős #554 · Ratios of multicolor Ramsey numbers for odd cycles and triangles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/554 。奇圈与三角形多色 Ramsey 数之比。",
+    "en": "Let $R_k(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $k$-coloured then there is a monochromatic copy of $G$. Show that\\[\\lim_{k\\to \\infty}\\frac{R_k(C_{2n+1})}{R_k(K_3)}=0\\]for any $n\\geq 2$. Original question: https://www.erdosproblems.com/554"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet mr {V : Type} (k : ℕ) (G : SimpleGraph V) := sInf {m : ℕ |\n  ∀ c : Sym2 (Fin m) → Fin k, ∃ i : Fin k, ∃ f : V ↪ Fin m,\n    ∀ u v, G.Adj u v → c s(f u, f v) = i};\nopen Filter SimpleGraph in\nopen scoped Topology in\n∀ (n : ℕ) (hn : 2 ≤ n),\nTendsto (fun k : ℕ ↦ (mr k (cycleGraph (2 * n + 1)) : ℝ) /\n      (mr k (completeGraph (Fin 3)) : ℝ)) atTop (𝓝 0)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/554.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

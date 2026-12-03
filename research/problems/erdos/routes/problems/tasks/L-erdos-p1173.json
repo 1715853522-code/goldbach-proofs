@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1173",
+  "plain_statement": {
+    "zh": "Erdős #1173 · 广义连续统假设下的大自由集",
+    "en": "Erdős #1173 · Large free sets under the generalized continuum hypothesis"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1173 。广义连续统假设下的大自由集。",
+    "en": "Assume the generalised continuum hypothesis. Let\\[f: \\omega_{\\omega+1}\\to [\\omega_{\\omega+1}]^{\\leq \\aleph_\\omega}\\]be a set mapping such that\\[\\lvert f(\\alpha)\\cap f(\\beta)\\rvert <\\aleph_\\omega\\]for all $\\alpha\\neq \\beta$. Does there exist a free set of cardinality $\\aleph_{\\omega+1}$? Original question: https://www.erdosproblems.com/1173"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order.succ o);\nlet IsSetMapping (f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType) : Prop :=\n  (∀ α : (ω_ (ω + 1) : Ordinal.{0}).ToType, α ∉ f α) ∧\n  (∀ α : (ω_ (ω + 1) : Ordinal.{0}).ToType, #(f α) ≤ ℵ_ ω) ∧\n  (∀ α β : (ω_ (ω + 1) : Ordinal.{0}).ToType, α ≠ β → #(f α ∩ f β : Set (ω_ (ω + 1) : Ordinal.{0}).ToType) < ℵ_ ω);\nlet IsFreeSet (f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType)\n    (Y : Set (ω_ (ω + 1) : Ordinal.{0}).ToType) : Prop :=\n  ∀ α ∈ Y, ∀ β ∈ Y, α ≠ β → β ∉ f α;\nGCH →\n    ∀ f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType,\n      IsSetMapping f →\n      ∃ Y : Set (ω_ (ω + 1) : Ordinal.{0}).ToType, IsFreeSet f Y ∧ #Y = ℵ_ (ω + 1)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1173.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

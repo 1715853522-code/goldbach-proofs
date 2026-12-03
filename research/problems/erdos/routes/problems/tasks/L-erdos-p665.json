@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p665",
+  "plain_statement": {
+    "zh": "Erdős #665 · 大区组的成对平衡设计",
+    "en": "Erdős #665 · Pairwise balanced designs with large blocks"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/665 。大区组的成对平衡设计。",
+    "en": "A pairwise balanced design for $\\{1,\\ldots,n\\}$ is a collection of sets $A_1,\\ldots,A_m\\subseteq \\{1,\\ldots,n\\}$ such that $2\\leq \\lvert A_i\\rvert <n$ and every pair of distinct elements $x,y\\in \\{1,\\ldots,n\\}$ is contained in exactly one $A_i$.Is there a constant $C>0$ and, for all large $n$, a pairwise balanced design such that\\[\\lvert A_i\\rvert > n^{1/2}-C\\]for all $1\\leq i\\leq m$? Original question: https://www.erdosproblems.com/665"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet design {n : ℕ} (B : Finset (Finset (Fin n))) :=\n  (∀ S ∈ B, 2 ≤ S.card ∧ S.card < n) ∧ ∀ u v : Fin n, u ≠ v →\n    ∃! S : Finset (Fin n), S ∈ B ∧ u ∈ S ∧ v ∈ S;\n∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ B : Finset (Finset (Fin n)), design B ∧\n  ∀ S ∈ B, Real.sqrt n - C < S.card\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/665.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

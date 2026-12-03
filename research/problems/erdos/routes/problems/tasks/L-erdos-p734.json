@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p734",
+  "plain_statement": {
+    "zh": "Erdős #734 · 限制同尺寸区组数的成对平衡设计",
+    "en": "Erdős #734 · Pairwise balanced designs with bounded block-size multiplicities"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/734 。限制同尺寸区组数的成对平衡设计。",
+    "en": "Find, for all large $n$, a non-trivial pairwise balanced block design $A_1,\\ldots,A_m\\subseteq \\{1,\\ldots,n\\}$ such that, for all $t$, there are $O(n^{1/2})$ many $i$ such that $\\lvert A_i\\rvert=t$. Original question: https://www.erdosproblems.com/734"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet design {n : ℕ} (B : Finset (Finset (Fin n))) :=\n  (∀ S ∈ B, 2 ≤ S.card ∧ S.card < n) ∧ ∀ u v : Fin n, u ≠ v →\n    ∃! S : Finset (Fin n), S ∈ B ∧ u ∈ S ∧ v ∈ S;\n∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ B : Finset (Finset (Fin n)), design B ∧\n  ∀ t : ℕ, ((B.filter (fun S => S.card = t)).card : ℝ) ≤ C * Real.sqrt n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/734.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
