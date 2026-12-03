@@ -3207,6 +3207,18 @@ dialog[open]::backdrop, .stage-news::backdrop { background: var(--backdrop); }
 }
 :root[data-theme="dark"] .status-bar .join-pill button:hover { background: var(--blue-strong); }
 :root[data-theme="dark"] .agent-brand-icon { background: #f4f1e8; border-color: var(--line); }
+:root[data-theme="dark"] .colophon-role { color: var(--muted); }
+:root[data-theme="dark"] .colophon-sep { background: var(--line-strong); }
+:root[data-theme="dark"] .coinitiator-logo {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) brightness(1.08);
+}
+:root[data-theme="dark"] .hero-origin a:hover { color: var(--desk-gold); }
+:root[data-theme="dark"] .ranking-candidate .ranking-position {
+  border-color: var(--cand-avatar-border);
+  background: var(--cand-avatar-bg);
+  color: var(--desk-gold);
+}
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -3328,4 +3340,16 @@ dialog[open]::backdrop, .stage-news::backdrop { background: var(--backdrop); }
     color: var(--btn-primary-ink);
   }
   :root:not([data-theme="light"]) .agent-brand-icon { background: #f4f1e8; border-color: var(--line); }
+  :root:not([data-theme="light"]) .colophon-role { color: var(--muted); }
+  :root:not([data-theme="light"]) .colophon-sep { background: var(--line-strong); }
+  :root:not([data-theme="light"]) .coinitiator-logo {
+    mix-blend-mode: screen;
+    filter: invert(1) hue-rotate(180deg) brightness(1.08);
+  }
+  :root:not([data-theme="light"]) .hero-origin a:hover { color: var(--desk-gold); }
+  :root:not([data-theme="light"]) .ranking-candidate .ranking-position {
+    border-color: var(--cand-avatar-border);
+    background: var(--cand-avatar-bg);
+    color: var(--desk-gold);
+  }
 }
