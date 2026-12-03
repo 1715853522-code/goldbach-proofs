@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p739",
+  "plain_statement": {
+    "zh": "Erdős #739 · 每个较小无穷色数的子图",
+    "en": "Erdős #739 · Subgraphs of each smaller infinite chromatic cardinal"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/739 。每个较小无穷色数的子图。",
+    "en": "Let $\\mathfrak{m}$ be an infinite cardinal and $G$ be a graph with chromatic number $\\mathfrak{m}$. Is it true that, for every infinite cardinal $\\mathfrak{n}< \\mathfrak{m}$, there exists a subgraph of $G$ with chromatic number $\\mathfrak{n}$? Original question: https://www.erdosproblems.com/739"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Cardinal SimpleGraph in\n∀ (V : Type) (G : SimpleGraph V) (n : Cardinal.{0}),\n      ℵ₀ ≤ n → n < chi G →\n        ∃ H : G.Subgraph, chi H.coe = n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/739.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

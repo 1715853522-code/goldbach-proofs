@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1176",
+  "plain_statement": {
+    "zh": "Erdős #1176 · 顶点可数着色中的全边色类",
+    "en": "Erdős #1176 · Vertex color classes realizing all edge colors"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1176 。顶点可数着色中的全边色类。",
+    "en": "Let $G$ be a graph with chromatic number $\\aleph_1$. Is it true that there is a colouring of the edges with $\\aleph_1$ many colours such that, in any countable colouring of the vertices, there exists a vertex colour containing all edge colours? Original question: https://www.erdosproblems.com/1176"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Cardinal in\n∀ {V : Type} (G : SimpleGraph V), chi G = aleph 1 →\n      ∃ (EColor : Type) (_ : mk EColor = aleph 1) (c_edge : G.edgeSet → EColor),\n        ∀ (VColor : Type) (_ : mk VColor ≤ aleph 0) (c_vert : V → VColor),\n          ∃ (vc : VColor),\n            ∀ (ec : EColor), ∃ (u v : V) (h : G.Adj u v),\n              c_vert u = vc ∧ c_vert v = vc ∧ c_edge ⟨s(u, v), h⟩ = ec\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1176.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

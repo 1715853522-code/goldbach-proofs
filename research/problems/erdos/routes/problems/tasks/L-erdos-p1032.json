@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1032",
+  "plain_statement": {
+    "zh": "Erdős #1032 · 最小度呈线性增长的四色边临界图",
+    "en": "Erdős #1032 · Four-chromatic edge-critical graphs with linear minimum degree"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1032 。最小度呈线性增长的四色边临界图。",
+    "en": "We say that a graph is $4$-chromatic critical if it has chromatic number $4$, and removing any edge decreases the chromatic number to $3$.Is there, for arbitrarily large $n$, a $4$-chromatic critical graph on $n$ vertices with minimum degree $\\gg n$? Original question: https://www.erdosproblems.com/1032"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∃ c : ℝ, 0 < c ∧ ∃ᶠ n : ℕ in atTop, ∃ G : SimpleGraph (Fin n),\n  G.chromaticNumber = 4 ∧ (∀ e ∈ G.edgeSet, (G.deleteEdges {e}).chromaticNumber = 3) ∧\n  ∀ v, c * n ≤ (G.degree v : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1032.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
