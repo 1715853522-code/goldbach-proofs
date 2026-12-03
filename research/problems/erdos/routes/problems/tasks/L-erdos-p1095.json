@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1095",
+  "plain_statement": {
+    "zh": "Erdős #1095 · 最小素因子大于 k 的首个二项式系数的位置",
+    "en": "Erdős #1095 · First index with all prime divisors of the binomial coefficient larger than k"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1095 。最小素因子大于 k 的首个二项式系数的位置。 候选估计为 log g(k) 与 k/log k 同阶。Sorenson、Sorenson 与 Webster 对筛法模型的分析为此提供了启发式依据；题面中的 g(k) 始终指原题的最小整数。",
+    "en": "Let $g(k)>k+1$ be the smallest $n$ such that all prime factors of $\\binom{n}{k}$ are $>k$. Estimate $g(k)$. Original question: https://www.erdosproblems.com/1095 The candidate estimates log g(k) up to positive constant factors by k/log k. The sieve model of Sorenson, Sorenson and Webster motivates the estimate. The target concerns the original least integer g(k)."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet g (k : ℕ) := sInf {n : ℕ | k + 1 < n ∧ ∀ p : ℕ, p.Prime → p ∣ n.choose k → k < p};\n∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ k : ℕ in atTop,\n  a * ((k : ℝ) / Real.log k) ≤ Real.log (g k : ℝ) ∧\n  Real.log (g k : ℝ) ≤ b * ((k : ℝ) / Real.log k)\n)",
+  "source": "https://msp.org/obs/2020/4-1/obs-v4-n1-p23-p.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

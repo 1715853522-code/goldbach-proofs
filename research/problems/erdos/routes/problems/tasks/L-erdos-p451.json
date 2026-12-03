@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p451",
+  "plain_statement": {
+    "zh": "Erdős #451 · 避开区间 (k,2k) 内所有素因子的第一段连续整数",
+    "en": "Erdős #451 · First block avoiding prime factors between k and 2k"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/451 。避开区间 (k,2k) 内所有素因子的第一段连续整数。 候选估计取自 Erdős 1979 年论文第 78 页：对每个固定 d，最终有 nₖ > kᵈ，同时 log(nₖ)/k → 0。起点按题库的 nₖ−k 至 nₖ−1 取值。",
+    "en": "Estimate $n_k$, the smallest integer $>2k$ such that $\\prod_{1\\leq i\\leq k}(n_k-i)$ has no prime factor in $(k,2k)$. Original question: https://www.erdosproblems.com/451 The proposed answer is Erdős’s superpolynomial and subexponential estimate, with the block indexed exactly as in the bank."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible (k m : ℕ) := 2 * k < m ∧\n  ∀ p : ℕ, p.Prime → k < p → p < 2 * k →\n    ∀ i ∈ Finset.Icc 1 k, ¬ p ∣ m - i;\nlet first (k : ℕ) := sInf {m : ℕ | admissible k m};\n(∀ d : ℕ, ∀ᶠ k : ℕ in atTop, k ^ d < first k) ∧\n  Tendsto (fun k : ℕ => Real.log (first k : ℝ) / (k : ℝ)) atTop (nhds 0)\n)",
+  "source": "https://static.renyi.hu/~p_erdos/1979-23.pdf#page=8",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

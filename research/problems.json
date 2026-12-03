@@ -34173,6 +34173,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1095",
+        "plain_statement": {
+          "zh": "Erdős #1095 · 最小素因子大于 k 的首个二项式系数的位置",
+          "en": "Erdős #1095 · First index with all prime divisors of the binomial coefficient larger than k"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1095 。最小素因子大于 k 的首个二项式系数的位置。 候选估计为 log g(k) 与 k/log k 同阶。Sorenson、Sorenson 与 Webster 对筛法模型的分析为此提供了启发式依据；题面中的 g(k) 始终指原题的最小整数。",
+          "en": "Let $g(k)>k+1$ be the smallest $n$ such that all prime factors of $\\binom{n}{k}$ are $>k$. Estimate $g(k)$. Original question: https://www.erdosproblems.com/1095 The candidate estimates log g(k) up to positive constant factors by k/log k. The sieve model of Sorenson, Sorenson and Webster motivates the estimate. The target concerns the original least integer g(k)."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet g (k : ℕ) := sInf {n : ℕ | k + 1 < n ∧ ∀ p : ℕ, p.Prime → p ∣ n.choose k → k < p};\n∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ k : ℕ in atTop,\n  a * ((k : ℝ) / Real.log k) ≤ Real.log (g k : ℝ) ∧\n  Real.log (g k : ℝ) ≤ b * ((k : ℝ) / Real.log k)\n)",
+        "source": "https://msp.org/obs/2020/4-1/obs-v4-n1-p23-p.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1095.lean",
+        "module": "Conjectures.Erdos.P1095",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p11",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ᶠ n : ℕ in atTop, Odd n → ∃ k l : ℕ, Squarefree k ∧ n = k + 2 ^ l",
         "plain_statement": {
@@ -37669,6 +37689,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P445.lean",
         "module": "Conjectures.Erdos.P445",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p451",
+        "plain_statement": {
+          "zh": "Erdős #451 · 避开区间 (k,2k) 内所有素因子的第一段连续整数",
+          "en": "Erdős #451 · First block avoiding prime factors between k and 2k"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/451 。避开区间 (k,2k) 内所有素因子的第一段连续整数。 候选估计取自 Erdős 1979 年论文第 78 页：对每个固定 d，最终有 nₖ > kᵈ，同时 log(nₖ)/k → 0。起点按题库的 nₖ−k 至 nₖ−1 取值。",
+          "en": "Estimate $n_k$, the smallest integer $>2k$ such that $\\prod_{1\\leq i\\leq k}(n_k-i)$ has no prime factor in $(k,2k)$. Original question: https://www.erdosproblems.com/451 The proposed answer is Erdős’s superpolynomial and subexponential estimate, with the block indexed exactly as in the bank."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible (k m : ℕ) := 2 * k < m ∧\n  ∀ p : ℕ, p.Prime → k < p → p < 2 * k →\n    ∀ i ∈ Finset.Icc 1 k, ¬ p ∣ m - i;\nlet first (k : ℕ) := sInf {m : ℕ | admissible k m};\n(∀ d : ℕ, ∀ᶠ k : ℕ in atTop, k ^ d < first k) ∧\n  Tendsto (fun k : ℕ => Real.log (first k : ℝ) / (k : ℝ)) atTop (nhds 0)\n)",
+        "source": "https://static.renyi.hu/~p_erdos/1979-23.pdf#page=8",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P451.lean",
+        "module": "Conjectures.Erdos.P451",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41213,6 +41253,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p901",
+        "plain_statement": {
+          "zh": "Erdős #901 · 色数为 3 的 n-一致超图的最少边数",
+          "en": "Erdős #901 · Minimum edge count of a uniform hypergraph with chromatic number three"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/901 。色数为 3 的 n-一致超图的最少边数。 候选估计取 Erdős 与 Lovász 提出的数量级 n·2ⁿ，上下界允许不同的正常数。这里的着色指每条边至少含两种颜色。",
+          "en": "Let $m(n)$ be minimal such that there is an $n$-uniform hypergraph with $m(n)$ edges which is $3$-chromatic. Estimate $m(n)$. Original question: https://www.erdosproblems.com/901 The proposed order of growth is n·2ⁿ as suggested by Erdős and Lovász. A proper colouring forbids monochromatic edges. The minimum ranges over finite hypergraphs with chromatic number exactly three."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet colourable {v : ℕ} (E : Finset (Finset (Fin v))) (k : ℕ) :=\n  ∃ c : Fin v → Fin k, ∀ e ∈ E, ∃ x ∈ e, ∃ y ∈ e, c x ≠ c y;\nlet m (n : ℕ) := sInf {s : ℕ | ∃ v : ℕ, ∃ E : Finset (Finset (Fin v)),\n  E.card = s ∧ (∀ e ∈ E, e.card = n) ∧ colourable E 3 ∧ ¬ colourable E 2};\n∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * ((n : ℝ) * 2 ^ n) ≤ m n ∧ (m n : ℝ) ≤ b * ((n : ℝ) * 2 ^ n)\n)",
+        "source": "https://www.erdosproblems.com/901",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P901.lean",
+        "module": "Conjectures.Erdos.P901",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p91",
         "plain_statement": {
           "zh": "Erdős #91 · 非相似的不同距离数极小构型",
@@ -42255,6 +42315,12 @@
             "id": "L-erdos-p1094",
             "zh": "Erdős #1094 · 二项式系数的最小素因子",
             "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1095",
+            "zh": "Erdős #1095 · 最小素因子大于 k 的首个二项式系数的位置",
+            "en": "Erdős #1095 · First index with all prime divisors of the binomial coefficient larger than k",
             "route_source": "problems"
           },
           {
@@ -43305,6 +43371,12 @@
             "id": "L-erdos-p445",
             "zh": "Erdős #445 · 短区间中的模逆元",
             "en": "Erdős #445 · Main statement (erdos_445)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p451",
+            "zh": "Erdős #451 · 避开区间 (k,2k) 内所有素因子的第一段连续整数",
+            "en": "Erdős #451 · First block avoiding prime factors between k and 2k",
             "route_source": "problems"
           },
           {
@@ -44367,6 +44439,12 @@
             "id": "L-erdos-p9",
             "zh": "Erdős #9 · 不能表示为素数加两个二次幂的奇数的上密度",
             "en": "Erdős #9 · Upper density of odd exceptions to a prime plus two powers of two",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p901",
+            "zh": "Erdős #901 · 色数为 3 的 n-一致超图的最少边数",
+            "en": "Erdős #901 · Minimum edge count of a uniform hypergraph with chromatic number three",
             "route_source": "problems"
           },
           {

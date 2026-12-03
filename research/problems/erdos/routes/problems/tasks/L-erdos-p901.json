@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p901",
+  "plain_statement": {
+    "zh": "Erdős #901 · 色数为 3 的 n-一致超图的最少边数",
+    "en": "Erdős #901 · Minimum edge count of a uniform hypergraph with chromatic number three"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/901 。色数为 3 的 n-一致超图的最少边数。 候选估计取 Erdős 与 Lovász 提出的数量级 n·2ⁿ，上下界允许不同的正常数。这里的着色指每条边至少含两种颜色。",
+    "en": "Let $m(n)$ be minimal such that there is an $n$-uniform hypergraph with $m(n)$ edges which is $3$-chromatic. Estimate $m(n)$. Original question: https://www.erdosproblems.com/901 The proposed order of growth is n·2ⁿ as suggested by Erdős and Lovász. A proper colouring forbids monochromatic edges. The minimum ranges over finite hypergraphs with chromatic number exactly three."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet colourable {v : ℕ} (E : Finset (Finset (Fin v))) (k : ℕ) :=\n  ∃ c : Fin v → Fin k, ∀ e ∈ E, ∃ x ∈ e, ∃ y ∈ e, c x ≠ c y;\nlet m (n : ℕ) := sInf {s : ℕ | ∃ v : ℕ, ∃ E : Finset (Finset (Fin v)),\n  E.card = s ∧ (∀ e ∈ E, e.card = n) ∧ colourable E 3 ∧ ¬ colourable E 2};\n∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * ((n : ℝ) * 2 ^ n) ≤ m n ∧ (m n : ℝ) ≤ b * ((n : ℝ) * 2 ^ n)\n)",
+  "source": "https://www.erdosproblems.com/901",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
