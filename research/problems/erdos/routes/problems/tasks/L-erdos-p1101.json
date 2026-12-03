@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1101",
+  "plain_statement": {
+    "zh": "Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
+    "en": "Erdős #1101 · Gaps in sifted sequences for polynomial and subexponential moduli"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1101 。无给定因子数列的间隙与两种增长速度。",
+    "en": "If $u=\\{u_1<u_2<\\cdots\\}$ is a sequence of integers such that $(u_i,u_j)=1$ for all $i\\neq j$ and $\\sum \\frac{1}{u_i}<\\infty$ then let $\\{a_1<a_2<\\cdots\\}$ be the sequence of integers which are not divisible by any of the $u_i$. For any $x$ define $t_x$ by\\[u_1\\cdots u_{t_x}\\leq x< u_1\\cdots u_{t_x}u_{t_x+1}.\\]We call such a sequence $u_i$ good if, for all $\\epsilon>0$, if $x$ is sufficiently large then\\[\\max_{a_k<x} (a_{k+1}-a_k) < (1+\\epsilon)t_x \\prod_{i}\\left(1-\\frac{1}{u_i}\\right)^{-1}.\\]Is there a good sequence such that $u_n< n^{O(1)}$? Is there a good sequence such that $u_n\\leq e^{o(n)}$? Original question: https://www.erdosproblems.com/1101"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good (u : ℕ → ℕ) := 1 < u 0 ∧ StrictMono u ∧\n  (∀ i j, i ≠ j → Nat.Coprime (u i) (u j)) ∧ Summable (fun i => (1 : ℝ)/u i) ∧\n  let a := Nat.nth (fun m : ℕ => 0 < m ∧ ∀ i, ¬ u i ∣ m);\n  let t (x : ℕ) := sSup {k : ℕ | (∏ i ∈ Finset.range k, u i) ≤ x};\n  ∀ ε > (0 : ℝ), ∀ᶠ x : ℕ in atTop, ∀ j : ℕ, a j < x →\n    (a (j+1) : ℝ) - a j < (1+ε) * t x * (∏' i : ℕ, (1 - (1 : ℝ)/u i))⁻¹;\n(¬ ∃ u : ℕ → ℕ, good u ∧ ∃ d : ℕ, ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (u n : ℝ) ≤ C*(n : ℝ)^d) ∧\n(∃ u : ℕ → ℕ, good u ∧ Tendsto (fun n : ℕ => Real.log (u n)/n) atTop (𝓝 0))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1101.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

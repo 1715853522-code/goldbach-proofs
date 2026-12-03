@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1221",
+  "plain_statement": {
+    "zh": "Erdős #1221 · 圆周分割连续弧段的三个极限问题",
+    "en": "Erdős #1221 · Three limiting questions on consecutive arcs of circle partitions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1221 。圆周分割连续弧段的三个极限问题。",
+    "en": "Let $a=(a_1,\\ldots,a_n)$ be points, ordered consecutively, around the circle (normalised to have\ncircumference $1$). Let\n$$M_r(a)=\\max_r \\lvert a_{i+r}-a_i\\rvert$$\nand\n$$m_r(a)=\\min_r \\lvert a_{i+r}-a_i\\rvert,$$\nwhere the indices are interpreted in a cyclic fashion and the distance is around the circle (in\nother words, the maximum and minimum distance between $r$-consecutive points).\n\nLet\n$$\\Lambda_r=\\inf_a \\limsup_n n M_r(a_1,\\ldots,a_n),$$\n$$\\lambda_r = \\sup_a \\liminf_n nm_r(a_1,\\ldots,a_n),$$\nand\n$$\\mu_r=\\inf_a \\limsup_n \\frac{M_r(a)}{m_r(a)},$$\nwhere the outer $\\inf/\\sup$ is over all infinite sequences $a=(a_1,\\ldots)$.\n\nIs it true that $r(\\Lambda_r-1)$, $r(1-\\lambda_r)$, and $r(\\mu_r-1)$ tend to infinity as\n$r\\to \\infty$? Original question: https://www.erdosproblems.com/1221"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pos (a : ℕ → ℝ) (n i : ℕ) : ℝ := if h : 0 < n then\n  let pts (j : Fin n) := Int.fract (a j.val);\n  pts ((Tuple.sort pts) ⟨i % n, Nat.mod_lt i h⟩) + ((i/n : ℕ) : ℝ) else 0;\nlet span (a : ℕ → ℝ) (n r i : ℕ) := pos a n (i+r) - pos a n i;\nlet high (a : ℕ → ℝ) (n r : ℕ) := ⨆ i : Fin n, span a n r i.val;\nlet low (a : ℕ → ℝ) (n r : ℕ) := ⨅ i : Fin n, span a n r i.val;\nlet distinct (a : ℕ → ℝ) := Function.Injective (fun i => Int.fract (a i));\nlet big (r : ℕ) := ⨅ (a : ℕ → ℝ) (_ : distinct a),\n  limsup (fun n : ℕ => ENNReal.ofReal ((n : ℝ)*high a n r)) atTop;\nlet small (r : ℕ) := ⨆ (a : ℕ → ℝ) (_ : distinct a),\n  liminf (fun n : ℕ => ENNReal.ofReal ((n : ℝ)*low a n r)) atTop;\nlet ratio (r : ℕ) := ⨅ (a : ℕ → ℝ) (_ : distinct a),\n  limsup (fun n : ℕ => ENNReal.ofReal (high a n r) / ENNReal.ofReal (low a n r)) atTop;\n∀ K : ℝ,\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < big r) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < small r) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal ((r : ℝ)+K) < big r) ∧\n  (∀ᶠ r : ℕ in atTop, small r < ENNReal.ofReal ((r : ℝ)-K)) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < ratio r)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1221.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

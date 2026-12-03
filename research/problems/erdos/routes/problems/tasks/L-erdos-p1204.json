@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1204",
+  "plain_statement": {
+    "zh": "Erdős #1204 · 可容许整数列末项与平均值的渐近量",
+    "en": "Erdős #1204 · Asymptotic diameter and mean of admissible integer tuples"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1204 。可容许整数列末项与平均值的渐近量。",
+    "en": "We call a sequence of integers $0\\leq a_1<\\cdots <a_k$ admissible if it is missing at least one congruence class modulo every prime $p$. Let $A(k)=\\min a_k$. Estimate $A(k)$ - in particular, is it true that\\[A(k)\\sim k\\log k?\\]Estimate\\[B(k)=\\min \\frac{a_1+\\cdots+a_k}{k}.\\] Original question: https://www.erdosproblems.com/1204"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet admissible (A : Finset ℕ) := ∀ p : ℕ, p.Prime → ∃ a < p, ∀ x ∈ A, x % p ≠ a;\nlet last (k : ℕ) := sInf {m : ℕ | ∃ A : Finset ℕ, A.card = k ∧ admissible A ∧ A.sup id = m};\nlet total (k : ℕ) := sInf {m : ℕ | ∃ A : Finset ℕ, A.card = k ∧ admissible A ∧ A.sum id = m};\n(Tendsto (fun k : ℕ => (last k : ℝ)/(k*Real.log k)) atTop (𝓝 1)) ∧\n  Tendsto (fun k : ℕ => ((total k : ℝ)/k)/(k*Real.log k)) atTop (𝓝 ((1 : ℝ)/2))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1204.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

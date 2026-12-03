@@ -33693,6 +33693,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1040",
+        "plain_statement": {
+          "zh": "Erdős #1040 · 多项式次水平集面积与无限闭集的超限直径",
+          "en": "Erdős #1040 · Polynomial sublevel area and transfinite diameter of an infinite closed set"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1040 。多项式次水平集面积与无限闭集的超限直径。",
+          "en": "Let $F\\subseteq \\mathbb{C}$ be a closed infinite set, and let $\\mu(F)$ be the infimum of\\[\\lvert \\{ z: \\lvert f(z)\\rvert < 1\\}\\rvert,\\]as $f$ ranges over all polynomials of the shape $\\prod (z-z_i)$ with $z_i\\in F$.Is $\\mu(F)$ determined by the transfinite diameter of $F$? In particular, is $\\mu(F)=0$ whenever the transfinite diameter of $F$ is $\\geq 1$? Original question: https://www.erdosproblems.com/1040"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\nlet area (F : Set ℂ) := ⨅ (n : ℕ) (_ : 0 < n) (a : Fin n → F),\n  volume {z : ℂ | ‖∏ i : Fin n, (z-(a i : ℂ))‖ < 1};\nlet cap (F : Set ℂ) := liminf (fun n : ℕ =>\n  ⨆ a : Fin n → F, ENNReal.ofReal\n    ((∏ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),\n       dist (a p.1 : ℂ) (a p.2 : ℂ)) ^ ((1 : ℝ)/n.choose 2))) atTop;\n(∃ A B : Set ℂ, IsClosed A ∧ A.Infinite ∧ IsClosed B ∧ B.Infinite ∧\n  cap A = cap B ∧ area A ≠ area B) ∧\n  ∀ F : Set ℂ, IsClosed F → F.Infinite → 1 ≤ cap F → area F = 0\n)",
+        "source": "https://www.erdosproblems.com/1040",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1040",
+        "file": "lean/Conjectures/Erdos/P1040.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1049",
         "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction Filter in\n∀ t : ℚ, t > 1 → Irrational (∑' n : ℕ+, 1 / ((t : ℝ) ^ (n : ℕ) - 1))",
         "plain_statement": {
@@ -34173,6 +34193,46 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1101",
+        "plain_statement": {
+          "zh": "Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
+          "en": "Erdős #1101 · Gaps in sifted sequences for polynomial and subexponential moduli"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1101 。无给定因子数列的间隙与两种增长速度。",
+          "en": "If $u=\\{u_1<u_2<\\cdots\\}$ is a sequence of integers such that $(u_i,u_j)=1$ for all $i\\neq j$ and $\\sum \\frac{1}{u_i}<\\infty$ then let $\\{a_1<a_2<\\cdots\\}$ be the sequence of integers which are not divisible by any of the $u_i$. For any $x$ define $t_x$ by\\[u_1\\cdots u_{t_x}\\leq x< u_1\\cdots u_{t_x}u_{t_x+1}.\\]We call such a sequence $u_i$ good if, for all $\\epsilon>0$, if $x$ is sufficiently large then\\[\\max_{a_k<x} (a_{k+1}-a_k) < (1+\\epsilon)t_x \\prod_{i}\\left(1-\\frac{1}{u_i}\\right)^{-1}.\\]Is there a good sequence such that $u_n< n^{O(1)}$? Is there a good sequence such that $u_n\\leq e^{o(n)}$? Original question: https://www.erdosproblems.com/1101"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good (u : ℕ → ℕ) := 1 < u 0 ∧ StrictMono u ∧\n  (∀ i j, i ≠ j → Nat.Coprime (u i) (u j)) ∧ Summable (fun i => (1 : ℝ)/u i) ∧\n  let a := Nat.nth (fun m : ℕ => 0 < m ∧ ∀ i, ¬ u i ∣ m);\n  let t (x : ℕ) := sSup {k : ℕ | (∏ i ∈ Finset.range k, u i) ≤ x};\n  ∀ ε > (0 : ℝ), ∀ᶠ x : ℕ in atTop, ∀ j : ℕ, a j < x →\n    (a (j+1) : ℝ) - a j < (1+ε) * t x * (∏' i : ℕ, (1 - (1 : ℝ)/u i))⁻¹;\n(¬ ∃ u : ℕ → ℕ, good u ∧ ∃ d : ℕ, ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (u n : ℝ) ≤ C*(n : ℝ)^d) ∧\n(∃ u : ℕ → ℕ, good u ∧ Tendsto (fun n : ℕ => Real.log (u n)/n) atTop (𝓝 0))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1101.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1101",
+        "file": "lean/Conjectures/Erdos/P1101.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1104",
+        "plain_statement": {
+          "zh": "Erdős #1104 · 无三角形图的最大色数",
+          "en": "Erdős #1104 · Maximum chromatic number of triangle-free graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1104 。无三角形图的最大色数。",
+          "en": "Let $f(n)$ be the maximum possible chromatic number of a triangle-free graph on $n$ vertices. Estimate $f(n)$. Original question: https://www.erdosproblems.com/1104"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet χ {n : ℕ} (G : SimpleGraph (Fin n)) := sInf {k : ℕ | G.Colorable k};\nlet f (n : ℕ) := sSup {k : ℕ | ∃ G : SimpleGraph (Fin n), G.CliqueFree 3 ∧ χ G = k};\n∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  (1-ε)*Real.sqrt (n/Real.log n) ≤ f n ∧ (f n : ℝ) ≤ (2+ε)*Real.sqrt (n/Real.log n)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1104.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1104",
+        "file": "lean/Conjectures/Erdos/P1104.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1106",
         "plain_statement": {
           "zh": "Erdős #1106 · 整数分拆数乘积的素因子",
@@ -34229,6 +34289,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1108.lean",
         "module": "Conjectures.Erdos.P1108",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1109",
+        "plain_statement": {
+          "zh": "Erdős #1109 · 两两和无平方因子的集合的极值大小",
+          "en": "Erdős #1109 · Largest sets with squarefree pair sums"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1109 。两两和无平方因子的集合的极值大小。",
+          "en": "Let $f(N)$ be the size of the largest subset $A\\subseteq \\{1,\\ldots,N\\}$ such that every $n\\in A+A$ is squarefree. Estimate $f(N)$. In particular, is it true that $f(N)\\leq N^{o(1)}$, or even $f(N) \\leq (\\log N)^{O(1)}$? Original question: https://www.erdosproblems.com/1109"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (N : ℕ) := ((Finset.Icc 1 N).powerset.filter\n  (fun A => ∀ a ∈ A, ∀ b ∈ A, Squarefree (a+b))).sup Finset.card;\n(∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, c*Real.log (Real.log N)*(Real.log N)^2 ≤ f N) ∧\n(∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (f N : ℝ) ≤ (N : ℝ)^ε) ∧\n  ∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (f N : ℝ) ≤ (Real.log N)^C\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1109.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1109",
+        "file": "lean/Conjectures/Erdos/P1109.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34327,8 +34407,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1131",
         "file": "lean/Conjectures/Erdos/P1131.lean",
+        "module": "Conjectures.Erdos.P1131",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34529,6 +34609,66 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1154.lean",
         "module": "Conjectures.Erdos.P1154",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1155",
+        "plain_statement": {
+          "zh": "Erdős #1155 · 随机三角形删除过程的终态边数",
+          "en": "Erdős #1155 · Terminal edge counts in random triangle removal"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1155 。随机三角形删除过程的终态边数。",
+          "en": "Construct a random graph on $n$ vertices in the following way: begin with the complete graph $K_n$. At each stage, choose uniformly a random triangle in the graph and delete all the edges of this triangle. Repeat until the graph is triangle-free.Describe the typical parameters and structure of such a graph. In particular, if $f(n)$ is the number of edges remaining, then is it true that\\[\\mathbb{E}f(n)\\asymp n^{3/2}\\]and that $f(n) \\ll n^{3/2}$ almost surely? Original question: https://www.erdosproblems.com/1155"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet expect (n : ℕ) (h : ℕ → ℝ) : ℝ :=\n  let verts : Finset (Fin n) := Finset.univ;\n  let allEdges := verts.powersetCard 2;\n  let avg : ℕ → Finset (Finset (Fin n)) → ℝ := Nat.rec\n    (motive := fun _ => Finset (Finset (Fin n)) → ℝ)\n    (fun E => h E.card) (fun _ next E =>\n      let triangles := (verts.powersetCard 3).filter (fun T => T.powersetCard 2 ⊆ E);\n      if triangles.Nonempty then\n        (∑ T ∈ triangles, next (E \\ T.powersetCard 2)) / triangles.card else h E.card);\n  avg allEdges.card allEdges;\n(∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  a*(n : ℝ)^(3/2 : ℝ) ≤ expect n Nat.cast ∧ expect n Nat.cast ≤ b*(n : ℝ)^(3/2 : ℝ)) ∧\n(∃ C > (0 : ℝ), Tendsto (fun n : ℕ => expect n (fun k =>\n  if (k : ℝ) ≤ C*(n : ℝ)^(3/2 : ℝ) then 1 else 0)) atTop (𝓝 1)) ∧\n(∀ ε > (0 : ℝ), Tendsto (fun n : ℕ => expect n (fun k =>\n  if (n : ℝ)^(3/2-ε) < k ∧ (k : ℝ) < (n : ℝ)^(3/2+ε) then 1 else 0)) atTop (𝓝 1))\n)",
+        "source": "https://www.erdosproblems.com/1155",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1155",
+        "file": "lean/Conjectures/Erdos/P1155.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1156",
+        "plain_statement": {
+          "zh": "Erdős #1156 · 随机图色数的集中与反集中",
+          "en": "Erdős #1156 · Concentration and anticoncentration of random graph chromatic numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1156 。随机图色数的集中与反集中。",
+          "en": "Let $G$ be a random graph on $n$ vertices, in which every edge is included independently with probability $1/2$. Is there some constant $C$ such that that chromatic number $\\chi(G)$ is, almost surely, concentrated on at most $C$ values? Is it true that, if $\\omega(n)\\to \\infty$ sufficiently slowly, then for every function $f(n)$\\[\\mathbb{P}(\\lvert\\chi(G)-f(n)\\rvert<\\omega(n))<1/2\\]if $n$ is sufficiently large? Original question: https://www.erdosproblems.com/1156"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet prob (n : ℕ) (accept : ℕ → Prop) : ℝ :=\n  let Ω := ((Finset.univ : Finset (Fin n)).powersetCard 2).powerset;\n  let χ (E : Finset (Finset (Fin n))) := sInf {k : ℕ | ∃ c : Fin n → Fin k,\n    ∀ x y : Fin n, ({x,y} : Finset (Fin n)) ∈ E → c x ≠ c y};\n  ((Ω.filter (fun E => accept (χ E))).card : ℝ)/Ω.card;\n(¬ ∃ (C : ℕ) (S : ℕ → Finset ℕ), (∀ n, (S n).card ≤ C) ∧\n  Tendsto (fun n : ℕ => prob n (fun k => k ∈ S n)) atTop (𝓝 1)) ∧\n  ∃ ω : ℕ → ℝ, Tendsto ω atTop atTop ∧ ∀ f : ℕ → ℝ, ∀ᶠ n : ℕ in atTop,\n    prob n (fun k => |(k : ℝ) - f n| < ω n) < 1/2\n)",
+        "source": "https://www.erdosproblems.com/1156",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1156",
+        "file": "lean/Conjectures/Erdos/P1156.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1158",
+        "plain_statement": {
+          "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
+          "en": "Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1158 。禁完全多部一致超图的极值下界。",
+          "en": "Let $K_{t}(r)$ be the complete $t$-partite $t$-uniform hypergraph with $r$ vertices in each class. Is it true that\\[\\mathrm{ex}_t(n,K_t(r)) \\geq n^{t-r^{1-t}-o(1)}\\]for all $t,r$? Original question: https://www.erdosproblems.com/1158"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ t r : ℕ, 2 ≤ t → 2 ≤ r → ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∃ E : Finset (Finset (Fin n)), (∀ S ∈ E, S.card = t) ∧\n    (¬ ∃ e : (Fin t × Fin r) ↪ Fin n, ∀ j : Fin t → Fin r,\n      Finset.univ.image (fun i : Fin t => e (i,j i)) ∈ E) ∧\n    (n : ℝ)^((t : ℝ) - (r : ℝ)^(1-(t : ℝ)) - ε) ≤ E.card\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1158.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1158",
+        "file": "lean/Conjectures/Erdos/P1158.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34953,6 +35093,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1204",
+        "plain_statement": {
+          "zh": "Erdős #1204 · 可容许整数列末项与平均值的渐近量",
+          "en": "Erdős #1204 · Asymptotic diameter and mean of admissible integer tuples"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1204 。可容许整数列末项与平均值的渐近量。",
+          "en": "We call a sequence of integers $0\\leq a_1<\\cdots <a_k$ admissible if it is missing at least one congruence class modulo every prime $p$. Let $A(k)=\\min a_k$. Estimate $A(k)$ - in particular, is it true that\\[A(k)\\sim k\\log k?\\]Estimate\\[B(k)=\\min \\frac{a_1+\\cdots+a_k}{k}.\\] Original question: https://www.erdosproblems.com/1204"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet admissible (A : Finset ℕ) := ∀ p : ℕ, p.Prime → ∃ a < p, ∀ x ∈ A, x % p ≠ a;\nlet last (k : ℕ) := sInf {m : ℕ | ∃ A : Finset ℕ, A.card = k ∧ admissible A ∧ A.sup id = m};\nlet total (k : ℕ) := sInf {m : ℕ | ∃ A : Finset ℕ, A.card = k ∧ admissible A ∧ A.sum id = m};\n(Tendsto (fun k : ℕ => (last k : ℝ)/(k*Real.log k)) atTop (𝓝 1)) ∧\n  Tendsto (fun k : ℕ => ((total k : ℝ)/k)/(k*Real.log k)) atTop (𝓝 ((1 : ℝ)/2))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1204.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1204",
+        "file": "lean/Conjectures/Erdos/P1204.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1206",
         "plain_statement": {
           "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
@@ -35049,6 +35209,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1220.lean",
         "module": "Conjectures.Erdos.P1220",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1221",
+        "plain_statement": {
+          "zh": "Erdős #1221 · 圆周分割连续弧段的三个极限问题",
+          "en": "Erdős #1221 · Three limiting questions on consecutive arcs of circle partitions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1221 。圆周分割连续弧段的三个极限问题。",
+          "en": "Let $a=(a_1,\\ldots,a_n)$ be points, ordered consecutively, around the circle (normalised to have\ncircumference $1$). Let\n$$M_r(a)=\\max_r \\lvert a_{i+r}-a_i\\rvert$$\nand\n$$m_r(a)=\\min_r \\lvert a_{i+r}-a_i\\rvert,$$\nwhere the indices are interpreted in a cyclic fashion and the distance is around the circle (in\nother words, the maximum and minimum distance between $r$-consecutive points).\n\nLet\n$$\\Lambda_r=\\inf_a \\limsup_n n M_r(a_1,\\ldots,a_n),$$\n$$\\lambda_r = \\sup_a \\liminf_n nm_r(a_1,\\ldots,a_n),$$\nand\n$$\\mu_r=\\inf_a \\limsup_n \\frac{M_r(a)}{m_r(a)},$$\nwhere the outer $\\inf/\\sup$ is over all infinite sequences $a=(a_1,\\ldots)$.\n\nIs it true that $r(\\Lambda_r-1)$, $r(1-\\lambda_r)$, and $r(\\mu_r-1)$ tend to infinity as\n$r\\to \\infty$? Original question: https://www.erdosproblems.com/1221"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pos (a : ℕ → ℝ) (n i : ℕ) : ℝ := if h : 0 < n then\n  let pts (j : Fin n) := Int.fract (a j.val);\n  pts ((Tuple.sort pts) ⟨i % n, Nat.mod_lt i h⟩) + ((i/n : ℕ) : ℝ) else 0;\nlet span (a : ℕ → ℝ) (n r i : ℕ) := pos a n (i+r) - pos a n i;\nlet high (a : ℕ → ℝ) (n r : ℕ) := ⨆ i : Fin n, span a n r i.val;\nlet low (a : ℕ → ℝ) (n r : ℕ) := ⨅ i : Fin n, span a n r i.val;\nlet distinct (a : ℕ → ℝ) := Function.Injective (fun i => Int.fract (a i));\nlet big (r : ℕ) := ⨅ (a : ℕ → ℝ) (_ : distinct a),\n  limsup (fun n : ℕ => ENNReal.ofReal ((n : ℝ)*high a n r)) atTop;\nlet small (r : ℕ) := ⨆ (a : ℕ → ℝ) (_ : distinct a),\n  liminf (fun n : ℕ => ENNReal.ofReal ((n : ℝ)*low a n r)) atTop;\nlet ratio (r : ℕ) := ⨅ (a : ℕ → ℝ) (_ : distinct a),\n  limsup (fun n : ℕ => ENNReal.ofReal (high a n r) / ENNReal.ofReal (low a n r)) atTop;\n∀ K : ℝ,\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < big r) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < small r) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal ((r : ℝ)+K) < big r) ∧\n  (∀ᶠ r : ℕ in atTop, small r < ENNReal.ofReal ((r : ℝ)-K)) ∧\n  (∀ᶠ r : ℕ in atTop, ENNReal.ofReal (1+K/r) < ratio r)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1221.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1221",
+        "file": "lean/Conjectures/Erdos/P1221.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37709,6 +37889,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P50.lean",
         "module": "Conjectures.Erdos.P50",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p500",
+        "plain_statement": {
+          "zh": "Erdős #500 · 四点完全三元超图的精确图兰数猜想",
+          "en": "Erdős #500 · Turán's exact three-part formula for the tetrahedron"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/500 。四点完全三元超图的精确图兰数猜想。",
+          "en": "What is $\\mathrm{ex}_3(n,K_4^3)$? That is, the largest number of $3$-edges which can placed on $n$ vertices so that there exists no $K_4^3$, a set of 4 vertices which is covered by all 4 possible $3$-edges. Original question: https://www.erdosproblems.com/500"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ n : ℕ,\n  let a := n/3;\n  let b := (n+1)/3;\n  let c := (n+2)/3;\n  let sizes : Set ℕ := {k | ∃ E : Finset (Finset (Fin n)), (∀ e ∈ E, e.card=3) ∧\n    (∀ S : Finset (Fin n), S.card=4 → ¬ S.powersetCard 3 ⊆ E) ∧ E.card=k};\n  IsGreatest sizes (a*b*c + a.choose 2 * b + b.choose 2 * c + c.choose 2 * a)\n)",
+        "source": "https://pi.math.cornell.edu/~froh/sum3b.html",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P500",
+        "file": "lean/Conjectures/Erdos/P500.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40407,8 +40607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P872",
         "file": "lean/Conjectures/Erdos/P872.lean",
+        "module": "Conjectures.Erdos.P872",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41514,6 +41714,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1040",
+            "zh": "Erdős #1040 · 多项式次水平集面积与无限闭集的超限直径",
+            "en": "Erdős #1040 · Polynomial sublevel area and transfinite diameter of an infinite closed set",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1049",
             "zh": "Erdős #1049 · 除数函数生成级数的无理性",
             "en": "Erdős #1049 · Let $t>1$ be a rational number. Is $\\sum_{n=1}^\\infty\\frac{1}{t^n-1}=\\sum_{n=1}^\\infty \\frac{\\tau(n)}{t^n}$ irrational, where $\\tau(n)$ counts the divisors of $n$? A conjecture of Chowla.",
@@ -41658,6 +41864,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1101",
+            "zh": "Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
+            "en": "Erdős #1101 · Gaps in sifted sequences for polynomial and subexponential moduli",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1104",
+            "zh": "Erdős #1104 · 无三角形图的最大色数",
+            "en": "Erdős #1104 · Maximum chromatic number of triangle-free graphs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1106",
             "zh": "Erdős #1106 · 整数分拆数乘积的素因子",
             "en": "Erdős #1106 · Prime factors of products of partition numbers",
@@ -41673,6 +41891,12 @@
             "id": "L-erdos-p1108",
             "zh": "Erdős #1108 · 阶乘和中的完全幂与强数",
             "en": "Erdős #1108 · Perfect powers and powerful numbers among factorial sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1109",
+            "zh": "Erdős #1109 · 两两和无平方因子的集合的极值大小",
+            "en": "Erdős #1109 · Largest sets with squarefree pair sums",
             "route_source": "problems"
           },
           {
@@ -41763,6 +41987,24 @@
             "id": "L-erdos-p1154",
             "zh": "Erdős #1154 · 指定豪斯多夫维数的实数子环与子域",
             "en": "Erdős #1154 · Real subrings and subfields of prescribed Hausdorff dimension",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1155",
+            "zh": "Erdős #1155 · 随机三角形删除过程的终态边数",
+            "en": "Erdős #1155 · Terminal edge counts in random triangle removal",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1156",
+            "zh": "Erdős #1156 · 随机图色数的集中与反集中",
+            "en": "Erdős #1156 · Concentration and anticoncentration of random graph chromatic numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1158",
+            "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
+            "en": "Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs",
             "route_source": "problems"
           },
           {
@@ -41892,6 +42134,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1204",
+            "zh": "Erdős #1204 · 可容许整数列末项与平均值的渐近量",
+            "en": "Erdős #1204 · Asymptotic diameter and mean of admissible integer tuples",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1206",
             "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
             "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets",
@@ -41919,6 +42167,12 @@
             "id": "L-erdos-p1220",
             "zh": "Erdős #1220 · 双重可数幂条件下奇异基数的二元划分关系",
             "en": "Erdős #1220 · A pair partition relation at singular cardinals under countable-power conditions",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1221",
+            "zh": "Erdős #1221 · 圆周分割连续弧段的三个极限问题",
+            "en": "Erdős #1221 · Three limiting questions on consecutive arcs of circle partitions",
             "route_source": "problems"
           },
           {
@@ -42717,6 +42971,12 @@
             "id": "L-erdos-p50",
             "zh": "Erdős #50 · 欧拉函数比值分布的正导数",
             "en": "Erdős #50 · Positive derivatives of the totient ratio distribution",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p500",
+            "zh": "Erdős #500 · 四点完全三元超图的精确图兰数猜想",
+            "en": "Erdős #500 · Turán's exact three-part formula for the tetrahedron",
             "route_source": "problems"
           },
           {

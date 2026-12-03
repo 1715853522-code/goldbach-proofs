@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1104",
+  "plain_statement": {
+    "zh": "Erdős #1104 · 无三角形图的最大色数",
+    "en": "Erdős #1104 · Maximum chromatic number of triangle-free graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1104 。无三角形图的最大色数。",
+    "en": "Let $f(n)$ be the maximum possible chromatic number of a triangle-free graph on $n$ vertices. Estimate $f(n)$. Original question: https://www.erdosproblems.com/1104"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet χ {n : ℕ} (G : SimpleGraph (Fin n)) := sInf {k : ℕ | G.Colorable k};\nlet f (n : ℕ) := sSup {k : ℕ | ∃ G : SimpleGraph (Fin n), G.CliqueFree 3 ∧ χ G = k};\n∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  (1-ε)*Real.sqrt (n/Real.log n) ≤ f n ∧ (f n : ℝ) ≤ (2+ε)*Real.sqrt (n/Real.log n)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1104.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

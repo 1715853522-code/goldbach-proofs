@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1156",
+  "plain_statement": {
+    "zh": "Erdős #1156 · 随机图色数的集中与反集中",
+    "en": "Erdős #1156 · Concentration and anticoncentration of random graph chromatic numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1156 。随机图色数的集中与反集中。",
+    "en": "Let $G$ be a random graph on $n$ vertices, in which every edge is included independently with probability $1/2$. Is there some constant $C$ such that that chromatic number $\\chi(G)$ is, almost surely, concentrated on at most $C$ values? Is it true that, if $\\omega(n)\\to \\infty$ sufficiently slowly, then for every function $f(n)$\\[\\mathbb{P}(\\lvert\\chi(G)-f(n)\\rvert<\\omega(n))<1/2\\]if $n$ is sufficiently large? Original question: https://www.erdosproblems.com/1156"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet prob (n : ℕ) (accept : ℕ → Prop) : ℝ :=\n  let Ω := ((Finset.univ : Finset (Fin n)).powersetCard 2).powerset;\n  let χ (E : Finset (Finset (Fin n))) := sInf {k : ℕ | ∃ c : Fin n → Fin k,\n    ∀ x y : Fin n, ({x,y} : Finset (Fin n)) ∈ E → c x ≠ c y};\n  ((Ω.filter (fun E => accept (χ E))).card : ℝ)/Ω.card;\n(¬ ∃ (C : ℕ) (S : ℕ → Finset ℕ), (∀ n, (S n).card ≤ C) ∧\n  Tendsto (fun n : ℕ => prob n (fun k => k ∈ S n)) atTop (𝓝 1)) ∧\n  ∃ ω : ℕ → ℝ, Tendsto ω atTop atTop ∧ ∀ f : ℕ → ℝ, ∀ᶠ n : ℕ in atTop,\n    prob n (fun k => |(k : ℝ) - f n| < ω n) < 1/2\n)",
+  "source": "https://www.erdosproblems.com/1156",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
