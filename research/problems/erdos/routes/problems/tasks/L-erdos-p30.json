@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p30",
+  "plain_statement": {
+    "zh": "Erdős #30 · 区间中最大 Sidon 集的误差项",
+    "en": "Erdős #30 · Error term for the largest Sidon set in an interval"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/30 。区间中最大 Sidon 集的误差项。",
+    "en": "Let $h(N)$ be the maximum size of a Sidon set in $\\{1,\\ldots,N\\}$. Is it true that, for every $\\epsilon>0$,\\[h(N) = N^{1/2}+O_\\epsilon(N^\\epsilon)?\\] Original question: https://www.erdosproblems.com/30"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nlet F (N : ℕ) : ℕ := ((Finset.Icc 1 N).powerset.filter Sidon).sup Finset.card;\n∀ ε : ℝ, 0 < ε → (fun N : ℕ => (F N : ℝ) - Real.sqrt N) =O[Filter.atTop] (fun N : ℕ => (N : ℝ) ^ ε)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/30.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

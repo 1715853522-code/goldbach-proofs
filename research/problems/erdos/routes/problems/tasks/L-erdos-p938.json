@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p938",
+  "plain_statement": {
+    "zh": "Erdős #938 · 相邻强数构成的三项等差数列",
+    "en": "Erdős #938 · Three-term progressions of consecutive powerful numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/938 。相邻强数构成的三项等差数列。",
+    "en": "Let $A=\\{n_1<n_2<\\cdots\\}$ be the sequence of powerful numbers  (if $p\\mid n$ then $p^2\\mid n$).Are there only finitely many three-term progressions of consecutive terms $n_k,n_{k+1},n_{k+2}$? Original question: https://www.erdosproblems.com/938"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet powerful (n : ℕ) : Prop := 0 < n ∧ ∀ p ∈ n.primeFactors, p ^ 2 ∣ n;\nlet a := Nat.nth powerful;\n{k : ℕ | a k + a (k + 2) = 2 * a (k + 1)}.Finite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/938.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

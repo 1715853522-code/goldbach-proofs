@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p238",
+  "plain_statement": {
+    "zh": "Erdős #238 · 两两分离的大段连续素数",
+    "en": "Erdős #238 · Long blocks of separated consecutive primes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/238 。两两分离的大段连续素数。",
+    "en": "Let $c_1,c_2>0$. Is it true that, for any sufficiently large $x$, there exist more than $c_1\\log x$ many consecutive primes $\\leq x$ such that the difference between any two is $>c_2$? Original question: https://www.erdosproblems.com/238"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet p := Nat.nth Nat.Prime;\n∀ c₁ c₂ : ℝ, 0 < c₁ → 0 < c₂ → ∀ᶠ x : ℝ in Filter.atTop,\n  ∃ m k : ℕ, c₁ * Real.log x < k ∧ (∀ i < k, (p (m+i) : ℝ) ≤ x) ∧\n    ∀ i j : ℕ, i < j → j < k → c₂ < (p (m+j) : ℝ) - p (m+i)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/238.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

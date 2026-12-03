@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931",
+  "plain_statement": {
+    "zh": "Erdős #931 · 两段整数乘积的素因子集合",
+    "en": "Erdős #931 · Prime factors of products in two disjoint blocks"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/931 。两段整数乘积的素因子集合。",
+    "en": "Let $k_1\\geq k_2\\geq 3$. Are there only finitely many $n_2\\geq n_1+k_1$ such that\\[\\prod_{1\\leq i\\leq k_1}(n_1+i)\\textrm{ and }\\prod_{1\\leq j\\leq k_2}(n_2+j)\\]have the same prime factors? Original question: https://www.erdosproblems.com/931"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet factors (n k : ℕ) := (∏ i ∈ Finset.Icc 1 k, (n + i)).primeFactors;\n∀ k₁ k₂ : ℕ, 3 ≤ k₂ → k₂ ≤ k₁ →\n  {n₂ : ℕ | ∃ n₁ : ℕ, n₁ + k₁ ≤ n₂ ∧ factors n₁ k₁ = factors n₂ k₂}.Finite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/931.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

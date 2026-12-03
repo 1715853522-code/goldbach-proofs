@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p488",
+  "plain_statement": {
+    "zh": "Erdős #488 · 有限集的倍数在两个区间中的比例",
+    "en": "Erdős #488 · Comparing proportions of multiples at two cutoffs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/488 。有限集的倍数在两个区间中的比例。",
+    "en": "Let $A$ be a finite set and\\[B=\\{ n \\geq 1 : a\\mid n\\textrm{ for some }a\\in A\\}.\\]Is it true that, for every $m>n\\geq \\max(A)$,\\[\\frac{\\lvert B\\cap [1,m]\\rvert }{m}< 2\\frac{\\lvert B\\cap [1,n]\\rvert}{n}?\\] Original question: https://www.erdosproblems.com/488"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (A : Finset ℕ) (h : A.Nonempty), (∀ a ∈ A, 0 < a) →\n  let count (m : ℕ) := ((Finset.Icc 1 m).filter (fun b => ∃ a ∈ A, a ∣ b)).card\n  ∀ m n : ℕ, A.max' h ≤ n → n < m → (count m : ℚ) / m < 2 * ((count n : ℚ) / n)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/488.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

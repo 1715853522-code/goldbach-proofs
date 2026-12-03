@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p653",
+  "plain_statement": {
+    "zh": "Erdős #653 · 平面点集的不同逐点距离数",
+    "en": "Erdős #653 · Distinct values of pinned distance counts in the plane"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/653 。平面点集的不同逐点距离数。",
+    "en": "Let $x_1,\\ldots,x_n\\in \\mathbb{R}^2$ and let $R(x_i)=\\#\\{ \\lvert x_j-x_i\\rvert : j\\neq i\\}$, where the points are ordered such that\\[R(x_1)\\leq \\cdots \\leq R(x_n).\\]Let $g(n)$ be the maximum number of distinct values the $R(x_i)$ can take. Is it true that $g(n) \\geq (1-o(1))n$? Original question: https://www.erdosproblems.com/653"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet pointCounts (X : Finset (EuclideanSpace ℝ (Fin 2))) : Finset ℕ :=\n  X.image (fun p => ((X.erase p).image (dist p)).card);\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∃ X : Finset (EuclideanSpace ℝ (Fin 2)),\n  X.card = n ∧ (1 - ε) * n ≤ ((pointCounts X).card : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/653.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

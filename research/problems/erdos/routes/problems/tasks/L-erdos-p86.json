@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p86",
+  "plain_statement": {
+    "zh": "Erdős #86 · 超立方体稠密子图中的四圈",
+    "en": "Erdős #86 · Four-cycles in dense hypercube subgraphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/86 。超立方体稠密子图中的四圈。",
+    "en": "Let $Q_n$ be the $n$-dimensional hypercube graph (so that $Q_n$ has $2^n$ vertices and $n2^{n-1}$ edges). Is it true that every subgraph of $Q_n$ with\\[\\geq \\left(\\frac{1}{2}+o(1)\\right)n2^{n-1}\\]many edges contains a $C_4$? Original question: https://www.erdosproblems.com/86"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∀ H : SimpleGraph (Fin n → Bool),\n  (∀ u v, H.Adj u v → (Finset.univ.filter (fun i => u i ≠ v i)).card = 1) →\n  (1 / 2 + ε) * n * 2 ^ (n - 1) ≤ (H.edgeSet.ncard : ℝ) →\n  (SimpleGraph.cycleGraph 4).IsContained H\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/86.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
