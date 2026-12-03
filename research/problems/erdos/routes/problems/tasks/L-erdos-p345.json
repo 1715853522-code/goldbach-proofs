@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p345",
+  "plain_statement": {
+    "zh": "Erdős #345 · 幂序列完备阈值的下降",
+    "en": "Erdős #345 · Decreasing completeness thresholds of power sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/345 。幂序列完备阈值的下降。",
+    "en": "Let $A\\subseteq \\mathbb{N}$ be a complete sequence, and define the threshold of completeness $T(A)$ to be the least integer $m$ such that all $n\\geq m$ are in\\[P(A) = \\left\\{\\sum_{n\\in B}n : B\\subseteq A\\textrm{ finite }\\right\\}\\](the existence of $T(A)$ is guaranteed by completeness). Is it true that there are infinitely many $k$ such that $T(n^k)>T(n^{k+1})$? Original question: https://www.erdosproblems.com/345"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet thresholds (k : ℕ) := {m : ℕ | ∀ x ≥ m, ∃ B : Finset ℕ, (∀ b ∈ B, 0 < b) ∧ x = ∑ b ∈ B, b^k};\n{k : ℕ | 0 < k ∧ ∃ a b : ℕ, IsLeast (thresholds k) a ∧ IsLeast (thresholds (k+1)) b ∧ b < a}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/345.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

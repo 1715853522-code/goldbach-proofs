@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1113",
+  "plain_statement": {
+    "zh": "Erdős #1113 · 无有限素数覆盖的谢尔宾斯基数",
+    "en": "Erdős #1113 · Sierpiński numbers without a finite prime cover"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1113 。无有限素数覆盖的谢尔宾斯基数。",
+    "en": "A positive odd integer $m$ such that none of $2^km+1$ are prime for $k\\geq 0$ is called a Sierpinski number. We say that a set of primes $P$ is a covering set for $m$ if every $2^km+1$ is divisible by some $p\\in P$.Are there Sierpinski numbers with no finite covering set of primes? Original question: https://www.erdosproblems.com/1113"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∃ m : ℕ, 0 < m ∧ Odd m ∧ (∀ k : ℕ, ¬ Nat.Prime (2^k*m + 1)) ∧\n  ¬ ∃ P : Finset ℕ, (∀ p ∈ P, p.Prime) ∧ ∀ k : ℕ, ∃ p ∈ P, p ∣ 2^k*m + 1\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1113.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

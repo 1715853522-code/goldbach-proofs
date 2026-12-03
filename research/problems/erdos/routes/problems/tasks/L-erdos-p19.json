@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p19",
+  "plain_statement": {
+    "zh": "Erdős #19 · 边不交完全图之并的着色",
+    "en": "Erdős #19 · Coloring unions of edge-disjoint complete graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/19 。边不交完全图之并的着色。",
+    "en": "If $G$ is an edge-disjoint union of $n$ copies of $K_n$ then is $\\chi(G)=n$? Original question: https://www.erdosproblems.com/19"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (V : Type) (n : ℕ) (A : Fin n → Finset V) (G : SimpleGraph V),\n  (∀ i, (A i).card = n) →\n  (∀ i j, i ≠ j → (A i ∩ A j).card ≤ 1) → (∀ v, ∃ i, v ∈ A i) →\n  (∀ u v, G.Adj u v ↔ (u ≠ v ∧ ∃ i, u ∈ A i ∧ v ∈ A i)) →\n  G.chromaticNumber = (n : ℕ∞)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/19.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

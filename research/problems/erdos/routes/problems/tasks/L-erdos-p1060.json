@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1060",
+  "plain_statement": {
+    "zh": "Erdős #1060 · 约数和乘积方程的解数",
+    "en": "Erdős #1060 · Multiplicity of the divisor-sum product"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1060 。约数和乘积方程的解数。",
+    "en": "Let $f(n)$ count the number of solutions to $k\\sigma(k)=n$, where $\\sigma(k)$ is the sum of divisors of $k$. Is it true that $f(n)\\leq n^{o(\\frac{1}{\\log\\log n})}$? Perhaps even $\\leq (\\log n)^{O(1)}$? Original question: https://www.erdosproblems.com/1060"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) := ((Finset.Icc 1 n).filter (fun k => k * k.divisors.sum id = n)).card;\n(∃ h : ℕ → ℝ, h =o[atTop] (fun n => 1 / Real.log (Real.log n)) ∧\n  ∀ᶠ n : ℕ in atTop, (f n : ℝ) ≤ (n : ℝ) ^ h n) ∧\n(∃ C : ℝ, (fun n => (f n : ℝ)) =O[atTop] (fun n => (Real.log n) ^ C))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1060.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

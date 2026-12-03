@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1075",
+  "plain_statement": {
+    "zh": "Erdős #1075 · 稠密一致超图中的增密子图",
+    "en": "Erdős #1075 · Denser subgraphs of dense uniform hypergraphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1075 。稠密一致超图中的增密子图。",
+    "en": "Let $r\\geq 3$. There exists $c_r>r^{-r}$ such that, for any $\\epsilon>0$, if $n$ is sufficiently large, the following holds.Any $r$-uniform hypergraph on $n$ vertices with at least $(1+\\epsilon)(n/r)^r$ many edges contains a subgraph on $m$ vertices with at least $c_rm^r$ edges, where $m=m(n)\\to \\infty$ as $n\\to \\infty$. Original question: https://www.erdosproblems.com/1075"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Filter Asymptotics in\n∀ r : ℕ, 3 ≤ r → ∃ c : ℝ, (r : ℝ)⁻¹ ^ r < c ∧\n    ∀ ε : ℝ, 0 < ε → ∃ m : ℕ → ℕ, Tendsto m atTop atTop ∧\n      ∀ᶠ n : ℕ in atTop, ∀ H : Finset (Finset (Fin n)),\n        (∀ e ∈ H, e.card = r) → (1 + ε) * ((n : ℝ) / r) ^ r ≤ H.card →\n          ∃ S : Finset (Fin n), S.card = m n ∧\n            c * (S.card : ℝ) ^ r ≤ (H.filter (· ⊆ S)).card\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1075.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p680",
+  "plain_statement": {
+    "zh": "Erdős #680 · 向前平移的最小素因子",
+    "en": "Erdős #680 · Least prime factors of forward shifts"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/680 。向前平移的最小素因子。",
+    "en": "Is it true that, for all sufficiently large $n$, there exists some $k$ such that\\[p(n+k)>k^2+1,\\]where $p(m)$ denotes the least prime factor of $m$?Can one prove this is false if we replace $k^2+1$ by $e^{(1+\\epsilon)\\sqrt{k}}+C_\\epsilon$, for all $\\epsilon>0$, where $C_\\epsilon>0$ is some constant? Original question: https://www.erdosproblems.com/680"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Real in\n(∀ᶠ (n : ℕ) in .atTop, ∃ k ≠ 0, (n + k).minFac > k^2 + 1) ∧\n(∀ ε > 0, ∃ C > 0,\n    ¬ ∀ᶠ (n : ℕ) in Filter.atTop, ∃ k ≠ 0,\n    Nat.minFac (n + k) > exp ((1 + ε) * √k) + C)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/680.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

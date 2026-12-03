@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p853",
+  "plain_statement": {
+    "zh": "Erdős #853 · 尚未出现的最小偶素数间隔",
+    "en": "Erdős #853 · The least unobserved even prime gap"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/853 。尚未出现的最小偶素数间隔。",
+    "en": "Let $d_n=p_{n+1}-p_n$, where $p_n$ is the $n$th prime. Let $r(x)$ be the smallest even integer $t$ such that $d_n=t$ has no solutions for $n\\leq x$.Is it true that $r(x)\\to \\infty$? Or even $r(x)/\\log x \\to \\infty$? Original question: https://www.erdosproblems.com/853"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet p := Nat.nth Nat.Prime;\nlet r (x : ℕ) : ℕ := sInf {t : ℕ | 0 < t ∧ Even t ∧ ¬ ∃ n < x, p (n+1) - p n = t};\n(Tendsto r atTop atTop) ∧ Tendsto (fun x : ℕ => (r x : ℝ) / Real.log x) atTop atTop\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/853.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

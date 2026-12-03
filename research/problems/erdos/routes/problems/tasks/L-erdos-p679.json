@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p679",
+  "plain_statement": {
+    "zh": "Erdős #679 · 向后平移的素因子个数",
+    "en": "Erdős #679 · Distinct prime factors of backward shifts"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/679 。向后平移的素因子个数。",
+    "en": "Let $\\epsilon>0$ and $\\omega(n)$ count the number of distinct prime factors of $n$. Are there infinitely many values of $n$ such that\\[\\omega(n-k) < (1+\\epsilon)\\frac{\\log k}{\\log\\log k}\\]for all $k<n$ which are sufficiently large depending on $\\epsilon$ only?Can one show the stronger version with\\[\\omega(n-k) < \\frac{\\log k}{\\log\\log k}+O(1)\\]is false? Original question: https://www.erdosproblems.com/679"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Real in\n(∀ ε : ℝ, 0 < ε → ∃ K : ℕ, ∃ᶠ n : ℕ in atTop, ∀ k : ℕ, K < k → k < n →\n  ((n-k).primeFactors.card : ℝ) < (1+ε) * log k / log (log k)) ∧\n(∀ (C : ℝ) (K : ℕ), ∀ᶠ n : ℕ in atTop, ∃ k < n, K < k ∧\n  log (k : ℝ) / log (log k) + C ≤ ((n-k).primeFactors.card : ℝ))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/679.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

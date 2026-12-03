@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p103",
+  "plain_statement": {
+    "zh": "Erdős #103 · 最小直径点集的不全等构型数",
+    "en": "Erdős #103 · Incongruent configurations minimizing diameter"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/103 。最小直径点集的不全等构型数。",
+    "en": "Let $h(n)$ count the number of incongruent sets of $n$ points in $\\mathbb{R}^2$ which minimise the diameter subject to the constraint that $d(x,y)\\geq 1$ for all points $x\\neq y$. Is it true that $h(n)\\to \\infty$? Original question: https://www.erdosproblems.com/103"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Filter EuclideanGeometry in\nlet separatedSets (n : ℕ) : Set (Finset (EuclideanSpace ℝ (Fin 2))) :=\n  {B | B.card = n ∧ (∀ x ∈ B, ∀ y ∈ B, x ≠ y → 1 ≤ dist x y)};\nlet IsMinimiser (n : ℕ) (A : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  A ∈ separatedSets n ∧\n    IsMinOn (fun B : Finset (EuclideanSpace ℝ (Fin 2)) => Metric.diam (B : Set (EuclideanSpace ℝ (Fin 2)))) (separatedSets n) A;\nlet Congruent (A B : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  ∃ f : (EuclideanSpace ℝ (Fin 2)) ≃ᵢ (EuclideanSpace ℝ (Fin 2)), f '' A = B;\nlet h (n : ℕ) : ℕ∞ :=\n  ⨆ (S : Finset (Finset (EuclideanSpace ℝ (Fin 2)))) (_ : (∀ A ∈ S, IsMinimiser n A) ∧\n      ∀ A ∈ S, ∀ B ∈ S, A ≠ B → ¬ Congruent A B), (S.card : ℕ∞);\nTendsto h atTop (nhds ⊤)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/103.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

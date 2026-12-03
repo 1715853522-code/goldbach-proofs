@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p12",
+  "plain_statement": {
+    "zh": "Erdős #12 · 避开整除和关系的无穷集",
+    "en": "Erdős #12 · Infinite sets avoiding divisibility of pair sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/12 。避开整除和关系的无穷集。",
+    "en": "Let $A$ be an infinite set such that there are no distinct $a,b,c\\in A$ such that $a\\mid (b+c)$ and $b,c>a$. Is there such an $A$ with\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N^{1/2}}>0?\\]Does there exist some absolute constant $c>0$ such that there are always infinitely many $N$ with\\[\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert<N^{1-c}?\\]Is it true that\\[\\sum_{n\\in A}\\frac{1}{n}<\\infty?\\] Original question: https://www.erdosproblems.com/12"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Good (A : Set ℕ) := A.Infinite ∧ ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A,\n  a < b → a < c → b ≠ c → ¬ a ∣ b + c;\nlet count (A : Set ℕ) (N : ℕ) := ((Finset.Icc 1 N).filter (· ∈ A)).card;\n(∃ A : Set ℕ, Good A ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ N : ℕ in atTop, δ * Real.sqrt N ≤ count A N) ∧\n(¬ ∃ c : ℝ, 0 < c ∧ ∀ A : Set ℕ, Good A → {N : ℕ | (count A N : ℝ) < (N : ℝ) ^ (1 - c)}.Infinite) ∧\n(∀ A : Set ℕ, Good A → Summable (fun n : A => 1 / (n.val : ℝ)))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/12.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

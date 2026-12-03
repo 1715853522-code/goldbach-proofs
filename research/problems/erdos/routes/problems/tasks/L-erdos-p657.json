@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p657",
+  "plain_statement": {
+    "zh": "Erdős #657 · 无等腰三角形点集的距离数",
+    "en": "Erdős #657 · Distances determined by point sets with no isosceles triangles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/657 。无等腰三角形点集的距离数。",
+    "en": "Is it true that if $A\\subset \\mathbb{R}^2$ is a set of $n$ points such that every subset of $3$ points determines $3$ distinct distances (i.e. $A$ has no isosceles triangles) then $A$ must determine at least $f(n)n$ distinct distances, for some $f(n)\\to \\infty$? Original question: https://www.erdosproblems.com/657"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet distances (S : Finset Plane) := (S.offDiag.image (fun p => dist p.1 p.2)).card;\nlet noIsosceles (S : Finset Plane) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,\n  a ≠ b → a ≠ c → b ≠ c → dist a b ≠ dist a c;\n∃ f : ℕ → ℝ, Tendsto f atTop atTop ∧ ∀ n : ℕ, ∀ S : Finset Plane, S.card = n →\n  noIsosceles S → f n * n ≤ (distances S : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/657.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p145",
+  "plain_statement": {
+    "zh": "Erdős #145 · 无平方因子数间距的矩",
+    "en": "Erdős #145 · Moments of gaps between squarefree numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/145 。无平方因子数间距的矩。",
+    "en": "Let $s_1<s_2<\\cdots$ be the sequence of squarefree numbers. Is it true that, for any $\\alpha \\geq 0$,\\[\\lim_{x\\to \\infty}\\frac{1}{x}\\sum_{s_n\\leq x}(s_{n+1}-s_n)^\\alpha\\]exists? Original question: https://www.erdosproblems.com/145"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet s := Nat.nth (Squarefree : ℕ → Prop);\n∀ α : ℝ, 0 ≤ α → ∃ L : ℝ, Tendsto (fun x : ℝ =>\n  (∑ n ∈ (Finset.range (⌊x⌋₊+1)).filter (fun n => (s n : ℝ) ≤ x),\n    ((s (n+1) : ℝ) - s n)^α) / x) atTop (𝓝 L)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/145.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

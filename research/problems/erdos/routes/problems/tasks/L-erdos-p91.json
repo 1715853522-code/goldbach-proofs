@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p91",
+  "plain_statement": {
+    "zh": "Erdős #91 · 非相似的不同距离数极小构型",
+    "en": "Erdős #91 · Non-similar minimizers of distinct distances"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/91 。非相似的不同距离数极小构型。",
+    "en": "Let $n$ be a sufficiently large integer. Suppose $A\\subset \\mathbb{R}^2$ has $\\lvert A\\rvert=n$ and minimises the number of distinct distances between points in $A$. Prove that there are at least two (and probably many) such $A$ which are non-similar. Original question: https://www.erdosproblems.com/91"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet distances (S : Finset Plane) := (S.offDiag.image (fun p => dist p.1 p.2)).card;\nlet optimal (A : Finset Plane) (n : ℕ) := A.card = n ∧\n  ∀ T : Finset Plane, T.card = n → distances A ≤ distances T;\n∀ᶠ n : ℕ in atTop, ∃ A B : Finset Plane, optimal A n ∧ optimal B n ∧\n  ¬ ∃ f : Plane ≃ᵈ Plane, f '' (A : Set Plane) = (B : Set Plane)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/91.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

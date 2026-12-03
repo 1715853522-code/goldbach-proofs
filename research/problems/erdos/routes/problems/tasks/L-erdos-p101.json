@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p101",
+  "plain_statement": {
+    "zh": "Erdős #101 · 无五点共线构型中的四点直线",
+    "en": "Erdős #101 · Four-point lines in sets with no five collinear points"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/101 。无五点共线构型中的四点直线。",
+    "en": "Given $n$ points in $\\mathbb{R}^2$, no five of which are on a line, the number of lines containing four points is $o(n^2)$. Original question: https://www.erdosproblems.com/101"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet count (S : Finset Plane) (L : AffineSubspace ℝ Plane) := (S.filter (· ∈ L)).card;\nlet line (L : AffineSubspace ℝ Plane) := Module.finrank ℝ L.direction = 1;\nlet rich (S : Finset Plane) (k : ℕ) := {L : AffineSubspace ℝ Plane | line L ∧ k ≤ count S L};\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ S : Finset Plane, S.card = n →\n  (∀ L, line L → count S L ≤ 4) → ((rich S 4).ncard : ℝ) ≤ ε * (n : ℝ)^2\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/101.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

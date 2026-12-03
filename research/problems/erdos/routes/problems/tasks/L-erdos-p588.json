@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p588",
+  "plain_statement": {
+    "zh": "Erdős #588 · 共线点数有界时的富直线数",
+    "en": "Erdős #588 · Rich lines with a bound on collinear points"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/588 。共线点数有界时的富直线数。",
+    "en": "Let $f_k(n)$ be minimal such that if $n$ points in $\\mathbb{R}^2$ have no $k+1$ points on a line then there must be at most $f_k(n)$ many lines containing at least $k$ points. Is it true that\\[f_k(n)=o(n^2)\\]for $k\\geq 4$? Original question: https://www.erdosproblems.com/588"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet count (S : Finset Plane) (L : AffineSubspace ℝ Plane) := (S.filter (· ∈ L)).card;\nlet line (L : AffineSubspace ℝ Plane) := Module.finrank ℝ L.direction = 1;\nlet rich (S : Finset Plane) (k : ℕ) := {L : AffineSubspace ℝ Plane | line L ∧ k ≤ count S L};\n∀ k : ℕ, 4 ≤ k → ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n  ∀ S : Finset Plane, S.card = n → (∀ L, line L → count S L ≤ k) →\n    ((rich S k).ncard : ℝ) ≤ ε * (n : ℝ)^2\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/588.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
