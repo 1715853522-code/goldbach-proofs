@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p510",
+  "plain_statement": {
+    "zh": "Erdős #510 · 整数集合余弦和的平方根界",
+    "en": "Erdős #510 · The square root bound for cosine sums on integer sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/510 。整数集合余弦和的平方根界。",
+    "en": "If $A\\subset \\mathbb{Z}$ is a finite set of size $N$ then is there some absolute constant $c>0$ and $\\theta$ such that\\[\\sum_{n\\in A}\\cos(n\\theta) < -cN^{1/2}?\\] Original question: https://www.erdosproblems.com/510"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, ∀ A : Finset ℤ, A.card = N →\n  ∃ θ : ℝ, (∑ n ∈ A, Real.cos ((n : ℝ)*θ)) < -c * Real.sqrt N\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7531",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

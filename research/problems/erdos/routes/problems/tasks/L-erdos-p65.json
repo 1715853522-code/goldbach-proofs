@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p65",
+  "plain_statement": {
+    "zh": "Erdős #65 · 有限图中不同圈长倒数之和及完全二分图",
+    "en": "Erdős #65 · Distinct cycle length reciprocals and the complete bipartite comparison"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/65 。有限图中不同圈长倒数之和及完全二分图。",
+    "en": "Let $G$ be a graph with $n$ vertices and $kn$ edges, and $a_1<a_2<\\cdots $ be the lengths of cycles in $G$. Is it true that\\[\\sum\\frac{1}{a_i}\\gg \\log k?\\]Is the sum $\\sum\\frac{1}{a_i}$ minimised when $G$ is a complete bipartite graph? Original question: https://www.erdosproblems.com/65"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet weight {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  ∑ m ∈ (Finset.Icc 3 (Fintype.card V)).filter\n    (fun m => ∃ (v : V) (w : G.Walk v v), w.IsCycle ∧ w.length = m), (1 : ℝ)/m;\n(∃ c > (0 : ℝ), ∀ᶠ k : ℝ in atTop, ∀ n : ℕ, 0 < n → ∀ G : SimpleGraph (Fin n),\n  (G.edgeFinset.card : ℝ) = k*n → c*Real.log k ≤ weight G) ∧\n∀ a b : ℕ, 0 < a → 0 < b → ∀ G : SimpleGraph (Fin (a+b)), G.edgeFinset.card = a*b →\n  weight (completeBipartiteGraph (Fin a) (Fin b)) ≤ weight G\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/65.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

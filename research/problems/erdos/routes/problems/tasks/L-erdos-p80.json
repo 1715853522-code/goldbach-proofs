@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p80",
+  "plain_statement": {
+    "zh": "Erdős #80 · 每边含三角形的稠密图中的书图",
+    "en": "Erdős #80 · Book size in dense graphs whose edges belong to triangles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/80 。每边含三角形的稠密图中的书图。",
+    "en": "Let $c>0$ and let $f_c(n)$ be the maximal $m$ such that every graph $G$ with $n$ vertices and at least $cn^2$ edges, where each edge is contained in at least one triangle, must contain a book of size $m$, that is, an edge shared by at least $m$ different triangles. Estimate $f_c(n)$. In particular, is it true that $f_c(n)>n^{\\epsilon}$ for some $\\epsilon>0$? Or $f_c(n)\\gg \\log n$? Original question: https://www.erdosproblems.com/80"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet book {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) :=\n  (Finset.univ.filter (fun w => G.Adj u w ∧ G.Adj v w)).card;\nlet ok {n : ℕ} (c : ℝ) (G : SimpleGraph (Fin n)) :=\n  c * (n : ℝ)^2 ≤ G.edgeFinset.card ∧ ∀ u v, G.Adj u v → 0 < book G u v;\nlet hasBook {n : ℕ} (G : SimpleGraph (Fin n)) (m : ℝ) :=\n  ∃ u v, G.Adj u v ∧ m ≤ (book G u v : ℝ);\n(∀ c ∈ Set.Ioo (0 : ℝ) (1/4), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∃ G : SimpleGraph (Fin n), ok c G ∧ ¬ hasBook G ((n : ℝ)^ε)) ∧\n(∀ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∀ G : SimpleGraph (Fin n), ok c G → hasBook G (b * Real.log n)) ∧\n(∀ c > (1/4 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n), ok c G → hasBook G ((n : ℝ)/6))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/80.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

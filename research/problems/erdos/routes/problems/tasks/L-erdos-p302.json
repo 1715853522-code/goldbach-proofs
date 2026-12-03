@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p302",
+  "plain_statement": {
+    "zh": "Erdős #302 · 避开三项单位分数等式的极大集合",
+    "en": "Erdős #302 · Extremal sets avoiding a three-term unit fraction equation"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/302 。避开三项单位分数等式的极大集合。",
+    "en": "Let $f(N)$ be the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there are no solutions to\\[\\frac{1}{a}= \\frac{1}{b}+\\frac{1}{c}\\]with distinct $a,b,c\\in A$?Estimate $f(N)$. In particular, is $f(N)=(\\tfrac{1}{2}+o(1))N$? Original question: https://www.erdosproblems.com/302"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet ok (A : Finset ℕ) := ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a ≠ b → b ≠ c → a ≠ c →\n  (1 : ℚ)/a ≠ (1 : ℚ)/b + (1 : ℚ)/c;\nlet f (N : ℕ) := ((Finset.Icc 1 N).powerset.filter ok).sup Finset.card;\n(∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop,\n  (5/8-ε)*(N : ℝ) ≤ f N ∧ (f N : ℝ) ≤ (9/10+ε)*N) ∧\n  ¬ Tendsto (fun N : ℕ => (f N : ℝ)/N) atTop (𝓝 ((1 : ℝ)/2))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/302.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

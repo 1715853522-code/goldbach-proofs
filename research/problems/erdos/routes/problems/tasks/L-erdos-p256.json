@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p256",
+  "plain_statement": {
+    "zh": "Erdős #256 · 单位圆上二项式乘积的极小最大值",
+    "en": "Erdős #256 · Minimax bounds for products of binomials on the unit circle"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/256 。单位圆上二项式乘积的极小最大值。",
+    "en": "Let $n\\geq 1$ and $f(n)$ be maximal such that for any integers  $1\\leq a_1\\leq \\cdots \\leq a_n$ we have\\[\\max_{\\lvert z\\rvert=1}\\left\\lvert \\prod_{i}(1-z^{a_i})\\right\\rvert\\geq f(n).\\]Estimate $f(n)$ - in particular, is it true that there exists some constant $c>0$ such that\\[\\log f(n) \\gg n^c?\\] Original question: https://www.erdosproblems.com/256"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet best (n : ℕ) : ℝ := sInf {v : ℝ | ∃ a : Fin n → ℕ, (∀ i, 1 ≤ a i) ∧\n  Monotone a ∧ v = sSup {y : ℝ | ∃ z : ℂ, ‖z‖ = 1 ∧ y = ‖∏ i, (1 - z ^ a i)‖}};\n(∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, Real.sqrt (2*n) < best n ∧\n  Real.log (best n) ≤ C * (Real.log n)^4) ∧\n  ¬ ∃ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop, b*(n : ℝ)^c ≤ Real.log (best n)\n)",
+  "source": "https://www.erdosproblems.com/256",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
