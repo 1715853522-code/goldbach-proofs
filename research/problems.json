@@ -37853,6 +37853,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p468",
+        "plain_statement": {
+          "zh": "Erdős #468 · 非平凡因数前缀和的首次出现与密度",
+          "en": "Erdős #468 · First occurrences and density for sums of initial nontrivial divisors"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/468 。非平凡因数前缀和的首次出现与密度。 把 N 拆成不同且大于 1 的部分，计算各部分的最小公倍数 L，并检查这些部分是否恰为 L 到最大部分为止的所有非平凡因数。通过检查的最小 L 就是首次出现的位置；若没有则记为无穷。计数由此得到每个 n 新出现的和数。第 1054 题包含因数 1，平移一个单位后可用 Kovač 的估计回答两个小 o 问题。",
+          "en": "For any $n$ let $D_n$ be the set of sums of the shape $d_1,d_1+d_2,d_1+d_2+d_3,\\ldots$ where $1<d_1<d_2<\\cdots$ are the divisors of $n$. What is the size of $D_n\\backslash \\cup_{m<n}D_m$?If $f(N)$ is the minimal $n$ such that $N\\in D_n$ then is it true that $f(N)=o(N)$? Perhaps just for almost all $N$? Original question: https://www.erdosproblems.com/468 Enumerate partitions into distinct parts ≥2. For each, take its lcm and test whether the parts exhaust its nontrivial divisors through the largest part. The smallest passing lcm is the first occurrence; use infinity when there is none. Kovač's uniform density estimate for #1054 transfers by adding 1 to each target sum. Density uses all positive integers as denominator."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet initialDivisors (n d : ℕ) := n.divisors.filter (fun x => 2 ≤ x ∧ x ≤ d)\nlet sums (n : ℕ) := ((n.divisors.erase 1).image (fun d => (initialDivisors n d).sum id))\nlet candidates (N : ℕ) : Finset ℕ :=\n  (((Finset.Icc 2 N).powerset).filter (fun S => S.Nonempty ∧ S.sum id = N ∧\n    S = initialDivisors (S.lcm id) (S.sup id))).image (fun S => S.lcm id)\nlet leastWitness (N : ℕ) : WithTop ℕ := (candidates N).inf (fun m => (m : WithTop ℕ))\nlet freshCount (n : ℕ) :=\n  ((Finset.Icc 2 ((n.divisors.erase 1).sum id)).filter (fun N => leastWitness N = (n : WithTop ℕ))).card\nlet quick (δ : ℝ) (N : ℕ) : Prop :=\n  ∃ m : ℕ, leastWitness N = (m : WithTop ℕ) ∧ (m : ℝ) ≤ δ*N\n(∀ N : ℕ, (leastWitness N = ⊤ ↔ ∀ n : ℕ, N ∉ sums n) ∧\n    ∀ n : ℕ, leastWitness N = (n : WithTop ℕ) ↔ IsLeast {m : ℕ | N ∈ sums m} n) ∧\n  (∀ n : ℕ, (sums n \\ ((Finset.range n).biUnion sums)).card = freshCount n) ∧\n  leastWitness 1 = ⊤ ∧ leastWitness 4 = ⊤ ∧\n  (∀ j : ℕ, 1 ≤ j → ∃ C η : ℝ, 0 < C ∧ 0 < η ∧ ∀ δ : ℝ, 0 < δ → δ ≤ η →\n    ∀ X : ℕ, 1 ≤ X → (((Finset.Icc 1 X).filter (quick δ)).card : ℝ) ≤ C * δ^j * X) ∧\n  ∃ δ : ℝ, 0 < δ ∧ (∃ᶠ N : ℕ in atTop, ¬ quick δ N) ∧\n    ¬ Tendsto (fun X : ℕ => (((Finset.Icc 1 X).filter (quick δ)).card : ℝ) / X) atTop (nhds 1)\n)",
+        "source": "https://web.math.pmf.unizg.hr/~vjekovac/files/Erdos_problem_1054.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P468.lean",
+        "module": "Conjectures.Erdos.P468",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p470",
         "plain_statement": {
           "zh": "Erdős #470 · 奇怪数的奇偶性与本原性",
@@ -43359,6 +43379,12 @@
             "id": "L-erdos-p467",
             "zh": "Erdős #467 · 素模数覆盖的划分",
             "en": "Erdős #467 · Main statement (erdos_467)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p468",
+            "zh": "Erdős #468 · 非平凡因数前缀和的首次出现与密度",
+            "en": "Erdős #468 · First occurrences and density for sums of initial nontrivial divisors",
             "route_source": "problems"
           },
           {
