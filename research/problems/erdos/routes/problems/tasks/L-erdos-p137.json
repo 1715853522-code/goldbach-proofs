@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p137",
+  "plain_statement": {
+    "zh": "Erdős #137 · 连续正整数之积能否为强数",
+    "en": "Erdős #137 · Powerful products of consecutive positive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/137 。连续正整数之积能否为强数。",
+    "en": "We say that $N$ is powerful if whenever $p\\mid N$ we also have $p^2\\mid N$. Let $k\\geq 3$. Can the product of any $k$ consecutive positive integers ever be powerful? Original question: https://www.erdosproblems.com/137"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Powerful (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^2 ∣ n;\n∃ k ≥ 3, ∃ n, Powerful (∏ x ∈ Finset.Ioc n (n + k), x)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/137.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

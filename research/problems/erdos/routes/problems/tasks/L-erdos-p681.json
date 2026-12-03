@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p681",
+  "plain_statement": {
+    "zh": "Erdős #681 · 合数平移的最小素因子",
+    "en": "Erdős #681 · Least prime factors of composite shifts"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/681 。合数平移的最小素因子。",
+    "en": "Is it true that for all large $n$ there exists $k$ such that $n+k$ is composite and\\[p(n+k)>k^2,\\]where $p(m)$ is the least prime factor of $m$? Original question: https://www.erdosproblems.com/681"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsLPF (p m : ℕ) : Prop := p.Prime ∧ p ∣ m ∧ ∀ q, q.Prime ∧ q ∣ m → p ≤ q;\n∀ᶠ n in .atTop, ∃ k > 0, Composite (n + k) ∧ ∀ p, IsLPF p (n + k) → p > k ^ 2\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/681.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p779",
+  "plain_statement": {
+    "zh": "Erdős #779 · 素数连乘积加素数",
+    "en": "Erdős #779 · Prime sums with a primorial"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/779 。素数连乘积加素数。",
+    "en": "Let $n> 1$ and $p_1<\\cdots<p_n$ denote the first $n$ primes. Let $P=\\prod_{1\\leq i\\leq n}p_i$. Does there always exist some prime $p$ with $p_n<p<P$ such that $P+p$ is prime? Original question: https://www.erdosproblems.com/779"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Finset Nat in\n∀ (n : ℕ) (hn : n ≥ 1),\nlet P := ∏ i ∈ range (n + 1), nth Nat.Prime i\n    ∃ p, p.Prime ∧ (P + p).Prime ∧ nth Nat.Prime n < p ∧ p < P\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/779.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

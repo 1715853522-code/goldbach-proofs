@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p628",
+  "plain_statement": {
+    "zh": "Erdős #628 · 无最大团图的色数分拆",
+    "en": "Erdős #628 · Splitting the chromatic number of a clique-free graph"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/628 。无最大团图的色数分拆。",
+    "en": "Let $G$ be a graph with chromatic number $k$ containing no $K_k$. If $a,b\\geq 2$ and $a+b=k+1$ then must there exist two disjoint subgraphs of $G$ with chromatic numbers $\\geq a$ and $\\geq b$ respectively? Original question: https://www.erdosproblems.com/628"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph in\n∀ (V : Type) (G : SimpleGraph V) (k : ℕ)\n    (hG_chrom : G.chromaticNumber = (k : ℕ∞))\n    (hG_clique : G.CliqueFree k)\n    (a b : ℕ) (ha : a ≥ 2) (hb : b ≥ 2) (hab : a + b = k + 1),\n∃ (s : Set V),\n      (G.induce s).chromaticNumber ≥ (a : ℕ∞) ∧\n      (G.induce sᶜ).chromaticNumber ≥ (b : ℕ∞)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/628.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

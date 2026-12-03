@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p859",
+  "plain_statement": {
+    "zh": "Erdős #859 · 由不同约数之和表示给定整数的密度",
+    "en": "Erdős #859 · Density of representations as sums of distinct divisors"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/859 。由不同约数之和表示给定整数的密度。",
+    "en": "Let $t\\geq 1$ and let $d_t$ be the density of the set of integers $n\\in\\mathbb{N}$ for which $t$ can be represented as the sum of distinct divisors of $n$.Do there exist constants $c_1,c_2>0$ such that\\[d_t \\sim \\frac{c_1}{(\\log t)^{c_2}}\\]as $t\\to \\infty$? Original question: https://www.erdosproblems.com/859"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Asymptotics Filter in\nlet DivisorSumSet (t : ℕ) := { n : ℕ | ∃ s ⊆ Nat.divisors n, t = ∑ i ∈ s, i };\n∃ c₁ > 0, ∃ c₂ > (0 : ℝ), ∃ d : ℕ → ℝ, (∀ t > 0, HasDensity (DivisorSumSet t) (d t)) ∧\n      (fun (t : ℕ) ↦ d t) ~[atTop] (fun t ↦ c₁ / Real.log t ^ c₂)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/859.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

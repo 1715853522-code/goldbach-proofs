@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p940",
+  "plain_statement": {
+    "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
+    "en": "Erdős #940 · Density and exceptions for short sums of powerful numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/940 。幂满数短和的密度及不可表示数。",
+    "en": "Let $r\\geq 3$.  A number $n$ is $r$-powerful if for every prime $p$ which divides $n$ we have $p^r\\mid n$.Are there infinitely many integers which are not the sum of at most $r$ many $r$-powerful numbers? Does the set of integers which are the sum of at most $r$ $r$-powerful numbers have density $0$? Original question: https://www.erdosproblems.com/940"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nlet Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p ^ k ∣ n;\nlet sums (r : ℕ) : Set ℕ := {n | ∃ S : Multiset ℕ, S.card ≤ r ∧ (∀ s ∈ S, Full r s) ∧ S.sum = n};\n∀ r : ℕ, 3 ≤ r → (sums r)ᶜ.Infinite ∧ HasDensity (sums r) 0\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/940.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

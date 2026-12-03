@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1073",
+  "plain_statement": {
+    "zh": "Erdős #1073 · 整除阶乘加一的合数计数",
+    "en": "Erdős #1073 · Counting composite divisors of factorials plus one"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1073 。整除阶乘加一的合数计数。",
+    "en": "Let $A(x)$ count the number of composite $u<x$ such that $n!+1\\equiv 0\\pmod{u}$ for some $n$. Is it true that $A(x)\\leq x^{o(1)}$? Original question: https://www.erdosproblems.com/1073"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nopen Nat Filter in\nlet A (x : ℕ) : ℝ := {u | Composite u ∧ u < x ∧ ∃ n, Nat.factorial n + 1 ≡ 0 [MOD u]}.ncard;\n∃ (o : ℕ → ℝ), o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ᶠ x in atTop, A x ≤ x ^ (o x)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1073.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

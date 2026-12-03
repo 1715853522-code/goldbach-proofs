@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1059",
+  "plain_statement": {
+    "zh": "Erdős #1059 · 素数减阶乘所得的合数",
+    "en": "Erdős #1059 · Composite differences between primes and factorials"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1059 。素数减阶乘所得的合数。",
+    "en": "Are there infinitely many primes $p$ such that $p-k!$ is composite for each $k$ such that $1\\leq k!<p$? Original question: https://www.erdosproblems.com/1059"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsFactorial (d : ℕ) : Prop :=\n  d ∈ Set.range Nat.factorial;\nlet factorialsLessThanN (n : ℕ) : Set ℕ :=\n  { d | d < n ∧ IsFactorial d };\nlet AllFactorialSubtractionsComposite (n : ℕ) : Prop :=\n  ∀d ∈ factorialsLessThanN n, Composite (n - d);\nSet.Infinite {p | p.Prime ∧ AllFactorialSubtractionsComposite p}\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1059.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

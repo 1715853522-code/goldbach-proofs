@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1107",
+  "plain_statement": {
+    "zh": "Erdős #1107 · 用至多 r 加一项幂满数表示大整数",
+    "en": "Erdős #1107 · Representing large integers by at most r plus one powerful summands"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1107 。用至多 r 加一项幂满数表示大整数。",
+    "en": "Let $r\\geq 2$. A number $n$ is $r$-powerful if for every prime $p$ which divides $n$ we have $p^r\\mid n$. Is every large integer the sum of at most $r+1$ many $r$-powerful numbers? Original question: https://www.erdosproblems.com/1107"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Nat Filter in\nlet Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^k ∣ n;\nlet SumOfRPowerful (r n : ℕ) : Prop :=\n  ∃ s : List ℕ, s.length ≤ r + 1 ∧ (∀ x ∈ s, Full r x) ∧ s.sum = n;\n∀ r ≥ 2, ∀ᶠ n in atTop, SumOfRPowerful r n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1107.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p660",
+  "plain_statement": {
+    "zh": "Erdős #660 · 凸多面体顶点间的距离",
+    "en": "Erdős #660 · Distinct distances among vertices of convex polyhedra"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/660 。凸多面体顶点间的距离。",
+    "en": "Let $x_1,\\ldots,x_n\\in \\mathbb{R}^3$ be the vertices of a convex polyhedron. Are there at least\\[(1-o(1))\\frac{n}{2}\\]many distinct distances between the $x_i$? Original question: https://www.erdosproblems.com/660"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped EuclideanGeometry in\nlet distanceSet {X : Type} [MetricSpace X] (points : Finset X) : Finset ℝ := points.offDiag.image (fun (pair : X × X) => dist pair.1 pair.2);\nlet distinctDistances {X : Type} [MetricSpace X] (points : Finset X) : ℕ := (distanceSet points).card;\nlet IsPolyhedronVertices (P : Finset (EuclideanSpace ℝ (Fin 3))) : Prop :=\n  ConvexIndependent ℝ ((↑) : ↥(P : Set (EuclideanSpace ℝ (Fin 3))) → (EuclideanSpace ℝ (Fin 3))) ∧ affineSpan ℝ (P : Set (EuclideanSpace ℝ (Fin 3))) = ⊤;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, ∀ P : Finset (EuclideanSpace ℝ (Fin 3)),\n      P.card = n → IsPolyhedronVertices P →\n      (1 - ε) * ((n : ℝ) / 2) ≤ (distinctDistances P : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/660.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

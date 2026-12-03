@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p50",
+  "plain_statement": {
+    "zh": "Erdős #50 · 欧拉函数比值分布的正导数",
+    "en": "Erdős #50 · Positive derivatives of the totient ratio distribution"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/50 。欧拉函数比值分布的正导数。",
+    "en": "Schoenberg proved that for every $c\\in [0,1]$ the density of\\[\\{ n\\in \\mathbb{N} : \\phi(n)<cn\\}\\]exists. Let this density be denoted by $f(c)$. Is it true that there are no $x$ such that $f'(x)$ exists and is positive? Original question: https://www.erdosproblems.com/50"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Filter Set MeasureTheory Topology in\nopen scoped Nat Topology in\nlet IsDistributionOfPhiRatio (f : ℝ → ℝ) : Prop :=\n  ∀ c ∈ Icc (0 : ℝ) 1, HasDensity {n : ℕ | (φ n : ℝ) < c * n} (f c);\n∀ f : ℝ → ℝ, IsDistributionOfPhiRatio f →\n    ¬∃ x ∈ Icc (0 : ℝ) 1, ∃ y > 0, HasDerivWithinAt f y (Icc 0 1) x\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/50.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

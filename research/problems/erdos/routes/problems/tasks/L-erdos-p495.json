@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p495",
+  "plain_statement": {
+    "zh": "Erdős #495 · 利特尔伍德猜想中的同时逼近",
+    "en": "Erdős #495 · Simultaneous approximation in Littlewood’s conjecture"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/495 。利特尔伍德猜想中的同时逼近。",
+    "en": "Let $\\alpha,\\beta \\in \\mathbb{R}$. Is it true that\\[\\liminf_{n\\to \\infty} n \\| n\\alpha \\| \\| n\\beta\\| =0\\]where $\\|x\\|$ is the distance from $x$ to the nearest integer? Original question: https://www.erdosproblems.com/495"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet distToNearestInt (x : ℝ) : ℝ := |x - round x|;\nopen Filter in\n∀ α β : ℝ, liminf (fun n : ℕ ↦ (n : ℝ) * distToNearestInt (n * α)\n  * distToNearestInt (n * β)) atTop = 0\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/495.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

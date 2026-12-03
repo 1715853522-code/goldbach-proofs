@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p829",
+  "plain_statement": {
+    "zh": "Erdős #829 · 两个立方数的加法表示数",
+    "en": "Erdős #829 · The number of representations as a sum of two cubes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/829 。两个立方数的加法表示数。",
+    "en": "Let $A\\subset\\mathbb{N}$ be the set of cubes. Is it true that\\[1_A\\ast 1_A(n) \\ll (\\log n)^{O(1)}?\\] Original question: https://www.erdosproblems.com/829"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet sumRep (A : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card;\nopen Asymptotics Filter in\nlet cubes : Set ℕ := {n | ∃ k, k ^ 3 = n};\n∃ C : ℕ, (fun n : ℕ => (sumRep cubes n : ℝ)) =O[atTop]\n      (fun n : ℕ => (Real.log n) ^ C)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/829.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

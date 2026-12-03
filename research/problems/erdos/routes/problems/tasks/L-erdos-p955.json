@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p955",
+  "plain_statement": {
+    "zh": "Erdős #955 · 真约数和映射下零密度集的原像",
+    "en": "Erdős #955 · Preimages of density-zero sets under the proper divisor sum"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/955 。真约数和映射下零密度集的原像。",
+    "en": "Let\\[s(n)=\\sigma(n)-n=\\sum_{\\substack{d\\mid n\\\\ d<n}}d\\]be the sum of proper divisors function.If $A\\subset \\mathbb{N}$ has density $0$ then $s^{-1}(A)$ must also have density $0$. Original question: https://www.erdosproblems.com/955"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Nat Filter in\nopen scoped ArithmeticFunction ArithmeticFunction.sigma Topology in\nlet s (n : ℕ) : ℕ := σ 1 n - n;\n∀ A : Set ℕ, HasDensity A 0 → HasDensity { x | s x ∈ A } 0\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/955.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
