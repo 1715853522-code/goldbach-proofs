@@ -38213,6 +38213,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p528",
+        "plain_statement": {
+          "zh": "Erdős #528 · 整数格上自避游走的连通常数",
+          "en": "Erdős #528 · Connective constants of self-avoiding walks on the integer lattice"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/528 。整数格上自避游走的连通常数。 答案候选以不可约桥的有限枚举给出各正维整数格的连通常数。长度相同的桥和自避游走分别给出下界和上界，两端收敛到同一个数，可以用区间宽度判断计算是否达到所需精度。一维值为 1，二维有严格文献界 2.625622 < C₂ ≤ 2.662343。",
+          "en": "Let $f(n,k)$ count the number of self-avoiding walks of $n$ steps (beginning at the origin) in $\\mathbb{Z}^k$ (i.e. those walks which do not intersect themselves). Determine\\[C_k=\\lim_{n\\to\\infty}f(n,k)^{1/n}.\\] Original question: https://www.erdosproblems.com/528 The proposed value is a rational cut computed from finite counts of irreducible bridges. Counts of bridges and walks of equal length give lower and upper bounds converging to the same value, so the observed interval width certifies precision. In dimension one the value is 1. For the square lattice Jensen and Couronné give 2.625622 < C₂ ≤ 2.662343."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet walks (k n : ℕ) := Fin n → Fin k × Bool\nlet pos {k n : ℕ} (w : walks k n) (t : ℕ) (a : Fin k) : ℤ :=\n  ∑ i : Fin n, if i.val < t ∧ (w i).1 = a then\n    (if (w i).2 then 1 else -1) else 0\nlet saw {k n : ℕ} (w : walks k n) : Prop :=\n  Function.Injective (fun t : Fin (n+1) => pos w t.val)\nlet count (k n : ℕ) := ((Finset.univ : Finset (walks k n)).filter saw).card\nlet segment {d n : ℕ} (w : walks (d+1) n) (a b : ℕ) : Prop :=\n  ∀ t : ℕ, a < t → t ≤ b → pos w a 0 < pos w t 0 ∧ pos w t 0 ≤ pos w b 0\nlet bridges (d n : ℕ) :=\n  (Finset.univ : Finset (walks (d+1) n)).filter (fun w => saw w ∧ segment w 0 n)\nlet irr (d n : ℕ) : ℕ := ((bridges d n).filter (fun w =>\n  0 < n ∧ ∀ j : Fin n, 0 < j.val → ¬ (segment w 0 j.val ∧ segment w j.val n))).card\nlet value (d : ℕ) : ℝ :=\n  sSup (insert 1 {q : ℝ | ∃ r : ℚ, q = (r : ℝ) ∧ 1 ≤ r ∧\n    ∃ N : ℕ, 1 < ∑ i ∈ Finset.range (N+1), (irr d i : ℚ) / r^i})\nlet root (a n : ℕ) : ℝ := (a : ℝ)^((1 : ℝ) / n)\nTendsto (fun n => root (count 0 n) n) atTop (nhds 0) ∧\n  value 0 = 1 ∧ (2.625622 : ℝ) < value 1 ∧ value 1 ≤ 2.662343 ∧\n  ∀ d : ℕ,\n    HasSum (fun i : ℕ => (irr d i : ℝ) / (value d)^i) 1 ∧\n    (∀ n : ℕ, 0 < n →\n      root (bridges d n).card n ≤ value d ∧ value d ≤ root (count (d+1) n) n) ∧\n    Tendsto (fun n => root (bridges d n).card n) atTop (nhds (value d)) ∧\n    Tendsto (fun n => root (count (d+1) n) n) atTop (nhds (value d))\n)",
+        "source": "https://www.unige.ch/~duminil/publi/Subballisticity.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P528.lean",
+        "module": "Conjectures.Erdos.P528",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p529",
         "plain_statement": {
           "zh": "Erdős #529 · 自避格路的平均末端距离",
@@ -43467,6 +43487,12 @@
             "id": "L-erdos-p52",
             "zh": "Erdős #52 · 整数集的和积问题",
             "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p528",
+            "zh": "Erdős #528 · 整数格上自避游走的连通常数",
+            "en": "Erdős #528 · Connective constants of self-avoiding walks on the integer lattice",
             "route_source": "problems"
           },
           {
