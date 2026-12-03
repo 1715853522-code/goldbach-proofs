@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p860",
+  "plain_statement": {
+    "zh": "Erdős #860 · 短区间中各素数的不同倍数",
+    "en": "Erdős #860 · Distinct representatives for prime multiples in short intervals"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/860 。短区间中各素数的不同倍数。 用 Hall 匹配条件与中国剩余定理，将任意起点的开区间转化为有限余数集计数，给出每个 n 的精确值。渐近上、下界采用 Chen 与 Korsky 的定理，并换算为本题的开区间长度。",
+    "en": "Let $h(n)$ be such that, for any $m\\geq 1$, in the interval $(m,m+h(n))$ there exist distinct integers $a_i$ for $1\\leq i\\leq \\pi(n)$ such that $p_i\\mid a_i$, where $p_i$ denotes the $i$th prime. Estimate $h(n)$. Original question: https://www.erdosproblems.com/860 The exact finite formula counts lengths admitting a Hall obstruction via the Chinese remainder theorem. The analytic estimates use Chen and Korsky's bounds after converting the number of consecutive integers to the open interval length."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primes (n : ℕ) := (Finset.Icc 2 n).filter Nat.Prime\nlet bad (n L : ℕ) : Prop :=\n  let I := Finset.Ico 1 L\n  ∃ T ∈ I.powerset, T.card < ((primes n).filter (fun p =>\n    ((I \\ T).image (fun i => i % p)).card < p)).card\nlet h (n : ℕ) := ((Finset.range (n * (primes n).card + 2)).filter (bad n)).card\n(∀ n : ℕ, IsLeast {L : ℕ | ∀ m : ℕ, 1 ≤ m →\n  ∃ a : ↥(primes n) → ℕ, Function.Injective a ∧\n    ∀ p, m < a p ∧ a p < m + L ∧ p.val ∣ a p} (h n)) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n    (n : ℝ) * Real.exp ((Real.log 2 / 2 - ε) * Real.log n / Real.log (Real.log n)) ≤ h n) ∧\n  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    (h n : ℝ) ≤ C * (n : ℝ)^((4 : ℝ)/3) / (Real.log n)^((1 : ℝ)/3)\n)",
+  "source": "https://arxiv.org/abs/2607.26450v2",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -34513,6 +34513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1143",
+        "plain_statement": {
+          "zh": "Erdős #1143 · 区间中由给定素数覆盖的整数个数",
+          "en": "Erdős #1143 · Integers covered by a set of primes in an interval"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1143 。区间中由给定素数覆盖的整数个数。 按不同整数计数，同一位置即使被多个素数整除也只算一次。有限余数计数给出任意素数集和区间长度的精确值。固定 α>2 时分别给出对每组素数成立的下界，以及对最坏一组素数成立的上下界。",
+          "en": "Let $p_1<\\cdots<p_u$ be primes and let $k\\geq 1$. Let $F_k(p_1,\\ldots,p_u)$ be such that every interval of $k$ positive integers contains at least $F_k(p_1,\\ldots,p_u)$ multiples of at least one of the $p_i$.Estimate $F_k(p_1,\\ldots,p_u)$, particularly in the range $k=\\alpha p_u$ for constant $\\alpha>2$. Original question: https://www.erdosproblems.com/1143 Each covered integer counts once. A finite residue-count formula evaluates the minimum for every prescribed prime set and window length. For fixed α>2 the arithmetic-progression bounds distinguish the lower bound for every prime tuple from the upper construction for some tuple of each size."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet holes (P : Finset ℕ) (k : ℕ) (T : Finset ℕ) : ℕ :=\n  ∏ p ∈ P, (p - (((Finset.range k) \\ T).image (fun i => i % p)).card)\nlet value (P : Finset ℕ) (k : ℕ) : ℕ :=\n  ((Finset.range k).filter (fun t =>\n    (∑ T ∈ (Finset.range k).powersetCard t, holes P k T) = 0)).card\nlet differences (r : ℕ) (A : Finset ℤ) : Finset ℕ :=\n  ((A.product A).image (fun z => (z.2-z.1).toNat)).filter (fun d =>\n    0 < d ∧ ∃ a ∈ A, ∀ i : Fin r, a + (i.val : ℤ) * d ∈ A)\nlet kakeya (r u : ℕ) :=\n  sInf {m : ℕ | ∃ A : Finset ℤ, A.card = m ∧ u ≤ (differences r A).card}\nlet primeSet (P : Finset ℕ) := ∀ p ∈ P, Nat.Prime p\n(∀ (P : Finset ℕ) (k : ℕ), primeSet P →\n  IsLeast {m : ℕ | ∃ s : ℕ, m = ((Finset.range k).filter\n    (fun i => ∃ p ∈ P, p ∣ s+1+i)).card} (value P k) ∧\n  |(value P k : ℝ) - k * (1 - ∏ p ∈ P, (1 - (1 : ℝ)/p))| ≤ (2 : ℝ)^P.card) ∧\n  ∀ α : ℝ, 2 < α →\n    (∀ (P : Finset ℕ) (hP : P.Nonempty), primeSet P →\n      kakeya ⌊α⌋₊ P.card ≤ value P ⌊α * P.max' hP⌋₊ ∧\n      4 * (P.card - 1) ≤ (value P ⌊α * P.max' hP⌋₊)^2) ∧\n    ∀ u : ℕ, 1 ≤ u → ∃ (P : Finset ℕ) (hP : P.Nonempty),\n      primeSet P ∧ P.card = u ∧\n        value P ⌊α * P.max' hP⌋₊ ≤ ⌊α⌋₊ * kakeya ⌊α⌋₊ u\n)",
+        "source": "https://www.erdosproblems.com/1143",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1143.lean",
+        "module": "Conjectures.Erdos.P1143",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1144",
         "plain_statement": {
           "zh": "Erdős #1144 · 随机完全积性符号函数的部分和",
@@ -40873,6 +40893,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p860",
+        "plain_statement": {
+          "zh": "Erdős #860 · 短区间中各素数的不同倍数",
+          "en": "Erdős #860 · Distinct representatives for prime multiples in short intervals"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/860 。短区间中各素数的不同倍数。 用 Hall 匹配条件与中国剩余定理，将任意起点的开区间转化为有限余数集计数，给出每个 n 的精确值。渐近上、下界采用 Chen 与 Korsky 的定理，并换算为本题的开区间长度。",
+          "en": "Let $h(n)$ be such that, for any $m\\geq 1$, in the interval $(m,m+h(n))$ there exist distinct integers $a_i$ for $1\\leq i\\leq \\pi(n)$ such that $p_i\\mid a_i$, where $p_i$ denotes the $i$th prime. Estimate $h(n)$. Original question: https://www.erdosproblems.com/860 The exact finite formula counts lengths admitting a Hall obstruction via the Chinese remainder theorem. The analytic estimates use Chen and Korsky's bounds after converting the number of consecutive integers to the open interval length."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primes (n : ℕ) := (Finset.Icc 2 n).filter Nat.Prime\nlet bad (n L : ℕ) : Prop :=\n  let I := Finset.Ico 1 L\n  ∃ T ∈ I.powerset, T.card < ((primes n).filter (fun p =>\n    ((I \\ T).image (fun i => i % p)).card < p)).card\nlet h (n : ℕ) := ((Finset.range (n * (primes n).card + 2)).filter (bad n)).card\n(∀ n : ℕ, IsLeast {L : ℕ | ∀ m : ℕ, 1 ≤ m →\n  ∃ a : ↥(primes n) → ℕ, Function.Injective a ∧\n    ∀ p, m < a p ∧ a p < m + L ∧ p.val ∣ a p} (h n)) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n    (n : ℝ) * Real.exp ((Real.log 2 / 2 - ε) * Real.log n / Real.log (Real.log n)) ≤ h n) ∧\n  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    (h n : ℝ) ≤ C * (n : ℝ)^((4 : ℝ)/3) / (Real.log n)^((1 : ℝ)/3)\n)",
+        "source": "https://arxiv.org/abs/2607.26450v2",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P860.lean",
+        "module": "Conjectures.Erdos.P860",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p864",
         "statement": "open Filter in\nopen scoped Finset in\nlet sumRepresentations (A : Finset ℕ) (n : ℕ) : Finset (ℕ × ℕ) :=\n  {p ∈ A ×ˢ A | p.1 ≤ p.2 ∧ p.1 + p.2 = n};\nlet HasAtMostOneRepeatedSum (A : Finset ℕ) : Prop :=\n  ∀ n m : ℕ, 1 < #(sumRepresentations A n) → 1 < #(sumRepresentations A m) → n = m;\n∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∀ A ⊆ Finset.Icc 1 N,\n      HasAtMostOneRepeatedSum A →\n        (#A : ℝ) ≤ (1 + ε) * (2 / Real.sqrt 3) * Real.sqrt (N : ℝ)",
         "plain_statement": {
@@ -42357,6 +42397,12 @@
             "id": "L-erdos-p1142",
             "zh": "Erdős #1142 · 同时减去二的幂得到素数",
             "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)).",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1143",
+            "zh": "Erdős #1143 · 区间中由给定素数覆盖的整数个数",
+            "en": "Erdős #1143 · Integers covered by a set of primes in an interval",
             "route_source": "problems"
           },
           {
@@ -44265,6 +44311,12 @@
             "id": "L-erdos-p86",
             "zh": "Erdős #86 · 超立方体稠密子图中的四圈",
             "en": "Erdős #86 · Four-cycles in dense hypercube subgraphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p860",
+            "zh": "Erdős #860 · 短区间中各素数的不同倍数",
+            "en": "Erdős #860 · Distinct representatives for prime multiples in short intervals",
             "route_source": "problems"
           },
           {
