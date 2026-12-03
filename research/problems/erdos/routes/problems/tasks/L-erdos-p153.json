@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p153",
+  "plain_statement": {
+    "zh": "Erdős #153 · Sidon 和集中相邻元素的均方间隔",
+    "en": "Erdős #153 · Mean squared gaps in Sidon sumsets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/153 。Sidon 和集中相邻元素的均方间隔。",
+    "en": "Let $A$ be a finite Sidon set and $A+A=\\{s_1<\\cdots<s_t\\}$. Is it true that\\[\\frac{1}{t}\\sum_{1\\leq i<t}(s_{i+1}-s_i)^2 \\to \\infty\\]as $\\lvert A\\rvert\\to \\infty$? Original question: https://www.erdosproblems.com/153"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nopen scoped Pointwise in\nlet gapSum (S : Finset ℕ) : ℕ := ∑ p ∈ S.product S,\n  if p.1 < p.2 ∧ (∀ z ∈ S, ¬ (p.1 < z ∧ z < p.2)) then (p.2 - p.1)^2 else 0;\n∀ C : ℝ, ∃ N : ℕ, ∀ A : Finset ℕ, N ≤ A.card → Sidon A →\n  C < (gapSum (A + A) : ℝ) / (A + A).card\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/153.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p479",
+  "plain_statement": {
+    "zh": "Erdős #479 · 二的幂模其指数的同余",
+    "en": "Erdős #479 · Powers of two modulo their exponents"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/479 。二的幂模其指数的同余。",
+    "en": "Is it true that, for all $k\\neq 1$, there are infinitely many $n$ such that $2^n\\equiv k\\pmod{n}$? Original question: https://www.erdosproblems.com/479"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ k : ℤ, k ≠ 1 → {n : ℕ | (2 : ℤ)^n ≡ k [ZMOD (n : ℤ)]}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/479.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p414",
+  "plain_statement": {
+    "zh": "Erdős #414 · 加上约数个数所得迭代轨道的交点",
+    "en": "Erdős #414 · Intersecting orbits under addition of the divisor count"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/414 。加上约数个数所得迭代轨道的交点。",
+    "en": "Let $h_1(n)=h(n)=n+\\tau(n)$ (where $\\tau(n)$ counts the number of divisors of $n$) and $h_k(n)=h(h_{k-1}(n))$. Is it true, for any $m,n$, there exist $i$ and $j$ such that $h_i(m)=h_j(n)$? Original question: https://www.erdosproblems.com/414"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet h (n : ℕ) : ℕ := n + n.divisors.card;\n∀ m n : ℕ, 0 < m → 0 < n → ∃ i j : ℕ, h^[i+1] m = h^[j+1] n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/414.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

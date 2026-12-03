@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1035",
+  "plain_statement": {
+    "zh": "Erdős #1035 · 高最小度图中的超立方体",
+    "en": "Erdős #1035 · Hypercubes in graphs of high minimum degree"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1035 。高最小度图中的超立方体。",
+    "en": "Is there a constant $c>0$ such that every graph on $2^n$ vertices with minimum degree $>(1-c)2^n$ contains the $n$-dimensional hypercube $Q_n$? Original question: https://www.erdosproblems.com/1035"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, ∀ G : SimpleGraph (Fin (2 ^ n)), ∀ [DecidableRel G.Adj],\n  (∀ v, (1 - c) * 2 ^ n < (G.degree v : ℝ)) →\n  ∃ f : (Fin n → Bool) ↪ Fin (2 ^ n), ∀ u v,\n    (Finset.univ.filter (fun i => u i ≠ v i)).card = 1 → G.Adj (f u) (f v)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1035.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

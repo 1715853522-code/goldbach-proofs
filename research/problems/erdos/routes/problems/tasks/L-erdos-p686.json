@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p686",
+  "plain_statement": {
+    "zh": "Erdős #686 · 两个连续整数乘积之比",
+    "en": "Erdős #686 · Ratios of products of consecutive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/686 。两个连续整数乘积之比。",
+    "en": "Can every integer $N\\geq 2$ be written as\\[N=\\frac{\\prod_{1\\leq i\\leq k}(m+i)}{\\prod_{1\\leq i\\leq k}(n+i)}\\]for some $k\\geq 2$ and $m\\geq n+k$? Original question: https://www.erdosproblems.com/686"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ N : ℕ, 2 ≤ N → ∃ k n m : ℕ, 2 ≤ k ∧ n + k ≤ m ∧\n  N * (∏ i ∈ Finset.Icc 1 k, (n + i)) = ∏ i ∈ Finset.Icc 1 k, (m + i)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/686.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

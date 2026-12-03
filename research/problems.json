@@ -33513,6 +33513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1035",
+        "plain_statement": {
+          "zh": "Erdős #1035 · 高最小度图中的超立方体",
+          "en": "Erdős #1035 · Hypercubes in graphs of high minimum degree"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1035 。高最小度图中的超立方体。",
+          "en": "Is there a constant $c>0$ such that every graph on $2^n$ vertices with minimum degree $>(1-c)2^n$ contains the $n$-dimensional hypercube $Q_n$? Original question: https://www.erdosproblems.com/1035"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, ∀ G : SimpleGraph (Fin (2 ^ n)), ∀ [DecidableRel G.Adj],\n  (∀ v, (1 - c) * 2 ^ n < (G.degree v : ℝ)) →\n  ∃ f : (Fin n → Bool) ↪ Fin (2 ^ n), ∀ u v,\n    (Finset.univ.filter (fun i => u i ≠ v i)).card = 1 → G.Adj (f u) (f v)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1035.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1035",
+        "file": "lean/Conjectures/Erdos/P1035.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p104",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n ∀ centers : Finset (EuclideanSpace ℝ (Fin 2)),\n (∀ o ∈ centers, 3 ≤ (P.filter (fun x => dist o x = 1)).card) →\n (centers.card : ℝ) ≤ ε * (P.card : ℝ)^2\n)",
         "plain_statement": {
@@ -33627,8 +33647,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1059",
         "file": "lean/Conjectures/Erdos/P1059.lean",
+        "module": "Conjectures.Erdos.P1059",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33687,8 +33707,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1073",
         "file": "lean/Conjectures/Erdos/P1073.lean",
+        "module": "Conjectures.Erdos.P1073",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33747,8 +33767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1107",
         "file": "lean/Conjectures/Erdos/P1107.lean",
+        "module": "Conjectures.Erdos.P1107",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33767,8 +33787,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1111",
         "file": "lean/Conjectures/Erdos/P1111.lean",
+        "module": "Conjectures.Erdos.P1111",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33787,8 +33807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1122",
         "file": "lean/Conjectures/Erdos/P1122.lean",
+        "module": "Conjectures.Erdos.P1122",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34127,8 +34147,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P137",
         "file": "lean/Conjectures/Erdos/P137.lean",
+        "module": "Conjectures.Erdos.P137",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p141",
+        "plain_statement": {
+          "zh": "Erdős #141 · 成等差数列的连续素数",
+          "en": "Erdős #141 · Consecutive primes in arithmetic progression"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/141 。成等差数列的连续素数。",
+          "en": "Let $k\\geq 3$. Are there $k$ consecutive primes in arithmetic progression? Original question: https://www.erdosproblems.com/141"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ k : ℕ, 3 ≤ k → ∃ a d : ℕ, 0 < d ∧ ∀ i < k,\n  Nat.nth Nat.Prime (a + i) = Nat.nth Nat.Prime a + i * d\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/141.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P141",
+        "file": "lean/Conjectures/Erdos/P141.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34149,6 +34189,46 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P15.lean",
         "module": "Conjectures.Erdos.P15",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p153",
+        "plain_statement": {
+          "zh": "Erdős #153 · Sidon 和集中相邻元素的均方间隔",
+          "en": "Erdős #153 · Mean squared gaps in Sidon sumsets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/153 。Sidon 和集中相邻元素的均方间隔。",
+          "en": "Let $A$ be a finite Sidon set and $A+A=\\{s_1<\\cdots<s_t\\}$. Is it true that\\[\\frac{1}{t}\\sum_{1\\leq i<t}(s_{i+1}-s_i)^2 \\to \\infty\\]as $\\lvert A\\rvert\\to \\infty$? Original question: https://www.erdosproblems.com/153"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nopen scoped Pointwise in\nlet gapSum (S : Finset ℕ) : ℕ := ∑ p ∈ S.product S,\n  if p.1 < p.2 ∧ (∀ z ∈ S, ¬ (p.1 < z ∧ z < p.2)) then (p.2 - p.1)^2 else 0;\n∀ C : ℝ, ∃ N : ℕ, ∀ A : Finset ℕ, N ≤ A.card → Sidon A →\n  C < (gapSum (A + A) : ℝ) / (A + A).card\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/153.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P153",
+        "file": "lean/Conjectures/Erdos/P153.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p155",
+        "plain_statement": {
+          "zh": "Erdős #155 · 最大 Sidon 集大小的增量",
+          "en": "Erdős #155 · Increments in maximum Sidon set size"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/155 。最大 Sidon 集大小的增量。",
+          "en": "Let $F(N)$ be the size of the largest Sidon subset of $\\{1,\\ldots,N\\}$. Is it true that for every $k\\geq 1$ we have\\[F(N+k)\\leq F(N)+1\\]for all sufficiently large $N$? Original question: https://www.erdosproblems.com/155"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nlet F (N : ℕ) : ℕ := ((Finset.Icc 1 N).powerset.filter Sidon).sup Finset.card;\n∀ k : ℕ, 1 ≤ k → ∀ᶠ N : ℕ in Filter.atTop, F (N + k) ≤ F N + 1\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/155.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P155",
+        "file": "lean/Conjectures/Erdos/P155.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34273,6 +34353,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p200",
+        "plain_statement": {
+          "zh": "Erdős #200 · 素数等差数列的最大长度",
+          "en": "Erdős #200 · Maximum length of a prime arithmetic progression"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/200 。素数等差数列的最大长度。",
+          "en": "Does the longest arithmetic progression of primes in $\\{1,\\ldots,N\\}$ have length $o(\\log N)$? Original question: https://www.erdosproblems.com/200"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet longest (N : ℕ) : ℕ := Nat.findGreatest\n  (fun k => ∃ a d : ℕ, 0 < d ∧ ∀ i < k, (a + i * d).Prime ∧ a + i * d ≤ N) N;\n(fun N : ℕ => (longest N : ℝ)) =o[Filter.atTop] (fun N : ℕ => Real.log N)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/200.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P200",
+        "file": "lean/Conjectures/Erdos/P200.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p203",
         "statement": "letI := Classical.propDecidable;\n∃ m, m.Coprime 6 ∧ ∀ k l, ¬ (2^k * 3^l * m + 1).Prime",
         "plain_statement": {
@@ -34367,8 +34467,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P234",
         "file": "lean/Conjectures/Erdos/P234.lean",
+        "module": "Conjectures.Erdos.P234",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34389,6 +34489,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P236.lean",
         "module": "Conjectures.Erdos.P236",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p238",
+        "plain_statement": {
+          "zh": "Erdős #238 · 两两分离的大段连续素数",
+          "en": "Erdős #238 · Long blocks of separated consecutive primes"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/238 。两两分离的大段连续素数。",
+          "en": "Let $c_1,c_2>0$. Is it true that, for any sufficiently large $x$, there exist more than $c_1\\log x$ many consecutive primes $\\leq x$ such that the difference between any two is $>c_2$? Original question: https://www.erdosproblems.com/238"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet p := Nat.nth Nat.Prime;\n∀ c₁ c₂ : ℝ, 0 < c₁ → 0 < c₂ → ∀ᶠ x : ℝ in Filter.atTop,\n  ∃ m k : ℕ, c₁ * Real.log x < k ∧ (∀ i < k, (p (m+i) : ℝ) ≤ x) ∧\n    ∀ i j : ℕ, i < j → j < k → c₂ < (p (m+j) : ℝ) - p (m+i)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/238.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P238",
+        "file": "lean/Conjectures/Erdos/P238.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34567,8 +34687,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P276",
         "file": "lean/Conjectures/Erdos/P276.lean",
+        "module": "Conjectures.Erdos.P276",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34669,6 +34789,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P295.lean",
         "module": "Conjectures.Erdos.P295",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p30",
+        "plain_statement": {
+          "zh": "Erdős #30 · 区间中最大 Sidon 集的误差项",
+          "en": "Erdős #30 · Error term for the largest Sidon set in an interval"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/30 。区间中最大 Sidon 集的误差项。",
+          "en": "Let $h(N)$ be the maximum size of a Sidon set in $\\{1,\\ldots,N\\}$. Is it true that, for every $\\epsilon>0$,\\[h(N) = N^{1/2}+O_\\epsilon(N^\\epsilon)?\\] Original question: https://www.erdosproblems.com/30"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nlet F (N : ℕ) : ℕ := ((Finset.Icc 1 N).powerset.filter Sidon).sup Finset.card;\n∀ ε : ℝ, 0 < ε → (fun N : ℕ => (F N : ℝ) - Real.sqrt N) =O[Filter.atTop] (fun N : ℕ => (N : ℝ) ^ ε)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/30.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P30",
+        "file": "lean/Conjectures/Erdos/P30.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34887,8 +35027,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P366",
         "file": "lean/Conjectures/Erdos/P366.lean",
+        "module": "Conjectures.Erdos.P366",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35193,6 +35333,46 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p412",
+        "plain_statement": {
+          "zh": "Erdős #412 · 约数和迭代轨道的交点",
+          "en": "Erdős #412 · Intersections of divisor-sum orbits"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/412 。约数和迭代轨道的交点。",
+          "en": "Let $\\sigma_1(n)=\\sigma(n)$, the sum of divisors function, and $\\sigma_k(n)=\\sigma(\\sigma_{k-1}(n))$. Is it true that, for every $m,n\\geq 2$, there exist some $i,j$ such that $\\sigma_i(m)=\\sigma_j(n)$? Original question: https://www.erdosproblems.com/412"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet sigma (n : ℕ) : ℕ := n.divisors.sum id;\n∀ m n : ℕ, 2 ≤ m → 2 ≤ n → ∃ i j : ℕ, sigma^[i+1] m = sigma^[j+1] n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/412.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P412",
+        "file": "lean/Conjectures/Erdos/P412.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p414",
+        "plain_statement": {
+          "zh": "Erdős #414 · 加上约数个数所得迭代轨道的交点",
+          "en": "Erdős #414 · Intersecting orbits under addition of the divisor count"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/414 。加上约数个数所得迭代轨道的交点。",
+          "en": "Let $h_1(n)=h(n)=n+\\tau(n)$ (where $\\tau(n)$ counts the number of divisors of $n$) and $h_k(n)=h(h_{k-1}(n))$. Is it true, for any $m,n$, there exist $i$ and $j$ such that $h_i(m)=h_j(n)$? Original question: https://www.erdosproblems.com/414"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet h (n : ℕ) : ℕ := n + n.divisors.card;\n∀ m n : ℕ, 0 < m → 0 < n → ∃ i j : ℕ, h^[i+1] m = h^[j+1] n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/414.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P414",
+        "file": "lean/Conjectures/Erdos/P414.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p422",
         "statement": "open Filter in\nopen scoped Topology in\nlet IsHofstadterQ (f : ℕ+ → ℕ+) : Prop :=\n  f 1 = 1 ∧ f 2 = 1 ∧\n  ∀ n : ℕ+, 2 < n →\n    f (n - 1) < n ∧ f (n - 2) < n ∧ f n = f (n - f (n - 1)) + f (n - f (n - 2));\n∀ f : ℕ+ → ℕ+, IsHofstadterQ f → Set.Infinite {n | ∀ x, f x ≠ n}",
         "plain_statement": {
@@ -35427,8 +35607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P463",
         "file": "lean/Conjectures/Erdos/P463.lean",
+        "module": "Conjectures.Erdos.P463",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35493,6 +35673,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p479",
+        "plain_statement": {
+          "zh": "Erdős #479 · 二的幂模其指数的同余",
+          "en": "Erdős #479 · Powers of two modulo their exponents"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/479 。二的幂模其指数的同余。",
+          "en": "Is it true that, for all $k\\neq 1$, there are infinitely many $n$ such that $2^n\\equiv k\\pmod{n}$? Original question: https://www.erdosproblems.com/479"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ k : ℤ, k ≠ 1 → {n : ℕ | (2 : ℤ)^n ≡ k [ZMOD (n : ℤ)]}.Infinite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/479.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P479",
+        "file": "lean/Conjectures/Erdos/P479.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p483",
         "statement": "(\nlet HasTriple {k N : ℕ} (χ : Fin N → Fin k) : Prop :=\n  ∃ a b c : Fin N, (a.val + 1) + (b.val + 1) = c.val + 1 ∧\n    χ a = χ b ∧ χ b = χ c;\nlet Forces (k N : ℕ) : Prop := ∀ χ : Fin N → Fin k, HasTriple χ;\n∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 0 < k →\n      ∃ N : ℕ, (N : ℝ) < C ^ k ∧ Forces k N\n)",
         "plain_statement": {
@@ -35513,6 +35713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p488",
+        "plain_statement": {
+          "zh": "Erdős #488 · 有限集的倍数在两个区间中的比例",
+          "en": "Erdős #488 · Comparing proportions of multiples at two cutoffs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/488 。有限集的倍数在两个区间中的比例。",
+          "en": "Let $A$ be a finite set and\\[B=\\{ n \\geq 1 : a\\mid n\\textrm{ for some }a\\in A\\}.\\]Is it true that, for every $m>n\\geq \\max(A)$,\\[\\frac{\\lvert B\\cap [1,m]\\rvert }{m}< 2\\frac{\\lvert B\\cap [1,n]\\rvert}{n}?\\] Original question: https://www.erdosproblems.com/488"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (A : Finset ℕ) (h : A.Nonempty), (∀ a ∈ A, 0 < a) →\n  let count (m : ℕ) := ((Finset.Icc 1 m).filter (fun b => ∃ a ∈ A, a ∣ b)).card\n  ∀ m n : ℕ, A.max' h ≤ n → n < m → (count m : ℚ) / m < 2 * ((count n : ℚ) / n)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/488.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P488",
+        "file": "lean/Conjectures/Erdos/P488.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p495",
         "plain_statement": {
           "zh": "Erdős #495 · 利特尔伍德猜想中的同时逼近",
@@ -35527,8 +35747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P495",
         "file": "lean/Conjectures/Erdos/P495.lean",
+        "module": "Conjectures.Erdos.P495",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35567,8 +35787,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P50",
         "file": "lean/Conjectures/Erdos/P50.lean",
+        "module": "Conjectures.Erdos.P50",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35987,8 +36207,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P628",
         "file": "lean/Conjectures/Erdos/P628.lean",
+        "module": "Conjectures.Erdos.P628",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36027,8 +36247,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P640",
         "file": "lean/Conjectures/Erdos/P640.lean",
+        "module": "Conjectures.Erdos.P640",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36073,6 +36293,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p653",
+        "plain_statement": {
+          "zh": "Erdős #653 · 平面点集的不同逐点距离数",
+          "en": "Erdős #653 · Distinct values of pinned distance counts in the plane"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/653 。平面点集的不同逐点距离数。",
+          "en": "Let $x_1,\\ldots,x_n\\in \\mathbb{R}^2$ and let $R(x_i)=\\#\\{ \\lvert x_j-x_i\\rvert : j\\neq i\\}$, where the points are ordered such that\\[R(x_1)\\leq \\cdots \\leq R(x_n).\\]Let $g(n)$ be the maximum number of distinct values the $R(x_i)$ can take. Is it true that $g(n) \\geq (1-o(1))n$? Original question: https://www.erdosproblems.com/653"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet pointCounts (X : Finset (EuclideanSpace ℝ (Fin 2))) : Finset ℕ :=\n  X.image (fun p => ((X.erase p).image (dist p)).card);\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∃ X : Finset (EuclideanSpace ℝ (Fin 2)),\n  X.card = n ∧ (1 - ε) * n ≤ ((pointCounts X).card : ℝ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/653.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P653",
+        "file": "lean/Conjectures/Erdos/P653.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p66",
         "statement": "(\nopen scoped Topology Classical in\n∃ (A : Set ℕ) (c : ℝ), c ≠ 0 ∧ Filter.Tendsto\n  (fun n : ℕ => (((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card : ℝ) / Real.log n)\n  Filter.atTop (𝓝 c)\n)",
         "plain_statement": {
@@ -36107,8 +36347,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P660",
         "file": "lean/Conjectures/Erdos/P660.lean",
+        "module": "Conjectures.Erdos.P660",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36147,8 +36387,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P667",
         "file": "lean/Conjectures/Erdos/P667.lean",
+        "module": "Conjectures.Erdos.P667",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p672",
+        "plain_statement": {
+          "zh": "Erdős #672 · 互素等差数列之积与完全幂",
+          "en": "Erdős #672 · Perfect powers among products of coprime progressions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/672 。互素等差数列之积与完全幂。",
+          "en": "Can the product of an arithmetic progression of positive integers $n,n+d,\\ldots,n+(k-1)d$ of length $k\\geq 4$ (with $(n,d)=1$) be a perfect power? Original question: https://www.erdosproblems.com/672"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∃ n d k q l : ℕ, 0 < n ∧ 0 < d ∧ n.Coprime d ∧ 4 ≤ k ∧ 2 ≤ l ∧\n  (∏ i ∈ Finset.range k, (n + i * d)) = q ^ l\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/672.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P672",
+        "file": "lean/Conjectures/Erdos/P672.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36227,8 +36487,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P681",
         "file": "lean/Conjectures/Erdos/P681.lean",
+        "module": "Conjectures.Erdos.P681",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36249,6 +36509,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P683.lean",
         "module": "Conjectures.Erdos.P683",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p686",
+        "plain_statement": {
+          "zh": "Erdős #686 · 两个连续整数乘积之比",
+          "en": "Erdős #686 · Ratios of products of consecutive integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/686 。两个连续整数乘积之比。",
+          "en": "Can every integer $N\\geq 2$ be written as\\[N=\\frac{\\prod_{1\\leq i\\leq k}(m+i)}{\\prod_{1\\leq i\\leq k}(n+i)}\\]for some $k\\geq 2$ and $m\\geq n+k$? Original question: https://www.erdosproblems.com/686"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ N : ℕ, 2 ≤ N → ∃ k n m : ℕ, 2 ≤ k ∧ n + k ≤ m ∧\n  N * (∏ i ∈ Finset.Icc 1 k, (n + i)) = ∏ i ∈ Finset.Icc 1 k, (m + i)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/686.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P686",
+        "file": "lean/Conjectures/Erdos/P686.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36467,8 +36747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P779",
         "file": "lean/Conjectures/Erdos/P779.lean",
+        "module": "Conjectures.Erdos.P779",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36607,8 +36887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P829",
         "file": "lean/Conjectures/Erdos/P829.lean",
+        "module": "Conjectures.Erdos.P829",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36747,8 +37027,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P859",
         "file": "lean/Conjectures/Erdos/P859.lean",
+        "module": "Conjectures.Erdos.P859",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p86",
+        "plain_statement": {
+          "zh": "Erdős #86 · 超立方体稠密子图中的四圈",
+          "en": "Erdős #86 · Four-cycles in dense hypercube subgraphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/86 。超立方体稠密子图中的四圈。",
+          "en": "Let $Q_n$ be the $n$-dimensional hypercube graph (so that $Q_n$ has $2^n$ vertices and $n2^{n-1}$ edges). Is it true that every subgraph of $Q_n$ with\\[\\geq \\left(\\frac{1}{2}+o(1)\\right)n2^{n-1}\\]many edges contains a $C_4$? Original question: https://www.erdosproblems.com/86"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∀ H : SimpleGraph (Fin n → Bool),\n  (∀ u v, H.Adj u v → (Finset.univ.filter (fun i => u i ≠ v i)).card = 1) →\n  (1 / 2 + ε) * n * 2 ^ (n - 1) ≤ (H.edgeSet.ncard : ℝ) →\n  (SimpleGraph.cycleGraph 4).IsContained H\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/86.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P86",
+        "file": "lean/Conjectures/Erdos/P86.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36973,6 +37273,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p931",
+        "plain_statement": {
+          "zh": "Erdős #931 · 两段整数乘积的素因子集合",
+          "en": "Erdős #931 · Prime factors of products in two disjoint blocks"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/931 。两段整数乘积的素因子集合。",
+          "en": "Let $k_1\\geq k_2\\geq 3$. Are there only finitely many $n_2\\geq n_1+k_1$ such that\\[\\prod_{1\\leq i\\leq k_1}(n_1+i)\\textrm{ and }\\prod_{1\\leq j\\leq k_2}(n_2+j)\\]have the same prime factors? Original question: https://www.erdosproblems.com/931"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet factors (n k : ℕ) := (∏ i ∈ Finset.Icc 1 k, (n + i)).primeFactors;\n∀ k₁ k₂ : ℕ, 3 ≤ k₂ → k₂ ≤ k₁ →\n  {n₂ : ℕ | ∃ n₁ : ℕ, n₁ + k₁ ≤ n₂ ∧ factors n₁ k₁ = factors n₂ k₂}.Finite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/931.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P931",
+        "file": "lean/Conjectures/Erdos/P931.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p932",
         "statement": "{ r : ℕ | 2 ≤ (Finset.Ioo (r.nth Nat.Prime) (r.succ.nth Nat.Prime) |>.filter\n      (fun m => m.maxPrimeFac < r.succ.nth Nat.Prime - r.nth Nat.Prime)).card }.Infinite",
         "plain_statement": {
@@ -37013,6 +37333,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p938",
+        "plain_statement": {
+          "zh": "Erdős #938 · 相邻强数构成的三项等差数列",
+          "en": "Erdős #938 · Three-term progressions of consecutive powerful numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/938 。相邻强数构成的三项等差数列。",
+          "en": "Let $A=\\{n_1<n_2<\\cdots\\}$ be the sequence of powerful numbers  (if $p\\mid n$ then $p^2\\mid n$).Are there only finitely many three-term progressions of consecutive terms $n_k,n_{k+1},n_{k+2}$? Original question: https://www.erdosproblems.com/938"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet powerful (n : ℕ) : Prop := 0 < n ∧ ∀ p ∈ n.primeFactors, p ^ 2 ∣ n;\nlet a := Nat.nth powerful;\n{k : ℕ | a k + a (k + 2) = 2 * a (k + 1)}.Finite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/938.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P938",
+        "file": "lean/Conjectures/Erdos/P938.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p940",
         "plain_statement": {
           "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
@@ -37027,8 +37367,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P940",
         "file": "lean/Conjectures/Erdos/P940.lean",
+        "module": "Conjectures.Erdos.P940",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37087,8 +37427,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P955",
         "file": "lean/Conjectures/Erdos/P955.lean",
+        "module": "Conjectures.Erdos.P955",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37189,6 +37529,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P979.lean",
         "module": "Conjectures.Erdos.P979",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p99",
+        "plain_statement": {
+          "zh": "Erdős #99 · 最小直径点集中的单位等边三角形",
+          "en": "Erdős #99 · Unit equilateral triangles in diameter minimizers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/99 。最小直径点集中的单位等边三角形。",
+          "en": "Let $A\\subseteq\\mathbb{R}^2$ be a set of $n$ points with minimum distance equal to 1, chosen to minimise the diameter of $A$. If $n$ is sufficiently large then must there be three points in $A$ which form an equilateral triangle of size 1? Original question: https://www.erdosproblems.com/99"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Set Metric EuclideanGeometry in\nlet HasMinDist1 (A : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  (∀ p ∈ A, ∀ q ∈ A, p ≠ q → dist p q ≥ 1) ∧\n  (∃ p ∈ A, ∃ q ∈ A, dist p q = 1);\nlet FormsEquilateralTriangle (p q r : (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  dist p q = 1 ∧ dist q r = 1 ∧ dist p r = 1;\n∀ᶠ n in Filter.atTop, ∀ A : Finset (EuclideanSpace ℝ (Fin 2)),\n      A.card = n → HasMinDist1 A →\n      (IsMinOn (fun B: Finset (EuclideanSpace ℝ (Fin 2)) => diam (B : Set (EuclideanSpace ℝ (Fin 2)))) {B : Finset (EuclideanSpace ℝ (Fin 2)) | B.card = n ∧ HasMinDist1 B} A) →\n      ∃ p ∈ A, ∃ q ∈ A, ∃ r ∈ A, FormsEquilateralTriangle p q r\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/99.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P99",
+        "file": "lean/Conjectures/Erdos/P99.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37297,6 +37657,12 @@
             "id": "L-erdos-p1030",
             "zh": "Erdős #1030 · 双色 Ramsey 数",
             "en": "Erdős #1030 · erdos_1030",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1035",
+            "zh": "Erdős #1035 · 高最小度图中的超立方体",
+            "en": "Erdős #1035 · Hypercubes in graphs of high minimum degree",
             "route_source": "problems"
           },
           {
@@ -37486,9 +37852,27 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p141",
+            "zh": "Erdős #141 · 成等差数列的连续素数",
+            "en": "Erdős #141 · Consecutive primes in arithmetic progression",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p15",
             "zh": "Erdős #15 · 素数构成的交错级数",
             "en": "Erdős #15 · Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p153",
+            "zh": "Erdős #153 · Sidon 和集中相邻元素的均方间隔",
+            "en": "Erdős #153 · Mean squared gaps in Sidon sumsets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p155",
+            "zh": "Erdős #155 · 最大 Sidon 集大小的增量",
+            "en": "Erdős #155 · Increments in maximum Sidon set size",
             "route_source": "problems"
           },
           {
@@ -37528,6 +37912,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p200",
+            "zh": "Erdős #200 · 素数等差数列的最大长度",
+            "en": "Erdős #200 · Maximum length of a prime arithmetic progression",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p203",
             "zh": "Erdős #203 · 平滑数倍数加一的素性",
             "en": "Erdős #203 · Is there an integer $m$ with $(m, 6) = 1$ such that none of $2^k \\cdot 3^\\ell \\cdot m + 1$ are prime, for any $k, \\ell \\ge 0$?",
@@ -37561,6 +37951,12 @@
             "id": "L-erdos-p236",
             "zh": "Erdős #236 · 素数加二的幂的表示数",
             "en": "Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p238",
+            "zh": "Erdős #238 · 两两分离的大段连续素数",
+            "en": "Erdős #238 · Long blocks of separated consecutive primes",
             "route_source": "problems"
           },
           {
@@ -37645,6 +38041,12 @@
             "id": "L-erdos-p295",
             "zh": "Erdős #295 · 单位分数表示一所需的项数",
             "en": "Erdős #295 · Main statement erdos_295",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p30",
+            "zh": "Erdős #30 · 区间中最大 Sidon 集的误差项",
+            "en": "Erdős #30 · Error term for the largest Sidon set in an interval",
             "route_source": "problems"
           },
           {
@@ -37804,6 +38206,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p412",
+            "zh": "Erdős #412 · 约数和迭代轨道的交点",
+            "en": "Erdős #412 · Intersections of divisor-sum orbits",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p414",
+            "zh": "Erdős #414 · 加上约数个数所得迭代轨道的交点",
+            "en": "Erdős #414 · Intersecting orbits under addition of the divisor count",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p422",
             "zh": "Erdős #422 · 递归数列遗漏的整数",
             "en": "Erdős #422 · Let $f(1) = f(2) = 1$ and for $n > 2$ $$ f(n) = f(n - f(n - 1)) + f(n - f(n - 2)). $$ Does $f(n)$ miss infinitely many integers?",
@@ -37894,9 +38308,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p479",
+            "zh": "Erdős #479 · 二的幂模其指数的同余",
+            "en": "Erdős #479 · Powers of two modulo their exponents",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p483",
             "zh": "Erdős #483 · 舒尔数的增长",
             "en": "Erdős #483 · Main statement erdos_483",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p488",
+            "zh": "Erdős #488 · 有限集的倍数在两个区间中的比例",
+            "en": "Erdős #488 · Comparing proportions of multiples at two cutoffs",
             "route_source": "problems"
           },
           {
@@ -38068,6 +38494,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p653",
+            "zh": "Erdős #653 · 平面点集的不同逐点距离数",
+            "en": "Erdős #653 · Distinct values of pinned distance counts in the plane",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p66",
             "zh": "Erdős #66 · 有序二元和表示数与对数之比的非零极限",
             "en": "Erdős #66 · Nonzero logarithmic limit of the ordered sum representation count",
@@ -38089,6 +38521,12 @@
             "id": "L-erdos-p667",
             "zh": "Erdős #667 · 局部边数条件下的团增长指数",
             "en": "Erdős #667 · Clique growth exponents under local edge constraints",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p672",
+            "zh": "Erdős #672 · 互素等差数列之积与完全幂",
+            "en": "Erdős #672 · Perfect powers among products of coprime progressions",
             "route_source": "problems"
           },
           {
@@ -38119,6 +38557,12 @@
             "id": "L-erdos-p683",
             "zh": "Erdős #683 · 二项式系数的素因子",
             "en": "Erdős #683 · Main statement erdos_683",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p686",
+            "zh": "Erdős #686 · 两个连续整数乘积之比",
+            "en": "Erdős #686 · Ratios of products of consecutive integers",
             "route_source": "problems"
           },
           {
@@ -38272,6 +38716,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p86",
+            "zh": "Erdős #86 · 超立方体稠密子图中的四圈",
+            "en": "Erdős #86 · Four-cycles in dense hypercube subgraphs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p864",
             "zh": "Erdős #864 · 有一个例外和的加法表示",
             "en": "Erdős #864 · Main statement (erdos_864)",
@@ -38338,6 +38788,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p931",
+            "zh": "Erdős #931 · 两段整数乘积的素因子集合",
+            "en": "Erdős #931 · Prime factors of products in two disjoint blocks",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p932",
             "zh": "Erdős #932 · 素数间隔中的光滑数",
             "en": "Erdős #932 · Let $p_k$ denote the $k$th prime. For infinitely many $r$ there are at least two integers $p_r < n < p_{r+1}$ all of whose prime factors are $< p_{r + 1} - p_r$.",
@@ -38347,6 +38803,12 @@
             "id": "L-erdos-p933",
             "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
             "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p938",
+            "zh": "Erdős #938 · 相邻强数构成的三项等差数列",
+            "en": "Erdős #938 · Three-term progressions of consecutive powerful numbers",
             "route_source": "problems"
           },
           {
@@ -38401,6 +38863,12 @@
             "id": "L-erdos-p979",
             "zh": "Erdős #979 · 素数幂之和的表示数",
             "en": "Erdős #979 · Let $k ≥ 2$, and let $f_k(n)$ count the number of solutions to $n = p_1^k + \\dots + p_k^k$, where the $p_i$ are prime numbers. Is it true that $\\limsup f_k(n) = \\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p99",
+            "zh": "Erdős #99 · 最小直径点集中的单位等边三角形",
+            "en": "Erdős #99 · Unit equilateral triangles in diameter minimizers",
             "route_source": "problems"
           },
           {

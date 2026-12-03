@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p99",
+  "plain_statement": {
+    "zh": "Erdős #99 · 最小直径点集中的单位等边三角形",
+    "en": "Erdős #99 · Unit equilateral triangles in diameter minimizers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/99 。最小直径点集中的单位等边三角形。",
+    "en": "Let $A\\subseteq\\mathbb{R}^2$ be a set of $n$ points with minimum distance equal to 1, chosen to minimise the diameter of $A$. If $n$ is sufficiently large then must there be three points in $A$ which form an equilateral triangle of size 1? Original question: https://www.erdosproblems.com/99"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Set Metric EuclideanGeometry in\nlet HasMinDist1 (A : Finset (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  (∀ p ∈ A, ∀ q ∈ A, p ≠ q → dist p q ≥ 1) ∧\n  (∃ p ∈ A, ∃ q ∈ A, dist p q = 1);\nlet FormsEquilateralTriangle (p q r : (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  dist p q = 1 ∧ dist q r = 1 ∧ dist p r = 1;\n∀ᶠ n in Filter.atTop, ∀ A : Finset (EuclideanSpace ℝ (Fin 2)),\n      A.card = n → HasMinDist1 A →\n      (IsMinOn (fun B: Finset (EuclideanSpace ℝ (Fin 2)) => diam (B : Set (EuclideanSpace ℝ (Fin 2)))) {B : Finset (EuclideanSpace ℝ (Fin 2)) | B.card = n ∧ HasMinDist1 B} A) →\n      ∃ p ∈ A, ∃ q ∈ A, ∃ r ∈ A, FormsEquilateralTriangle p q r\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/99.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

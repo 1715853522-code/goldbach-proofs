@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p155",
+  "plain_statement": {
+    "zh": "Erdős #155 · 最大 Sidon 集大小的增量",
+    "en": "Erdős #155 · Increments in maximum Sidon set size"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/155 。最大 Sidon 集大小的增量。",
+    "en": "Let $F(N)$ be the size of the largest Sidon subset of $\\{1,\\ldots,N\\}$. Is it true that for every $k\\geq 1$ we have\\[F(N+k)\\leq F(N)+1\\]for all sufficiently large $N$? Original question: https://www.erdosproblems.com/155"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Sidon (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\nlet F (N : ℕ) : ℕ := ((Finset.Icc 1 N).powerset.filter Sidon).sup Finset.card;\n∀ k : ℕ, 1 ≤ k → ∀ᶠ N : ℕ in Filter.atTop, F (N + k) ≤ F N + 1\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/155.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

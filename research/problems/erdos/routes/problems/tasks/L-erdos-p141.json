@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p141",
+  "plain_statement": {
+    "zh": "Erdős #141 · 成等差数列的连续素数",
+    "en": "Erdős #141 · Consecutive primes in arithmetic progression"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/141 。成等差数列的连续素数。",
+    "en": "Let $k\\geq 3$. Are there $k$ consecutive primes in arithmetic progression? Original question: https://www.erdosproblems.com/141"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ k : ℕ, 3 ≤ k → ∃ a d : ℕ, 0 < d ∧ ∀ i < k,\n  Nat.nth Nat.Prime (a + i) = Nat.nth Nat.Prime a + i * d\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/141.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
