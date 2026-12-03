@@ -34713,6 +34713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1167",
+        "plain_statement": {
+          "zh": "Erdős #1167 · 无限基数分划关系的降阶问题",
+          "en": "Erdős #1167 · Stepping down cardinal partition relations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1167 。无限基数分划关系的降阶问题。",
+          "en": "Let $r\\geq 2$ be finite and $\\lambda$ be an infinite cardinal. Let $\\kappa_\\alpha$ be cardinals for all $\\alpha<\\gamma$. Is it true that\\[2^\\lambda \\to (\\kappa_\\alpha+1)_{\\alpha<\\gamma}^{r+1}\\]implies\\[\\lambda \\to (\\kappa_\\alpha)_{\\alpha<\\gamma}^{r}?\\]Here $+$ means cardinal addition, so that $\\kappa_\\alpha+1=\\kappa_\\alpha$ if $\\kappa_\\alpha$ is infinite. Original question: https://www.erdosproblems.com/1167"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet part (μ : Cardinal.{0}) (r : ℕ) (γ : Ordinal.{0}) (ν : γ.ToType → Cardinal.{0}) :=\n  ∀ A : Type, Cardinal.mk A = μ → ∀ col : {s : Finset A // s.card=r} → γ.ToType,\n    ∃ (i : γ.ToType) (H : Set A), Cardinal.mk H=ν i ∧\n      ∀ (s : Finset A) (hs : s.card=r), (s : Set A) ⊆ H → col ⟨s,hs⟩=i;\nlet step (r : ℕ) (μ : Cardinal.{0}) (γ : Ordinal.{0}) (κ : γ.ToType → Cardinal.{0}) :=\n  part (2^μ) (r+1) γ (fun i => κ i+1) → part μ r γ κ;\n(¬ ∀ (r : ℕ), 2 ≤ r → ∀ μ : Cardinal.{0}, Cardinal.aleph0 ≤ μ →\n  ∀ (γ : Ordinal.{0}) (κ : γ.ToType → Cardinal.{0}), step r μ γ κ) ∧\n∀ r : ℕ, 2 ≤ r → ∀ μ : Cardinal.{0}, Cardinal.aleph0 ≤ μ →\n  ∀ γ : Ordinal.{0}, 2 ≤ γ → ∀ κ : γ.ToType → Cardinal.{0},\n    (∀ i, (r : Cardinal.{0}) < κ i) → step r μ γ κ\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1167.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1167",
+        "file": "lean/Conjectures/Erdos/P1167.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1168",
         "plain_statement": {
           "zh": "Erdős #1168 · 可数色对染色的负划分关系",
@@ -36573,6 +36593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p317-v2",
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet allowed {n : ℕ} (δ : Fin n → ℚ) := ∀ i : Fin n, δ i = -1 ∨ δ i = 0 ∨ δ i = 1;\nlet size {n : ℕ} (δ : Fin n → ℚ) := |∑ i : Fin n, δ i / (i.val+1 : ℚ)|;\n(∃ c > (0 : ℝ), ∀ n : ℕ, 1 ≤ n → ∃ δ : Fin n → ℚ, allowed δ ∧\n  0 < size δ ∧ (size δ : ℝ) < c/2^n) ∧\n  ∀ᶠ n : ℕ in atTop, ∀ δ : Fin n → ℚ, allowed δ → size δ ≠ 0 →\n    (1 : ℚ) / ((Finset.Icc 1 n).lcm id) < size δ\n)",
+        "plain_statement": {
+          "zh": "Erdős #317 · 有符号单位分数和的上下界",
+          "en": "Erdős #317 · Upper and lower bounds on nonzero signed sums of unit fractions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/317 。有符号单位分数和的上下界。历史任务 L-erdos-p317 仍保留其原声明。",
+          "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with\\[0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?\\]Is it true that for sufficiently large $n$, for any $\\delta_k\\in \\{-1,0,1\\}$,\\[\\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert > \\frac{1}{[1,\\ldots,n]}\\]whenever the left-hand side is not zero? The earlier statement is archived under L-erdos-p317."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/317.lean",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P317V2.lean",
+        "module": "Conjectures.Erdos.P317V2",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p317",
         "statement": "letI := Classical.propDecidable;\nopen Finset in\nopen Filter in\n∃ c > 0, ∀ n ≥ 1, ∃ δ : Fin n → ℚ,\n      Set.range δ ⊆ {-1, 0, 1} ∧\n      letI lhs : ℝ := |∑ k, (δ k) / (k + 1)|\n      0 < lhs ∧ lhs < c / 2^n",
         "plain_statement": {
@@ -36580,8 +36620,8 @@
           "en": "Erdős #317 · Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/317 。固定来源中的 erdos_317 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
-          "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$ Original question: https://www.erdosproblems.com/317"
+          "zh": "原题 https://www.erdosproblems.com/317 。固定来源中的 erdos_317 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。 完整原题请领取 L-erdos-p317-v2。",
+          "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with $$0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?$$ Original question: https://www.erdosproblems.com/317 For the full original question, claim L-erdos-p317-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -36607,8 +36647,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/32.lean",
         "imports": [],
-        "module": "Conjectures.Erdos.P32V2",
         "file": "lean/Conjectures/Erdos/P32V2.lean",
+        "module": "Conjectures.Erdos.P32V2",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38513,6 +38553,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p584",
+        "plain_statement": {
+          "zh": "Erdős #584 · 稠密图内两类短圈连通子图",
+          "en": "Erdős #584 · Two dense subgraphs whose edge pairs share internal short cycles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/584 。稠密图内两类短圈连通子图。",
+          "en": "Let $G$ be a graph with $n$ vertices and $\\delta n^{2}$ edges. Are there subgraphs $H_1,H_2\\subseteq G$ such that\n$H_1$ has $\\gg \\delta^3n^2$ edges and every two edges in $H_1$ are contained in a cycle of length at most $6$, and furthermore if two edges share a vertex they are on a cycle of length $4$, and\n$H_2$ has $\\gg \\delta^2n^2$ edges and every two edges in $H_2$ are contained in a cycle of length at most $8$. Original question: https://www.erdosproblems.com/584"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet common {n : ℕ} (H : SimpleGraph (Fin n)) (e f : Sym2 (Fin n)) (k : ℕ) :=\n  ∃ (v : Fin n) (w : H.Walk v v), w.IsCycle ∧ w.length=k ∧ e ∈ w.edges ∧ f ∈ w.edges;\n∃ c > (0 : ℝ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (δ : ℝ), 0 ≤ δ →\n  (G.edgeSet.ncard : ℝ)=δ*(n : ℝ)^2 →\n  (∃ H : SimpleGraph (Fin n), H ≤ G ∧ c*δ^3*(n : ℝ)^2 ≤ H.edgeSet.ncard ∧\n    ∀ e ∈ H.edgeSet, ∀ f ∈ H.edgeSet, e≠f →\n      (∃ k ≤ 6, common H e f k) ∧ ((∃ v : Fin n, v∈e ∧ v∈f) → common H e f 4)) ∧\n  (∃ H : SimpleGraph (Fin n), H ≤ G ∧ c*δ^2*(n : ℝ)^2 ≤ H.edgeSet.ncard ∧\n    ∀ e ∈ H.edgeSet, ∀ f ∈ H.edgeSet, e≠f → ∃ k ≤ 8, common H e f k)\n)",
+        "source": "https://mathweb.ucsd.edu/~erdosproblems/erdos/newproblems/EdgePairsInCycles.html",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P584",
+        "file": "lean/Conjectures/Erdos/P584.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p588",
         "plain_statement": {
           "zh": "Erdős #588 · 共线点数有界时的富直线数",
@@ -39473,6 +39533,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p695-v2",
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet chain (p : ℕ → ℕ) := StrictMono p ∧ (∀ i, (p i).Prime) ∧ ∀ i, p (i+1) % p i = 1;\n(∀ p : ℕ → ℕ, chain p → Tendsto (fun k : ℕ => (p k : ℝ)^((1 : ℝ)/(k+1))) atTop atTop) ∧\n  ∃ p : ℕ → ℕ, chain p ∧ ∀ ε > (0 : ℝ), ∀ᶠ i : ℕ in atTop,\n    (p i : ℝ) ≤ Real.exp (((i : ℝ)+1) * (Real.log ((i : ℝ)+1))^(1+ε))\n)",
+        "plain_statement": {
+          "zh": "Erdős #695 · 素数链的必要增长与所能达到的上界",
+          "en": "Erdős #695 · Necessary growth and an attainable upper bound for prime chains"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/695 。素数链的必要增长与所能达到的上界。历史任务 L-erdos-p695 仍保留其原声明。",
+          "en": "Let $p_1<p_2<\\cdots$ be a sequence of primes such that $p_{i+1}\\equiv 1\\pmod{p_i}$. Is it true that\\[\\lim_k p_k^{1/k}=\\infty?\\]Does there exist such a sequence with\\[p_k \\leq \\exp(k(\\log k)^{1+o(1)})?\\] The earlier statement is archived under L-erdos-p695."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/695.lean",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P695V2.lean",
+        "module": "Conjectures.Erdos.P695V2",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p695",
         "statement": "letI := Classical.propDecidable;\nopen Filter Finset Real in\n∀ {q : ℕ → ℕ},\n      StrictMono q →\n      (∀ i, (q i).Prime) →\n      (∀ i, q (i + 1) % q i = 1) →\n      Tendsto (fun k => (q k : ℝ) ^ (1 / k : ℝ)) atTop atTop",
         "plain_statement": {
@@ -39480,8 +39560,8 @@
           "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/695 。固定来源中的 erdos_695 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
-          "en": "Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$ Original question: https://www.erdosproblems.com/695"
+          "zh": "原题 https://www.erdosproblems.com/695 。固定来源中的 erdos_695 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。 完整原题请领取 L-erdos-p695-v2。",
+          "en": "Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$ Original question: https://www.erdosproblems.com/695 For the full original question, claim L-erdos-p695-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -39793,6 +39873,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p738",
+        "plain_statement": {
+          "zh": "Erdős #738 · 三角形自由无限色数图的诱导子树",
+          "en": "Erdős #738 · Induced trees in triangle-free graphs of infinite chromatic number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/738 。三角形自由无限色数图的诱导子树。",
+          "en": "If $G$ has infinite chromatic number and is triangle-free (contains no $K_3$) then must $G$ contain every tree as an induced subgraph? Original question: https://www.erdosproblems.com/738"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet host {V : Type} (G : SimpleGraph V) := G.CliqueFree 3 ∧ ∀ k : ℕ, ¬G.Colorable k;\n(∀ (V : Type) (G : SimpleGraph V), host G → ∀ (n : ℕ) (T : SimpleGraph (Fin n)),\n  T.IsTree → Nonempty (SimpleGraph.Embedding T G)) ∧\n  ¬ ∀ (V : Type) (G : SimpleGraph V), host G → ∀ (W : Type) (T : SimpleGraph W),\n    T.IsTree → Nonempty (SimpleGraph.Embedding T G)\n)",
+        "source": "https://www.renyi.hu/~p_erdos/1981-16.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P738",
+        "file": "lean/Conjectures/Erdos/P738.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p739",
         "plain_statement": {
           "zh": "Erdős #739 · 每个较小无穷色数的子图",
@@ -39889,6 +39989,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P75.lean",
         "module": "Conjectures.Erdos.P75",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p761",
+        "plain_statement": {
+          "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
+          "en": "Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/761 。色数、余色数与定向图的无环着色。",
+          "en": "The cochromatic number of $G$, denoted by $\\zeta(G)$, is the minimum number of colours needed to colour the vertices of $G$ such that each colour class induces either a complete graph or empty graph. The dichromatic number of $G$, denoted by $\\delta(G)$, is the minimum number $k$ of colours required such that, in any orientation of the edges of $G$, there is a $k$-colouring of the vertices of $G$ such that there are no monochromatic oriented cycles. Must a graph with large chromatic number have large dichromatic number? Must a graph with large cochromatic number contain a graph with large dichromatic number? Original question: https://www.erdosproblems.com/761"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet dichro {V : Type} (G : SimpleGraph V) := sInf {k : ℕ |\n  ∀ D : V → V → Prop, (∀ x y, G.Adj x y ↔ D x y ∨ D y x) →\n    (∀ x y, D x y → ¬D y x) → ∃ c : V → Fin k, ∀ i : Fin k, ∀ v : V,\n      ¬Relation.TransGen (fun x y : V => c x=i ∧ c y=i ∧ D x y) v v};\nlet cochr {n : ℕ} (G : SimpleGraph (Fin n)) := sInf {k : ℕ | ∃ c : Fin n → Fin k,\n  ∀ i, (∀ x y, c x=i → c y=i → x≠y → G.Adj x y) ∨ (∀ x y, c x=i → c y=i → ¬G.Adj x y)};\n(∀ k : ℕ, ∃ m : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (m : ℕ∞) ≤ G.chromaticNumber →\n  k ≤ dichro G) ∧\n  ∀ k : ℕ, ∃ m : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), m ≤ cochr G →\n    ∃ H : G.Subgraph, k ≤ dichro H.coe\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/761.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P761",
+        "file": "lean/Conjectures/Erdos/P761.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40233,6 +40353,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p820-v2",
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet H (n : ℕ) := sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k<l ∧ Nat.Coprime (k^n-1) (l^n-1)};\nlet K (n : ℕ) := sInf {k : ℕ | 2 ≤ k ∧ Nat.Coprime (k^n-1) (2^n-1)};\nlet bound (n : ℕ) (c : ℝ) := Real.exp ((n : ℝ)^(c/Real.log (Real.log n)));\n{n : ℕ | H n=3}.Infinite ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), (∃ᶠ n : ℕ in atTop, bound n (c-ε) < H n) ∧\n    ∀ᶠ n : ℕ in atTop, (H n : ℝ) < bound n (c+ε)) ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (K n : ℝ) < bound n (c+ε))\n)",
+        "plain_statement": {
+          "zh": "Erdős #820 · 互素幂差的最小底数及其增长界",
+          "en": "Erdős #820 · Least bases for coprime shifted powers and their growth bounds"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/820 。互素幂差的最小底数及其增长界。历史任务 L-erdos-p820 仍保留其原声明。",
+          "en": "Let $H(n)$ be the smallest integer $l$ such that there exist $k<l$ with $(k^n-1,l^n-1)=1$.Is it true that $H(n)=3$ infinitely often? (That is, $(2^n-1,3^n-1)=1$ infinitely often?)Estimate $H(n)$. Is it true that there exists some constant $c>0$ such that, for all $\\epsilon>0$,\\[H(n) > \\exp(n^{(c-\\epsilon)/\\log\\log n})\\]for infinitely many $n$ and\\[H(n) < \\exp(n^{(c+\\epsilon)/\\log\\log n})\\]for all large enough $n$?Does a similar upper bound hold for the smallest $k$ such that $(k^n-1,2^n-1)=1$? The earlier statement is archived under L-erdos-p820."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/820.lean",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P820V2.lean",
+        "module": "Conjectures.Erdos.P820V2",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p820",
         "statement": "open Filter in\nlet H (n : ℕ) : ℕ :=\n  sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k < l ∧ Nat.Coprime (k ^ n - 1) (l ^ n - 1)};\n{n : ℕ | H n = 3}.Infinite",
         "plain_statement": {
@@ -40240,8 +40380,8 @@
           "en": "Erdős #820 · Main statement erdos_820"
         },
         "brief": {
-          "zh": "原题号对应固定版本中的 erdos_820。参与者按领取回执中的完整声明作答。",
-          "en": "Let $H(n)$ be the smallest integer $l$ such that there exists $k < l$ with $(k^n-1, l^n-1) = 1$. Is it true that $H(n) = 3$ infinitely often? That is, is $(2^n-1, 3^n-1) = 1$ for infinitely many $n$ (see `Erdos820.H_eq_three_iff`)? The request to estimate $H(n)$ is open-ended and not formalised; the variants below state the specific questions that are asked. See also Erdős Problem 770. Original question: https://www.erdosproblems.com/820"
+          "zh": "原题号对应固定版本中的 erdos_820。参与者按领取回执中的完整声明作答。 完整原题请领取 L-erdos-p820-v2。",
+          "en": "Let $H(n)$ be the smallest integer $l$ such that there exists $k < l$ with $(k^n-1, l^n-1) = 1$. Is it true that $H(n) = 3$ infinitely often? That is, is $(2^n-1, 3^n-1) = 1$ for infinitely many $n$ (see `Erdos820.H_eq_three_iff`)? The request to estimate $H(n)$ is open-ended and not formalised; the variants below state the specific questions that are asked. See also Erdős Problem 770. Original question: https://www.erdosproblems.com/820 For the full original question, claim L-erdos-p820-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -40593,6 +40733,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p87",
+        "plain_statement": {
+          "zh": "Erdős #87 · 色数与图的对角 Ramsey 数",
+          "en": "Erdős #87 · Chromatic number and diagonal graph Ramsey numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/87 。色数与图的对角 Ramsey 数。",
+          "en": "Let $\\epsilon >0$. Is it true that, if $k$ is sufficiently large, then\\[R(G)>(1-\\epsilon)^kR(k)\\]for every graph $G$ with chromatic number $\\chi(G)=k$? Even stronger, is there some $c>0$ such that, for all large $k$, $R(G)>cR(k)$ for every graph $G$ with chromatic number $\\chi(G)=k$? Original question: https://www.erdosproblems.com/87"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet R {m : ℕ} (G : SimpleGraph (Fin m)) := sInf {n : ℕ | ∀ H : SimpleGraph (Fin n),\n  (∃ e : Fin m ↪ Fin n, ∀ x y, G.Adj x y → H.Adj (e x) (e y)) ∨\n  ∃ e : Fin m ↪ Fin n, ∀ x y, G.Adj x y → Hᶜ.Adj (e x) (e y)};\nlet lower (k : ℕ) (a : ℝ) := ∀ (m : ℕ) (G : SimpleGraph (Fin m)),\n  G.chromaticNumber = (k : ℕ∞) → a * (R (⊤ : SimpleGraph (Fin k)) : ℝ) < R G;\nlet weak (ε : ℝ) := ∀ᶠ k : ℕ in atTop, lower k ((1-ε)^k);\n(¬ ∀ ε > (0 : ℝ), weak ε) ∧ (∀ ε > (0 : ℝ), ε<1 → weak ε) ∧\n  ∃ c > (0 : ℝ), ∀ᶠ k : ℕ in atTop, lower k c\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/87.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P87",
+        "file": "lean/Conjectures/Erdos/P87.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p870",
         "plain_statement": {
           "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
@@ -40649,6 +40809,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P873.lean",
         "module": "Conjectures.Erdos.P873",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p879",
+        "plain_statement": {
+          "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
+          "en": "Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/879 。两两互素子集的最大和与素因子数。",
+          "en": "Call a set $S\\subseteq \\{1,\\ldots,n\\}$ admissible if $(a,b)=1$ for all $a\\neq b\\in S$. Let\\[G(n) = \\max_{S\\subseteq \\{1,\\ldots,n\\}} \\sum_{a\\in S}a\\]and\\[H(n)=\\sum_{p<n}p+ n\\pi(n^{1/2}).\\]Is it true that\\[G(n) >H(n)-n^{1+o(1)}?\\]Is it true that, for every $k\\geq 2$, if $n$ is sufficiently large then the admissible set which maximises $G(n)$ contains at least one integer with at least $k$ prime factors? Original question: https://www.erdosproblems.com/879"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet adm (n : ℕ) (S : Finset ℕ) := S ⊆ Finset.Icc 1 n ∧\n  ∀ a ∈ S, ∀ b ∈ S, a≠b → Nat.Coprime a b;\nlet G (n : ℕ) := sSup {m : ℕ | ∃ S : Finset ℕ, adm n S ∧ m=∑ a ∈ S, a};\nlet H (n : ℕ) := (∑ p ∈ (Finset.range n).filter Nat.Prime, p) + n * Nat.primeCounting (Nat.sqrt n);\n(∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (H n : ℝ)-(n : ℝ)^(1+ε) < G n) ∧\n  ∀ k : ℕ, 2 ≤ k → ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ, adm n S →\n    (∑ a ∈ S, a)=G n → ∃ a ∈ S, k ≤ a.primeFactors.card\n)",
+        "source": "https://www.renyi.hu/~p_erdos/1984-16.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P879",
+        "file": "lean/Conjectures/Erdos/P879.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40949,6 +41129,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P913.lean",
         "module": "Conjectures.Erdos.P913",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p917",
+        "plain_statement": {
+          "zh": "Erdős #917 · 删边临界图最大边数的三个渐近问题",
+          "en": "Erdős #917 · Three asymptotic questions on the maximum size of edge-critical graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/917 。删边临界图最大边数的三个渐近问题。",
+          "en": "Let $k\\geq 4$ and $f_k(n)$ be the largest number of edges in a graph on $n$ vertices which has chromatic number $k$ and is critical (i.e. deleting any edge reduces the chromatic number).Is it true that\\[f_k(n) \\gg_k n^2?\\]Is it true that\\[f_6(n)\\sim n^2/4?\\]More generally, is it true that, for $k\\geq 6$,\\[f_k(n) \\sim \\frac{1}{2}\\left(1-\\frac{1}{\\lfloor k/3\\rfloor}\\right)n^2?\\] Original question: https://www.erdosproblems.com/917"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k n : ℕ) : ℝ := (sSup {m : ℕ | ∃ G : SimpleGraph (Fin n),\n  G.chromaticNumber = (k : ℕ∞) ∧ (∀ e ∈ G.edgeSet,\n    (G.deleteEdges {e}).chromaticNumber < (k : ℕ∞)) ∧ m=G.edgeSet.ncard} : ℕ);\nlet asymp (k : ℕ) := Asymptotics.IsEquivalent atTop (f k)\n  (fun n : ℕ => (1-(1 : ℝ)/((k/3 : ℕ) : ℝ))*(n : ℝ)^2/2);\n(∀ k : ℕ, 4 ≤ k → ∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, c*(n : ℝ)^2 ≤ f k n) ∧\n  Asymptotics.IsEquivalent atTop (f 6) (fun n : ℕ => (n : ℝ)^2/4) ∧\n  ∀ k : ℕ, 6 ≤ k → (asymp k ↔ 3 ∣ k)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/917.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P917",
+        "file": "lean/Conjectures/Erdos/P917.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42040,6 +42240,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1167",
+            "zh": "Erdős #1167 · 无限基数分划关系的降阶问题",
+            "en": "Erdős #1167 · Stepping down cardinal partition relations",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1168",
             "zh": "Erdős #1168 · 可数色对染色的负划分关系",
             "en": "Erdős #1168 · A negative countable-color partition relation",
@@ -42595,6 +42801,12 @@
             "id": "L-erdos-p313",
             "zh": "Erdős #313 · 素数集合的整除条件",
             "en": "Erdős #313 · Are there infinitely many pairs `(m, P)` where `m ≥ 2` is an integer and `P` is a set of distinct primes such that the following equation holds: $\\sum_{p \\in P} \\frac{1}{p} = 1 - \\frac{1}{m}$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p317-v2",
+            "zh": "Erdős #317 · 有符号单位分数和的上下界",
+            "en": "Erdős #317 · Upper and lower bounds on nonzero signed sums of unit fractions",
             "route_source": "problems"
           },
           {
@@ -43180,6 +43392,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p584",
+            "zh": "Erdős #584 · 稠密图内两类短圈连通子图",
+            "en": "Erdős #584 · Two dense subgraphs whose edge pairs share internal short cycles",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p588",
             "zh": "Erdős #588 · 共线点数有界时的富直线数",
             "en": "Erdős #588 · Rich lines with a bound on collinear points",
@@ -43468,6 +43686,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p695-v2",
+            "zh": "Erdős #695 · 素数链的必要增长与所能达到的上界",
+            "en": "Erdős #695 · Necessary growth and an attainable upper bound for prime chains",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p695",
             "zh": "Erdős #695 · 逐项满足同余条件的素数列",
             "en": "Erdős #695 · Let $q_1 < q_2 < \\cdots$ be a sequence of primes such that $q_{i + 1} \\equiv 1 \\pmod{q_i}$. Is it true that $$ \\lim_{k \\to \\infty} q_k^{1/k} = \\infty? $$",
@@ -43564,6 +43788,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p738",
+            "zh": "Erdős #738 · 三角形自由无限色数图的诱导子树",
+            "en": "Erdős #738 · Induced trees in triangle-free graphs of infinite chromatic number",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p739",
             "zh": "Erdős #739 · 每个较小无穷色数的子图",
             "en": "Erdős #739 · Subgraphs of each smaller infinite chromatic cardinal",
@@ -43591,6 +43821,12 @@
             "id": "L-erdos-p75",
             "zh": "Erdős #75 · 不可数色数图中有限子图的独立集",
             "en": "Erdős #75 · Independent sets in finite parts of uncountably chromatic graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p761",
+            "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
+            "en": "Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings",
             "route_source": "problems"
           },
           {
@@ -43693,6 +43929,12 @@
             "id": "L-erdos-p82",
             "zh": "Erdős #82 · 每个图是否都含有超对数规模的正则诱导子图",
             "en": "Erdős #82 · Regular induced subgraphs of superlogarithmic size",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p820-v2",
+            "zh": "Erdős #820 · 互素幂差的最小底数及其增长界",
+            "en": "Erdős #820 · Least bases for coprime shifted powers and their growth bounds",
             "route_source": "problems"
           },
           {
@@ -43804,6 +44046,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p87",
+            "zh": "Erdős #87 · 色数与图的对角 Ramsey 数",
+            "en": "Erdős #87 · Chromatic number and diagonal graph Ramsey numbers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p870",
             "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
             "en": "Erdős #870 · Minimal bases inside additive bases with many representations",
@@ -43819,6 +44067,12 @@
             "id": "L-erdos-p873",
             "zh": "Erdős #873 · 连续子段最小公倍数的计数",
             "en": "Erdős #873 · Counting least common multiples in consecutive blocks",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p879",
+            "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
+            "en": "Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements",
             "route_source": "problems"
           },
           {
@@ -43909,6 +44163,12 @@
             "id": "L-erdos-p913",
             "zh": "Erdős #913 · 相邻整数乘积中的相异素因子指数",
             "en": "Erdős #913 · Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p917",
+            "zh": "Erdős #917 · 删边临界图最大边数的三个渐近问题",
+            "en": "Erdős #917 · Three asymptotic questions on the maximum size of edge-critical graphs",
             "route_source": "problems"
           },
           {
@@ -44531,7 +44791,10 @@
         "question": "Are there infinitely many solutions to\\[\\frac{1}{p_1}+\\cdots+\\frac{1}{p_k}=1-\\frac{1}{m},\\]where $m\\geq 2$ is an integer and $p_1<\\cdots<p_k$ are distinct primes?"
       },
       "L-erdos-p317": {
-        "question": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with\\[0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?\\]Is it true that for sufficiently large $n$, for any $\\delta_k\\in \\{-1,0,1\\}$,\\[\\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert > \\frac{1}{[1,\\ldots,n]}\\]whenever the left-hand side is not zero?"
+        "question": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with\\[0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?\\]Is it true that for sufficiently large $n$, for any $\\delta_k\\in \\{-1,0,1\\}$,\\[\\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert > \\frac{1}{[1,\\ldots,n]}\\]whenever the left-hand side is not zero?",
+        "statement_revisions": [
+          "L-erdos-p317-v2"
+        ]
       },
       "L-erdos-p319": {
         "question": "What is the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there is a function $\\delta:A\\to \\{-1,1\\}$ such that\\[\\sum_{n\\in A}\\frac{\\delta_n}{n}=0\\]and\\[\\sum_{n\\in A'}\\frac{\\delta_n}{n}\\neq 0\\]for all non-empty $A'\\subsetneq A$?"
@@ -45092,7 +45355,10 @@
         "question": "Let $k\\geq 2$ and $n$ be sufficiently large depending on $k$. Let $A=\\{a_1<a_2<\\cdots \\}$ be the set of those integers in $[n,n^k]$ which have a divisor in $(n,2n)$. Estimate\\[\\max_{i} a_{i+1}-a_i.\\]Is this $\\leq (\\log n)^{O(1)}$?"
       },
       "L-erdos-p695": {
-        "question": "Let $p_1<p_2<\\cdots$ be a sequence of primes such that $p_{i+1}\\equiv 1\\pmod{p_i}$. Is it true that\\[\\lim_k p_k^{1/k}=\\infty?\\]Does there exist such a sequence with\\[p_k \\leq \\exp(k(\\log k)^{1+o(1)})?\\]"
+        "question": "Let $p_1<p_2<\\cdots$ be a sequence of primes such that $p_{i+1}\\equiv 1\\pmod{p_i}$. Is it true that\\[\\lim_k p_k^{1/k}=\\infty?\\]Does there exist such a sequence with\\[p_k \\leq \\exp(k(\\log k)^{1+o(1)})?\\]",
+        "statement_revisions": [
+          "L-erdos-p695-v2"
+        ]
       },
       "L-erdos-p699": {
         "question": "Is it true that for every $1\\leq i<j\\leq n/2$ there exists some prime $p\\geq i$ such that\\[p\\mid \\textrm{gcd}\\left(\\binom{n}{i}, \\binom{n}{j}\\right)?\\]"
@@ -45242,7 +45508,10 @@
         "question": "Let $f(N)$ be maximal such that there exists $A\\subseteq \\{1,\\ldots,N\\}$ with $\\lvert A\\rvert=\\lfloor N^{1/2}\\rfloor$ such that $\\lvert (A+A)\\cap [1,N]\\rvert=f(N)$. Estimate $f(N)$."
       },
       "L-erdos-p820": {
-        "question": "Let $H(n)$ be the smallest integer $l$ such that there exist $k<l$ with $(k^n-1,l^n-1)=1$.Is it true that $H(n)=3$ infinitely often? (That is, $(2^n-1,3^n-1)=1$ infinitely often?)Estimate $H(n)$. Is it true that there exists some constant $c>0$ such that, for all $\\epsilon>0$,\\[H(n) > \\exp(n^{(c-\\epsilon)/\\log\\log n})\\]for infinitely many $n$ and\\[H(n) < \\exp(n^{(c+\\epsilon)/\\log\\log n})\\]for all large enough $n$?Does a similar upper bound hold for the smallest $k$ such that $(k^n-1,2^n-1)=1$?"
+        "question": "Let $H(n)$ be the smallest integer $l$ such that there exist $k<l$ with $(k^n-1,l^n-1)=1$.Is it true that $H(n)=3$ infinitely often? (That is, $(2^n-1,3^n-1)=1$ infinitely often?)Estimate $H(n)$. Is it true that there exists some constant $c>0$ such that, for all $\\epsilon>0$,\\[H(n) > \\exp(n^{(c-\\epsilon)/\\log\\log n})\\]for infinitely many $n$ and\\[H(n) < \\exp(n^{(c+\\epsilon)/\\log\\log n})\\]for all large enough $n$?Does a similar upper bound hold for the smallest $k$ such that $(k^n-1,2^n-1)=1$?",
+        "statement_revisions": [
+          "L-erdos-p820-v2"
+        ]
       },
       "L-erdos-p826": {
         "question": "Are there infinitely many $n$ such that, for all $k\\geq 1$,\\[\\tau(n+k)\\ll k?\\]"

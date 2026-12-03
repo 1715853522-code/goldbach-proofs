@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p917",
+  "plain_statement": {
+    "zh": "Erdős #917 · 删边临界图最大边数的三个渐近问题",
+    "en": "Erdős #917 · Three asymptotic questions on the maximum size of edge-critical graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/917 。删边临界图最大边数的三个渐近问题。",
+    "en": "Let $k\\geq 4$ and $f_k(n)$ be the largest number of edges in a graph on $n$ vertices which has chromatic number $k$ and is critical (i.e. deleting any edge reduces the chromatic number).Is it true that\\[f_k(n) \\gg_k n^2?\\]Is it true that\\[f_6(n)\\sim n^2/4?\\]More generally, is it true that, for $k\\geq 6$,\\[f_k(n) \\sim \\frac{1}{2}\\left(1-\\frac{1}{\\lfloor k/3\\rfloor}\\right)n^2?\\] Original question: https://www.erdosproblems.com/917"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k n : ℕ) : ℝ := (sSup {m : ℕ | ∃ G : SimpleGraph (Fin n),\n  G.chromaticNumber = (k : ℕ∞) ∧ (∀ e ∈ G.edgeSet,\n    (G.deleteEdges {e}).chromaticNumber < (k : ℕ∞)) ∧ m=G.edgeSet.ncard} : ℕ);\nlet asymp (k : ℕ) := Asymptotics.IsEquivalent atTop (f k)\n  (fun n : ℕ => (1-(1 : ℝ)/((k/3 : ℕ) : ℝ))*(n : ℝ)^2/2);\n(∀ k : ℕ, 4 ≤ k → ∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, c*(n : ℝ)^2 ≤ f k n) ∧\n  Asymptotics.IsEquivalent atTop (f 6) (fun n : ℕ => (n : ℝ)^2/4) ∧\n  ∀ k : ℕ, 6 ≤ k → (asymp k ↔ 3 ∣ k)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/917.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

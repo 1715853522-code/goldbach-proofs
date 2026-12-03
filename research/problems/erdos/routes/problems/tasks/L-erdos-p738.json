@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p738",
+  "plain_statement": {
+    "zh": "Erdős #738 · 三角形自由无限色数图的诱导子树",
+    "en": "Erdős #738 · Induced trees in triangle-free graphs of infinite chromatic number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/738 。三角形自由无限色数图的诱导子树。",
+    "en": "If $G$ has infinite chromatic number and is triangle-free (contains no $K_3$) then must $G$ contain every tree as an induced subgraph? Original question: https://www.erdosproblems.com/738"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet host {V : Type} (G : SimpleGraph V) := G.CliqueFree 3 ∧ ∀ k : ℕ, ¬G.Colorable k;\n(∀ (V : Type) (G : SimpleGraph V), host G → ∀ (n : ℕ) (T : SimpleGraph (Fin n)),\n  T.IsTree → Nonempty (SimpleGraph.Embedding T G)) ∧\n  ¬ ∀ (V : Type) (G : SimpleGraph V), host G → ∀ (W : Type) (T : SimpleGraph W),\n    T.IsTree → Nonempty (SimpleGraph.Embedding T G)\n)",
+  "source": "https://www.renyi.hu/~p_erdos/1981-16.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

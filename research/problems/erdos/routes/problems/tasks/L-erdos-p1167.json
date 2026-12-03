@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1167",
+  "plain_statement": {
+    "zh": "Erdős #1167 · 无限基数分划关系的降阶问题",
+    "en": "Erdős #1167 · Stepping down cardinal partition relations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1167 。无限基数分划关系的降阶问题。",
+    "en": "Let $r\\geq 2$ be finite and $\\lambda$ be an infinite cardinal. Let $\\kappa_\\alpha$ be cardinals for all $\\alpha<\\gamma$. Is it true that\\[2^\\lambda \\to (\\kappa_\\alpha+1)_{\\alpha<\\gamma}^{r+1}\\]implies\\[\\lambda \\to (\\kappa_\\alpha)_{\\alpha<\\gamma}^{r}?\\]Here $+$ means cardinal addition, so that $\\kappa_\\alpha+1=\\kappa_\\alpha$ if $\\kappa_\\alpha$ is infinite. Original question: https://www.erdosproblems.com/1167"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet part (μ : Cardinal.{0}) (r : ℕ) (γ : Ordinal.{0}) (ν : γ.ToType → Cardinal.{0}) :=\n  ∀ A : Type, Cardinal.mk A = μ → ∀ col : {s : Finset A // s.card=r} → γ.ToType,\n    ∃ (i : γ.ToType) (H : Set A), Cardinal.mk H=ν i ∧\n      ∀ (s : Finset A) (hs : s.card=r), (s : Set A) ⊆ H → col ⟨s,hs⟩=i;\nlet step (r : ℕ) (μ : Cardinal.{0}) (γ : Ordinal.{0}) (κ : γ.ToType → Cardinal.{0}) :=\n  part (2^μ) (r+1) γ (fun i => κ i+1) → part μ r γ κ;\n(¬ ∀ (r : ℕ), 2 ≤ r → ∀ μ : Cardinal.{0}, Cardinal.aleph0 ≤ μ →\n  ∀ (γ : Ordinal.{0}) (κ : γ.ToType → Cardinal.{0}), step r μ γ κ) ∧\n∀ r : ℕ, 2 ≤ r → ∀ μ : Cardinal.{0}, Cardinal.aleph0 ≤ μ →\n  ∀ γ : Ordinal.{0}, 2 ≤ γ → ∀ κ : γ.ToType → Cardinal.{0},\n    (∀ i, (r : Cardinal.{0}) < κ i) → step r μ γ κ\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1167.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

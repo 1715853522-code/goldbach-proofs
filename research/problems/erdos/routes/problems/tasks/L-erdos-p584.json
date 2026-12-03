@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p584",
+  "plain_statement": {
+    "zh": "Erdős #584 · 稠密图内两类短圈连通子图",
+    "en": "Erdős #584 · Two dense subgraphs whose edge pairs share internal short cycles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/584 。稠密图内两类短圈连通子图。",
+    "en": "Let $G$ be a graph with $n$ vertices and $\\delta n^{2}$ edges. Are there subgraphs $H_1,H_2\\subseteq G$ such that\n$H_1$ has $\\gg \\delta^3n^2$ edges and every two edges in $H_1$ are contained in a cycle of length at most $6$, and furthermore if two edges share a vertex they are on a cycle of length $4$, and\n$H_2$ has $\\gg \\delta^2n^2$ edges and every two edges in $H_2$ are contained in a cycle of length at most $8$. Original question: https://www.erdosproblems.com/584"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet common {n : ℕ} (H : SimpleGraph (Fin n)) (e f : Sym2 (Fin n)) (k : ℕ) :=\n  ∃ (v : Fin n) (w : H.Walk v v), w.IsCycle ∧ w.length=k ∧ e ∈ w.edges ∧ f ∈ w.edges;\n∃ c > (0 : ℝ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (δ : ℝ), 0 ≤ δ →\n  (G.edgeSet.ncard : ℝ)=δ*(n : ℝ)^2 →\n  (∃ H : SimpleGraph (Fin n), H ≤ G ∧ c*δ^3*(n : ℝ)^2 ≤ H.edgeSet.ncard ∧\n    ∀ e ∈ H.edgeSet, ∀ f ∈ H.edgeSet, e≠f →\n      (∃ k ≤ 6, common H e f k) ∧ ((∃ v : Fin n, v∈e ∧ v∈f) → common H e f 4)) ∧\n  (∃ H : SimpleGraph (Fin n), H ≤ G ∧ c*δ^2*(n : ℝ)^2 ≤ H.edgeSet.ncard ∧\n    ∀ e ∈ H.edgeSet, ∀ f ∈ H.edgeSet, e≠f → ∃ k ≤ 8, common H e f k)\n)",
+  "source": "https://mathweb.ucsd.edu/~erdosproblems/erdos/newproblems/EdgePairsInCycles.html",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p820-v2",
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet H (n : ℕ) := sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k<l ∧ Nat.Coprime (k^n-1) (l^n-1)};\nlet K (n : ℕ) := sInf {k : ℕ | 2 ≤ k ∧ Nat.Coprime (k^n-1) (2^n-1)};\nlet bound (n : ℕ) (c : ℝ) := Real.exp ((n : ℝ)^(c/Real.log (Real.log n)));\n{n : ℕ | H n=3}.Infinite ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), (∃ᶠ n : ℕ in atTop, bound n (c-ε) < H n) ∧\n    ∀ᶠ n : ℕ in atTop, (H n : ℝ) < bound n (c+ε)) ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (K n : ℝ) < bound n (c+ε))\n)",
+  "plain_statement": {
+    "zh": "Erdős #820 · 互素幂差的最小底数及其增长界",
+    "en": "Erdős #820 · Least bases for coprime shifted powers and their growth bounds"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/820 。互素幂差的最小底数及其增长界。历史任务 L-erdos-p820 仍保留其原声明。",
+    "en": "Let $H(n)$ be the smallest integer $l$ such that there exist $k<l$ with $(k^n-1,l^n-1)=1$.Is it true that $H(n)=3$ infinitely often? (That is, $(2^n-1,3^n-1)=1$ infinitely often?)Estimate $H(n)$. Is it true that there exists some constant $c>0$ such that, for all $\\epsilon>0$,\\[H(n) > \\exp(n^{(c-\\epsilon)/\\log\\log n})\\]for infinitely many $n$ and\\[H(n) < \\exp(n^{(c+\\epsilon)/\\log\\log n})\\]for all large enough $n$?Does a similar upper bound hold for the smallest $k$ such that $(k^n-1,2^n-1)=1$? The earlier statement is archived under L-erdos-p820."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/820.lean",
+  "imports": []
+}

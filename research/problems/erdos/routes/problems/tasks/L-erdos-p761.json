@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p761",
+  "plain_statement": {
+    "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
+    "en": "Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/761 。色数、余色数与定向图的无环着色。",
+    "en": "The cochromatic number of $G$, denoted by $\\zeta(G)$, is the minimum number of colours needed to colour the vertices of $G$ such that each colour class induces either a complete graph or empty graph. The dichromatic number of $G$, denoted by $\\delta(G)$, is the minimum number $k$ of colours required such that, in any orientation of the edges of $G$, there is a $k$-colouring of the vertices of $G$ such that there are no monochromatic oriented cycles. Must a graph with large chromatic number have large dichromatic number? Must a graph with large cochromatic number contain a graph with large dichromatic number? Original question: https://www.erdosproblems.com/761"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet dichro {V : Type} (G : SimpleGraph V) := sInf {k : ℕ |\n  ∀ D : V → V → Prop, (∀ x y, G.Adj x y ↔ D x y ∨ D y x) →\n    (∀ x y, D x y → ¬D y x) → ∃ c : V → Fin k, ∀ i : Fin k, ∀ v : V,\n      ¬Relation.TransGen (fun x y : V => c x=i ∧ c y=i ∧ D x y) v v};\nlet cochr {n : ℕ} (G : SimpleGraph (Fin n)) := sInf {k : ℕ | ∃ c : Fin n → Fin k,\n  ∀ i, (∀ x y, c x=i → c y=i → x≠y → G.Adj x y) ∨ (∀ x y, c x=i → c y=i → ¬G.Adj x y)};\n(∀ k : ℕ, ∃ m : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (m : ℕ∞) ≤ G.chromaticNumber →\n  k ≤ dichro G) ∧\n  ∀ k : ℕ, ∃ m : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), m ≤ cochr G →\n    ∃ H : G.Subgraph, k ≤ dichro H.coe\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/761.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

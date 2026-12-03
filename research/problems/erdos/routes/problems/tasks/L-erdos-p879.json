@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p879",
+  "plain_statement": {
+    "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
+    "en": "Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/879 。两两互素子集的最大和与素因子数。",
+    "en": "Call a set $S\\subseteq \\{1,\\ldots,n\\}$ admissible if $(a,b)=1$ for all $a\\neq b\\in S$. Let\\[G(n) = \\max_{S\\subseteq \\{1,\\ldots,n\\}} \\sum_{a\\in S}a\\]and\\[H(n)=\\sum_{p<n}p+ n\\pi(n^{1/2}).\\]Is it true that\\[G(n) >H(n)-n^{1+o(1)}?\\]Is it true that, for every $k\\geq 2$, if $n$ is sufficiently large then the admissible set which maximises $G(n)$ contains at least one integer with at least $k$ prime factors? Original question: https://www.erdosproblems.com/879"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet adm (n : ℕ) (S : Finset ℕ) := S ⊆ Finset.Icc 1 n ∧\n  ∀ a ∈ S, ∀ b ∈ S, a≠b → Nat.Coprime a b;\nlet G (n : ℕ) := sSup {m : ℕ | ∃ S : Finset ℕ, adm n S ∧ m=∑ a ∈ S, a};\nlet H (n : ℕ) := (∑ p ∈ (Finset.range n).filter Nat.Prime, p) + n * Nat.primeCounting (Nat.sqrt n);\n(∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (H n : ℝ)-(n : ℝ)^(1+ε) < G n) ∧\n  ∀ k : ℕ, 2 ≤ k → ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ, adm n S →\n    (∑ a ∈ S, a)=G n → ∃ a ∈ S, k ≤ a.primeFactors.card\n)",
+  "source": "https://www.renyi.hu/~p_erdos/1984-16.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

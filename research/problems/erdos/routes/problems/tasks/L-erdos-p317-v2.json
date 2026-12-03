@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p317-v2",
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet allowed {n : ℕ} (δ : Fin n → ℚ) := ∀ i : Fin n, δ i = -1 ∨ δ i = 0 ∨ δ i = 1;\nlet size {n : ℕ} (δ : Fin n → ℚ) := |∑ i : Fin n, δ i / (i.val+1 : ℚ)|;\n(∃ c > (0 : ℝ), ∀ n : ℕ, 1 ≤ n → ∃ δ : Fin n → ℚ, allowed δ ∧\n  0 < size δ ∧ (size δ : ℝ) < c/2^n) ∧\n  ∀ᶠ n : ℕ in atTop, ∀ δ : Fin n → ℚ, allowed δ → size δ ≠ 0 →\n    (1 : ℚ) / ((Finset.Icc 1 n).lcm id) < size δ\n)",
+  "plain_statement": {
+    "zh": "Erdős #317 · 有符号单位分数和的上下界",
+    "en": "Erdős #317 · Upper and lower bounds on nonzero signed sums of unit fractions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/317 。有符号单位分数和的上下界。历史任务 L-erdos-p317 仍保留其原声明。",
+    "en": "Is there some constant $c>0$ such that for every $n\\geq 1$ there exists some $\\delta_k\\in \\{-1,0,1\\}$ for $1\\leq k\\leq n$ with\\[0< \\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert < \\frac{c}{2^n}?\\]Is it true that for sufficiently large $n$, for any $\\delta_k\\in \\{-1,0,1\\}$,\\[\\left\\lvert \\sum_{1\\leq k\\leq n}\\frac{\\delta_k}{k}\\right\\rvert > \\frac{1}{[1,\\ldots,n]}\\]whenever the left-hand side is not zero? The earlier statement is archived under L-erdos-p317."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/317.lean",
+  "imports": []
+}
