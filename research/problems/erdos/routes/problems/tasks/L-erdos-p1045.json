@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1045",
+  "plain_statement": {
+    "zh": "Erdős #1045 · 固定直径下平面点集的最大距离乘积",
+    "en": "Erdős #1045 · Maximum distance product of planar points of bounded diameter"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1045 。固定直径下平面点集的最大距离乘积。 候选声明用有限整数格点上的距离平方乘积给出最大值的收敛级数及显式误差。四点最大值为 4096(7−4√3)，大于正方形的 256。第二问采用 Cambie 等人对奇数边情形的猜想，即每个奇数 n ≥ 3 的正 n 边形都达到最大值；n ≥ 4 为偶数时正多边形已知不是最优。奇数情形仍须证明。",
+    "en": "Let $z_1,\\ldots,z_n\\in \\mathbb{C}$ with $\\lvert z_i-z_j\\rvert\\leq 2$ for all $i,j$, and\\[\\Delta(z_1,\\ldots,z_n)=\\prod_{i\\neq j}\\lvert z_i-z_j\\rvert.\\]What is the maximum possible value of $\\Delta$? Is it maximised by taking the $z_i$ to be the vertices of a regular polygon? Original question: https://www.erdosproblems.com/1045 The candidate gives a convergent expression for every maximum by finite integer computations with an explicit error bound. The four-point optimum is 4096(7−4√3), compared with 256 for the square. The regular-polygon clause takes the position of Conjecture 4(i) of Cambie et al. for odd n≥3; its general odd case remains open. Regular polygons fail for even n≥4."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet exponent (n : ℕ) := n * (n - 1)\nlet delta {n : ℕ} (z : Fin n → ℂ) : ℝ :=\n  ∏ i : Fin n, ∏ j : Fin n, if i = j then 1 else dist (z i) (z j)\nlet grid (n Q : ℕ) : Type := Fin n → Fin (2*Q+1) × Fin (2*Q+1)\nlet sq {n Q : ℕ} (p : grid n Q) (i j : Fin n) : ℕ :=\n  (Nat.dist (p i).1.val (p j).1.val)^2 + (Nat.dist (p i).2.val (p j).2.val)^2\nlet numerator (n Q : ℕ) : ℕ :=\n  ((Finset.univ : Finset (grid n Q)).filter (fun p =>\n    ∀ i j, sq p i j ≤ (2*Q)^2)).sup (fun p =>\n      ∏ i : Fin n, ∏ j : Fin n, if i < j then sq p i j else 1)\nlet approx (n Q : ℕ) : ℝ := (numerator n Q : ℝ) / (Q : ℝ)^(exponent n)\nlet incr (n j : ℕ) := approx n (2^(j+1)) - approx n (2^j)\nlet maximum (n : ℕ) := approx n 1 + ∑' j : ℕ, incr n j\nlet radius (n : ℕ) : ℝ := if Even n then 1 else 1 / Real.cos (Real.pi / (2 * n))\nlet polygon (n : ℕ) (i : Fin n) : ℂ :=\n  (radius n : ℂ) * Complex.exp (Complex.I * ((2 * Real.pi * (i.val : ℝ) / n : ℝ) : ℂ))\n(∀ n : ℕ, Summable (incr n) ∧\n  IsGreatest {v : ℝ | ∃ z : Fin n → ℂ,\n    (∀ i j, dist (z i) (z j) ≤ 2) ∧ delta z = v} (maximum n) ∧\n  (∀ Q : ℕ, 1 ≤ Q → approx n Q ≤ maximum n ∧\n    maximum n ≤ approx n Q + (4 : ℝ) * exponent n * 2^(exponent n) / Q)) ∧\nmaximum 4 = 4096 * (7 - 4 * Real.sqrt 3) ∧\n  (∀ n : ℕ, 2 ≤ n →\n    (∀ i j, dist (polygon n i) (polygon n j) ≤ 2) ∧\n    delta (polygon n) = (n : ℝ)^n * (radius n)^(exponent n) ∧\n    (delta (polygon n) = maximum n ↔ n = 2 ∨ Odd n))\n)",
+  "source": "https://arxiv.org/abs/2603.07088",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
