@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p342",
+  "plain_statement": {
+    "zh": "Erdős #342 · Ulam 序列中相差二的数对、相邻差的周期性与自然密度",
+    "en": "Erdős #342 · Pairs at distance two, eventual gap periodicity and natural density in the Ulam sequence"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/342 。Ulam 序列中相差二的数对、相邻差的周期性与自然密度。 本候选分别取三个待审方向：相差二的数对有无穷多、相邻差不最终周期、自然密度为零。数对可以不相邻。正周期的相邻差会推出正密度；原题三个问句不能直接全取肯定再合取。",
+    "en": "With $a_1=1$ and $a_2=2$ let $a_{n+1}$ for $n\\geq 2$ be the least integer $>a_n$ which can be expressed uniquely as $a_i+a_j$ for $i<j\\leq n$.What can be said about this sequence? Do infinitely many pairs $a,a+2$ occur? Does this sequence eventually have periodic differences? Is the density $0$? Original question: https://www.erdosproblems.com/342 The three proposed answers for review are infinitely many pairs at distance two, no eventual period of the successive gaps, and natural density zero. Pairs need not be consecutive. Eventual periodicity of the positive gaps would imply positive density. All three assertions concern the same sequence and are conjectural."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet uniqueSum (u : ℕ → ℕ) (n m : ℕ) : Prop :=\n  ∃! ij : ℕ × ℕ, ij.1 < ij.2 ∧ ij.2 < n ∧ u ij.1 + u ij.2 = m\nlet isUlam (u : ℕ → ℕ) : Prop :=\n  u 0 = 1 ∧ u 1 = 2 ∧ ∀ n : ℕ, 2 ≤ n →\n    IsLeast {m : ℕ | u (n - 1) < m ∧ uniqueSum u n m} (u n)\n∃ u : ℕ → ℕ, isUlam u ∧\n  (Set.Infinite {b : ℕ | b ∈ Set.range u ∧ b + 2 ∈ Set.range u}) ∧\n  (¬ ∃ p : ℕ, 0 < p ∧ ∀ᶠ n : ℕ in atTop,\n    u (n + p + 1) - u (n + p) = u (n + 1) - u n) ∧\n  Tendsto (fun N : ℕ ↦\n    (((Finset.Icc 1 N).filter (fun b ↦ b ∈ Set.range u)).card : ℝ) / (N : ℝ))\n    atTop (nhds 0)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/342.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
