@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p282",
+  "plain_statement": {
+    "zh": "Erdős #282 · 奇数贪心单位分数展开与一般分母集的终止条件",
+    "en": "Erdős #282 · Odd greedy Egyptian fractions and a termination criterion for arbitrary denominator sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/282 。奇数贪心单位分数展开与一般分母集的终止条件。 分母每次只用一次。一般情形可用一个有限分母集 B 检验：倒数的和为 x，且每个未选分母 d 乘上 B 中大于 d 的各项倒数和须严格小于 1。奇分母情形的全称终止命题仍须证明。",
+    "en": "Let $A\\subseteq \\mathbb{N}$ be an infinite set and consider the following greedy algorithm for a rational $x\\in (0,1)$: choose the minimal $n\\in A$ such that $n\\geq 1/x$ and repeat with $x$ replaced by $x-\\frac{1}{n}$. If this terminates after finitely many steps then this produces a representation of $x$ as the sum of distinct unit fractions with denominators from $A$.Does this process always terminate if $x$ has odd denominator and $A$ is the set of odd numbers? More generally, for which pairs $x$ and $A$ does this process terminate? Original question: https://www.erdosproblems.com/282 Each denominator is used once. For the general classification, a finite set B summing reciprocally to x excludes an unused denominator d precisely when d times the reciprocal sum of the elements of B above d is at least one. The universal odd-denominator assertion is an open proof target."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet step (A : Set ℕ) (state : ℕ × ℚ) : ℕ × ℚ :=\n  if state.2 = 0 then state else\n    let d := sInf {m : ℕ | m ∈ A ∧ state.1 < m ∧ 1 / (m : ℚ) ≤ state.2}\n    (d, state.2 - 1 / (d : ℚ))\nlet stops (A : Set ℕ) (x : ℚ) : Prop :=\n  ∃ t : ℕ, ((step A)^[t] (0, x)).2 = 0\nlet certifies (A : Set ℕ) (x : ℚ) (B : Finset ℕ) : Prop :=\n  (∀ b ∈ B, 0 < b ∧ b ∈ A) ∧ (∑ b ∈ B, 1 / (b : ℚ)) = x ∧\n    ∀ d ∈ A, d ∉ B →\n      (d : ℚ) * (∑ b ∈ B with d < b, 1 / (b : ℚ)) < 1\n(∀ x : ℚ, 0 < x → x < 1 → Odd x.den → stops {d | Odd d} x) ∧\n  ∀ (A : Set ℕ) (x : ℚ), A.Infinite → 0 < x → x < 1 →\n    (stops A x ↔ ∃ B : Finset ℕ, certifies A x B)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/282.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
