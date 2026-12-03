@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p942",
+  "plain_statement": {
+    "zh": "Erdős #942 · 相邻平方数之间强幂数个数的极大增长",
+    "en": "Erdős #942 · Maximal growth of powerful number counts between squares"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/942 。相邻平方数之间强幂数个数的极大增长。",
+    "en": "Let $h(n)$ count the number of powerful (if $p\\mid m$ then $p^2\\mid m$) integers in $[n^2,(n+1)^2)$. Estimate $h(n)$. In particular is there some constant $c>0$ such that\\[h(n) < (\\log n)^{c+o(1)}\\]and, for infinitely many $n$,\\[h(n) >(\\log n)^{c-o(1)}?\\] Original question: https://www.erdosproblems.com/942"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet powerful (m : ℕ) := 0 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → p^2 ∣ m;\nlet h (n : ℕ) := ((Finset.Ico (n^2) ((n+1)^2)).filter powerful).card;\n∃ c > (0 : ℝ), ∀ ε > (0 : ℝ),\n  (∀ᶠ n : ℕ in atTop, (h n : ℝ) < (Real.log n)^(c+ε)) ∧\n  (∃ᶠ n : ℕ in atTop, (Real.log n)^(c-ε) < h n)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/942.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

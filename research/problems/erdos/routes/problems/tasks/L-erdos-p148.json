@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p148",
+  "plain_statement": {
+    "zh": "Erdős #148 · 互异单位分数分拆的双指数增长",
+    "en": "Erdős #148 · Double exponential growth of distinct Egyptian fraction representations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/148 。互异单位分数分拆的双指数增长。",
+    "en": "Let $F(k)$ be the number of solutions to\\[ 1= \\frac{1}{n_1}+\\cdots+\\frac{1}{n_k},\\]where $1\\leq n_1<\\cdots<n_k$ are distinct integers. Find good estimates for $F(k)$. Original question: https://www.erdosproblems.com/148"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet F (k : ℕ) := {a : Fin k → ℕ | StrictMono a ∧ (∀ i, 0 < a i) ∧\n  (∑ i, (1 : ℚ)/a i) = 1}.ncard;\n∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ k : ℕ in atTop,\n  c*k ≤ Real.log (Real.log (F k)) ∧ Real.log (Real.log (F k)) ≤ C*k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/148.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

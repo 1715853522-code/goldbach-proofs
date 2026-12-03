@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p792",
+  "plain_statement": {
+    "zh": "Erdős #792 · 整数集内无和子集的保证大小",
+    "en": "Erdős #792 · Guaranteed sizes of sum-free subsets of integer sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/792 。整数集内无和子集的保证大小。",
+    "en": "Let $f(n)$ be maximal such that in any $A\\subset \\mathbb{Z}$ with $\\lvert A\\rvert=n$ there exists some sum-free subset $B\\subseteq A$ with $\\lvert B\\rvert \\geq f(n)$, so that there are no solutions to\\[a+b=c\\]with $a,b,c\\in B$. Estimate $f(n)$. Original question: https://www.erdosproblems.com/792"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℤ, A.card = n ∧\n  (A.powerset.filter (fun B => ∀ a ∈ B, ∀ b ∈ B, a+b ∉ B)).sup Finset.card = k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (n : ℝ)/3 + c*Real.log (Real.log n) ≤ (f n : ℝ)) ∧\n  Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 ((1 : ℝ)/3))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/792.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

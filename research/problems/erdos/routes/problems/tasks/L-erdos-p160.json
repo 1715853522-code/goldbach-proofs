@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p160",
+  "plain_statement": {
+    "zh": "Erdős #160 · 四项等差数列至少三色的染色数",
+    "en": "Erdős #160 · Colorings with at least three colors on every four-term progression"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/160 。四项等差数列至少三色的染色数。",
+    "en": "Let $h(N)$ be the smallest $k$ such that $\\{1,\\ldots,N\\}$ can be coloured with $k$ colours so that every four-term arithmetic progression must contain at least three distinct colours. Estimate $h(N)$. Original question: https://www.erdosproblems.com/160"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ok (n k : ℕ) := ∃ color : ℕ → Fin k, ∀ a d : ℕ,\n  0 < a → 0 < d → a+3*d ≤ n →\n    3 ≤ ((Finset.range 4).image (fun i => color (a+i*d))).card;\nlet h (n : ℕ) := sInf {k : ℕ | ok n k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, Real.exp (c * (Real.log n)^((1 : ℝ)/9)) ≤ h n) ∧\n  ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (h n : ℝ) ≤ (n : ℝ)^(Real.log 3 / Real.log 22 + ε)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/160.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
