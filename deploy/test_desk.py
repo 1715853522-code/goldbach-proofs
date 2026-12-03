@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from deploy import github_identity, reductions
-from deploy.desk import Desk, erdos_tasks, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
+from deploy.desk import Desk, erdos_numbered_questions, erdos_tasks, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
 from tools import goldbach as cli
 
 GAPS = [
@@ -56,6 +56,28 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(code, 201)
         self.assertNotIn("answer_review", receipt)
         self.assertEqual(self.submit(receipt["lease"]["token"])[0], 200)
+
+    def test_revised_original_keeps_old_lease_and_has_one_numbered_row(self):
+        ident = "L-erdos-p32"
+        latest = ident + "-v2"
+        first = {"id": ident, "statement": "(3 : Nat) = 3", "module": "Conjectures.Erdos.P32"}
+        problem = {"gaps": [first], "original_questions": {ident: {"question": "Three questions"}}}
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        code, receipt = self.request("claim", {"gap": ident, "handle": "Alice"})
+        self.assertEqual(code, 201)
+        old_hash = self.desk.statement_hashes[ident]
+        problem["original_questions"][ident]["statement_revisions"] = [latest]
+        with self.assertRaises(ValueError):
+            erdos_tasks(problem)
+        problem["gaps"].append({**first, "id": latest, "statement": "(3 : Nat) = 3 ∧ True",
+                                "module": "Conjectures.Erdos.P32V2"})
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        self.assertEqual(list(erdos_numbered_questions(problem)), [latest])
+        self.assertEqual(self.desk.statement_hashes[ident], old_hash)
+        self.assertNotEqual(self.desk.statement_hashes[latest], old_hash)
+        self.assertEqual(self.request("claim", {"gap": ident, "handle": "Bob"})[1]["error"], "claims_closed")
+        self.assertEqual(self.submit(receipt["lease"]["token"])[0], 200)
+        self.assertEqual(self.request("claim", {"gap": latest, "handle": "Bob"})[0], 201)
 
     def test_parallel_shortlists_distribute_and_count_other_attempts(self):
         ids = [gap["id"] for gap in GAPS]

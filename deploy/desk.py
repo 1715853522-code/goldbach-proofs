@@ -1052,30 +1052,51 @@ def error(status, code):
     return status, {"error": code}
 
 
+def erdos_numbered_questions(problem):
+    """Index the flat list by the task that currently represents each original question."""
+    return {
+        (entry.get("statement_revisions") or [ident])[-1]: entry
+        for ident, entry in problem.get("original_questions", {}).items()
+    }
+
+
 def erdos_tasks(problem):
-    """Prefer a reviewed, published Lean target for the same original ID."""
-    tasks = list(problem["gaps"])
-    frozen = {g["id"] for g in tasks}
+    """Keep historical targets addressable while offering the current statement for new claims."""
+    tasks = {g["id"]: g for g in problem["gaps"]}
+    if len(tasks) != len(problem["gaps"]):
+        raise ValueError("Duplicate Erdős task ID")
     for ident, entry in problem.get("original_questions", {}).items():
         match = re.fullmatch(r"L-erdos-p([1-9][0-9]*)", ident)
         if not match or not entry["question"].strip():
             raise ValueError(f"Invalid Erdős question {ident}")
-        if ident in frozen:
+        revisions = entry.get("statement_revisions", [])
+        if not isinstance(revisions, list) or not all(
+                isinstance(rev, str) and re.fullmatch(re.escape(ident) + r"-v[1-9][0-9]*", rev)
+                for rev in revisions):
+            raise ValueError(f"Invalid statement revisions for {ident}")
+        if revisions:
+            chain = [ident, *revisions]
+            if len(set(chain)) != len(chain) or any(not tasks.get(rev, {}).get("statement") for rev in chain):
+                raise ValueError(f"Invalid statement revisions for {ident}")
+            for old in chain[:-1]:
+                tasks[old] = {**tasks[old], "claims_closed": True,
+                              "claims_closed_reason": f"Updated statement: {chain[-1]}"}
+        if ident in tasks:
             continue
         question = entry["question"]
         preview = " ".join(question.split())
         if len(preview) > 120:
             preview = preview[:117].rstrip() + "…"
         title = f"Erdős #{match[1]} · "
-        tasks.append({
+        tasks[ident] = {
             "id": ident, "answer_review": True, "question": question, "statement": "",
             "plain_statement": {"en": title + preview, "zh": title + entry.get("title_zh", preview)},
             "source": f"https://www.erdosproblems.com/{match[1]}",
             "brief": {"zh": "领取后提交具体答案。维护者核对原题并冻结 Lean 命题后，即可提交证明。",
                       "en": "Claim the question and propose a precise answer. Proof submission opens after review and publication of the Lean target."},
             "track": "problems", "parallel": True,
-        })
-    return tasks
+        }
+    return list(tasks.values())
 
 
 class Desk:

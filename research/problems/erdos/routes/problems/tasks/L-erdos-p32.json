@@ -6,8 +6,8 @@
     "en": "Erdős #32 · erdos_32"
   },
   "brief": {
-    "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。",
-    "en": "Does there exist a set $A \\subseteq \\mathbb{N}$ such that $|A \\cap \\{1, \\ldots, N\\}| = o((\\log N)^2)$ and every sufficiently large integer can be written as $p + a$ for some prime $p$ and $a \\in A$? Original question: https://www.erdosproblems.com/32"
+    "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。 本任务保留第一问的历史记录。完整原题请领取 L-erdos-p32-v2。",
+    "en": "Does there exist a set $A \\subseteq \\mathbb{N}$ such that $|A \\cap \\{1, \\ldots, N\\}| = o((\\log N)^2)$ and every sufficiently large integer can be written as $p + a$ for some prime $p$ and $a \\in A$? Original question: https://www.erdosproblems.com/32 For all three questions, claim L-erdos-p32-v2. This record covers the first question."
   },
   "program": "foundation",
   "parallel": true,

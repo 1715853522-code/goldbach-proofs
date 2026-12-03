@@ -20,7 +20,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
-from desk import Desk, QUEUE_BATCH, erdos_tasks, canonical_handle, model_catalog_payload
+from desk import Desk, QUEUE_BATCH, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
@@ -85,6 +85,7 @@ for slug, problem in PROBLEMS.items():
         raise ValueError(f"Invalid problem slug: {slug}")
     if slug == "erdos":
         problem["gaps"] = erdos_tasks(problem)
+        problem["original_questions"] = erdos_numbered_questions(problem)
     for gap in problem["gaps"]:
         if gap["id"] in problem_ids or not gap["id"].startswith(f"L-{slug}-"):
             raise ValueError(f"Invalid or duplicate task: {gap['id']}")
