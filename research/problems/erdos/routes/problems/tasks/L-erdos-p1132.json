@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1132",
+  "plain_statement": {
+    "zh": "Erdős #1132 · 拉格朗日插值勒贝格函数的逐点与几乎处处下界",
+    "en": "Erdős #1132 · Pointwise and almost-everywhere lower bounds for Lebesgue functions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1132 。拉格朗日插值勒贝格函数的逐点与几乎处处下界。",
+    "en": "For $x_1,\\ldots,x_n\\in [-1,1]$ let\\[l_k(x)=\\frac{\\prod_{i\\neq k}(x-x_i)}{\\prod_{i\\neq k}(x_k-x_i)},\\]which are such that $l_k(x_k)=1$ and $l_k(x_i)=0$ for $i\\neq k$.Let $x_1,x_2,\\ldots\\in [-1,1]$ be an infinite sequence, and let\\[L_n(x) = \\sum_{1\\leq k\\leq n}\\lvert l_k(x)\\rvert,\\]where each $l_k(x)$ is defined above with respect to $x_1,\\ldots,x_n$.Must there exist $x\\in (-1,1)$ such that\\[L_n(x) >\\frac{2}{\\pi}\\log n-O(1)\\]for infinitely many $n$?Is it true that\\[\\limsup_{n\\to \\infty}\\frac{L_n(x)}{\\log n}\\geq \\frac{2}{\\pi}\\]for almost all $x\\in (-1,1)$? Original question: https://www.erdosproblems.com/1132"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\n∀ x : ℕ → ℝ, (∀ k, x k ∈ Set.Icc (-1 : ℝ) 1) → Function.Injective x →\n  let L (n : ℕ) (t : ℝ) := ∑ k ∈ Finset.range n,\n    |(∏ i ∈ (Finset.range n).erase k, (t - x i)) / ∏ i ∈ (Finset.range n).erase k, (x k - x i)|;\n  (∃ t ∈ Set.Ioo (-1 : ℝ) 1, ∃ C : ℝ, ∃ᶠ n : ℕ in atTop,\n    2 / Real.pi * Real.log n - C < L n t) ∧\n  (∀ᵐ t ∂(volume.restrict (Set.Ioo (-1 : ℝ) 1)), ∀ ε > (0 : ℝ), ∃ᶠ n : ℕ in atTop,\n    (2 / Real.pi - ε) * Real.log n ≤ L n t)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1132.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

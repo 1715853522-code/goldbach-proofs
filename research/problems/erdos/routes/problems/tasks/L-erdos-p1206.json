@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1206",
+  "plain_statement": {
+    "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
+    "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1206 。有限立方数列和正密度立方子列中的西顿集。",
+    "en": "Does $\\{1,2^3,\\ldots,N^3\\}$ contain a Sidon set of size $\\gg N$?Is there an infinite set $A\\subset \\mathbb{N}$ of positive density such that $\\{a^3 : a\\in A\\}$ is a Sidon set? Original question: https://www.erdosproblems.com/1206"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet sidon (S : Set ℕ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n(∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, ∃ S : Finset ℕ,\n  S ⊆ (Finset.Icc 1 N).image (fun a => a^3) ∧ sidon (S : Set ℕ) ∧ c*N ≤ S.card) ∧\n(∃ A : Set ℕ, A.Infinite ∧ (∃ d > (0 : ℝ), Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)/N) atTop (𝓝 d)) ∧\n  sidon ((fun a : ℕ => a^3) '' A))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1206.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1144",
+  "plain_statement": {
+    "zh": "Erdős #1144 · 随机完全积性符号函数的部分和",
+    "en": "Erdős #1144 · Partial sums of a random completely multiplicative sign function"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1144 。随机完全积性符号函数的部分和。",
+    "en": "Let $f$ be a random completely multiplicative function, where for each prime $p$ we independently choose $f(p)\\in \\{-1,1\\}$ uniformly at random. Is it true that\\[\\limsup_{N\\to \\infty}\\frac{\\sum_{m\\leq N}f(m)}{\\sqrt{N}}=\\infty\\]with probability $1$? Original question: https://www.erdosproblems.com/1144"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (S : Finset ℕ) (m : ℕ) : ℝ :=\n  ∏ p ∈ m.primeFactors, (if p ∈ S then (-1 : ℝ) else 1) ^ (m.factorization p);\nlet partialSum (S : Finset ℕ) (n : ℕ) := ∑ m ∈ Finset.Icc 1 n, f S m;\n∀ B M : ℕ, Tendsto (fun X : ℕ =>\n  let Ω := (Finset.range (X+1)).powerset;\n  ((Ω.filter (fun S => ∃ n ∈ Finset.Icc (max 1 M) X,\n    (B : ℝ) * Real.sqrt n < partialSum S n)).card : ℝ) / Ω.card) atTop (𝓝 1)\n)",
+  "source": "https://www.erdosproblems.com/1144",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

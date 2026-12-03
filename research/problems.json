@@ -33973,6 +33973,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1093",
+        "plain_statement": {
+          "zh": "Erdős #1093 · 二项式系数亏度的两个有限性问题",
+          "en": "Erdős #1093 · Finiteness questions for binomial deficiencies"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1093 。二项式系数亏度的两个有限性问题。",
+          "en": "For $n\\geq 2k$ we define the deficiency of $\\binom{n}{k}$ as follows. If $\\binom{n}{k}$ is divisible by a prime $p\\leq k$ then the deficiency is undefined. Otherwise, the deficiency is the number of $0\\leq i<k$ such that $n-i$ is $k$-smooth, that is, divisible only by primes $\\leq k$. Are there infinitely many binomial coefficients with deficiency $1$? Are there only finitely many with deficiency $>1$? Original question: https://www.erdosproblems.com/1093"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet definedAt (n k : ℕ) := 2 * k ≤ n ∧ ∀ p : ℕ, p.Prime → p ∣ n.choose k → k < p;\nlet deficiency (n k : ℕ) := ((Finset.range k).filter (fun i => n - i ∈ Nat.smoothNumbers (k+1))).card;\n{x : ℕ × ℕ | definedAt x.1 x.2 ∧ deficiency x.1 x.2 = 1}.Infinite ∧\n  {x : ℕ × ℕ | definedAt x.1 x.2 ∧ 1 < deficiency x.1 x.2}.Finite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1093.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1093",
+        "file": "lean/Conjectures/Erdos/P1093.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1094",
         "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\n{(n, k) : ℕ × ℕ | 0 < k ∧ 2 * k ≤ n ∧ (n.choose k).minFac > max (n / k) k}.Finite",
         "plain_statement": {
@@ -34073,6 +34093,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p111",
+        "plain_statement": {
+          "zh": "Erdős #111 · 不可数色数图的二分化删边函数",
+          "en": "Erdős #111 · Edge deletions to bipartize finite subgraphs of an uncountably chromatic graph"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/111 。不可数色数图的二分化删边函数。",
+          "en": "If $G$ is a graph let $h_G(n)$ be defined such that any subgraph of $G$ on $n$ vertices can be made bipartite after deleting at most $h_G(n)$ edges. What is the behaviour of $h_G(n)$? Is it true that $h_G(n)/n\\to \\infty$ for every graph $G$ with chromatic number $\\aleph_1$? Original question: https://www.erdosproblems.com/111"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cost {V : Type} {G : SimpleGraph V} (H : G.Subgraph) : ℕ :=\n  sInf {k : ℕ | ∃ D ⊆ H.edgeSet, D.ncard = k ∧ (H.deleteEdges D).coe.Colorable 2};\nlet h {V : Type} (G : SimpleGraph V) (n : ℕ) : ℕ :=\n  sSup {k : ℕ | ∃ H : G.Subgraph, H.verts.Finite ∧ H.verts.ncard = n ∧ cost H = k};\nlet chrom {V : Type} (G : SimpleGraph V) : Cardinal :=\n  sInf {κ : Cardinal | ∃ A : Type, Cardinal.mk A = κ ∧ Nonempty (G.Coloring A)};\n∀ (V : Type) (G : SimpleGraph V), chrom G = Cardinal.aleph 1 →\n  Tendsto (fun n : ℕ => (h G n : ℝ) / n) atTop atTop\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7535",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P111",
+        "file": "lean/Conjectures/Erdos/P111.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1111",
         "plain_statement": {
           "zh": "Erdős #1111 · 无跨边的高色数顶点集",
@@ -34129,6 +34169,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1122.lean",
         "module": "Conjectures.Erdos.P1122",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1132",
+        "plain_statement": {
+          "zh": "Erdős #1132 · 拉格朗日插值勒贝格函数的逐点与几乎处处下界",
+          "en": "Erdős #1132 · Pointwise and almost-everywhere lower bounds for Lebesgue functions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1132 。拉格朗日插值勒贝格函数的逐点与几乎处处下界。",
+          "en": "For $x_1,\\ldots,x_n\\in [-1,1]$ let\\[l_k(x)=\\frac{\\prod_{i\\neq k}(x-x_i)}{\\prod_{i\\neq k}(x_k-x_i)},\\]which are such that $l_k(x_k)=1$ and $l_k(x_i)=0$ for $i\\neq k$.Let $x_1,x_2,\\ldots\\in [-1,1]$ be an infinite sequence, and let\\[L_n(x) = \\sum_{1\\leq k\\leq n}\\lvert l_k(x)\\rvert,\\]where each $l_k(x)$ is defined above with respect to $x_1,\\ldots,x_n$.Must there exist $x\\in (-1,1)$ such that\\[L_n(x) >\\frac{2}{\\pi}\\log n-O(1)\\]for infinitely many $n$?Is it true that\\[\\limsup_{n\\to \\infty}\\frac{L_n(x)}{\\log n}\\geq \\frac{2}{\\pi}\\]for almost all $x\\in (-1,1)$? Original question: https://www.erdosproblems.com/1132"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\n∀ x : ℕ → ℝ, (∀ k, x k ∈ Set.Icc (-1 : ℝ) 1) → Function.Injective x →\n  let L (n : ℕ) (t : ℝ) := ∑ k ∈ Finset.range n,\n    |(∏ i ∈ (Finset.range n).erase k, (t - x i)) / ∏ i ∈ (Finset.range n).erase k, (x k - x i)|;\n  (∃ t ∈ Set.Ioo (-1 : ℝ) 1, ∃ C : ℝ, ∃ᶠ n : ℕ in atTop,\n    2 / Real.pi * Real.log n - C < L n t) ∧\n  (∀ᵐ t ∂(volume.restrict (Set.Ioo (-1 : ℝ) 1)), ∀ ε > (0 : ℝ), ∃ᶠ n : ℕ in atTop,\n    (2 / Real.pi - ε) * Real.log n ≤ L n t)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1132.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1132",
+        "file": "lean/Conjectures/Erdos/P1132.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34209,6 +34269,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1142.lean",
         "module": "Conjectures.Erdos.P1142",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1144",
+        "plain_statement": {
+          "zh": "Erdős #1144 · 随机完全积性符号函数的部分和",
+          "en": "Erdős #1144 · Partial sums of a random completely multiplicative sign function"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1144 。随机完全积性符号函数的部分和。",
+          "en": "Let $f$ be a random completely multiplicative function, where for each prime $p$ we independently choose $f(p)\\in \\{-1,1\\}$ uniformly at random. Is it true that\\[\\limsup_{N\\to \\infty}\\frac{\\sum_{m\\leq N}f(m)}{\\sqrt{N}}=\\infty\\]with probability $1$? Original question: https://www.erdosproblems.com/1144"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (S : Finset ℕ) (m : ℕ) : ℝ :=\n  ∏ p ∈ m.primeFactors, (if p ∈ S then (-1 : ℝ) else 1) ^ (m.factorization p);\nlet partialSum (S : Finset ℕ) (n : ℕ) := ∑ m ∈ Finset.Icc 1 n, f S m;\n∀ B M : ℕ, Tendsto (fun X : ℕ =>\n  let Ω := (Finset.range (X+1)).powerset;\n  ((Ω.filter (fun S => ∃ n ∈ Finset.Icc (max 1 M) X,\n    (B : ℝ) * Real.sqrt n < partialSum S n)).card : ℝ) / Ω.card) atTop (𝓝 1)\n)",
+        "source": "https://www.erdosproblems.com/1144",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1144",
+        "file": "lean/Conjectures/Erdos/P1144.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34409,6 +34489,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1173.lean",
         "module": "Conjectures.Erdos.P1173",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1174",
+        "plain_statement": {
+          "zh": "Erdős #1174 · 可数边染色下强制单色团的两类图",
+          "en": "Erdős #1174 · Two clique-forcing questions for countable edge colorings"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1174 。可数边染色下强制单色团的两类图。",
+          "en": "Does there exist a graph $G$ with no $K_4$ such that every edge colouring of $G$ with countably many colours contains a monochromatic $K_3$?Does there exist a graph $G$ with no $K_{\\aleph_1}$ such that every edge colouring of $G$ with countably many colours contains a monochromatic $K_{\\aleph_0}$? Original question: https://www.erdosproblems.com/1174"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n(∃ (V : Type) (G : SimpleGraph V), G.CliqueFree 4 ∧\n  ∀ c : Sym2 V → ℕ, ∃ x y z : V, G.Adj x y ∧ G.Adj y z ∧ G.Adj x z ∧\n    c s(x, y) = c s(y, z) ∧ c s(y, z) = c s(x, z)) ∧\n(∃ (V : Type) (G : SimpleGraph V), (∀ S : Set V, G.IsClique S → S.Countable) ∧\n  ∀ c : Sym2 V → ℕ, ∃ S : Set V, G.IsClique S ∧ S.Infinite ∧\n    ∃ k : ℕ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → c s(x, y) = k)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1174.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1174",
+        "file": "lean/Conjectures/Erdos/P1174.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34673,6 +34773,46 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1206",
+        "plain_statement": {
+          "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
+          "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1206 。有限立方数列和正密度立方子列中的西顿集。",
+          "en": "Does $\\{1,2^3,\\ldots,N^3\\}$ contain a Sidon set of size $\\gg N$?Is there an infinite set $A\\subset \\mathbb{N}$ of positive density such that $\\{a^3 : a\\in A\\}$ is a Sidon set? Original question: https://www.erdosproblems.com/1206"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet sidon (S : Set ℕ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n(∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, ∃ S : Finset ℕ,\n  S ⊆ (Finset.Icc 1 N).image (fun a => a^3) ∧ sidon (S : Set ℕ) ∧ c*N ≤ S.card) ∧\n(∃ A : Set ℕ, A.Infinite ∧ (∃ d > (0 : ℝ), Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)/N) atTop (𝓝 d)) ∧\n  sidon ((fun a : ℕ => a^3) '' A))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1206.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1206",
+        "file": "lean/Conjectures/Erdos/P1206.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1209",
+        "plain_statement": {
+          "zh": "Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
+          "en": "Erdős #1209 · Prime and squarefree shifts of fast growing sequences and double powers of two"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1209 。快速增长数列的素数和平移无平方因子问题。",
+          "en": "Let $A=\\{a_1<a_2<\\cdots\\}$ be a sequence of integers which tends to infinity sufficiently fast. If there is an $n$ such that all $n+a_k$ are primes then must there exist infinitely many such $n$?What if we ask for $n+a_k$ to be squarefree instead of prime?Are there $n$ such that $n+2^{2^k}$ is always a prime (or always squarefree, or infinitely often a prime, or infinitely often squarefree)? Original question: https://www.erdosproblems.com/1209"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet shift (P : ℕ → Prop) := ∃ f : ℕ → ℕ, ∀ a : ℕ → ℕ,\n  StrictMono a → (∀ k, f k ≤ a k) → (∃ n, ∀ k, P (n + a k)) →\n    {n : ℕ | ∀ k, P (n + a k)}.Infinite;\nlet term (n k : ℕ) := n + 2 ^ (2 ^ k);\n¬ shift Nat.Prime ∧ ¬ shift Squarefree ∧\n  (¬ ∃ n, ∀ k, (term n k).Prime) ∧ (∃ n, ∀ k, Squarefree (term n k)) ∧\n  (∃ n, {k : ℕ | (term n k).Prime}.Infinite) ∧ (∃ n, {k : ℕ | Squarefree (term n k)}.Infinite)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1209.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1209",
+        "file": "lean/Conjectures/Erdos/P1209.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1210",
         "statement": "open Finset in\n∃ C : ℝ, ∀ n : ℕ, ∀ A : Finset ℕ,\n      (∀ a ∈ A, 1 ≤ a ∧ a < n) →\n      (∀ a ∈ A, ∀ b ∈ A, a ≠ b → a.Coprime b) →\n      ∑ a ∈ A, (1 / ((n : ℝ) - a)) ≤ (∑ p ∈ (range n).filter Prime, (1 / (p : ℝ))) + C",
         "plain_statement": {
@@ -34709,6 +34849,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1218.lean",
         "module": "Conjectures.Erdos.P1218",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1220",
+        "plain_statement": {
+          "zh": "Erdős #1220 · 双重可数幂条件下奇异基数的二元划分关系",
+          "en": "Erdős #1220 · A pair partition relation at singular cardinals under countable-power conditions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1220 。双重可数幂条件下奇异基数的二元划分关系。",
+          "en": "For every singular cardinal $\\lambda$ such that $\\lambda$ and its cofinality are both $\\aleph_0$-inaccessible, does $\\lambda\\to(\\lambda,\\aleph_1)^2$ hold? Original question: https://www.erdosproblems.com/1220"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet inaccessible (κ : Cardinal.{0}) := ∀ μ : Cardinal.{0}, μ < κ → μ ^ Cardinal.aleph0 < κ;\n∀ lam : Cardinal.{0}, lam.IsSingular → inaccessible lam → inaccessible lam.ord.cof →\n  ∀ color : Sym2 lam.out → Bool,\n    (∃ S : Set lam.out, Cardinal.mk S = lam ∧\n      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → color s(x, y) = false) ∨\n    (∃ S : Set lam.out, Cardinal.mk S = Cardinal.aleph 1 ∧\n      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → color s(x, y) = true)\n)",
+        "source": "https://www.erdosproblems.com/1220",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1220",
+        "file": "lean/Conjectures/Erdos/P1220.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35849,6 +36009,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P30.lean",
         "module": "Conjectures.Erdos.P30",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p301",
+        "plain_statement": {
+          "zh": "Erdős #301 · 互异单位分数和的极大避解集",
+          "en": "Erdős #301 · Maximum size of a set avoiding distinct unit fraction sums"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/301 。互异单位分数和的极大避解集。",
+          "en": "Let $f(N)$ be the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there are no solutions to\\[\\frac{1}{a}= \\frac{1}{b_1}+\\cdots+\\frac{1}{b_k}\\]with distinct $a,b_1,\\ldots,b_k\\in A$?Estimate $f(N)$. In particular, is it true that $f(N)=(\\tfrac{1}{2}+o(1))N$? Original question: https://www.erdosproblems.com/301"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet admissible (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ B ⊆ A.erase a, (1 : ℚ) / a ≠ ∑ b ∈ B, (1 : ℚ) / b;\nlet f (N : ℕ) := (((Finset.Icc 1 N).powerset.filter admissible).image Finset.card).max;\nTendsto (fun N => (((f N).unbotD 0 : ℕ) : ℝ) / N) atTop (𝓝 (1 / 2 : ℝ))\n)",
+        "source": "https://www.erdosproblems.com/301",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P301",
+        "file": "lean/Conjectures/Erdos/P301.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37187,8 +37367,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P509",
         "file": "lean/Conjectures/Erdos/P509.lean",
+        "module": "Conjectures.Erdos.P509",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37327,8 +37507,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P545",
         "file": "lean/Conjectures/Erdos/P545.lean",
+        "module": "Conjectures.Erdos.P545",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37407,8 +37587,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P561",
         "file": "lean/Conjectures/Erdos/P561.lean",
+        "module": "Conjectures.Erdos.P561",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37507,8 +37687,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P567",
         "file": "lean/Conjectures/Erdos/P567.lean",
+        "module": "Conjectures.Erdos.P567",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37687,8 +37867,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P593",
         "file": "lean/Conjectures/Erdos/P593.lean",
+        "module": "Conjectures.Erdos.P593",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37787,8 +37967,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P600",
         "file": "lean/Conjectures/Erdos/P600.lean",
+        "module": "Conjectures.Erdos.P600",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38207,8 +38387,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P668",
         "file": "lean/Conjectures/Erdos/P668.lean",
+        "module": "Conjectures.Erdos.P668",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38407,8 +38587,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P685",
         "file": "lean/Conjectures/Erdos/P685.lean",
+        "module": "Conjectures.Erdos.P685",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38527,8 +38707,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P711",
         "file": "lean/Conjectures/Erdos/P711.lean",
+        "module": "Conjectures.Erdos.P711",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p713",
+        "plain_statement": {
+          "zh": "Erdős #713 · 禁二分图的极值数及其有理指数",
+          "en": "Erdős #713 · Extremal numbers of bipartite graphs and rationality of the exponent"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/713 。禁二分图的极值数及其有理指数。",
+          "en": "Is it true that, for every bipartite graph $G$, there exists some $\\alpha\\in [1,2)$ and $c>0$ such that\\[\\mathrm{ex}(n;G)\\sim cn^\\alpha?\\]Must $\\alpha$ be rational? Original question: https://www.erdosproblems.com/713"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (q : ℕ) (G : SimpleGraph (Fin q)), G.Colorable 2 →\n  let edges := G.edgeFinset.card;\n  let growth (α c : ℝ) := Asymptotics.IsEquivalent atTop\n    (fun n : ℕ => (SimpleGraph.extremalNumber n G : ℝ)) (fun n : ℕ => c * (n : ℝ) ^ α);\n  (edges ≤ 1 → ∀ᶠ n : ℕ in atTop, SimpleGraph.extremalNumber n G = 0) ∧\n  (2 ≤ edges → (∃ α ∈ Set.Ico (1 : ℝ) 2, ∃ c > (0 : ℝ), growth α c) ∧\n    ∀ α ∈ Set.Ico (1 : ℝ) 2, ∀ c > (0 : ℝ), growth α c → ∃ r : ℚ, (r : ℝ) = α)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/713.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P713",
+        "file": "lean/Conjectures/Erdos/P713.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38567,8 +38767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P719",
         "file": "lean/Conjectures/Erdos/P719.lean",
+        "module": "Conjectures.Erdos.P719",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38607,8 +38807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P724",
         "file": "lean/Conjectures/Erdos/P724.lean",
+        "module": "Conjectures.Erdos.P724",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39347,8 +39547,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P870",
         "file": "lean/Conjectures/Erdos/P870.lean",
+        "module": "Conjectures.Erdos.P870",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39407,8 +39607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P883",
         "file": "lean/Conjectures/Erdos/P883.lean",
+        "module": "Conjectures.Erdos.P883",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39707,8 +39907,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P919",
         "file": "lean/Conjectures/Erdos/P919.lean",
+        "module": "Conjectures.Erdos.P919",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39807,8 +40007,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P935",
         "file": "lean/Conjectures/Erdos/P935.lean",
+        "module": "Conjectures.Erdos.P935",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39969,6 +40169,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P950.lean",
         "module": "Conjectures.Erdos.P950",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p951",
+        "plain_statement": {
+          "zh": "Erdős #951 · 广义素数计数的有限反例与最终上界",
+          "en": "Erdős #951 · A finite-scale counterexample and eventual bound for Beurling prime counts"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/951 。广义素数计数的有限反例与最终上界。",
+          "en": "Let $1<a_1<\\cdots$ be a sequence of real numbers such that\\[\\left\\lvert \\prod_i a_i^{k_i}-\\prod_j a_j^{\\ell_j}\\right\\rvert \\geq 1\\]for every distinct pair of non-negative finitely supported integer tuples $k_i,\\ell_j\\geq 0$. Is it true that\\[\\#\\{ a_i \\leq x\\} \\leq \\pi(x)?\\] Original question: https://www.erdosproblems.com/951"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible (a : ℕ → ℝ) := 1 < a 0 ∧ StrictMono a ∧\n  ∀ k l : ℕ →₀ ℕ, k ≠ l →\n    1 ≤ |k.prod (fun i e => a i ^ e) - l.prod (fun i e => a i ^ e)|;\nlet bound (a : ℕ → ℝ) (x : ℝ) := {i : ℕ | a i ≤ x}.ncard ≤ Nat.primeCounting ⌊x⌋₊;\n(∃ a : ℕ → ℝ, admissible a ∧ ¬ bound a 10) ∧\n  ∀ a : ℕ → ℝ, admissible a → ∀ᶠ x : ℝ in atTop, bound a x\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/951.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P951",
+        "file": "lean/Conjectures/Erdos/P951.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40418,6 +40638,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1093",
+            "zh": "Erdős #1093 · 二项式系数亏度的两个有限性问题",
+            "en": "Erdős #1093 · Finiteness questions for binomial deficiencies",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1094",
             "zh": "Erdős #1094 · 二项式系数的最小素因子",
             "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions.",
@@ -40448,6 +40674,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p111",
+            "zh": "Erdős #111 · 不可数色数图的二分化删边函数",
+            "en": "Erdős #111 · Edge deletions to bipartize finite subgraphs of an uncountably chromatic graph",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1111",
             "zh": "Erdős #1111 · 无跨边的高色数顶点集",
             "en": "Erdős #1111 · Anticomplete vertex sets of high chromatic number",
@@ -40463,6 +40695,12 @@
             "id": "L-erdos-p1122",
             "zh": "Erdős #1122 · 几乎处处非减的可加函数",
             "en": "Erdős #1122 · Additive functions with density-zero descents",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1132",
+            "zh": "Erdős #1132 · 拉格朗日插值勒贝格函数的逐点与几乎处处下界",
+            "en": "Erdős #1132 · Pointwise and almost-everywhere lower bounds for Lebesgue functions",
             "route_source": "problems"
           },
           {
@@ -40487,6 +40725,12 @@
             "id": "L-erdos-p1142",
             "zh": "Erdős #1142 · 同时减去二的幂得到素数",
             "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)).",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1144",
+            "zh": "Erdős #1144 · 随机完全积性符号函数的部分和",
+            "en": "Erdős #1144 · Partial sums of a random completely multiplicative sign function",
             "route_source": "problems"
           },
           {
@@ -40547,6 +40791,12 @@
             "id": "L-erdos-p1173",
             "zh": "Erdős #1173 · 广义连续统假设下的大自由集",
             "en": "Erdős #1173 · Large free sets under the generalized continuum hypothesis",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1174",
+            "zh": "Erdős #1174 · 可数边染色下强制单色团的两类图",
+            "en": "Erdős #1174 · Two clique-forcing questions for countable edge colorings",
             "route_source": "problems"
           },
           {
@@ -40628,6 +40878,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1206",
+            "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
+            "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1209",
+            "zh": "Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
+            "en": "Erdős #1209 · Prime and squarefree shifts of fast growing sequences and double powers of two",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1210",
             "zh": "Erdős #1210 · 两两互素集合的移位倒数和",
             "en": "Erdős #1210 · Let $A\\subseteq [1,n)$ be a set of integers such that $(a,b)=1$ for all distinct $a,b\\in A$. Is it true that $\\sum_{a\\in A}\\frac{1}{n-a}\\leq \\sum_{p < n}\\frac{1}{p}+O(1)$?",
@@ -40637,6 +40899,12 @@
             "id": "L-erdos-p1218",
             "zh": "Erdős #1218 · 广义连续统假设下的三元组负划分关系",
             "en": "Erdős #1218 · A negative triple partition relation under GCH",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1220",
+            "zh": "Erdős #1220 · 双重可数幂条件下奇异基数的二元划分关系",
+            "en": "Erdős #1220 · A pair partition relation at singular cardinals under countable-power conditions",
             "route_source": "problems"
           },
           {
@@ -40979,6 +41247,12 @@
             "id": "L-erdos-p30",
             "zh": "Erdős #30 · 区间中最大 Sidon 集的误差项",
             "en": "Erdős #30 · Error term for the largest Sidon set in an interval",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p301",
+            "zh": "Erdős #301 · 互异单位分数和的极大避解集",
+            "en": "Erdős #301 · Maximum size of a set avoiding distinct unit fraction sums",
             "route_source": "problems"
           },
           {
@@ -41786,6 +42060,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p713",
+            "zh": "Erdős #713 · 禁二分图的极值数及其有理指数",
+            "en": "Erdős #713 · Extremal numbers of bipartite graphs and rationality of the exponent",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p714",
             "zh": "Erdős #714 · 完全二部图的极值数",
             "en": "Erdős #714 · Is it true that $$\\mathrm{ex}(n; K_{r,r}) \\gg n^{2-1/r}?$$",
@@ -42215,6 +42495,12 @@
             "id": "L-erdos-p950",
             "zh": "Erdős #950 · 素数倒数间距和的极限与增长",
             "en": "Erdős #950 · Extremal limits and growth of reciprocal prime-distance sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p951",
+            "zh": "Erdős #951 · 广义素数计数的有限反例与最终上界",
+            "en": "Erdős #951 · A finite-scale counterexample and eventual bound for Beurling prime counts",
             "route_source": "problems"
           },
           {

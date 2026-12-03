@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p301",
+  "plain_statement": {
+    "zh": "Erdős #301 · 互异单位分数和的极大避解集",
+    "en": "Erdős #301 · Maximum size of a set avoiding distinct unit fraction sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/301 。互异单位分数和的极大避解集。",
+    "en": "Let $f(N)$ be the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there are no solutions to\\[\\frac{1}{a}= \\frac{1}{b_1}+\\cdots+\\frac{1}{b_k}\\]with distinct $a,b_1,\\ldots,b_k\\in A$?Estimate $f(N)$. In particular, is it true that $f(N)=(\\tfrac{1}{2}+o(1))N$? Original question: https://www.erdosproblems.com/301"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet admissible (A : Finset ℕ) : Prop :=\n  ∀ a ∈ A, ∀ B ⊆ A.erase a, (1 : ℚ) / a ≠ ∑ b ∈ B, (1 : ℚ) / b;\nlet f (N : ℕ) := (((Finset.Icc 1 N).powerset.filter admissible).image Finset.card).max;\nTendsto (fun N => (((f N).unbotD 0 : ℕ) : ℝ) / N) atTop (𝓝 (1 / 2 : ℝ))\n)",
+  "source": "https://www.erdosproblems.com/301",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

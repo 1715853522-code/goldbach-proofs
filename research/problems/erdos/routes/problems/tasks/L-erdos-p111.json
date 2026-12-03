@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p111",
+  "plain_statement": {
+    "zh": "Erdős #111 · 不可数色数图的二分化删边函数",
+    "en": "Erdős #111 · Edge deletions to bipartize finite subgraphs of an uncountably chromatic graph"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/111 。不可数色数图的二分化删边函数。",
+    "en": "If $G$ is a graph let $h_G(n)$ be defined such that any subgraph of $G$ on $n$ vertices can be made bipartite after deleting at most $h_G(n)$ edges. What is the behaviour of $h_G(n)$? Is it true that $h_G(n)/n\\to \\infty$ for every graph $G$ with chromatic number $\\aleph_1$? Original question: https://www.erdosproblems.com/111"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cost {V : Type} {G : SimpleGraph V} (H : G.Subgraph) : ℕ :=\n  sInf {k : ℕ | ∃ D ⊆ H.edgeSet, D.ncard = k ∧ (H.deleteEdges D).coe.Colorable 2};\nlet h {V : Type} (G : SimpleGraph V) (n : ℕ) : ℕ :=\n  sSup {k : ℕ | ∃ H : G.Subgraph, H.verts.Finite ∧ H.verts.ncard = n ∧ cost H = k};\nlet chrom {V : Type} (G : SimpleGraph V) : Cardinal :=\n  sInf {κ : Cardinal | ∃ A : Type, Cardinal.mk A = κ ∧ Nonempty (G.Coloring A)};\n∀ (V : Type) (G : SimpleGraph V), chrom G = Cardinal.aleph 1 →\n  Tendsto (fun n : ℕ => (h G n : ℝ) / n) atTop atTop\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7535",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

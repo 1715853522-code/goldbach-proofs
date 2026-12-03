@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1174",
+  "plain_statement": {
+    "zh": "Erdős #1174 · 可数边染色下强制单色团的两类图",
+    "en": "Erdős #1174 · Two clique-forcing questions for countable edge colorings"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1174 。可数边染色下强制单色团的两类图。",
+    "en": "Does there exist a graph $G$ with no $K_4$ such that every edge colouring of $G$ with countably many colours contains a monochromatic $K_3$?Does there exist a graph $G$ with no $K_{\\aleph_1}$ such that every edge colouring of $G$ with countably many colours contains a monochromatic $K_{\\aleph_0}$? Original question: https://www.erdosproblems.com/1174"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n(∃ (V : Type) (G : SimpleGraph V), G.CliqueFree 4 ∧\n  ∀ c : Sym2 V → ℕ, ∃ x y z : V, G.Adj x y ∧ G.Adj y z ∧ G.Adj x z ∧\n    c s(x, y) = c s(y, z) ∧ c s(y, z) = c s(x, z)) ∧\n(∃ (V : Type) (G : SimpleGraph V), (∀ S : Set V, G.IsClique S → S.Countable) ∧\n  ∀ c : Sym2 V → ℕ, ∃ S : Set V, G.IsClique S ∧ S.Infinite ∧\n    ∃ k : ℕ, ∀ x ∈ S, ∀ y ∈ S, x ≠ y → c s(x, y) = k)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1174.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
