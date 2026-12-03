@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p32-v2",
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet complement (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ p : ℕ, p.Prime ∧ ∃ a ∈ A, n=p+a;\nlet count (A : Set ℕ) (N : ℕ) : ℝ := ((Finset.Icc 1 N).filter (· ∈ A)).card;\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsLittleO atTop (count A) (fun N : ℕ => (Real.log N)^2)) ∧\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsBigO atTop (count A) (fun N : ℕ => Real.log N)) ∧\n(∀ A : Set ℕ, complement A → ∃ δ > (0 : ℝ), ∀ᶠ N : ℕ in atTop, 1+δ ≤ count A N / Real.log N)\n)",
+  "plain_statement": {
+    "zh": "Erdős #32 · 素数加法补集的三个对数密度问题",
+    "en": "Erdős #32 · Three logarithmic density questions for additive complements to the primes"
+  },
+  "brief": {
+    "zh": "第 32 题完整题面。原任务 L-erdos-p32 对应第一问，本版还包括对数上界和下极限是否严格大于 1。",
+    "en": "Is there a set $A\\subset\\mathbb{N}$ such that\\[\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert = o((\\log N)^2)\\]and such that every large integer can be written as $p+a$ for some prime $p$ and $a\\in A$? Can the bound $O(\\log N)$ be achieved? Must such an $A$ satisfy\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{\\log N}> 1?\\] This revision includes all three questions. Earlier work on the first question is registered under L-erdos-p32."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/32.lean",
+  "imports": []
+}

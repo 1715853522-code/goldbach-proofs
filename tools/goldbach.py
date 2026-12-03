@@ -1155,6 +1155,12 @@ def claim(path, requested, problem, kind="prove", candidates=None):
     problem = problem or "goldbach"
     registry = (json.loads(command("git", "show", f"{base}:research/gaps.json"))
                 if problem == "goldbach" else problems[problem])
+    if problem == "erdos":
+        revisions = {key: entry["statement_revisions"][-1]
+                     for key, entry in registry.get("original_questions", {}).items() if entry.get("statement_revisions")}
+        requested = revisions.get(requested, requested)
+        if candidates:
+            candidates = list(dict.fromkeys(revisions.get(key, key) for key in candidates))
     handle = authenticated_login()
     pending_file = pending_claim_path(path)
     token = None

@@ -33707,8 +33707,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1040",
         "file": "lean/Conjectures/Erdos/P1040.lean",
+        "module": "Conjectures.Erdos.P1040",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34207,8 +34207,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1101",
         "file": "lean/Conjectures/Erdos/P1101.lean",
+        "module": "Conjectures.Erdos.P1101",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34227,8 +34227,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1104",
         "file": "lean/Conjectures/Erdos/P1104.lean",
+        "module": "Conjectures.Erdos.P1104",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34307,8 +34307,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1109",
         "file": "lean/Conjectures/Erdos/P1109.lean",
+        "module": "Conjectures.Erdos.P1109",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34627,8 +34627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1155",
         "file": "lean/Conjectures/Erdos/P1155.lean",
+        "module": "Conjectures.Erdos.P1155",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34647,8 +34647,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1156",
         "file": "lean/Conjectures/Erdos/P1156.lean",
+        "module": "Conjectures.Erdos.P1156",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34667,8 +34667,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1158",
         "file": "lean/Conjectures/Erdos/P1158.lean",
+        "module": "Conjectures.Erdos.P1158",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35107,8 +35107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1204",
         "file": "lean/Conjectures/Erdos/P1204.lean",
+        "module": "Conjectures.Erdos.P1204",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35227,8 +35227,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1221",
         "file": "lean/Conjectures/Erdos/P1221.lean",
+        "module": "Conjectures.Erdos.P1221",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36593,6 +36593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p32-v2",
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet complement (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ p : ℕ, p.Prime ∧ ∃ a ∈ A, n=p+a;\nlet count (A : Set ℕ) (N : ℕ) : ℝ := ((Finset.Icc 1 N).filter (· ∈ A)).card;\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsLittleO atTop (count A) (fun N : ℕ => (Real.log N)^2)) ∧\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsBigO atTop (count A) (fun N : ℕ => Real.log N)) ∧\n(∀ A : Set ℕ, complement A → ∃ δ > (0 : ℝ), ∀ᶠ N : ℕ in atTop, 1+δ ≤ count A N / Real.log N)\n)",
+        "plain_statement": {
+          "zh": "Erdős #32 · 素数加法补集的三个对数密度问题",
+          "en": "Erdős #32 · Three logarithmic density questions for additive complements to the primes"
+        },
+        "brief": {
+          "zh": "第 32 题完整题面。原任务 L-erdos-p32 对应第一问，本版还包括对数上界和下极限是否严格大于 1。",
+          "en": "Is there a set $A\\subset\\mathbb{N}$ such that\\[\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert = o((\\log N)^2)\\]and such that every large integer can be written as $p+a$ for some prime $p$ and $a\\in A$? Can the bound $O(\\log N)$ be achieved? Must such an $A$ satisfy\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{\\log N}> 1?\\] This revision includes all three questions. Earlier work on the first question is registered under L-erdos-p32."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/32.lean",
+        "imports": [],
+        "module": "Conjectures.Erdos.P32V2",
+        "file": "lean/Conjectures/Erdos/P32V2.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p32",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Nat in\nopen Filter Set Asymptotics in\nlet IsAdditiveComplementToPrimes (A : Set ℕ) : Prop :=\n  ∀ᶠ n in atTop, ∃ p, p.Prime ∧ ∃ a ∈ A, n = p + a;\n∃ A : Set ℕ,\n    IsAdditiveComplementToPrimes A ∧\n    (fun N => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)) =o[atTop]\n      fun N => (Real.log N) ^ 2\n)",
         "plain_statement": {
@@ -36600,8 +36620,8 @@
           "en": "Erdős #32 · erdos_32"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。",
-          "en": "Does there exist a set $A \\subseteq \\mathbb{N}$ such that $|A \\cap \\{1, \\ldots, N\\}| = o((\\log N)^2)$ and every sufficiently large integer can be written as $p + a$ for some prime $p$ and $a \\in A$? Original question: https://www.erdosproblems.com/32"
+          "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。 本任务保留第一问的历史记录。完整原题请领取 L-erdos-p32-v2。",
+          "en": "Does there exist a set $A \\subseteq \\mathbb{N}$ such that $|A \\cap \\{1, \\ldots, N\\}| = o((\\log N)^2)$ and every sufficiently large integer can be written as $p + a$ for some prime $p$ and $a \\in A$? Original question: https://www.erdosproblems.com/32 For all three questions, claim L-erdos-p32-v2. This record covers the first question."
         },
         "program": "foundation",
         "parallel": true,
@@ -37907,8 +37927,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P500",
         "file": "lean/Conjectures/Erdos/P500.lean",
+        "module": "Conjectures.Erdos.P500",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42584,6 +42604,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p32-v2",
+            "zh": "Erdős #32 · 素数加法补集的三个对数密度问题",
+            "en": "Erdős #32 · Three logarithmic density questions for additive complements to the primes",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p32",
             "zh": "Erdős #32 · 素数的稀疏加法补集",
             "en": "Erdős #32 · erdos_32",
@@ -44137,7 +44163,10 @@
         "question": "Let $h(N)$ be the maximum size of a Sidon set in $\\{1,\\ldots,N\\}$. Is it true that, for every $\\epsilon>0$,\\[h(N) = N^{1/2}+O_\\epsilon(N^\\epsilon)?\\]"
       },
       "L-erdos-p32": {
-        "question": "Is there a set $A\\subset\\mathbb{N}$ such that\\[\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert = o((\\log N)^2)\\]and such that every large integer can be written as $p+a$ for some prime $p$ and $a\\in A$? Can the bound $O(\\log N)$ be achieved? Must such an $A$ satisfy\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{\\log N}> 1?\\]"
+        "question": "Is there a set $A\\subset\\mathbb{N}$ such that\\[\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert = o((\\log N)^2)\\]and such that every large integer can be written as $p+a$ for some prime $p$ and $a\\in A$? Can the bound $O(\\log N)$ be achieved? Must such an $A$ satisfy\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{\\log N}> 1?\\]",
+        "statement_revisions": [
+          "L-erdos-p32-v2"
+        ]
       },
       "L-erdos-p33": {
         "question": "Let $A\\subset\\mathbb{N}$ be such that every large integer can be written as $n^2+a$ for some $a\\in A$ and $n\\geq 0$. What is the smallest possible value of\\[\\limsup \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N^{1/2}}?\\]Is\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N^{1/2}}>1?\\]"
