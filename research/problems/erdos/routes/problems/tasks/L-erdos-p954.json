@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p954",
+  "plain_statement": {
+    "zh": "Erdős #954 · 罗森序列的二元和计数误差",
+    "en": "Erdős #954 · Pair-sum counting errors for Rosen’s sequence"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/954 。罗森序列的二元和计数误差。",
+    "en": "Let $0=a_0<a_1<a_2<\\cdots$ be the sequence of integers defined by $a_0=0$ and $a_1=1$, and $a_{k+1}$ is the smallest integer $n$ for which the number of solutions to $a_i+a_j \\leq n$ (with $0\\leq i\\leq j\\leq k$ and $j\\geq 1$) is $<n$.Is the number of solutions to $a_i+a_j \\leq x$ equal to $x+O(x^{1/4+o(1)})$? Original question: https://www.erdosproblems.com/954"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pairs (a : ℕ → ℕ) (k x : ℕ) :=\n  (((Finset.range (k+1)).product (Finset.range (k+1))).filter\n    (fun p => p.1 ≤ p.2 ∧ 1 ≤ p.2 ∧ a p.1 + a p.2 ≤ x)).card;\nlet aux : ℕ → ℕ → ℕ := Nat.rec (fun i => if i = 0 then 0 else 1)\n  (fun k prev i => if i = k+2 then sInf {x : ℕ | pairs prev (k+1) x < x} else prev i);\nlet a (k : ℕ) := aux k k;\n∀ ε : ℝ, 0 < ε → (fun x : ℕ => (pairs a x x : ℝ) - x) =O[atTop]\n    (fun x : ℕ => (x : ℝ)^((1:ℝ)/4+ε))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/954.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

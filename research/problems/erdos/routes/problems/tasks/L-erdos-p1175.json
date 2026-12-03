@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1175",
+  "plain_statement": {
+    "zh": "Erdős #1175 · 指定不可数色数的无三角形子图",
+    "en": "Erdős #1175 · Triangle-free subgraphs of a prescribed uncountable chromatic cardinal"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1175 。指定不可数色数的无三角形子图。",
+    "en": "Let $\\kappa$ be an uncountable cardinal. Must there exist a cardinal $\\lambda$ such that every graph with chromatic number $\\lambda$ contains a triangle-free subgraph with chromatic number $\\kappa$? Original question: https://www.erdosproblems.com/1175"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Cardinal SimpleGraph in\n∀ (κ : Cardinal), ℵ₀ < κ →\n      ∃ (μ : Cardinal),\n        ∀ (V : Type) (G : SimpleGraph V), chi G = μ →\n          ∃ (H : G.Subgraph), H.coe.CliqueFree 3 ∧ chi H.coe = κ\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1175.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

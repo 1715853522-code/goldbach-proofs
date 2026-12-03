@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p62",
+  "plain_statement": {
+    "zh": "Erdős #62 · 不可数色数图的公共子图",
+    "en": "Erdős #62 · Common subgraphs of graphs of uncountable chromatic number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/62 。不可数色数图的公共子图。",
+    "en": "If $G_1,G_2$ are two graphs with chromatic number $\\aleph_1$ then must there exist a graph $G$ whose chromatic number is $4$ (or even $\\aleph_0$) which is a subgraph of both $G_1$ and $G_2$? Original question: https://www.erdosproblems.com/62"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\n∀ (V W : Type) (G : SimpleGraph V) (H : SimpleGraph W), chi G = ℵ_ 1 → chi H = ℵ_ 1 →\n  (∃ (U : Type) (S : SimpleGraph U), chi S = 4 ∧ S.IsContained G ∧ S.IsContained H) ∧\n  (∃ (U : Type) (S : SimpleGraph U), chi S = ℵ₀ ∧ S.IsContained G ∧ S.IsContained H)\n)",
+  "source": "https://www.erdosproblems.com/62",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

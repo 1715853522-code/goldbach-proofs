@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p736",
+  "plain_statement": {
+    "zh": "Erdős #736 · 具有指定色数及有限子图的图",
+    "en": "Erdős #736 · Prescribed chromatic cardinal with restricted finite subgraphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/736 。具有指定色数及有限子图的图。",
+    "en": "Let $G$ be a graph with chromatic number $\\aleph_1$. Is there, for every cardinal number $m$, some graph $G_m$ of chromatic number $m$ such that every finite subgraph of $G_m$ is a subgraph of $G$? Original question: https://www.erdosproblems.com/736"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\n∀ (V : Type) (G : SimpleGraph V), chi G = ℵ_ 1 →\n  ∀ m : Cardinal.{0}, ∃ (W : Type) (H : SimpleGraph W), chi H = m ∧\n    ∀ (n : ℕ) (F : SimpleGraph (Fin n)), F.IsContained H → F.IsContained G\n)",
+  "source": "https://www.erdosproblems.com/736",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

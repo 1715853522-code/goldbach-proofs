@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p873",
+  "plain_statement": {
+    "zh": "Erdős #873 · 连续子段最小公倍数的计数",
+    "en": "Erdős #873 · Counting least common multiples in consecutive blocks"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/873 。连续子段最小公倍数的计数。",
+    "en": "Let $A=\\{a_1<a_2<\\cdots\\}\\subseteq \\mathbb{N}$ and let $F(A,X,k)$ count the number of $i$ such that\\[[a_i,a_{i+1},\\ldots,a_{i+k-1}] < X,\\]where the left-hand side is the least common multiple. Is it true that, for every $\\epsilon >0$, there exists some $k$ such that\\[F(A,X,k)<X^\\epsilon?\\] Original question: https://www.erdosproblems.com/873"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ a : ℕ → ℕ, 0 < a 0 → StrictMono a → ∀ ε : ℝ, 0 < ε → ∃ k : ℕ, 0 < k ∧\n  ∀ X : ℝ, 0 < X → ({i : ℕ | ((Finset.range k).lcm (fun j => a (i+j)) : ℝ) < X}.ncard : ℝ) < X^ε\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/873.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

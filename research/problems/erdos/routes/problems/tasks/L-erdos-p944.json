@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p944",
+  "plain_statement": {
+    "zh": "Erdős #944 · 顶点临界图中临界边集的大小",
+    "en": "Erdős #944 · Critical edge sets in vertex-critical graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/944 。顶点临界图中临界边集的大小。",
+    "en": "A critical vertex, edge, or set of edges, is one whose deletion lowers the chromatic number.Let $k\\geq 4$ and $r\\geq 1$. Must there exist a graph $G$ with chromatic number $k$ such that every vertex is critical, yet every critical set of edges has size $>r$? Original question: https://www.erdosproblems.com/944"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ k r : ℕ, 4 ≤ k → 1 ≤ r → ∃ (V : Type) (G : SimpleGraph V),\n  G.chromaticNumber = k ∧ (∀ v : V, (G.induce ({v}ᶜ : Set V)).chromaticNumber < k) ∧\n  ∀ D : Finset (Sym2 V), (D : Set (Sym2 V)) ⊆ G.edgeSet → D.card ≤ r →\n    (G.deleteEdges (D : Set (Sym2 V))).chromaticNumber = k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/944.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

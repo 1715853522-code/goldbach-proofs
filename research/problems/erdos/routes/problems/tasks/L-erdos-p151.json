@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p151",
+  "plain_statement": {
+    "zh": "Erdős #151 · 最大团横截数与无三角形图的独立数",
+    "en": "Erdős #151 · Clique transversals and independence in triangle-free graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/151 。最大团横截数与无三角形图的独立数。",
+    "en": "For a graph $G$ let $\\tau(G)$ denote the minimal number of vertices that include at least one from each maximal clique of $G$ on at least two vertices (sometimes called the clique transversal number).Let $H(n)$ be maximal such that every triangle-free graph on $n$ vertices contains an independent set on $H(n)$ vertices.If $G$ is a graph on $n$ vertices then is\\[\\tau(G)\\leq n-H(n)?\\] Original question: https://www.erdosproblems.com/151"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet tau {V : Type} (G : SimpleGraph V) := sInf {k : ℕ | ∃ T : Finset V, T.card = k ∧\n  ∀ S : Finset V, 2 ≤ S.card → Maximal (fun U : Finset V => G.IsClique (U : Set V)) S →\n    ∃ v ∈ S, v ∈ T};\nopen SimpleGraph in\nlet H (n : ℕ) : ℕ :=\n  sSup {k | ∀ G : SimpleGraph (Fin n), G.CliqueFree 3 → ∃ s, G.IsNIndepSet k s};\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), tau G ≤ n - H n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/151.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p475",
+  "plain_statement": {
+    "zh": "Erdős #475 · 素数域中的互异部分和排列",
+    "en": "Erdős #475 · Orderings with distinct partial sums in prime fields"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/475 。素数域中的互异部分和排列。",
+    "en": "Let $p$ be a prime. Given any finite set $A\\subseteq \\mathbb{F}_p\\backslash \\{0\\}$, is there always a rearrangement $A=\\{a_1,\\ldots,a_t\\}$ such that all partial sums $\\sum_{1\\leq k\\leq m}a_{k}$ are distinct, for all $1\\leq m\\leq t$? Original question: https://www.erdosproblems.com/475"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)), 0 ∉ A →\n  ∃ f : Fin A.card ≃ ↥A, Function.Injective (fun j : Fin A.card =>\n    ∑ i ∈ Finset.Iic j, ((f i).val : ZMod p))\n)",
+  "source": "https://www.erdosproblems.com/475",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

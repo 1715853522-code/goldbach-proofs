@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p149",
+  "plain_statement": {
+    "zh": "Erdős #149 · 图的强边色数与最大度",
+    "en": "Erdős #149 · Strong edge coloring and maximum degree"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/149 。图的强边色数与最大度。",
+    "en": "The strong chromatic index of a graph $G$, denoted by $\\mathrm{sq}(G)$, is the minimum $k$ such that the edges of $G$ can be partitioned into $k$ sets of 'strongly independent' edges, that is, such that the subgraph of $G$ induced by each set is the union of vertex-disjoint edges.Is it true that, for any graph $G$ with maximum degree $\\Delta$,\\[\\mathrm{sq}(G)\\leq\\frac{5}{4}\\Delta^2?\\] Original question: https://www.erdosproblems.com/149"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (V : Type) (G : SimpleGraph V) (Δ : ℕ),\n  (∀ v, (G.neighborSet v).Finite ∧ (G.neighborSet v).ncard ≤ Δ) → ∃ (k : ℕ) (color : G.edgeSet → Fin k),\n  4*k ≤ 5*Δ^2 ∧\n  ∀ e f : G.edgeSet, e ≠ f → color e = color f →\n    ∀ u ∈ e.val, ∀ v ∈ f.val, u ≠ v ∧ ¬ G.Adj u v\n)",
+  "source": "https://www.erdosproblems.com/149",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

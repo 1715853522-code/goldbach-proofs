@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p566",
+  "plain_statement": {
+    "zh": "Erdős #566 · 稀疏子图条件下的线性 Ramsey 界",
+    "en": "Erdős #566 · Ramsey bounds under local sparsity"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/566 。稀疏子图条件下的线性 Ramsey 界。",
+    "en": "Let $G$ be such that any subgraph on $k$ vertices has at most $2k-3$ edges. Is it true that, if $H$ has $m$ edges and no isolated vertices, then\\[R(G,H)\\ll m?\\] Original question: https://www.erdosproblems.com/566"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\nlet linear {V : Type} [Fintype V] (G : SimpleGraph V) := ∃ c : ℝ, 0 < c ∧\n  ∀ (n : ℕ) (H : SimpleGraph (Fin n)), (∀ v, ∃ w, H.Adj v w) → (graphRamsey G H : ℝ) ≤ c * H.edgeSet.ncard;\nopen SimpleGraph in\n∀ (p : ℕ) (G : SimpleGraph (Fin p)),\n      (∀ S : Finset (Fin p), 2 ≤ S.card → (G.induce S).edgeSet.ncard ≤ 2 * S.card - 3) →\n      linear G\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/566.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

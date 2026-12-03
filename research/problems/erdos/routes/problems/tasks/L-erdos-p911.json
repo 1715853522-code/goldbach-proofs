@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p911",
+  "plain_statement": {
+    "zh": "Erdős #911 · 稠密图的大小 Ramsey 数",
+    "en": "Erdős #911 · Size Ramsey numbers of dense graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/911 。稠密图的大小 Ramsey 数。",
+    "en": "Let $\\hat{R}(G)$ denote the size Ramsey number, the minimal number of edges $m$ such that there is a graph $H$ with $m$ edges that is Ramsey for $G$.Is there a function $f$ such that $f(x)/x\\to \\infty$ as $x\\to \\infty$ such that, for all large $C$, if $G$ is a graph with $n$ vertices and $e\\geq Cn$ edges then\\[\\hat{R}(G) > f(C) e?\\] Original question: https://www.erdosproblems.com/911"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sizeRamsey {V : Type} (G : SimpleGraph V) := sInf {m : ℕ | ∃ (n : ℕ) (H : SimpleGraph (Fin n)),\n  H.edgeSet.ncard = m ∧ ∀ R : SimpleGraph (Fin n), R ≤ H → G.IsContained R ∨ G.IsContained (H \\ R)};\nopen Filter SimpleGraph in\n∃ f : ℝ → ℝ, Tendsto (fun x ↦ f x / x) atTop atTop ∧\n      ∃ C₀ : ℝ, ∀ C ≥ C₀, ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 0 < n →\n        C * n ≤ (G.edgeSet.ncard : ℝ) →\n          f C * G.edgeSet.ncard < (sizeRamsey G : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/911.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

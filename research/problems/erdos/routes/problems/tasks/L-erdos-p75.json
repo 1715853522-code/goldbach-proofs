@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p75",
+  "plain_statement": {
+    "zh": "Erdős #75 · 不可数色数图中有限子图的独立集",
+    "en": "Erdős #75 · Independent sets in finite parts of uncountably chromatic graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/75 。不可数色数图中有限子图的独立集。",
+    "en": "Is there a graph of chromatic number $\\aleph_1$ with $\\aleph_1$ vertices such that for all $\\epsilon>0$ if $n$ is sufficiently large and $H$ is a subgraph on $n$ vertices then $H$ contains an independent set of size $>n^{1-\\epsilon}$? What about an independent set of size $\\gg n$? Original question: https://www.erdosproblems.com/75"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nlet indep {V : Type} (G : SimpleGraph V) (S : Finset V) (x : ℝ) :=\n  ∃ I ⊆ S, G.IsIndepSet (I : Set V) ∧ x < (I.card : ℝ);\n(∃ (V : Type) (G : SimpleGraph V), Cardinal.mk V = ℵ_ 1 ∧ chi G = ℵ_ 1 ∧\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ S : Finset V, S.card = n → indep G S ((n : ℝ)^(1-ε))) ∧\n(∃ (V : Type) (G : SimpleGraph V), Cardinal.mk V = ℵ_ 1 ∧ chi G = ℵ_ 1 ∧\n  ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ S : Finset V, S.card = n → indep G S (c*n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/75.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
