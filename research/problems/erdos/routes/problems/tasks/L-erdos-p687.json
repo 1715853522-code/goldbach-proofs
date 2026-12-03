@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p687",
+  "plain_statement": {
+    "zh": "Erdős #687 · 小素数同余类覆盖的最大初始区间",
+    "en": "Erdős #687 · Longest initial interval covered by small prime residue classes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/687 。小素数同余类覆盖的最大初始区间。",
+    "en": "Let $Y(x)$ be the maximal $y$ such that there exists a choice of congruence classes $a_p$ for all primes $p\\leq x$ such that every integer in $[1,y]$ is congruent to at least one of the $a_p\\pmod{p}$. Give good estimates for $Y(x)$. In particular, can one prove that $Y(x)=o(x^2)$ or even $Y(x)\\ll x^{1+o(1)}$? Original question: https://www.erdosproblems.com/687"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet Y (x : ℕ) := sSup {y : ℕ | ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 y,\n  ∃ p : ℕ, p.Prime ∧ p ≤ x ∧ Nat.ModEq p m (a p)};\n(∃ c > (0 : ℝ), ∀ᶠ x : ℕ in atTop, c*x*Real.log x*Real.log (Real.log (Real.log x))/Real.log (Real.log x) ≤ Y x) ∧\n(Tendsto (fun x : ℕ => (Y x : ℝ)/(x : ℝ)^2) atTop (𝓝 0)) ∧\n  (∀ ε > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ x : ℕ in atTop, (Y x : ℝ) ≤ C*(x : ℝ)^(1+ε))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/687.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

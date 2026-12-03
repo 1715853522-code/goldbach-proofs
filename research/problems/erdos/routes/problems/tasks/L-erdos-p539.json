@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p539",
+  "plain_statement": {
+    "zh": "Erdős #539 · 除以成对最大公因数的不同商数",
+    "en": "Erdős #539 · Distinct quotients by pairwise greatest common divisors"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/539 。除以成对最大公因数的不同商数。",
+    "en": "Let $h(n)$ be such that, for any set $A\\subseteq \\mathbb{N}$ of size $n$, the set\\[\\left\\{ \\frac{a}{(a,b)}: a,b\\in A\\right\\}\\]has size at least $h(n)$. Estimate $h(n)$. Original question: https://www.erdosproblems.com/539"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet quotients (A : Finset ℕ) := (A ×ˢ A).image (fun p => p.1 / p.1.gcd p.2);\nlet h (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℕ, 0 ∉ A ∧ A.card = n ∧ (quotients A).card = k};\n∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  c * Real.sqrt n ≤ h n ∧ (h n : ℝ) ≤ Real.exp (C * Real.sqrt (Real.log n)) * Real.sqrt n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/539.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

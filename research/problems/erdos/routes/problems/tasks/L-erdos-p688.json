@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p688",
+  "plain_statement": {
+    "zh": "Erdős #688 · 覆盖初始区间所需的素数模数范围",
+    "en": "Erdős #688 · Exponent cutoff for prime residue coverings of initial intervals"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/688 。覆盖初始区间所需的素数模数范围。",
+    "en": "Define $\\epsilon_n$ to be maximal such that there exists some choice of congruence class $a_p$ for all primes $n^{\\epsilon_n}<p\\leq n$ such that every integer in $[1,n]$ satisfies at least one of the congruences $\\equiv a_p\\pmod{p}$.Estimate $\\epsilon_n$ - in particular is it true that $\\epsilon_n=o(1)$? Original question: https://www.erdosproblems.com/688"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet cutoff (n : ℕ) := sSup (insert (0 : ℝ) {ε ∈ Set.Icc (0 : ℝ) 1 | ∃ a : ℕ → ℕ,\n  ∀ m ∈ Finset.Icc 1 n, ∃ p : ℕ, p.Prime ∧ (n : ℝ)^ε < p ∧ p ≤ n ∧ Nat.ModEq p m (a p)});\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  c * Real.log (Real.log (Real.log n)) / Real.log (Real.log n) ≤ cutoff n) ∧\n  Tendsto cutoff atTop (𝓝 0)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/688.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

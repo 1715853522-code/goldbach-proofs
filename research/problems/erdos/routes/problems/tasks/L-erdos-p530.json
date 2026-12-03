@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p530",
+  "plain_statement": {
+    "zh": "Erdős #530 · 实数集内最大西顿子集的渐近大小",
+    "en": "Erdős #530 · Asymptotic size of guaranteed Sidon subsets of real sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/530 。实数集内最大西顿子集的渐近大小。",
+    "en": "Let $\\ell(N)$ be maximal such that in any finite set $A\\subset \\mathbb{R}$ of size $N$ there exists a Sidon subset $S$ of size $\\ell(N)$ (i.e. the only solutions to $a+b=c+d$ in $S$ are the trivial ones). Determine the order of $\\ell(N)$.In particular, is it true that $\\ell(N)\\sim N^{1/2}$? Original question: https://www.erdosproblems.com/530"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet sidon (S : Finset ℝ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S, a+b=c+d →\n  (a=c ∧ b=d) ∨ (a=d ∧ b=c);\nlet best (A : Finset ℝ) := (A.powerset.filter sidon).sup Finset.card;\nlet guaranteed (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℝ, A.card = n ∧ best A = k};\nTendsto (fun n : ℕ => (guaranteed n : ℝ)/Real.sqrt n) atTop (𝓝 1)\n)",
+  "source": "https://www.erdosproblems.com/530",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

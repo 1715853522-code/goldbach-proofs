@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p706",
+  "plain_statement": {
+    "zh": "Erdős #706 · 平面有限距离图色数的多项式界",
+    "en": "Erdős #706 · Polynomial bounds for planar graphs with finitely many distances"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/706 。平面有限距离图色数的多项式界。",
+    "en": "Let $L(r)$ be such that if $G$ is a graph formed by taking a finite set of points $P$ in $\\mathbb{R}^2$ and some set $A\\subset (0,\\infty)$ of size $r$, where the vertex set is $P$ and there is an edge between two points if and only if their distance is a member of $A$, then $\\chi(G)\\leq L(r)$.Estimate $L(r)$. In particular, is it true that $L(r)\\leq r^{O(1)}$? Original question: https://www.erdosproblems.com/706"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet V := EuclideanSpace ℝ (Fin 2);\nlet bound (r k : ℕ) := ∀ (P : Finset V) (A : Finset ℝ), A.card = r → (∀ a ∈ A, 0 < a) →\n  ∃ c : (x : V) → Fin k, ∀ x ∈ P, ∀ y ∈ P, dist x y ∈ A → c x ≠ c y;\n(∀ r : ℕ, ¬ bound r r) ∧\n∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ᶠ r : ℕ in atTop,\n  ∃ k : ℕ, (k : ℝ) ≤ C*(r : ℝ)^d ∧ bound r k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/706.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p675",
+  "plain_statement": {
+    "zh": "Erdős #675 · 三类数集的平移性质与最小平移量",
+    "en": "Erdős #675 · Translation recurrence for three number-theoretic sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/675 。三类数集的平移性质与最小平移量。",
+    "en": "We say that $A\\subset \\mathbb{N}$ has the translation property if, for every $n$, there exists some integer $t_n\\geq 1$ such that, for all $1\\leq a\\leq n$,\\[a\\in A\\quad\\textrm{ if and only if }\\quad a+t_n\\in A.\\]\nDoes the set of the sums of two squares have the translation property?\nIf we partition all primes into $P\\sqcup Q$, such that each set contains $\\gg x/\\log x$ many primes $\\leq x$ for all large $x$, then can the set of integers only divisible by primes from $P$ have the translation property?\nIf $A$ is the set of squarefree numbers then how fast does the minimal such $t_n$ grow? Is it true that $t_n>\\exp(n^c)$ for some constant $c>0$? Original question: https://www.erdosproblems.com/675"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet shift (A : Set ℕ) (n t : ℕ) := 0 < t ∧ ∀ a ∈ Finset.Icc 1 n, (a ∈ A ↔ a+t ∈ A);\nlet recurs (A : Set ℕ) := ∀ n : ℕ, ∃ t : ℕ, shift A n t;\nlet many (P : Set ℕ) := ∃ c > (0 : ℝ), ∀ᶠ x : ℕ in atTop,\n  c*x/Real.log x ≤ (((Finset.Icc 1 x).filter (· ∈ P)).card : ℝ);\nrecurs {a : ℕ | ∃ x y : ℕ, a = x^2+y^2} ∧\n  (∃ P : Set ℕ, P ⊆ {p : ℕ | p.Prime} ∧ many P ∧ many {p : ℕ | p.Prime ∧ p ∉ P} ∧\n    recurs {a : ℕ | 0 < a ∧ ∀ p : ℕ, p.Prime → p ∣ a → p ∈ P}) ∧\n  recurs {a : ℕ | Squarefree a} ∧ (∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n    ∀ t : ℕ, shift {a : ℕ | Squarefree a} n t → Real.exp ((n : ℝ)^c) < t)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/675.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
