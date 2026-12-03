@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p872",
+  "plain_statement": {
+    "zh": "Erdős #872 · 延长方先手的本原集博弈的两个长度界",
+    "en": "Erdős #872 · Both length questions for the Prolonger-first primitive-set game"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/872 。延长方先手的本原集博弈的两个长度界。",
+    "en": "Consider the two-player game in which players alternately choose integers from $\\{2,3,\\ldots,n\\}$ to be included in some set $A$ (the same set for both players) such that no $a\\mid b$ for $a\\neq b\\in A$. The game ends when no legal move is possible. One player wants the game to last as long as possible, the other wants the game to end quickly. How long can the game be guaranteed to last for? At least $\\epsilon n$ moves? (For $\\epsilon>0$ and $n$ sufficiently large.) At least $(1-\\epsilon)\\frac{n}{2}$ moves? Original question: https://www.erdosproblems.com/872"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet gameLength (n : ℕ) : ℕ :=\n  let board := Finset.Icc 2 n;\n  let minimax : ℕ → Bool → Finset ℕ → ℕ := Nat.rec\n    (motive := fun _ => Bool → Finset ℕ → ℕ)\n    (fun _ S => S.card) (fun _ next turn S =>\n      let moves := (board \\ S).filter (fun x => ∀ y ∈ S, ¬ x ∣ y ∧ ¬ y ∣ x);\n      let vals := moves.image (fun x => next (!turn) (insert x S));\n      if h : vals.Nonempty then if turn then vals.max' h else vals.min' h else S.card);\n  minimax board.card true ∅;\n(∃ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ε*(n : ℝ) ≤ (Nat.cast (gameLength n) : ℝ)) ∧\n  ¬ ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (1-ε)*(n : ℝ)/2 ≤ (Nat.cast (gameLength n) : ℝ)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7521",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
