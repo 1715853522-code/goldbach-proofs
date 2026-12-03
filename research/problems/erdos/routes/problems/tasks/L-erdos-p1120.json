@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1120",
+  "plain_statement": {
+    "zh": "Erdős #1120 · 多项式次水平集中从原点到单位圆的最短路",
+    "en": "Erdős #1120 · Shortest exit paths in polynomial lemniscate sublevel sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1120 。多项式次水平集中从原点到单位圆的最短路。 对于每个多项式，用 j 段链在闭单位圆盘中的最小最大弦长乘以 j，取极限给出最短路长。连续路径按原题可在整个次水平集内行走，首次接触单位圆即可截断。另列出按次数取最坏值时的平方根对数下界和线性上界。",
+    "en": "Let $f\\in \\mathbb{C}[z]$ be a monic polynomial of degree $n$, all of whose roots satisfy $\\lvert z\\rvert\\leq 1$. Let\\[E= \\{ z : \\lvert f(z)\\rvert \\leq 1\\}.\\]What is the shortest length of a path in $E$ joining $z=0$ to $\\lvert z\\rvert =1$? Original question: https://www.erdosproblems.com/1120 For each polynomial, minimize the largest step among chains with j steps, then scale by j and take the limit. Continuous paths are allowed in the entire sublevel set; truncating at their first boundary hit justifies the closed-disk chain model. The worst-case bounds follow the cited preprint."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped ENNReal in\nlet admissible (f : Polynomial ℂ) : Prop := f.Monic ∧ ∀ z : ℂ, f.eval z = 0 → ‖z‖ ≤ 1\nlet lengths (f : Polynomial ℂ) : Set ℝ≥0∞ :=\n  {L | ∃ γ : ℝ → ℂ, ContinuousOn γ (Set.Icc 0 1) ∧ γ 0 = 0 ∧ ‖γ 1‖ = 1 ∧\n    (∀ t ∈ Set.Icc (0 : ℝ) 1, ‖f.eval (γ t)‖ ≤ 1) ∧ eVariationOn γ (Set.Icc 0 1) = L}\nlet mesh (f : Polynomial ℂ) (j : ℕ) : ℝ :=\n  sInf {d : ℝ | 0 ≤ d ∧ ∃ z : Fin (j+1) → ℂ, z 0 = 0 ∧ ‖z (Fin.last j)‖ = 1 ∧\n    (∀ i, ‖z i‖ ≤ 1 ∧ ‖f.eval (z i)‖ ≤ 1) ∧\n    ∀ i : Fin j, dist (z i.castSucc) (z i.succ) ≤ d}\nlet lengthOf (f : Polynomial ℂ) : ℝ :=\n  sSup {s : ℝ | ∃ j : ℕ, 1 ≤ j ∧ s = j * mesh f j}\nlet worst (n : ℕ) : ℝ≥0∞ :=\n  ⨆ (f : Polynomial ℂ) (_ : admissible f) (_ : f.natDegree = n), ENNReal.ofReal (lengthOf f)\n(∀ f : Polynomial ℂ, admissible f →\n  IsLeast (lengths f) (ENNReal.ofReal (lengthOf f)) ∧ 1 ≤ lengthOf f ∧\n    Tendsto (fun j : ℕ => (j : ℝ) * mesh f j) atTop (nhds (lengthOf f))) ∧\n  (∀ n : ℕ, lengthOf (Polynomial.X ^ n) = 1) ∧\n  ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n    ENNReal.ofReal (c * Real.sqrt (Real.log n)) ≤ worst n ∧ worst n ≤ ENNReal.ofReal (Real.pi * n)\n)",
+  "source": "https://arxiv.org/abs/2606.19178",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
