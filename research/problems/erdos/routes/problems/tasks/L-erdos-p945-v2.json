@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p945-v2",
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet τ (n : ℕ) := n.divisors.card;\nlet F (x : ℝ) := sSup {k : ℕ | ∃ n : ℕ, (n+k : ℕ) ≤ x ∧ (Set.Ioc n (n+k)).InjOn τ};\n(∃ a > (0 : ℝ), ∀ᶠ x : ℝ in atTop,\n  a*Real.sqrt (Real.log x)/Real.log (Real.log x) ≤ F x) ∧\n  (∃ C > (0 : ℝ), ∀ᶠ x : ℝ in atTop, (F x : ℝ) ≤ (Real.log x)^C) ∧\n  ∃ D > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∃ i j : ℕ,\n    x ≤ i ∧ i<j ∧ (j : ℝ) ≤ x+(Real.log x)^D ∧ τ i=τ j\n)",
+  "plain_statement": {
+    "zh": "Erdős #945 · 连续整数约数个数互异的最长区间",
+    "en": "Erdős #945 · Longest interval on which divisor counts are distinct"
+  },
+  "brief": {
+    "zh": "包括 Erdős–Mirsky 的显式下界、所问多对数上界与每段短区间中有两数约数个数相等的表述。",
+    "en": "Let $F(x)$ be the maximal $k$ such that there exist $n+1,\\ldots,n+k\\leq x$ with $\\tau(n+1),\\ldots,\\tau(n+k)$ all distinct (where $\\tau(m)$ counts the divisors of $m$). Estimate $F(x)$. In particular, is it true that\\[F(x) \\leq (\\log x)^{O(1)}?\\]In other words, is there a constant $C>0$ such that, for all large $x$, every interval $[x,x+(\\log x)^C]$ contains two integers with the same number of divisors? The target includes the Erdős–Mirsky lower bound and both formulations of the proposed polylogarithmic upper bound."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/945.lean",
+  "imports": []
+}

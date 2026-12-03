@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p838",
+  "plain_statement": {
+    "zh": "Erdős #838 · 平面凸位置子集数的增长与对数极限",
+    "en": "Erdős #838 · Growth and the logarithmic limit for subsets in convex position"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/838 。平面凸位置子集数的增长与对数极限。",
+    "en": "Let $f(n)$ be maximal such that any $n$ points in $\\mathbb{R}^2$, with no three on a line, determine at least $f(n)$ different convex subsets. Estimate $f(n)$ - in particular, does there exist a constant $c$ such that\\[\\lim \\frac{\\log f(n)}{(\\log n)^2}=c?\\] Original question: https://www.erdosproblems.com/838"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet plane := EuclideanSpace ℝ (Fin 2);\nlet general (P : Finset plane) := ∀ x ∈ P, ∀ y ∈ P, ∀ z ∈ P,\n  x≠y → y≠z → x≠z → ¬Collinear ℝ ({x,y,z} : Set plane);\nlet count (P : Finset plane) := (P.powerset.filter (fun S => ∀ x ∈ S,\n  x ∉ convexHull ℝ (↑(S.erase x) : Set plane))).card;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ P : Finset plane, P.card=n ∧ general P ∧ k=count P};\n(∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  (n : ℝ)^(a*Real.log n) < f n ∧ (f n : ℝ) < (n : ℝ)^(b*Real.log n)) ∧\n  ∃ c > (0 : ℝ), Tendsto (fun n : ℕ => Real.log (f n)/(Real.log n)^2) atTop (nhds c)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/838.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

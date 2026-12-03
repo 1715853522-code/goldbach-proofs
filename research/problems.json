@@ -38047,8 +38047,8 @@
         "parallel": true,
         "source": "https://github.com/elliotglazer/erdos501/blob/218d1c1e46f77d4db80e566d1721782e85b94a17/Challenge.lean",
         "imports": [],
-        "module": "Conjectures.Erdos.P501V2",
         "file": "lean/Conjectures/Erdos/P501V2.lean",
+        "module": "Conjectures.Erdos.P501V2",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40613,6 +40613,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p838",
+        "plain_statement": {
+          "zh": "Erdős #838 · 平面凸位置子集数的增长与对数极限",
+          "en": "Erdős #838 · Growth and the logarithmic limit for subsets in convex position"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/838 。平面凸位置子集数的增长与对数极限。",
+          "en": "Let $f(n)$ be maximal such that any $n$ points in $\\mathbb{R}^2$, with no three on a line, determine at least $f(n)$ different convex subsets. Estimate $f(n)$ - in particular, does there exist a constant $c$ such that\\[\\lim \\frac{\\log f(n)}{(\\log n)^2}=c?\\] Original question: https://www.erdosproblems.com/838"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet plane := EuclideanSpace ℝ (Fin 2);\nlet general (P : Finset plane) := ∀ x ∈ P, ∀ y ∈ P, ∀ z ∈ P,\n  x≠y → y≠z → x≠z → ¬Collinear ℝ ({x,y,z} : Set plane);\nlet count (P : Finset plane) := (P.powerset.filter (fun S => ∀ x ∈ S,\n  x ∉ convexHull ℝ (↑(S.erase x) : Set plane))).card;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ P : Finset plane, P.card=n ∧ general P ∧ k=count P};\n(∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  (n : ℝ)^(a*Real.log n) < f n ∧ (f n : ℝ) < (n : ℝ)^(b*Real.log n)) ∧\n  ∃ c > (0 : ℝ), Tendsto (fun n : ℕ => Real.log (f n)/(Real.log n)^2) atTop (nhds c)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/838.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P838",
+        "file": "lean/Conjectures/Erdos/P838.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p839",
         "plain_statement": {
           "zh": "Erdős #839 · 避开连续子段和的数列",
@@ -41573,6 +41593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p945-v2",
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet τ (n : ℕ) := n.divisors.card;\nlet F (x : ℝ) := sSup {k : ℕ | ∃ n : ℕ, (n+k : ℕ) ≤ x ∧ (Set.Ioc n (n+k)).InjOn τ};\n(∃ a > (0 : ℝ), ∀ᶠ x : ℝ in atTop,\n  a*Real.sqrt (Real.log x)/Real.log (Real.log x) ≤ F x) ∧\n  (∃ C > (0 : ℝ), ∀ᶠ x : ℝ in atTop, (F x : ℝ) ≤ (Real.log x)^C) ∧\n  ∃ D > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∃ i j : ℕ,\n    x ≤ i ∧ i<j ∧ (j : ℝ) ≤ x+(Real.log x)^D ∧ τ i=τ j\n)",
+        "plain_statement": {
+          "zh": "Erdős #945 · 连续整数约数个数互异的最长区间",
+          "en": "Erdős #945 · Longest interval on which divisor counts are distinct"
+        },
+        "brief": {
+          "zh": "包括 Erdős–Mirsky 的显式下界、所问多对数上界与每段短区间中有两数约数个数相等的表述。",
+          "en": "Let $F(x)$ be the maximal $k$ such that there exist $n+1,\\ldots,n+k\\leq x$ with $\\tau(n+1),\\ldots,\\tau(n+k)$ all distinct (where $\\tau(m)$ counts the divisors of $m$). Estimate $F(x)$. In particular, is it true that\\[F(x) \\leq (\\log x)^{O(1)}?\\]In other words, is there a constant $C>0$ such that, for all large $x$, every interval $[x,x+(\\log x)^C]$ contains two integers with the same number of divisors? The target includes the Erdős–Mirsky lower bound and both formulations of the proposed polylogarithmic upper bound."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/945.lean",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P945V2.lean",
+        "module": "Conjectures.Erdos.P945V2",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p945",
         "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nlet τ  := fun (n : ℕ) => n.divisors.card;\nlet F (x : ℝ) : ℕ :=\n  sSup {k | ∃ (n : ℕ), n + k ≤ x ∧ (Set.Ioc n (n + k)).InjOn τ};\nlet Erdos945Prop : Prop := ∃ O : ℝ → ℝ, O =O[atTop] (1 : ℝ → ℝ) ∧ ∀ᶠ x in atTop, F x ≤ log x ^ O x;\nErdos945Prop",
         "plain_statement": {
@@ -41580,8 +41620,8 @@
           "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
-          "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945"
+          "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。 包含显式区间表述的完整记录见 L-erdos-p945-v2。",
+          "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945 For the explicit interval formulation and estimate, see L-erdos-p945-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -44150,6 +44190,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p838",
+            "zh": "Erdős #838 · 平面凸位置子集数的增长与对数极限",
+            "en": "Erdős #838 · Growth and the logarithmic limit for subsets in convex position",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p839",
             "zh": "Erdős #839 · 避开连续子段和的数列",
             "en": "Erdős #839 · Sequences avoiding sums of consecutive earlier terms",
@@ -44435,6 +44481,12 @@
             "id": "L-erdos-p944",
             "zh": "Erdős #944 · 顶点临界图中临界边集的大小",
             "en": "Erdős #944 · Critical edge sets in vertex-critical graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p945-v2",
+            "zh": "Erdős #945 · 连续整数约数个数互异的最长区间",
+            "en": "Erdős #945 · Longest interval on which divisor counts are distinct",
             "route_source": "problems"
           },
           {
@@ -45887,7 +45939,10 @@
         "question": "A critical vertex, edge, or set of edges, is one whose deletion lowers the chromatic number.Let $k\\geq 4$ and $r\\geq 1$. Must there exist a graph $G$ with chromatic number $k$ such that every vertex is critical, yet every critical set of edges has size $>r$?"
       },
       "L-erdos-p945": {
-        "question": "Let $F(x)$ be the maximal $k$ such that there exist $n+1,\\ldots,n+k\\leq x$ with $\\tau(n+1),\\ldots,\\tau(n+k)$ all distinct (where $\\tau(m)$ counts the divisors of $m$). Estimate $F(x)$. In particular, is it true that\\[F(x) \\leq (\\log x)^{O(1)}?\\]In other words, is there a constant $C>0$ such that, for all large $x$, every interval $[x,x+(\\log x)^C]$ contains two integers with the same number of divisors?"
+        "question": "Let $F(x)$ be the maximal $k$ such that there exist $n+1,\\ldots,n+k\\leq x$ with $\\tau(n+1),\\ldots,\\tau(n+k)$ all distinct (where $\\tau(m)$ counts the divisors of $m$). Estimate $F(x)$. In particular, is it true that\\[F(x) \\leq (\\log x)^{O(1)}?\\]In other words, is there a constant $C>0$ such that, for all large $x$, every interval $[x,x+(\\log x)^C]$ contains two integers with the same number of divisors?",
+        "statement_revisions": [
+          "L-erdos-p945-v2"
+        ]
       },
       "L-erdos-p949": {
         "question": "Let $S\\subset \\mathbb{R}$ be a set containing no solutions to $a+b=c$. Must there be a set $A\\subseteq \\mathbb{R}\\backslash S$ of cardinality continuum such that $A+A\\subseteq \\mathbb{R}\\backslash S$?"

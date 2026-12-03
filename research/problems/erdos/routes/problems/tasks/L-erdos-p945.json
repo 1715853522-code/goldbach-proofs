@@ -6,8 +6,8 @@
     "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?"
   },
   "brief": {
-    "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
-    "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945"
+    "zh": "原题 https://www.erdosproblems.com/945 。固定来源中的 erdos_945 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。 包含显式区间表述的完整记录见 L-erdos-p945-v2。",
+    "en": "Is it true that $F(x) \\leq (\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/945 For the explicit interval formulation and estimate, see L-erdos-p945-v2."
   },
   "program": "foundation",
   "parallel": true,
