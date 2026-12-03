@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1040",
+  "plain_statement": {
+    "zh": "Erdős #1040 · 多项式次水平集面积与无限闭集的超限直径",
+    "en": "Erdős #1040 · Polynomial sublevel area and transfinite diameter of an infinite closed set"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1040 。多项式次水平集面积与无限闭集的超限直径。",
+    "en": "Let $F\\subseteq \\mathbb{C}$ be a closed infinite set, and let $\\mu(F)$ be the infimum of\\[\\lvert \\{ z: \\lvert f(z)\\rvert < 1\\}\\rvert,\\]as $f$ ranges over all polynomials of the shape $\\prod (z-z_i)$ with $z_i\\in F$.Is $\\mu(F)$ determined by the transfinite diameter of $F$? In particular, is $\\mu(F)=0$ whenever the transfinite diameter of $F$ is $\\geq 1$? Original question: https://www.erdosproblems.com/1040"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\nlet area (F : Set ℂ) := ⨅ (n : ℕ) (_ : 0 < n) (a : Fin n → F),\n  volume {z : ℂ | ‖∏ i : Fin n, (z-(a i : ℂ))‖ < 1};\nlet cap (F : Set ℂ) := liminf (fun n : ℕ =>\n  ⨆ a : Fin n → F, ENNReal.ofReal\n    ((∏ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),\n       dist (a p.1 : ℂ) (a p.2 : ℂ)) ^ ((1 : ℝ)/n.choose 2))) atTop;\n(∃ A B : Set ℂ, IsClosed A ∧ A.Infinite ∧ IsClosed B ∧ B.Infinite ∧\n  cap A = cap B ∧ area A ≠ area B) ∧\n  ∀ F : Set ℂ, IsClosed F → F.Infinite → 1 ≤ cap F → area F = 0\n)",
+  "source": "https://www.erdosproblems.com/1040",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

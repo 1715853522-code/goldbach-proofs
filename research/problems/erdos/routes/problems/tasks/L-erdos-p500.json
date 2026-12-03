@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p500",
+  "plain_statement": {
+    "zh": "Erdős #500 · 四点完全三元超图的精确图兰数猜想",
+    "en": "Erdős #500 · Turán's exact three-part formula for the tetrahedron"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/500 。四点完全三元超图的精确图兰数猜想。",
+    "en": "What is $\\mathrm{ex}_3(n,K_4^3)$? That is, the largest number of $3$-edges which can placed on $n$ vertices so that there exists no $K_4^3$, a set of 4 vertices which is covered by all 4 possible $3$-edges. Original question: https://www.erdosproblems.com/500"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ n : ℕ,\n  let a := n/3;\n  let b := (n+1)/3;\n  let c := (n+2)/3;\n  let sizes : Set ℕ := {k | ∃ E : Finset (Finset (Fin n)), (∀ e ∈ E, e.card=3) ∧\n    (∀ S : Finset (Fin n), S.card=4 → ¬ S.powersetCard 3 ⊆ E) ∧ E.card=k};\n  IsGreatest sizes (a*b*c + a.choose 2 * b + b.choose 2 * c + c.choose 2 * a)\n)",
+  "source": "https://pi.math.cornell.edu/~froh/sum3b.html",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

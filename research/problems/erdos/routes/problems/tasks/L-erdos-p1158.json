@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1158",
+  "plain_statement": {
+    "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
+    "en": "Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1158 。禁完全多部一致超图的极值下界。",
+    "en": "Let $K_{t}(r)$ be the complete $t$-partite $t$-uniform hypergraph with $r$ vertices in each class. Is it true that\\[\\mathrm{ex}_t(n,K_t(r)) \\geq n^{t-r^{1-t}-o(1)}\\]for all $t,r$? Original question: https://www.erdosproblems.com/1158"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ t r : ℕ, 2 ≤ t → 2 ≤ r → ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∃ E : Finset (Finset (Fin n)), (∀ S ∈ E, S.card = t) ∧\n    (¬ ∃ e : (Fin t × Fin r) ↪ Fin n, ∀ j : Fin t → Fin r,\n      Finset.univ.image (fun i : Fin t => e (i,j i)) ∈ E) ∧\n    (n : ℝ)^((t : ℝ) - (r : ℝ)^(1-(t : ℝ)) - ε) ≤ E.card\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1158.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
