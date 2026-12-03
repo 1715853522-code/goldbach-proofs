@@ -38873,6 +38873,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p616",
+        "plain_statement": {
+          "zh": "Erdős #616 · 由局部单点覆盖决定的最优全局覆盖数",
+          "en": "Erdős #616 · Optimal global transversal bound from local one-point covers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/616 。由局部单点覆盖决定的最优全局覆盖数。 候选公式把任意顶点集上的问题化为有限枚举：保留覆盖数的极小边族至多使用 r·C(2r−1,r) 个顶点。声明中的局部条件含空边族和孤立点，并使用带取整的覆盖数上下界。",
+          "en": "Let $r\\geq 3$. For an $r$-uniform hypergraph $G$ let $\\tau(G)$ denote the covering number (or transversal number), the minimum size of a set of vertices which includes at least one from each edge in $G$.Determine the best possible $t$ such that, if $G$ is an $r$-uniform hypergraph $G$ where every subgraph $G'$ on at most $3r-3$ vertices has $\\tau(G')\\leq 1$, we have $\\tau(G)\\leq t$. Original question: https://www.erdosproblems.com/616 The candidate reduces arbitrary vertex sets to a finite incidence search. A minimal witness for the covering number uses at most r·binom(2r−1,r) vertices. Empty subfamilies are included, and both classical bounds are rounded to integers."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet localOne {V : Type} (r : ℕ) (H : Set (Finset V)) : Prop :=\n  ∀ W : Finset V, W.card ≤ 3*r-3 →\n    ∃ C : Finset V, C.card ≤ 1 ∧ ∀ e ∈ H, e ⊆ W → (C ∩ e).Nonempty\nlet covers {V : Type} (H : Set (Finset V)) (C : Finset V) : Prop :=\n  ∀ e ∈ H, (C ∩ e).Nonempty\nlet cutoff (r : ℕ) := r * (2*r-1).choose r\nlet answer (r : ℕ) : ℕ :=\n  let V : Finset (Fin (cutoff r)) := Finset.univ\n  let candidates := (V.powersetCard r).powerset.filter\n    (fun H => localOne r (H : Set (Finset (Fin (cutoff r)))))\n  candidates.sup (fun H =>\n    let sizes := (V.powerset.filter (covers (H : Set (Finset (Fin (cutoff r)))))).image Finset.card\n    (insert V.card sizes).min' (Finset.insert_nonempty _ _))\n∀ r : ℕ, 3 ≤ r →\n  IsLeast {t : ℕ | ∀ (V : Type) (H : Set (Finset V)),\n    (∀ e ∈ H, e.card = r) → localOne r H → ∃ C : Finset V, C.card ≤ t ∧ covers H C}\n    (answer r) ∧\n  (3*r+14)/16 ≤ answer r ∧ answer r ≤ (r+4)/5\n)",
+        "source": "https://doi.org/10.1016/0097-3165(91)90074-Q",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P616.lean",
+        "module": "Conjectures.Erdos.P616",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p617",
         "plain_statement": {
           "zh": "Erdős #617 · 完全图边染色中的缺色子集",
@@ -40229,6 +40249,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P774.lean",
         "module": "Conjectures.Erdos.P774",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p778",
+        "plain_statement": {
+          "zh": "Erdős #778 · 完全图上的三种着色博弈及其胜者",
+          "en": "Erdős #778 · Winners of three edge-colouring games on complete graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/778 。完全图上的三种着色博弈及其胜者。 分别取原题三问的候选胜者：n≥3 时普通团博弈由 Bob 获胜，n≥4 时每轮走两步的 Bob 能严格获胜，最大度数博弈仅在 n=2,3 时 Alice 获胜。三者均由完整的有限博弈树定义，各自的普遍结论待数学审核和证明。",
+          "en": "Alice and Bob play a game on the edges of $K_n$, alternating colouring edges by red (Alice) and blue (Bob). Alice goes first, and wins if at the end the largest red clique is larger than any of the blue cliques.Does Bob have a winning strategy for $n\\geq 3$? (Erdős believed the answer is yes.)If we change the game so that Bob colours two edges after each edge that Alice colours, but now require Bob's largest clique to be strictly larger than Alice's, then does Bob have a winning strategy for $n>3$?Finally, consider the game when Alice wins if the maximum degree of the red subgraph is larger than the maximum degree of the blue subgraph. Who wins? Original question: https://www.erdosproblems.com/778 The three proposed classifications use the full game tree: Bob wins the unbiased clique game from n=3, wins strictly in the 1:2 clique game from n=4, and wins the unbiased maximum-degree game exactly when n is neither 2 nor 3. These are conjectural universal outcomes."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet bobWins (n quota : ℕ) (degreeGame strictBlue : Bool) : Prop :=\n  let V : Finset (Fin n) := Finset.univ\n  let edges := V.powersetCard 2\n  let score (E : Finset (Finset (Fin n))) : ℕ :=\n    if degreeGame then V.sup (fun v => (E.filter (fun e => v ∈ e)).card)\n    else (V.powerset.filter (fun S => S.powersetCard 2 ⊆ E)).sup Finset.card\n  let game : ℕ → Finset (Finset (Fin n)) → Finset (Finset (Fin n)) → Prop :=\n    Nat.rec (fun red blue =>\n      if strictBlue then score red < score blue else score red ≤ score blue)\n      (fun t next red blue =>\n        let free := edges \\ (red ∪ blue)\n        if (edges.card - (t+1)) % (quota+1) = 0 then\n          ∀ e ∈ free, next (insert e red) blue\n        else ∃ e ∈ free, next red (insert e blue))\n  game edges.card ∅ ∅\n(∀ n : ℕ, 3 ≤ n → bobWins n 1 false false) ∧\n  (∀ n : ℕ, 4 ≤ n → bobWins n 2 false true) ∧\n  (∀ n : ℕ, bobWins n 1 true false ↔ n ≠ 2 ∧ n ≠ 3)\n)",
+        "source": "https://arxiv.org/abs/2505.03497v2",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P778.lean",
+        "module": "Conjectures.Erdos.P778",
         "track": "problems",
         "route_source": "problems"
       },
@@ -43668,6 +43708,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p616",
+            "zh": "Erdős #616 · 由局部单点覆盖决定的最优全局覆盖数",
+            "en": "Erdős #616 · Optimal global transversal bound from local one-point covers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p617",
             "zh": "Erdős #617 · 完全图边染色中的缺色子集",
             "en": "Erdős #617 · A missing colour on an induced complete subgraph",
@@ -44073,6 +44119,12 @@
             "id": "L-erdos-p774",
             "zh": "Erdős #774 · 按比例含解离子集的整数集",
             "en": "Erdős #774 · Proportionately dissociated sets of integers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p778",
+            "zh": "Erdős #778 · 完全图上的三种着色博弈及其胜者",
+            "en": "Erdős #778 · Winners of three edge-colouring games on complete graphs",
             "route_source": "problems"
           },
           {

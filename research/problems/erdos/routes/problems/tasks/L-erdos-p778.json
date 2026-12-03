@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p778",
+  "plain_statement": {
+    "zh": "Erdős #778 · 完全图上的三种着色博弈及其胜者",
+    "en": "Erdős #778 · Winners of three edge-colouring games on complete graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/778 。完全图上的三种着色博弈及其胜者。 分别取原题三问的候选胜者：n≥3 时普通团博弈由 Bob 获胜，n≥4 时每轮走两步的 Bob 能严格获胜，最大度数博弈仅在 n=2,3 时 Alice 获胜。三者均由完整的有限博弈树定义，各自的普遍结论待数学审核和证明。",
+    "en": "Alice and Bob play a game on the edges of $K_n$, alternating colouring edges by red (Alice) and blue (Bob). Alice goes first, and wins if at the end the largest red clique is larger than any of the blue cliques.Does Bob have a winning strategy for $n\\geq 3$? (Erdős believed the answer is yes.)If we change the game so that Bob colours two edges after each edge that Alice colours, but now require Bob's largest clique to be strictly larger than Alice's, then does Bob have a winning strategy for $n>3$?Finally, consider the game when Alice wins if the maximum degree of the red subgraph is larger than the maximum degree of the blue subgraph. Who wins? Original question: https://www.erdosproblems.com/778 The three proposed classifications use the full game tree: Bob wins the unbiased clique game from n=3, wins strictly in the 1:2 clique game from n=4, and wins the unbiased maximum-degree game exactly when n is neither 2 nor 3. These are conjectural universal outcomes."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet bobWins (n quota : ℕ) (degreeGame strictBlue : Bool) : Prop :=\n  let V : Finset (Fin n) := Finset.univ\n  let edges := V.powersetCard 2\n  let score (E : Finset (Finset (Fin n))) : ℕ :=\n    if degreeGame then V.sup (fun v => (E.filter (fun e => v ∈ e)).card)\n    else (V.powerset.filter (fun S => S.powersetCard 2 ⊆ E)).sup Finset.card\n  let game : ℕ → Finset (Finset (Fin n)) → Finset (Finset (Fin n)) → Prop :=\n    Nat.rec (fun red blue =>\n      if strictBlue then score red < score blue else score red ≤ score blue)\n      (fun t next red blue =>\n        let free := edges \\ (red ∪ blue)\n        if (edges.card - (t+1)) % (quota+1) = 0 then\n          ∀ e ∈ free, next (insert e red) blue\n        else ∃ e ∈ free, next red (insert e blue))\n  game edges.card ∅ ∅\n(∀ n : ℕ, 3 ≤ n → bobWins n 1 false false) ∧\n  (∀ n : ℕ, 4 ≤ n → bobWins n 2 false true) ∧\n  (∀ n : ℕ, bobWins n 1 true false ↔ n ≠ 2 ∧ n ≠ 3)\n)",
+  "source": "https://arxiv.org/abs/2505.03497v2",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
