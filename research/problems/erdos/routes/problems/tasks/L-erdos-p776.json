@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p776",
+  "plain_statement": {
+    "zh": "Erdős #776 · 各非空层都有重复度要求的反链的精确阈值",
+    "en": "Erdős #776 · Exact threshold for antichains with multiplicity on every occupied level"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/776 。各非空层都有重复度要求的反链的精确阈值。 这里 n₀(r) 表示最大的例外规模，结论对每个 n>n₀(r) 成立。r=2、3 时阈值分别为 3、8；4≤r≤10 时为 2r+4；r≥11 时为 2r+5。r=2,n=3 时最大可占层数是 1，空族也能占 0 层，因此临界处仅对 r≥3 断言不可达。",
+    "en": "Let $r\\geq 2$ and $A_1,\\ldots,A_m\\subseteq \\{1,\\ldots,n\\}$ be such that $A_i\\not\\subseteq A_j$ for all $i\\neq j$ and for any $t$ if there exists some $i$ with $\\lvert A_i\\rvert=t$ then there must exist at least $r$ sets of that size.How large must $n$ be (as a function of $r$) to ensure that there is such a family which achieves $n-3$ distinct sizes of sets? Original question: https://www.erdosproblems.com/776 The convention is strict: all n>n₀(r) attain the required level count. The proposed thresholds are 3 for r=2, 8 for r=3, 2r+4 for 4≤r≤10 and 2r+5 for r≥11. At r=2,n=3 the maximum is one level although the empty family realizes zero; the boundary nonattainment clause therefore applies only from r=3."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid {n : ℕ} (r : ℕ) (F : Finset (Finset (Fin n))) : Prop :=\n  (∀ A ∈ F, ∀ B ∈ F, A ≠ B → ¬ A ⊆ B) ∧\n  ∀ k ∈ F.image Finset.card, r ≤ (F.filter (fun A => A.card = k)).card\nlet hit (n r : ℕ) : Prop :=\n  ∃ F : Finset (Finset (Fin n)), valid r F ∧ (F.image Finset.card).card = n-3\nlet best (n r : ℕ) :=\n  ((Finset.univ : Finset (Finset (Fin n))).powerset.filter (valid r)).sup\n    (fun F => (F.image Finset.card).card)\nlet threshold (r : ℕ) :=\n  if r = 2 then 3 else if r = 3 then 8 else if r ≤ 10 then 2*r+4 else 2*r+5\n∀ r : ℕ, 2 ≤ r →\n  IsLeast {N : ℕ | ∀ n : ℕ, N < n → best n r = n-3} (threshold r) ∧\n  (∀ n : ℕ, threshold r < n → hit n r) ∧\n  (3 ≤ r → ¬ hit (threshold r) r)\n)",
+  "source": "https://github.com/mthiim/erdos_776/blob/1ca43203123642edaac45bf00b6fc333c848b4c9/Erdos776/Uniform/ProblemStatement.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
