@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p870",
+  "plain_statement": {
+    "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
+    "en": "Erdős #870 · Minimal bases inside additive bases with many representations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/870 。表示数充足的加法基中的极小基。",
+    "en": "Let $k\\geq 3$ and $A$ be an additive basis of order $k$. Does there exist a constant $c=c(k)>0$ such that if $r(n)\\geq c\\log n$ for all large $n$ then $A$ must contain a minimal basis of order $k$? (Here $r(n)$ counts the number of representations of $n$ as the sum of at most $k$ elements from $A$.) Original question: https://www.erdosproblems.com/870"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet reps (k : ℕ) (A : Set ℕ) (n : ℕ) := {S : Multiset ℕ | S.card ≤ k ∧ (∀ a ∈ S, a ∈ A) ∧ S.sum = n};\nlet basis (k : ℕ) (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, (reps k A n).Nonempty;\n∀ k : ℕ, 3 ≤ k → ∃ c : ℝ, 0 < c ∧ ∀ A : Set ℕ, basis k A →\n  (∀ᶠ n : ℕ in atTop, c * Real.log n ≤ ((reps k A n).ncard : ℝ)) →\n  ∃ B ⊆ A, basis k B ∧ ∀ C : Set ℕ, C ⊂ B → ¬ basis k C\n)",
+  "source": "https://www.erdosproblems.com/870",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

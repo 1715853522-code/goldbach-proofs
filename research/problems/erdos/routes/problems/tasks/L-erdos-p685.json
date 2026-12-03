@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p685",
+  "plain_statement": {
+    "zh": "Erdős #685 · 二项式系数的不同素因子数",
+    "en": "Erdős #685 · Distinct prime factors of binomial coefficients"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/685 。二项式系数的不同素因子数。",
+    "en": "Let $\\epsilon>0$ and $n$ be large depending on $\\epsilon$. Is it true that for all $n^\\epsilon<k\\leq n^{1-\\epsilon}$ the number of distinct prime divisors of $\\binom{n}{k}$ is\\[(1+o(1))k\\sum_{k<p<n}\\frac{1}{p}?\\]Or perhaps even when $k \\geq (\\log n)^c$? Original question: https://www.erdosproblems.com/685"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primeRecipSum (k n : ℕ) : ℝ :=\n  ∑ p ∈ (Finset.Ioo k n).filter Nat.Prime, (1 : ℝ) / p;\n(∀ ε > (0 : ℝ), ∀ δ > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,\n      (n : ℝ) ^ ε < (k : ℝ) → (k : ℝ) ≤ (n : ℝ) ^ (1 - ε) →\n        |((n.choose k).primeFactors.card : ℝ) - (k : ℝ) * primeRecipSum k n| ≤\n          δ * ((k : ℝ) * primeRecipSum k n)) ∧\n(∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ δ > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ k : ℕ,\n      Real.log (n : ℝ) ^ c ≤ (k : ℝ) → (k : ℝ) ≤ (n : ℝ) ^ (1 - ε) →\n        |((n.choose k).primeFactors.card : ℝ) - (k : ℝ) * primeRecipSum k n| ≤\n          δ * ((k : ℝ) * primeRecipSum k n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/685.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

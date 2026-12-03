@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p883",
+  "plain_statement": {
+    "zh": "Erdős #883 · 互素图中的奇圈与完全三部子图",
+    "en": "Erdős #883 · Odd cycles and complete tripartite subgraphs in coprime graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/883 。互素图中的奇圈与完全三部子图。",
+    "en": "For $A\\subseteq \\{1,\\ldots,n\\}$ let $G(A)$ be the graph with vertex set $A$, where two integers are joined by an edge if they are coprime.Is it true that if\\[\\lvert A\\rvert >\\lfloor\\tfrac{n}{2}\\rfloor+\\lfloor\\tfrac{n}{3}\\rfloor-\\lfloor\\tfrac{n}{6}\\rfloor\\]then $G(A)$ contains all odd cycles of length $\\leq \\frac{n}{3}+1$?Is it true that, for every $\\ell\\geq 1$, if $n$ is sufficiently large and\\[\\lvert A\\rvert >\\lfloor\\tfrac{n}{2}\\rfloor+\\lfloor\\tfrac{n}{3}\\rfloor-\\lfloor\\tfrac{n}{6}\\rfloor\\]then $G(A)$ must contain a complete $(1,\\ell,\\ell)$ triparite graph on $2\\ell+1$ vertices? Original question: https://www.erdosproblems.com/883"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet coprimeGraph : SimpleGraph ℕ := SimpleGraph.fromRel Nat.Coprime;\n(∀ (n : ℕ) (A : Finset ℕ),\n      A ⊆ Finset.Icc 1 n →\n      n / 2 + n / 3 - n / 6 < A.card →\n      ∀ l : ℕ, Odd l → 3 ≤ l → l ≤ n / 3 + 1 →\n        (SimpleGraph.cycleGraph l).IsContained (coprimeGraph.induce (A : Set ℕ))) ∧\n(∀ l : ℕ, 1 ≤ l → ∀ᶠ n : ℕ in atTop, ∀ A : Finset ℕ,\n      A ⊆ Finset.Icc 1 n →\n      n / 2 + n / 3 - n / 6 < A.card →\n      (SimpleGraph.completeMultipartiteGraph (fun i : Fin 3 ↦ Fin (![1, l, l] i))).IsContained\n        (coprimeGraph.induce (A : Set ℕ)))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/883.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

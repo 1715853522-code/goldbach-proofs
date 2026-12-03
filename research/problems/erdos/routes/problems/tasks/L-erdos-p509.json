@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p509",
+  "plain_statement": {
+    "zh": "Erdős #509 · 首一多项式单位次水平集的圆盘覆盖",
+    "en": "Erdős #509 · Disc covers of unit sublevel sets of monic polynomials"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/509 。首一多项式单位次水平集的圆盘覆盖。",
+    "en": "Let $f(z)\\in\\mathbb{C}[z]$ be a monic non-constant polynomial. Can the set\\[\\{ z\\in \\mathbb{C} : \\lvert f(z)\\rvert \\leq 1\\}\\]be covered by a set of circles the sum of whose radii is $\\leq 2$? Original question: https://www.erdosproblems.com/509"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →\n  ∃ (I : Type) (c : I → ℂ) (r : I → ℝ), (∀ i, 0 < r i) ∧ Summable r ∧\n    (∑' i, r i) ≤ 2 ∧ {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/509.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

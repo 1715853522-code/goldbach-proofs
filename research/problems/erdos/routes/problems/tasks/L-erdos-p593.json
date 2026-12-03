@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p593",
+  "plain_statement": {
+    "zh": "Erdős #593 · 不可数色数三元超图中必现的有限超图",
+    "en": "Erdős #593 · Finite triple systems obligatory in uncountably chromatic triple systems"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/593 。不可数色数三元超图中必现的有限超图。",
+    "en": "Characterize those finite 3-uniform hypergraphs which appear in every 3-uniform hypergraph of chromatic number $>\\aleph_0$. Original question: https://www.erdosproblems.com/593"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (n : ℕ) (F : Finset (Finset (Fin n))), (∀ e ∈ F, e.card = 3) →\n  let obligatory := ∀ (W : Type) (H : Set (Finset W)), (∀ e ∈ H, e.card = 3) →\n    (∀ c : W → ℕ, ∃ e ∈ H, ∃ i : ℕ, ∀ v ∈ e, c v = i) →\n    ∃ f : Fin n ↪ W, ∀ e ∈ F, e.image f ∈ H\n  let Point := {v : Fin n // ∃ e ∈ F, v ∈ e}\n  let L := SimpleGraph.fromRel (fun a b : Point ⊕ ↥F => match a,b with\n    | Sum.inl v, Sum.inr e => v.val ∈ e.val\n    | Sum.inr e, Sum.inl v => v.val ∈ e.val\n    | _,_ => False)\n  obligatory ↔\n    ((∀ e ∈ F, ∀ f ∈ F, e ≠ f → (e ∩ f).card ≤ 1) ∧\n     (∀ e : ↥F, ∃ v : Point, v.val ∈ e.val ∧ L.IsBridge s(Sum.inl v, Sum.inr e)) ∧\n     (∀ (z : Point ⊕ ↥F) (w : L.Walk z z), w.IsCycle → 4 ∣ w.length))\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7554",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
