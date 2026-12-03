@@ -34727,8 +34727,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1167",
         "file": "lean/Conjectures/Erdos/P1167.lean",
+        "module": "Conjectures.Erdos.P1167",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35253,6 +35253,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p124",
+        "plain_statement": {
+          "zh": "Erdős #124 · 不同进制的零一数字幂和与截尾幂和",
+          "en": "Erdős #124 · Sums of distinct powers in several bases and their truncated tails"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/124 。不同进制的零一数字幂和与截尾幂和。 题库分母印为 d_r−1，此时没有一组底数满足前提。声明同时记录这个事实，以及原文按 d_i−1 求和时两问的完整形式。",
+          "en": "For any $d\\geq 1$ and $k\\geq 0$ let $P(d,k)$ be the set of integers which are the sum of distinct powers $d^i$ with $i\\geq k$. Let $3\\leq d_1<d_2<\\cdots <d_r$ be integers such that\\[\\sum_{1\\leq i\\leq r}\\frac{1}{d_r-1}\\geq 1.\\]Can all sufficiently large integers be written as a sum of the shape $\\sum_i c_ia_i$ where $c_i\\in \\{0,1\\}$ and $a_i\\in P(d_i,0)$? If we further have $\\mathrm{gcd}(d_1,\\ldots,d_r)=1$ then, for any $k\\geq 1$, can all sufficiently large integers be written as a sum of the shape $\\sum_i c_ia_i$ where $c_i\\in \\{0,1\\}$ and $a_i\\in P(d_i,k)$? Original question: https://www.erdosproblems.com/124 The printed denominator d_r−1 makes the hypothesis impossible. The statement records this and both questions with the per-base denominator d_i−1 from the cited source."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet represented (D : Finset ℕ) (k n : ℕ) := ∃ E : ℕ → Finset ℕ,\n  (∀ d ∈ D, ∀ i ∈ E d, k ≤ i) ∧ n=∑ d ∈ D, ∑ i ∈ E d, d^i;\n∀ D : Finset ℕ, (∀ d ∈ D, 3 ≤ d) →\n  (∀ h : D.Nonempty, (D.card : ℚ) / ((D.max' h : ℚ)-1) < 1) ∧\n  (1 ≤ ∑ d ∈ D, ((d : ℚ)-1)⁻¹ →\n    (∀ᶠ n : ℕ in atTop, represented D 0 n) ∧\n    (D.gcd id=1 → ∀ k : ℕ, 1 ≤ k → ∀ᶠ n : ℕ in atTop, represented D k n))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/124.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P124.lean",
+        "module": "Conjectures.Erdos.P124",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p128",
         "statement": "letI := Classical.propDecidable;\n∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n      (∀ V' : Set V, 2 * V'.ncard + 1 ≥ Fintype.card V →\n        50 * (G.induce V').edgeSet.ncard > Fintype.card V ^ 2) → ¬ G.CliqueFree 3",
         "plain_statement": {
@@ -35573,6 +35593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p162",
+        "plain_statement": {
+          "zh": "Erdős #162 · 双色图中局部均衡的最小阈值",
+          "en": "Erdős #162 · Smallest threshold for strict colour balance in all large vertex sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/162 。双色图中局部均衡的最小阈值。 “最大 k”按字面没有最大值。按来源改为最小阈值，分别处理 0 ≤ α < 1/2 的渐近式与端点 α = 1/2。",
+          "en": "Let $\\alpha>0$ and $n\\geq 1$. Let $F(n,\\alpha)$ be the largest $k$ such that there exists some 2-colouring of the edges of $K_n$ in which any induced subgraph $H$ on at least $k$ vertices contains more than $\\alpha\\binom{\\lvert H\\rvert}{2}$ many edges of each colour.Prove that for every fixed $0\\leq \\alpha \\leq 1/2$, as $n\\to\\infty$,\\[F(n,\\alpha)\\sim c_\\alpha \\log n\\]for some constant $c_\\alpha$. Original question: https://www.erdosproblems.com/162 The literal largest k does not exist. The source uses the least threshold, with a logarithmic conjecture below 1/2 and the exact value n+1 at the endpoint."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid (n : ℕ) (α : ℝ) (k : ℕ) := ∃ c : Sym2 (Fin n) → Bool,\n  ∀ H : Finset (Fin n), k ≤ H.card → ∀ b : Bool, α*(H.card.choose 2 : ℝ) <\n    ((H.sym2.filter (fun e => ¬e.IsDiag ∧ c e=b)).card : ℝ);\nlet F (n : ℕ) (α : ℝ) := sInf {k : ℕ | valid n α k};\n(∀ (n : ℕ) (α : ℝ), ¬ ∃ k : ℕ, IsGreatest {j : ℕ | valid n α j} k) ∧\n  (∀ α : ℝ, 0 ≤ α → α<1/2 → ∃ c > (0 : ℝ),\n    Asymptotics.IsEquivalent atTop (fun n : ℕ => (F n α : ℝ)) (fun n : ℕ => c*Real.log n)) ∧\n  ∀ n : ℕ, F n (1/2)=n+1\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/162.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P162.lean",
+        "module": "Conjectures.Erdos.P162",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p167",
         "statement": "letI := Classical.propDecidable;\n∀ (n k : ℕ) (G : SimpleGraph (Fin n)),\nlet triangle := fun t : Finset (Fin n) => t.card = 3 ∧ ∀ a ∈ t, ∀ b ∈ t, a ≠ b → G.Adj a b;\n(∀ F : Finset (Finset (Fin n)), (∀ t ∈ F, triangle t) → (∀ t ∈ F, ∀ u ∈ F, t ≠ u → (t ∩ u).card ≤ 1) → F.card ≤ k) →\n∃ D : Finset (Finset (Fin n)), D.card ≤ 2*k ∧ (∀ e ∈ D, e.card = 2 ∧ ∀ a ∈ e, ∀ b ∈ e, a ≠ b → G.Adj a b) ∧ ∀ t : Finset (Fin n), triangle t → ∃ e ∈ D, e ⊆ t",
         "plain_statement": {
@@ -35669,6 +35709,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P174.lean",
         "module": "Conjectures.Erdos.P174",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p176",
+        "plain_statement": {
+          "zh": "Erdős #176 · 二着色中等差数列差异的三个指数上界",
+          "en": "Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/176 。二着色中等差数列差异的三个指数上界。 偏差目标 ck 在 c>1 时无法达到；声明还包括 0<c≤1、常数 2 和 √k 的指数界。",
+          "en": "Let $N(k,\\ell)$ be the minimal $N$ such that for any $f:\\{1,\\ldots,N\\}\\to\\{-1,1\\}$ there must exist a $k$-term arithmetic progression $P$ such that\\[ \\left\\lvert \\sum_{n\\in P}f(n)\\right\\rvert\\geq \\ell.\\]Find good upper bounds for $N(k,\\ell)$. Is it true that for any $c>0$ there exists some $C>1$ such that\\[N(k,ck)\\leq C^k?\\]What about\\[N(k,2)\\leq C^k\\]or\\[N(k,\\sqrt{k})\\leq C^k?\\] Original question: https://www.erdosproblems.com/176 Discrepancy ck is impossible for c>1. The target also includes the exponential bounds for 0<c≤1, 2 and √k."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forces (N k : ℕ) (l : ℝ) := ∀ f : ℕ → ℤ, (∀ x ∈ Finset.Icc 1 N, f x=1 ∨ f x= -1) →\n  ∃ a d : ℕ, 1 ≤ a ∧ 1 ≤ d ∧ a+(k-1)*d ≤ N ∧\n    l ≤ (|∑ i ∈ Finset.range k, f (a+i*d)| : ℤ);\nlet exponential (l : ℕ → ℝ) := ∃ C > (1 : ℝ), ∀ᶠ k : ℕ in atTop, ∃ N : ℕ,\n  (N : ℝ) ≤ C^k ∧ forces N k (l k);\n(∀ c > (1 : ℝ), ¬exponential (fun k => c*k)) ∧\n  (∀ c > (0 : ℝ), c ≤ 1 → exponential (fun k => c*k)) ∧\n  exponential (fun _ => 2) ∧ exponential (fun k => Real.sqrt k)\n)",
+        "source": "https://www.erdosproblems.com/176",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P176.lean",
+        "module": "Conjectures.Erdos.P176",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38567,8 +38627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P584",
         "file": "lean/Conjectures/Erdos/P584.lean",
+        "module": "Conjectures.Erdos.P584",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39887,8 +39947,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P738",
         "file": "lean/Conjectures/Erdos/P738.lean",
+        "module": "Conjectures.Erdos.P738",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40007,8 +40067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P761",
         "file": "lean/Conjectures/Erdos/P761.lean",
+        "module": "Conjectures.Erdos.P761",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40029,6 +40089,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P768.lean",
         "module": "Conjectures.Erdos.P768",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p770",
+        "plain_statement": {
+          "zh": "Erdős #770 · 幂差公因数首次消失的密度和增长",
+          "en": "Erdős #770 · Density and growth of the first jointly coprime shifted powers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/770 。幂差公因数首次消失的密度和增长。 取所有幂差的最大公约数。第二问冻结为下极限并非无穷大这一猜测，与原作者预期 h(n)=3 无穷多次一致。",
+          "en": "Let $h(n)$ be minimal such that $2^n-1,3^n-1,\\ldots,h(n)^n-1$ are mutually coprime. Does, for every prime $p$, the density $\\delta_p$ of integers with $h(n)=p$ exist? Does $\\liminf h(n)=\\infty$? Is it true that if $p$ is the greatest prime such that $p-1\\mid n$ and $p>n^\\epsilon$ then $h(n)=p$? Original question: https://www.erdosproblems.com/770 The shifted powers are collectively coprime. The second question is posed in the negative direction, consistent with the stated expectation that h(n)=3 infinitely often."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet h (n : ℕ) : ℕ∞ := sInf {m : ℕ∞ | ∃ b : ℕ, m=b ∧ 3 ≤ b ∧\n  (Finset.Icc 2 b).gcd (fun i => i^n-1) = 1};\n(∀ p : ℕ, p.Prime → ∃ a : ℝ, Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (fun n => h n=p)).card : ℝ)/N) atTop (nhds a)) ∧\n  (¬ ∀ t : ℕ, ∀ᶠ n : ℕ in atTop, (t : ℕ∞) ≤ h n) ∧\n  ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ p : ℕ, p.Prime → p-1 ∣ n →\n    (∀ q : ℕ, q.Prime → q-1 ∣ n → q ≤ p) → (n : ℝ)^ε < p → h n=p\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/770.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P770.lean",
+        "module": "Conjectures.Erdos.P770",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40747,8 +40827,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P87",
         "file": "lean/Conjectures/Erdos/P87.lean",
+        "module": "Conjectures.Erdos.P87",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40827,8 +40907,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P879",
         "file": "lean/Conjectures/Erdos/P879.lean",
+        "module": "Conjectures.Erdos.P879",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41147,8 +41227,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P917",
         "file": "lean/Conjectures/Erdos/P917.lean",
+        "module": "Conjectures.Erdos.P917",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41349,6 +41429,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P938.lean",
         "module": "Conjectures.Erdos.P938",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p939",
+        "plain_statement": {
+          "zh": "Erdős #939 · 互素强幂数之和及三强幂数三元组",
+          "en": "Erdős #939 · Coprime sums of powerful numbers and triples of 3-powerful numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/939 。互素强幂数之和及三强幂数三元组。 多个加数互素指整体最大公约数为 1；加数取互异正整数。第二问包含 r≥6 时有无穷多解，给出普遍有限性的否定。",
+          "en": "Let $r\\geq 2$. An $r$-powerful number $n$ is one such that if $p\\mid n$ then $p^r\\mid n$.If $r\\geq 4$ then can the sum of $r-2$ coprime $r$-powerful numbers ever be itself $r$-powerful? Are there at most finitely many such solutions?Are there infinitely many triples of coprime $3$-powerful numbers $a,b,c$ such that $a+b=c$? Original question: https://www.erdosproblems.com/939 For more than two summands, coprimality means collective gcd one, with distinct positive summands as in the pinned source. Infinitude for r≥6 refutes universal finiteness."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet powerful (r n : ℕ) := 0<n ∧ ∀ p : ℕ, p.Prime → p ∣ n → p^r ∣ n;\nlet sums (r : ℕ) := {S : Finset ℕ | S.card=r-2 ∧ S.gcd id=1 ∧\n  (∀ a ∈ S, powerful r a) ∧ powerful r (∑ a ∈ S, a)};\n(∀ r : ℕ, 4 ≤ r → (sums r).Nonempty) ∧\n  (∀ r : ℕ, 6 ≤ r → (sums r).Infinite) ∧\n  {t : ℕ × ℕ × ℕ | t.1.Coprime t.2.1 ∧ t.1+t.2.1=t.2.2 ∧\n    powerful 3 t.1 ∧ powerful 3 t.2.1 ∧ powerful 3 t.2.2}.Infinite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/939.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P939.lean",
+        "module": "Conjectures.Erdos.P939",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42402,6 +42502,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p124",
+            "zh": "Erdős #124 · 不同进制的零一数字幂和与截尾幂和",
+            "en": "Erdős #124 · Sums of distinct powers in several bases and their truncated tails",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p128",
             "zh": "Erdős #128 · 大诱导子图的边数与三角形",
             "en": "Erdős #128 · Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle?",
@@ -42498,6 +42604,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p162",
+            "zh": "Erdős #162 · 双色图中局部均衡的最小阈值",
+            "en": "Erdős #162 · Smallest threshold for strict colour balance in all large vertex sets",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p167",
             "zh": "Erdős #167 · 三角形的边打包与边覆盖",
             "en": "Erdős #167 · Triangle packing and covering",
@@ -42525,6 +42637,12 @@
             "id": "L-erdos-p174",
             "zh": "Erdős #174 · 欧几里得 Ramsey 集的完整刻画",
             "en": "Erdős #174 · Characterisation of Euclidean Ramsey sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p176",
+            "zh": "Erdős #176 · 二着色中等差数列差异的三个指数上界",
+            "en": "Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions",
             "route_source": "problems"
           },
           {
@@ -43836,6 +43954,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p770",
+            "zh": "Erdős #770 · 幂差公因数首次消失的密度和增长",
+            "en": "Erdős #770 · Density and growth of the first jointly coprime shifted powers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p773",
             "zh": "Erdős #773 · 平方数中西顿子集的增长指数",
             "en": "Erdős #773 · Growth exponent of Sidon subsets of the squares",
@@ -44229,6 +44353,12 @@
             "id": "L-erdos-p938",
             "zh": "Erdős #938 · 相邻强数构成的三项等差数列",
             "en": "Erdős #938 · Three-term progressions of consecutive powerful numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p939",
+            "zh": "Erdős #939 · 互素强幂数之和及三强幂数三元组",
+            "en": "Erdős #939 · Coprime sums of powerful numbers and triples of 3-powerful numbers",
             "route_source": "problems"
           },
           {

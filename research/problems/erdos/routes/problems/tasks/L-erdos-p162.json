@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p162",
+  "plain_statement": {
+    "zh": "Erdős #162 · 双色图中局部均衡的最小阈值",
+    "en": "Erdős #162 · Smallest threshold for strict colour balance in all large vertex sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/162 。双色图中局部均衡的最小阈值。 “最大 k”按字面没有最大值。按来源改为最小阈值，分别处理 0 ≤ α < 1/2 的渐近式与端点 α = 1/2。",
+    "en": "Let $\\alpha>0$ and $n\\geq 1$. Let $F(n,\\alpha)$ be the largest $k$ such that there exists some 2-colouring of the edges of $K_n$ in which any induced subgraph $H$ on at least $k$ vertices contains more than $\\alpha\\binom{\\lvert H\\rvert}{2}$ many edges of each colour.Prove that for every fixed $0\\leq \\alpha \\leq 1/2$, as $n\\to\\infty$,\\[F(n,\\alpha)\\sim c_\\alpha \\log n\\]for some constant $c_\\alpha$. Original question: https://www.erdosproblems.com/162 The literal largest k does not exist. The source uses the least threshold, with a logarithmic conjecture below 1/2 and the exact value n+1 at the endpoint."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid (n : ℕ) (α : ℝ) (k : ℕ) := ∃ c : Sym2 (Fin n) → Bool,\n  ∀ H : Finset (Fin n), k ≤ H.card → ∀ b : Bool, α*(H.card.choose 2 : ℝ) <\n    ((H.sym2.filter (fun e => ¬e.IsDiag ∧ c e=b)).card : ℝ);\nlet F (n : ℕ) (α : ℝ) := sInf {k : ℕ | valid n α k};\n(∀ (n : ℕ) (α : ℝ), ¬ ∃ k : ℕ, IsGreatest {j : ℕ | valid n α j} k) ∧\n  (∀ α : ℝ, 0 ≤ α → α<1/2 → ∃ c > (0 : ℝ),\n    Asymptotics.IsEquivalent atTop (fun n : ℕ => (F n α : ℝ)) (fun n : ℕ => c*Real.log n)) ∧\n  ∀ n : ℕ, F n (1/2)=n+1\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/162.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
