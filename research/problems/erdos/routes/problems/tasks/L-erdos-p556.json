@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p556",
+  "plain_statement": {
+    "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
+    "en": "Erdős #556 · A three-color Ramsey bound for cycles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/556 。圈的三色 Ramsey 数上界。",
+    "en": "Let $R_3(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $3$-coloured then there must be a monochromatic copy of $G$. Show that\\[R_3(C_n) \\leq 4n-3.\\] Original question: https://www.erdosproblems.com/556"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet mr {V : Type} (k : ℕ) (G : SimpleGraph V) := sInf {m : ℕ |\n  ∀ c : Sym2 (Fin m) → Fin k, ∃ i : Fin k, ∃ f : V ↪ Fin m,\n    ∀ u v, G.Adj u v → c s(f u, f v) = i};\n(9 < mr 3 (SimpleGraph.cycleGraph 3)) ∧\n  ∀ n : ℕ, 4 ≤ n → mr 3 (SimpleGraph.cycleGraph n) ≤ 4*n - 3\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/556.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

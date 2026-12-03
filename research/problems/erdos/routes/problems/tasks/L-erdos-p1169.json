@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1169",
+  "plain_statement": {
+    "zh": "Erdős #1169 · 序数平方与三点集的负划分关系",
+    "en": "Erdős #1169 · A negative partition relation for an ordinal square and a triple"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1169 。序数平方与三点集的负划分关系。",
+    "en": "Is it true that, for all finite $k<\\omega$,\\[\\omega_1^2 \\not\\to (\\omega_1^2, 3)^2?\\] Original question: https://www.erdosproblems.com/1169"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalRamsey (α β γ : Ordinal.{0}) : Prop :=\n  ∀ red blue : SimpleGraph α.ToType, IsCompl red blue →\n    (∃ s, red.IsClique s ∧ typeLT s = β) ∨\n    (∃ s, blue.IsClique s ∧ typeLT s = γ);\n¬ OrdinalRamsey ((ω_ 1) ^ (2 : ℕ)) ((ω_ 1) ^ (2 : ℕ)) (3 : Ordinal.{0})\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1169.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

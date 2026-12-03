@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p562",
+  "plain_statement": {
+    "zh": "Erdős #562 · 一致超图 Ramsey 数的迭代对数",
+    "en": "Erdős #562 · Iterated logarithms of uniform hypergraph Ramsey numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/562 。一致超图 Ramsey 数的迭代对数。",
+    "en": "Let $R_r(n)$ denote the $r$-uniform hypergraph Ramsey number: the minimal $m$ such that if we $2$-colour all edges of the complete $r$-uniform hypergraph on $m$ vertices then there must be some monochromatic copy of the complete $r$-uniform hypergraph on $n$ vertices.Prove that, for $r\\geq 3$,\\[\\log_{r-1} R_r(n) \\asymp_r n,\\]where $\\log_{r-1}$ denotes the $(r-1)$-fold iterated logarithm. That is, does $R_r(n)$ grow like\\[2^{2^{\\cdots n}}\\]where the tower of exponentials has height $r-1$? Original question: https://www.erdosproblems.com/562"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet hr (r n : ℕ) := sInf {m : ℕ | ∀ c : Finset (Fin m) → Bool,\n  ∃ S : Finset (Fin m), S.card = n ∧ ∃ color, ∀ e : Finset (Fin m), e ⊆ S → e.card = r → c e = color};\nopen Filter Real in\nopen scoped Asymptotics in\n∀ r ≥ 3, (fun n ↦ log^[r - 1] (hr r n)) =Θ[atTop] (fun n ↦ (n : ℝ))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/562.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

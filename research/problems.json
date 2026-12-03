@@ -33513,6 +33513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1020",
+        "plain_statement": {
+          "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
+          "en": "Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1020 。不含给定匹配的一致超图极值。",
+          "en": "Let $f(n;r,k)$ be the maximal number of edges in an $r$-uniform hypergraph which contains no set of $k$ many independent edges. For all $r\\geq 3$,\\[f(n;r,k)=\\max\\left(\\binom{rk-1}{r}, \\binom{n}{r}-\\binom{n-k+1}{r}\\right).\\] Original question: https://www.erdosproblems.com/1020"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) (P : Finset (Finset (Fin n)) → Prop) :=\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter P).sup Finset.card;\nlet f (n r k : ℕ) := ex n r (fun H => ¬ ∃ M ⊆ H, M.card = k ∧ (M : Set (Finset (Fin n))).Pairwise Disjoint);\n∀ n r k : ℕ, 3 ≤ r → 1 ≤ k →\n  f n r k = if n < r*k-1 then n.choose r else max ((r*k-1).choose r) (n.choose r - (n-k+1).choose r)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1020.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1020",
+        "file": "lean/Conjectures/Erdos/P1020.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1029",
         "plain_statement": {
           "zh": "Erdős #1029 · 对角 Ramsey 数的指数下界",
@@ -33587,8 +33607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1032",
         "file": "lean/Conjectures/Erdos/P1032.lean",
+        "module": "Conjectures.Erdos.P1032",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34273,6 +34293,86 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1168",
+        "plain_statement": {
+          "zh": "Erdős #1168 · 可数色对染色的负划分关系",
+          "en": "Erdős #1168 · A negative countable-color partition relation"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1168 。可数色对染色的负划分关系。",
+          "en": "Prove that\\[\\aleph_{\\omega+1}\\not\\to (\\aleph_{\\omega+1}, 3,\\ldots,3)_{\\aleph_0}^2\\]without assuming the generalised continuum hypothesis. Original question: https://www.erdosproblems.com/1168"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet CardinalCountableColorRamsey (κ : Cardinal.{0}) : Prop :=\n  ∀ col : Sym2 κ.ord.ToType → ℕ,\n    (∃ A : Set κ.ord.ToType,\n      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = 0) ∧\n      #A = κ) ∨\n    (∃ (n : ℕ) (x y z : κ.ord.ToType),\n      x ≠ y ∧ x ≠ z ∧ y ≠ z ∧\n      col s(x, y) = n + 1 ∧\n      col s(x, z) = n + 1 ∧\n      col s(y, z) = n + 1);\n¬ CardinalCountableColorRamsey (ℵ_ (ω + 1))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1168.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1168",
+        "file": "lean/Conjectures/Erdos/P1168.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1169",
+        "plain_statement": {
+          "zh": "Erdős #1169 · 序数平方与三点集的负划分关系",
+          "en": "Erdős #1169 · A negative partition relation for an ordinal square and a triple"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1169 。序数平方与三点集的负划分关系。",
+          "en": "Is it true that, for all finite $k<\\omega$,\\[\\omega_1^2 \\not\\to (\\omega_1^2, 3)^2?\\] Original question: https://www.erdosproblems.com/1169"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalRamsey (α β γ : Ordinal.{0}) : Prop :=\n  ∀ red blue : SimpleGraph α.ToType, IsCompl red blue →\n    (∃ s, red.IsClique s ∧ typeLT s = β) ∨\n    (∃ s, blue.IsClique s ∧ typeLT s = γ);\n¬ OrdinalRamsey ((ω_ 1) ^ (2 : ℕ)) ((ω_ 1) ^ (2 : ℕ)) (3 : Ordinal.{0})\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1169.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1169",
+        "file": "lean/Conjectures/Erdos/P1169.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1171",
+        "plain_statement": {
+          "zh": "Erdős #1171 · 有限多色下的序数平方划分",
+          "en": "Erdős #1171 · Finite-color partitions of the square of the first uncountable ordinal"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1171 。有限多色下的序数平方划分。",
+          "en": "Is it true that, for all finite $k<\\omega$,\\[\\omega_1^2\\to (\\omega_1\\omega, 3,\\ldots,3)_{k+1}^2?\\] Original question: https://www.erdosproblems.com/1171"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalMultiColorRamsey (α β : Ordinal.{0}) (γ : Cardinal.{0}) (k : ℕ) : Prop :=\n  ∀ col : Sym2 α.ToType → Fin (k + 1),\n    (∃ A : Set α.ToType,\n      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = 0) ∧\n      typeLT A = β) ∨\n    (∃ (i : Fin k) (A : Set α.ToType),\n      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = i.succ) ∧\n      #A = γ);\n∀ k : ℕ, OrdinalMultiColorRamsey (ω_ 1 ^ (2 : ℕ)) (ω_ 1 * ω) 3 k\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1171.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1171",
+        "file": "lean/Conjectures/Erdos/P1171.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1173",
+        "plain_statement": {
+          "zh": "Erdős #1173 · 广义连续统假设下的大自由集",
+          "en": "Erdős #1173 · Large free sets under the generalized continuum hypothesis"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1173 。广义连续统假设下的大自由集。",
+          "en": "Assume the generalised continuum hypothesis. Let\\[f: \\omega_{\\omega+1}\\to [\\omega_{\\omega+1}]^{\\leq \\aleph_\\omega}\\]be a set mapping such that\\[\\lvert f(\\alpha)\\cap f(\\beta)\\rvert <\\aleph_\\omega\\]for all $\\alpha\\neq \\beta$. Does there exist a free set of cardinality $\\aleph_{\\omega+1}$? Original question: https://www.erdosproblems.com/1173"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order.succ o);\nlet IsSetMapping (f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType) : Prop :=\n  (∀ α : (ω_ (ω + 1) : Ordinal.{0}).ToType, α ∉ f α) ∧\n  (∀ α : (ω_ (ω + 1) : Ordinal.{0}).ToType, #(f α) ≤ ℵ_ ω) ∧\n  (∀ α β : (ω_ (ω + 1) : Ordinal.{0}).ToType, α ≠ β → #(f α ∩ f β : Set (ω_ (ω + 1) : Ordinal.{0}).ToType) < ℵ_ ω);\nlet IsFreeSet (f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType)\n    (Y : Set (ω_ (ω + 1) : Ordinal.{0}).ToType) : Prop :=\n  ∀ α ∈ Y, ∀ β ∈ Y, α ≠ β → β ∉ f α;\nGCH →\n    ∀ f : (ω_ (ω + 1) : Ordinal.{0}).ToType → Set (ω_ (ω + 1) : Ordinal.{0}).ToType,\n      IsSetMapping f →\n      ∃ Y : Set (ω_ (ω + 1) : Ordinal.{0}).ToType, IsFreeSet f Y ∧ #Y = ℵ_ (ω + 1)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1173.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1173",
+        "file": "lean/Conjectures/Erdos/P1173.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1175",
         "plain_statement": {
           "zh": "Erdős #1175 · 指定不可数色数的无三角形子图",
@@ -34287,8 +34387,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1175",
         "file": "lean/Conjectures/Erdos/P1175.lean",
+        "module": "Conjectures.Erdos.P1175",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34307,8 +34407,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1176",
         "file": "lean/Conjectures/Erdos/P1176.lean",
+        "module": "Conjectures.Erdos.P1176",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1178",
+        "plain_statement": {
+          "zh": "Erdős #1178 · 稀疏超图构型的二次增长阈值",
+          "en": "Erdős #1178 · The quadratic threshold for sparse hypergraph configurations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1178 。稀疏超图构型的二次增长阈值。",
+          "en": "For $r\\geq 3$ let $d_r(e)$ be the minimal $d$ such that\\[\\mathrm{ex}_r(n,\\mathcal{F})=o(n^2),\\]where $\\mathcal{F}$ is the family of $r$-uniform hypergraphs on $d$ vertices with $e$ edges.Prove that\\[d_r(e)=(r-2)e+3\\]for all $r,e\\geq 3$. Original question: https://www.erdosproblems.com/1178"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) (P : Finset (Finset (Fin n)) → Prop) :=\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter P).sup Finset.card;\nlet F (n r d e : ℕ) := ex n r (fun H => ¬ ∃ S : Finset (Fin n), S.card = d ∧ e ≤ (H.filter (· ⊆ S)).card);\n∀ r e : ℕ, 3 ≤ r → 3 ≤ e →\n  IsLeast {d : ℕ | (fun n : ℕ => (F n r d e : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ)^2)} ((r-2)*e+3)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1178.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1178",
+        "file": "lean/Conjectures/Erdos/P1178.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34467,8 +34587,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1200",
         "file": "lean/Conjectures/Erdos/P1200.lean",
+        "module": "Conjectures.Erdos.P1200",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34529,6 +34649,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1210.lean",
         "module": "Conjectures.Erdos.P1210",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1218",
+        "plain_statement": {
+          "zh": "Erdős #1218 · 广义连续统假设下的三元组负划分关系",
+          "en": "Erdős #1218 · A negative triple partition relation under GCH"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1218 。广义连续统假设下的三元组负划分关系。",
+          "en": "Assume GCH and put $\\beta=\\omega_{\\omega+1}$. Does $\\aleph_{\\beta+1}\\not\\to(\\aleph_\\beta,4,4,\\ldots)^3$ hold for countably many targets of size four? Original question: https://www.erdosproblems.com/1218"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order.succ o);\nlet β : Ordinal.{0} := ω_ (ω + 1);\nlet κ : Cardinal.{0} := ℵ_ (β+1);\nGCH → ∃ c : {S : Finset κ.ord.ToType // S.card = 3} → ℕ,\n  ¬ ∃ (i : ℕ) (H : Set κ.ord.ToType), Cardinal.mk H = (if i = 0 then ℵ_ β else 4) ∧\n    ∀ S : Finset κ.ord.ToType, ∀ h : S.card = 3, (S : Set κ.ord.ToType) ⊆ H → c ⟨S,h⟩ = i\n)",
+        "source": "https://www.erdosproblems.com/1218",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1218",
+        "file": "lean/Conjectures/Erdos/P1218.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34627,8 +34767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P149",
         "file": "lean/Conjectures/Erdos/P149.lean",
+        "module": "Conjectures.Erdos.P149",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34667,8 +34807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P151",
         "file": "lean/Conjectures/Erdos/P151.lean",
+        "module": "Conjectures.Erdos.P151",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36527,8 +36667,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P475",
         "file": "lean/Conjectures/Erdos/P475.lean",
+        "module": "Conjectures.Erdos.P475",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36813,6 +36953,66 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p554",
+        "plain_statement": {
+          "zh": "Erdős #554 · 奇圈与三角形多色 Ramsey 数之比",
+          "en": "Erdős #554 · Ratios of multicolor Ramsey numbers for odd cycles and triangles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/554 。奇圈与三角形多色 Ramsey 数之比。",
+          "en": "Let $R_k(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $k$-coloured then there is a monochromatic copy of $G$. Show that\\[\\lim_{k\\to \\infty}\\frac{R_k(C_{2n+1})}{R_k(K_3)}=0\\]for any $n\\geq 2$. Original question: https://www.erdosproblems.com/554"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet mr {V : Type} (k : ℕ) (G : SimpleGraph V) := sInf {m : ℕ |\n  ∀ c : Sym2 (Fin m) → Fin k, ∃ i : Fin k, ∃ f : V ↪ Fin m,\n    ∀ u v, G.Adj u v → c s(f u, f v) = i};\nopen Filter SimpleGraph in\nopen scoped Topology in\n∀ (n : ℕ) (hn : 2 ≤ n),\nTendsto (fun k : ℕ ↦ (mr k (cycleGraph (2 * n + 1)) : ℝ) /\n      (mr k (completeGraph (Fin 3)) : ℝ)) atTop (𝓝 0)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/554.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P554",
+        "file": "lean/Conjectures/Erdos/P554.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p556",
+        "plain_statement": {
+          "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
+          "en": "Erdős #556 · A three-color Ramsey bound for cycles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/556 。圈的三色 Ramsey 数上界。",
+          "en": "Let $R_3(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $3$-coloured then there must be a monochromatic copy of $G$. Show that\\[R_3(C_n) \\leq 4n-3.\\] Original question: https://www.erdosproblems.com/556"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet mr {V : Type} (k : ℕ) (G : SimpleGraph V) := sInf {m : ℕ |\n  ∀ c : Sym2 (Fin m) → Fin k, ∃ i : Fin k, ∃ f : V ↪ Fin m,\n    ∀ u v, G.Adj u v → c s(f u, f v) = i};\n(9 < mr 3 (SimpleGraph.cycleGraph 3)) ∧\n  ∀ n : ℕ, 4 ≤ n → mr 3 (SimpleGraph.cycleGraph n) ≤ 4*n - 3\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/556.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P556",
+        "file": "lean/Conjectures/Erdos/P556.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p562",
+        "plain_statement": {
+          "zh": "Erdős #562 · 一致超图 Ramsey 数的迭代对数",
+          "en": "Erdős #562 · Iterated logarithms of uniform hypergraph Ramsey numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/562 。一致超图 Ramsey 数的迭代对数。",
+          "en": "Let $R_r(n)$ denote the $r$-uniform hypergraph Ramsey number: the minimal $m$ such that if we $2$-colour all edges of the complete $r$-uniform hypergraph on $m$ vertices then there must be some monochromatic copy of the complete $r$-uniform hypergraph on $n$ vertices.Prove that, for $r\\geq 3$,\\[\\log_{r-1} R_r(n) \\asymp_r n,\\]where $\\log_{r-1}$ denotes the $(r-1)$-fold iterated logarithm. That is, does $R_r(n)$ grow like\\[2^{2^{\\cdots n}}\\]where the tower of exponentials has height $r-1$? Original question: https://www.erdosproblems.com/562"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet hr (r n : ℕ) := sInf {m : ℕ | ∀ c : Finset (Fin m) → Bool,\n  ∃ S : Finset (Fin m), S.card = n ∧ ∃ color, ∀ e : Finset (Fin m), e ⊆ S → e.card = r → c e = color};\nopen Filter Real in\nopen scoped Asymptotics in\n∀ r ≥ 3, (fun n ↦ log^[r - 1] (hr r n)) =Θ[atTop] (fun n ↦ (n : ℝ))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/562.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P562",
+        "file": "lean/Conjectures/Erdos/P562.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p563",
         "plain_statement": {
           "zh": "Erdős #563 · 诱导子图双色边均衡的对数阈值",
@@ -36833,6 +37033,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p564",
+        "plain_statement": {
+          "zh": "Erdős #564 · 三元超图 Ramsey 数的双指数下界",
+          "en": "Erdős #564 · A doubly exponential lower bound for triple Ramsey numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/564 。三元超图 Ramsey 数的双指数下界。",
+          "en": "Let $R_3(n)$ be the minimal $m$ such that if the edges of the $3$-uniform hypergraph on $m$ vertices are $2$-coloured then there is a monochromatic copy of the complete $3$-uniform hypergraph on $n$ vertices.Is there some constant $c>0$ such that\\[R_3(n) \\geq 2^{2^{cn}}?\\] Original question: https://www.erdosproblems.com/564"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet hr (r n : ℕ) := sInf {m : ℕ | ∀ c : Finset (Fin m) → Bool,\n  ∃ S : Finset (Fin m), S.card = n ∧ ∃ color, ∀ e : Finset (Fin m), e ⊆ S → e.card = r → c e = color};\nopen Real Filter in\n∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (2 : ℝ) ^ (2 : ℝ) ^ (c * n) ≤ hr 3 n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/564.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P564",
+        "file": "lean/Conjectures/Erdos/P564.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p566",
         "plain_statement": {
           "zh": "Erdős #566 · 稀疏子图条件下的线性 Ramsey 界",
@@ -36847,8 +37067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P566",
         "file": "lean/Conjectures/Erdos/P566.lean",
+        "module": "Conjectures.Erdos.P566",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36867,8 +37087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P568",
         "file": "lean/Conjectures/Erdos/P568.lean",
+        "module": "Conjectures.Erdos.P568",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37167,8 +37387,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P62",
         "file": "lean/Conjectures/Erdos/P62.lean",
+        "module": "Conjectures.Erdos.P62",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37429,6 +37649,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P663.lean",
         "module": "Conjectures.Erdos.P663",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p665",
+        "plain_statement": {
+          "zh": "Erdős #665 · 大区组的成对平衡设计",
+          "en": "Erdős #665 · Pairwise balanced designs with large blocks"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/665 。大区组的成对平衡设计。",
+          "en": "A pairwise balanced design for $\\{1,\\ldots,n\\}$ is a collection of sets $A_1,\\ldots,A_m\\subseteq \\{1,\\ldots,n\\}$ such that $2\\leq \\lvert A_i\\rvert <n$ and every pair of distinct elements $x,y\\in \\{1,\\ldots,n\\}$ is contained in exactly one $A_i$.Is there a constant $C>0$ and, for all large $n$, a pairwise balanced design such that\\[\\lvert A_i\\rvert > n^{1/2}-C\\]for all $1\\leq i\\leq m$? Original question: https://www.erdosproblems.com/665"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet design {n : ℕ} (B : Finset (Finset (Fin n))) :=\n  (∀ S ∈ B, 2 ≤ S.card ∧ S.card < n) ∧ ∀ u v : Fin n, u ≠ v →\n    ∃! S : Finset (Fin n), S ∈ B ∧ u ∈ S ∧ v ∈ S;\n∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ B : Finset (Finset (Fin n)), design B ∧\n  ∀ S ∈ B, Real.sqrt n - C < S.card\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/665.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P665",
+        "file": "lean/Conjectures/Erdos/P665.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37793,6 +38033,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p734",
+        "plain_statement": {
+          "zh": "Erdős #734 · 限制同尺寸区组数的成对平衡设计",
+          "en": "Erdős #734 · Pairwise balanced designs with bounded block-size multiplicities"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/734 。限制同尺寸区组数的成对平衡设计。",
+          "en": "Find, for all large $n$, a non-trivial pairwise balanced block design $A_1,\\ldots,A_m\\subseteq \\{1,\\ldots,n\\}$ such that, for all $t$, there are $O(n^{1/2})$ many $i$ such that $\\lvert A_i\\rvert=t$. Original question: https://www.erdosproblems.com/734"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet design {n : ℕ} (B : Finset (Finset (Fin n))) :=\n  (∀ S ∈ B, 2 ≤ S.card ∧ S.card < n) ∧ ∀ u v : Fin n, u ≠ v →\n    ∃! S : Finset (Fin n), S ∈ B ∧ u ∈ S ∧ v ∈ S;\n∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ B : Finset (Finset (Fin n)), design B ∧\n  ∀ t : ℕ, ((B.filter (fun S => S.card = t)).card : ℝ) ≤ C * Real.sqrt n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/734.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P734",
+        "file": "lean/Conjectures/Erdos/P734.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p736",
         "plain_statement": {
           "zh": "Erdős #736 · 具有指定色数及有限子图的图",
@@ -37807,8 +38067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P736",
         "file": "lean/Conjectures/Erdos/P736.lean",
+        "module": "Conjectures.Erdos.P736",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37827,8 +38087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P739",
         "file": "lean/Conjectures/Erdos/P739.lean",
+        "module": "Conjectures.Erdos.P739",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37847,8 +38107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P740",
         "file": "lean/Conjectures/Erdos/P740.lean",
+        "module": "Conjectures.Erdos.P740",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37873,6 +38133,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p749",
+        "plain_statement": {
+          "zh": "Erdős #749 · 高下密度和集与有界表示数",
+          "en": "Erdős #749 · Dense sumsets with bounded representation counts"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/749 。高下密度和集与有界表示数。",
+          "en": "Let $\\epsilon>0$. Does there exist $A\\subseteq \\mathbb{N}$ such that the lower density of $A+A$ is at least $1-\\epsilon$ and yet $1_A\\ast 1_A(n) \\ll_\\epsilon 1$ for all $n$? Original question: https://www.erdosproblems.com/749"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet rep (A : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card;\n∀ ε : ℝ, 0 < ε → ∃ A : Set ℕ, (∃ C : ℕ, ∀ n, rep A n ≤ C) ∧\n  1 - ε ≤ liminf (fun N : ℕ => (((Finset.range N).filter (fun n => 0 < rep A n)).card : ℝ) / N) atTop\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/749.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P749",
+        "file": "lean/Conjectures/Erdos/P749.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p75",
         "plain_statement": {
           "zh": "Erdős #75 · 不可数色数图中有限子图的独立集",
@@ -37887,8 +38167,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P75",
         "file": "lean/Conjectures/Erdos/P75.lean",
+        "module": "Conjectures.Erdos.P75",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38407,8 +38687,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P873",
         "file": "lean/Conjectures/Erdos/P873.lean",
+        "module": "Conjectures.Erdos.P873",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38627,8 +38907,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P911",
         "file": "lean/Conjectures/Erdos/P911.lean",
+        "module": "Conjectures.Erdos.P911",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38669,6 +38949,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P913.lean",
         "module": "Conjectures.Erdos.P913",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p918",
+        "plain_statement": {
+          "zh": "Erdős #918 · 不可数图的局部与整体色数",
+          "en": "Erdős #918 · Local and global chromatic cardinals of uncountable graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/918 。不可数图的局部与整体色数。",
+          "en": "Is there a graph with $\\aleph_2$ vertices and chromatic number $\\aleph_2$ such that every subgraph on $\\aleph_1$ vertices has chromatic number $\\leq\\aleph_0$?Is there a graph with $\\aleph_{\\omega+1}$ vertices and chromatic number $\\aleph_1$ such that every subgraph on $\\aleph_\\omega$ vertices has chromatic number $\\leq\\aleph_0$? Original question: https://www.erdosproblems.com/918"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Ordinal in\nopen scoped Ordinal in\nlet localGraph (v c s : Cardinal.{0}) := ∃ (V : Type) (G : SimpleGraph V),\n  Cardinal.mk V = v ∧ chi G = c ∧ ∀ W : Set V, Cardinal.mk W = s → chi (G.induce W) ≤ ℵ₀;\nlocalGraph (ℵ_ 2) (ℵ_ 2) (ℵ_ 1) ∧ localGraph (ℵ_ (ω + 1)) (ℵ_ 1) (ℵ_ ω)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/918.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P918",
+        "file": "lean/Conjectures/Erdos/P918.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38827,8 +39127,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P944",
         "file": "lean/Conjectures/Erdos/P944.lean",
+        "module": "Conjectures.Erdos.P944",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38907,8 +39207,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P954",
         "file": "lean/Conjectures/Erdos/P954.lean",
+        "module": "Conjectures.Erdos.P954",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39067,8 +39367,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P982",
         "file": "lean/Conjectures/Erdos/P982.lean",
+        "module": "Conjectures.Erdos.P982",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39197,6 +39497,12 @@
             "id": "L-erdos-p101",
             "zh": "Erdős #101 · 无五点共线构型中的四点直线",
             "en": "Erdős #101 · Four-point lines in sets with no five collinear points",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1020",
+            "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
+            "en": "Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number",
             "route_source": "problems"
           },
           {
@@ -39428,6 +39734,30 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1168",
+            "zh": "Erdős #1168 · 可数色对染色的负划分关系",
+            "en": "Erdős #1168 · A negative countable-color partition relation",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1169",
+            "zh": "Erdős #1169 · 序数平方与三点集的负划分关系",
+            "en": "Erdős #1169 · A negative partition relation for an ordinal square and a triple",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1171",
+            "zh": "Erdős #1171 · 有限多色下的序数平方划分",
+            "en": "Erdős #1171 · Finite-color partitions of the square of the first uncountable ordinal",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1173",
+            "zh": "Erdős #1173 · 广义连续统假设下的大自由集",
+            "en": "Erdős #1173 · Large free sets under the generalized continuum hypothesis",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1175",
             "zh": "Erdős #1175 · 指定不可数色数的无三角形子图",
             "en": "Erdős #1175 · Triangle-free subgraphs of a prescribed uncountable chromatic cardinal",
@@ -39437,6 +39767,12 @@
             "id": "L-erdos-p1176",
             "zh": "Erdős #1176 · 顶点可数着色中的全边色类",
             "en": "Erdős #1176 · Vertex color classes realizing all edge colors",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1178",
+            "zh": "Erdős #1178 · 稀疏超图构型的二次增长阈值",
+            "en": "Erdős #1178 · The quadratic threshold for sparse hypergraph configurations",
             "route_source": "problems"
           },
           {
@@ -39503,6 +39839,12 @@
             "id": "L-erdos-p1210",
             "zh": "Erdős #1210 · 两两互素集合的移位倒数和",
             "en": "Erdős #1210 · Let $A\\subseteq [1,n)$ be a set of integers such that $(a,b)=1$ for all distinct $a,b\\in A$. Is it true that $\\sum_{a\\in A}\\frac{1}{n-a}\\leq \\sum_{p < n}\\frac{1}{p}+O(1)$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1218",
+            "zh": "Erdős #1218 · 广义连续统假设下的三元组负划分关系",
+            "en": "Erdős #1218 · A negative triple partition relation under GCH",
             "route_source": "problems"
           },
           {
@@ -40190,9 +40532,33 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p554",
+            "zh": "Erdős #554 · 奇圈与三角形多色 Ramsey 数之比",
+            "en": "Erdős #554 · Ratios of multicolor Ramsey numbers for odd cycles and triangles",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p556",
+            "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
+            "en": "Erdős #556 · A three-color Ramsey bound for cycles",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p562",
+            "zh": "Erdős #562 · 一致超图 Ramsey 数的迭代对数",
+            "en": "Erdős #562 · Iterated logarithms of uniform hypergraph Ramsey numbers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p563",
             "zh": "Erdős #563 · 诱导子图双色边均衡的对数阈值",
             "en": "Erdős #563 · Logarithmic threshold for balanced induced subgraphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p564",
+            "zh": "Erdős #564 · 三元超图 Ramsey 数的双指数下界",
+            "en": "Erdős #564 · A doubly exponential lower bound for triple Ramsey numbers",
             "route_source": "problems"
           },
           {
@@ -40376,6 +40742,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p665",
+            "zh": "Erdős #665 · 大区组的成对平衡设计",
+            "en": "Erdős #665 · Pairwise balanced designs with large blocks",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p667",
             "zh": "Erdős #667 · 局部边数条件下的团增长指数",
             "en": "Erdős #667 · Clique growth exponents under local edge constraints",
@@ -40484,6 +40856,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p734",
+            "zh": "Erdős #734 · 限制同尺寸区组数的成对平衡设计",
+            "en": "Erdős #734 · Pairwise balanced designs with bounded block-size multiplicities",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p736",
             "zh": "Erdős #736 · 具有指定色数及有限子图的图",
             "en": "Erdős #736 · Prescribed chromatic cardinal with restricted finite subgraphs",
@@ -40505,6 +40883,12 @@
             "id": "L-erdos-p743",
             "zh": "Erdős #743 · 完全图的树分解",
             "en": "Erdős #743 · Main statement erdos_743",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p749",
+            "zh": "Erdős #749 · 高下密度和集与有界表示数",
+            "en": "Erdős #749 · Dense sumsets with bounded representation counts",
             "route_source": "problems"
           },
           {
@@ -40745,6 +41129,12 @@
             "id": "L-erdos-p913",
             "zh": "Erdős #913 · 相邻整数乘积中的相异素因子指数",
             "en": "Erdős #913 · Are there infinitely many $n$ such that if $$ n(n + 1) = \\prod_i p_i^{k_i} $$ is the factorisation into distinct primes then all exponents $k_i$ are distinct?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p918",
+            "zh": "Erdős #918 · 不可数图的局部与整体色数",
+            "en": "Erdős #918 · Local and global chromatic cardinals of uncountable graphs",
             "route_source": "problems"
           },
           {

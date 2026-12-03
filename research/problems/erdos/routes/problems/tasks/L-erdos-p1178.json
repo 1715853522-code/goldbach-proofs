@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1178",
+  "plain_statement": {
+    "zh": "Erdős #1178 · 稀疏超图构型的二次增长阈值",
+    "en": "Erdős #1178 · The quadratic threshold for sparse hypergraph configurations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1178 。稀疏超图构型的二次增长阈值。",
+    "en": "For $r\\geq 3$ let $d_r(e)$ be the minimal $d$ such that\\[\\mathrm{ex}_r(n,\\mathcal{F})=o(n^2),\\]where $\\mathcal{F}$ is the family of $r$-uniform hypergraphs on $d$ vertices with $e$ edges.Prove that\\[d_r(e)=(r-2)e+3\\]for all $r,e\\geq 3$. Original question: https://www.erdosproblems.com/1178"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ex (n r : ℕ) (P : Finset (Finset (Fin n)) → Prop) :=\n  (((Finset.univ : Finset (Fin n)).powersetCard r).powerset.filter P).sup Finset.card;\nlet F (n r d e : ℕ) := ex n r (fun H => ¬ ∃ S : Finset (Fin n), S.card = d ∧ e ≤ (H.filter (· ⊆ S)).card);\n∀ r e : ℕ, 3 ≤ r → 3 ≤ e →\n  IsLeast {d : ℕ | (fun n : ℕ => (F n r d e : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ)^2)} ((r-2)*e+3)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1178.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

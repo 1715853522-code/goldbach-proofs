@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p918",
+  "plain_statement": {
+    "zh": "Erdős #918 · 不可数图的局部与整体色数",
+    "en": "Erdős #918 · Local and global chromatic cardinals of uncountable graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/918 。不可数图的局部与整体色数。",
+    "en": "Is there a graph with $\\aleph_2$ vertices and chromatic number $\\aleph_2$ such that every subgraph on $\\aleph_1$ vertices has chromatic number $\\leq\\aleph_0$?Is there a graph with $\\aleph_{\\omega+1}$ vertices and chromatic number $\\aleph_1$ such that every subgraph on $\\aleph_\\omega$ vertices has chromatic number $\\leq\\aleph_0$? Original question: https://www.erdosproblems.com/918"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Cardinal in\nopen scoped Cardinal in\nlet chi {V : Type} (G : SimpleGraph V) : Cardinal.{0} :=\n  sInf {κ : Cardinal.{0} | ∃ C : Type, Cardinal.mk C = κ ∧ Nonempty (G.Coloring C)};\nopen Ordinal in\nopen scoped Ordinal in\nlet localGraph (v c s : Cardinal.{0}) := ∃ (V : Type) (G : SimpleGraph V),\n  Cardinal.mk V = v ∧ chi G = c ∧ ∀ W : Set V, Cardinal.mk W = s → chi (G.induce W) ≤ ℵ₀;\nlocalGraph (ℵ_ 2) (ℵ_ 2) (ℵ_ 1) ∧ localGraph (ℵ_ (ω + 1)) (ℵ_ 1) (ℵ_ ω)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/918.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
