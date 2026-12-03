@@ -36733,6 +36733,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p319",
+        "plain_statement": {
+          "zh": "Erdős #319 · 极小带符号单位分数关系的最大规模及其缺额",
+          "en": "Erdős #319 · Maximum size and sharp deficit for primitive signed reciprocal relations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/319 。极小带符号单位分数关系的最大规模及其缺额。 有限递推记录已选项数、总和和可达子集和；逐个分母尝试正负号，恰能封闭总和时得到一个极小关系。所有子集沿用同一组符号。缺额的候选首项系数取自 Howe 等人的预印本定理 1.1。",
+          "en": "What is the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there is a function $\\delta:A\\to \\{-1,1\\}$ such that\\[\\sum_{n\\in A}\\frac{\\delta_n}{n}=0\\]and\\[\\sum_{n\\in A'}\\frac{\\delta_n}{n}\\neq 0\\]for all non-empty $A'\\subsetneq A$? Original question: https://www.erdosproblems.com/319 The exact finite recurrence tracks cardinality, total and reachable subsums. It extends zero-sum-free states and closes a primitive relation when the last term cancels the entire total. Subsets inherit their signs. The sharp deficit constant is proposed in Howe et al., Theorem 1.1."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primitive (A : Finset ℕ) := ∃ s : ℕ → Bool,\n  let term := fun n : ℕ => (if s n then (1 : ℚ) else -1) / n;\n  A.sum term = 0 ∧ ∀ B : Finset ℕ, B ⊂ A → B.Nonempty → B.sum term ≠ 0;\nlet c (N : ℕ) := ((Finset.Icc 1 N).powerset.filter primitive).sup Finset.card;\nlet State := ℕ × ℚ × Finset ℚ;\nlet step (acc : Finset State × ℕ) (j : ℕ) : Finset State × ℕ :=\n  let w := (1 : ℚ) / (j+1 : ℕ);\n  let ext := fun (v : ℚ) =>\n    (acc.1.filter (fun s => -v ∉ s.2.2)).image (fun (s : State) =>\n      ((s.1+1, s.2.1+v, s.2.2 ∪ s.2.2.image (fun t => t+v)) : State));\n  let close := (acc.1.filter (fun s => s.2.1 = w ∨ s.2.1 = -w)).sup (fun s => s.1 + 1);\n  (acc.1 ∪ ext w ∪ ext (-w), max acc.2 close);\nlet recurrence (N : ℕ) := ((List.range N).foldl step (({(0,0,{0})} : Finset State),0)).2;\n(∀ N : ℕ, c N = recurrence N) ∧\nTendsto (fun N : ℕ => (c N : ℝ) / N) atTop (nhds 1) ∧\nTendsto (fun N : ℕ => ((N : ℝ) - c N) * Real.log (Real.log N) /\n  ((N : ℝ) * Real.log (Real.log (Real.log N)))) atTop (nhds (Real.exp (-Real.eulerMascheroniConstant)))\n)",
+        "source": "https://hexagonmath.org/2611.00753v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P319.lean",
+        "module": "Conjectures.Erdos.P319",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p32-v2",
         "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet complement (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ p : ℕ, p.Prime ∧ ∃ a ∈ A, n=p+a;\nlet count (A : Set ℕ) (N : ℕ) : ℝ := ((Finset.Icc 1 N).filter (· ∈ A)).card;\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsLittleO atTop (count A) (fun N : ℕ => (Real.log N)^2)) ∧\n(∃ A : Set ℕ, complement A ∧ Asymptotics.IsBigO atTop (count A) (fun N : ℕ => Real.log N)) ∧\n(∀ A : Set ℕ, complement A → ∃ δ > (0 : ℝ), ∀ᶠ N : ℕ in atTop, 1+δ ≤ count A N / Real.log N)\n)",
         "plain_statement": {
@@ -38169,6 +38189,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P510.lean",
         "module": "Conjectures.Erdos.P510",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p513",
+        "plain_statement": {
+          "zh": "Erdős #513 · 超越整函数最大项常数的精确候选值",
+          "en": "Erdős #513 · A candidate for the sharp maximum-term constant of transcendental entire functions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/513 。超越整函数最大项常数的精确候选值。 超越整函数用收敛于整个复平面、具有无穷多个非零系数的幂级数表示。候选值由预印本定理 1.1 的三个实方程在指定盒内的唯一解给出，并要求有函数达到该值。约 0.58507882 只用于数值核对。",
+          "en": "Let $f=\\sum_{n=0}^\\infty a_nz^n$ be a transcendental entire function. What is the greatest possible value of\\[\\liminf_{r\\to \\infty} \\frac{\\max_n\\lvert a_nr^n\\rvert}{\\max_{\\lvert z\\rvert=r}\\lvert f(z)\\rvert}?\\] Original question: https://www.erdosproblems.com/513 The domain is the full set of entire power series with infinitely many nonzero coefficients. The proposed value and its attainment use the unique solution in the box in Theorem 1.1 of the cited preprint. The numerical approximation 0.58507882 is for comparison only. He–Tang's earlier construction gives a lower bound, https://arxiv.org/abs/2602.12217 ."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet phase (t : ℝ) : ℂ := ((t^2-1 : ℝ) + 2 * Complex.I * t) / (1+t^2 : ℝ);\nlet poly (y : ℝ) (n : ℕ) : ℝ := ((fun p : ℝ × ℝ => (p.2,(4*y-2)*p.2-p.1))^[n] (1,4*y-3)).1;\nlet R (q t y : ℝ) := 4*y * ‖∑' n : ℕ, ((q : ℂ) * phase t) ^ (n*(n+1)/2) * (poly y n : ℂ)‖ ^ 2;\nlet dq (q t y : ℝ) := deriv (fun u => R u t y) q;\nlet dt (q t y : ℝ) := deriv (fun u => R q u y) t;\nlet critical (q t y : ℝ) := q ∈ Set.Icc 0.28010 0.28040 ∧ t ∈ Set.Icc 0.43450 0.43472 ∧\n  y ∈ Set.Icc 0.633 0.643 ∧ deriv (R q t) y = 0 ∧ R q t 1 = R q t y ∧\n  dq q t 1 * dt q t y = dt q t 1 * dq q t y;\nlet admissible (a : ℕ → ℂ) := (∀ z : ℂ, Summable (fun n => a n * z^n)) ∧\n  (∃ᶠ n : ℕ in atTop, a n ≠ 0);\nlet beta (a : ℕ → ℂ) := atTop.liminf fun r : ℝ =>\n  (⨆ n : ℕ, ‖a n‖ * r^n) / (⨆ z : {z : ℂ // ‖z‖ = r}, ‖∑' n : ℕ, a n * z.val^n‖);\n∃ q t y : ℝ, critical q t y ∧\n  (∀ u v w : ℝ, critical u v w → u=q ∧ v=t ∧ w=y) ∧\n  IsGreatest {v : ℝ | ∃ a : ℕ → ℂ, admissible a ∧ beta a = v} (Real.sqrt (R q t 1))⁻¹\n)",
+        "source": "https://hexagonmath.org/2611.00583v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P513.lean",
+        "module": "Conjectures.Erdos.P513",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39809,6 +39849,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P708.lean",
         "module": "Conjectures.Erdos.P708",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p710",
+        "plain_statement": {
+          "zh": "Erdős #710 · 开区间中互异倍数匹配的渐近首项",
+          "en": "Erdős #710 · Sharp leading term for distinct multiples in an open interval"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/710 。开区间中互异倍数匹配的渐近首项。 按原题使用开区间，除数从 1 到 n，所选倍数必须互异。候选首项是 (√2/e)n√(log n)，见 Turturean 提出的公式及所引预印本定理 1.1。",
+          "en": "Let $f(n)$ be minimal such that in $(n,n+f(n))$ there exist distinct integers $a_1,\\ldots,a_n$ such that $k\\mid a_k$ for all $1\\leq k\\leq n$. Obtain an asymptotic formula for $f(n)$. Original question: https://www.erdosproblems.com/710 Both endpoints of the interval are excluded. Every divisor from 1 to n needs a distinct multiple. The proposed leading constant √2/e is credited to Turturean and is stated in Theorem 1.1 of the cited preprint and its pinned companion https://github.com/Ghuffy1/erdos710-lean/tree/ee0440a8f58b07bcdc89c8b12606052cb84aac91 ."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) := sInf {h : ℕ | ∃ a : Fin n → ℕ, Function.Injective a ∧\n  ∀ i, n < a i ∧ a i < n+h ∧ (i.val+1) ∣ a i};\nTendsto (fun n : ℕ => (f n : ℝ) / ((n : ℝ) * Real.sqrt (Real.log n)))\n  atTop (nhds (Real.sqrt 2 / Real.exp 1))\n)",
+        "source": "https://hexagonmath.org/2611.00754v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P710.lean",
+        "module": "Conjectures.Erdos.P710",
         "track": "problems",
         "route_source": "problems"
       },
@@ -43026,6 +43086,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p319",
+            "zh": "Erdős #319 · 极小带符号单位分数关系的最大规模及其缺额",
+            "en": "Erdős #319 · Maximum size and sharp deficit for primitive signed reciprocal relations",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p32-v2",
             "zh": "Erdős #32 · 素数加法补集的三个对数密度问题",
             "en": "Erdős #32 · Three logarithmic density questions for additive complements to the primes",
@@ -43455,6 +43521,12 @@
             "id": "L-erdos-p510",
             "zh": "Erdős #510 · 整数集合余弦和的平方根界",
             "en": "Erdős #510 · The square root bound for cosine sums on integer sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p513",
+            "zh": "Erdős #513 · 超越整函数最大项常数的精确候选值",
+            "en": "Erdős #513 · A candidate for the sharp maximum-term constant of transcendental entire functions",
             "route_source": "problems"
           },
           {
@@ -43947,6 +44019,12 @@
             "id": "L-erdos-p708",
             "zh": "Erdős #708 · 区间内整除乘积所需的元素数",
             "en": "Erdős #708 · The number of selected interval elements needed for divisibility of products",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p710",
+            "zh": "Erdős #710 · 开区间中互异倍数匹配的渐近首项",
+            "en": "Erdős #710 · Sharp leading term for distinct multiples in an open interval",
             "route_source": "problems"
           },
           {

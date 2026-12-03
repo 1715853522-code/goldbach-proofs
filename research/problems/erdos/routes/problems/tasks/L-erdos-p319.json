@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p319",
+  "plain_statement": {
+    "zh": "Erdős #319 · 极小带符号单位分数关系的最大规模及其缺额",
+    "en": "Erdős #319 · Maximum size and sharp deficit for primitive signed reciprocal relations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/319 。极小带符号单位分数关系的最大规模及其缺额。 有限递推记录已选项数、总和和可达子集和；逐个分母尝试正负号，恰能封闭总和时得到一个极小关系。所有子集沿用同一组符号。缺额的候选首项系数取自 Howe 等人的预印本定理 1.1。",
+    "en": "What is the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there is a function $\\delta:A\\to \\{-1,1\\}$ such that\\[\\sum_{n\\in A}\\frac{\\delta_n}{n}=0\\]and\\[\\sum_{n\\in A'}\\frac{\\delta_n}{n}\\neq 0\\]for all non-empty $A'\\subsetneq A$? Original question: https://www.erdosproblems.com/319 The exact finite recurrence tracks cardinality, total and reachable subsums. It extends zero-sum-free states and closes a primitive relation when the last term cancels the entire total. Subsets inherit their signs. The sharp deficit constant is proposed in Howe et al., Theorem 1.1."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primitive (A : Finset ℕ) := ∃ s : ℕ → Bool,\n  let term := fun n : ℕ => (if s n then (1 : ℚ) else -1) / n;\n  A.sum term = 0 ∧ ∀ B : Finset ℕ, B ⊂ A → B.Nonempty → B.sum term ≠ 0;\nlet c (N : ℕ) := ((Finset.Icc 1 N).powerset.filter primitive).sup Finset.card;\nlet State := ℕ × ℚ × Finset ℚ;\nlet step (acc : Finset State × ℕ) (j : ℕ) : Finset State × ℕ :=\n  let w := (1 : ℚ) / (j+1 : ℕ);\n  let ext := fun (v : ℚ) =>\n    (acc.1.filter (fun s => -v ∉ s.2.2)).image (fun (s : State) =>\n      ((s.1+1, s.2.1+v, s.2.2 ∪ s.2.2.image (fun t => t+v)) : State));\n  let close := (acc.1.filter (fun s => s.2.1 = w ∨ s.2.1 = -w)).sup (fun s => s.1 + 1);\n  (acc.1 ∪ ext w ∪ ext (-w), max acc.2 close);\nlet recurrence (N : ℕ) := ((List.range N).foldl step (({(0,0,{0})} : Finset State),0)).2;\n(∀ N : ℕ, c N = recurrence N) ∧\nTendsto (fun N : ℕ => (c N : ℝ) / N) atTop (nhds 1) ∧\nTendsto (fun N : ℕ => ((N : ℝ) - c N) * Real.log (Real.log N) /\n  ((N : ℝ) * Real.log (Real.log (Real.log N)))) atTop (nhds (Real.exp (-Real.eulerMascheroniConstant)))\n)",
+  "source": "https://hexagonmath.org/2611.00753v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

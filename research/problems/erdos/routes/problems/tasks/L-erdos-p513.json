@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p513",
+  "plain_statement": {
+    "zh": "Erdős #513 · 超越整函数最大项常数的精确候选值",
+    "en": "Erdős #513 · A candidate for the sharp maximum-term constant of transcendental entire functions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/513 。超越整函数最大项常数的精确候选值。 超越整函数用收敛于整个复平面、具有无穷多个非零系数的幂级数表示。候选值由预印本定理 1.1 的三个实方程在指定盒内的唯一解给出，并要求有函数达到该值。约 0.58507882 只用于数值核对。",
+    "en": "Let $f=\\sum_{n=0}^\\infty a_nz^n$ be a transcendental entire function. What is the greatest possible value of\\[\\liminf_{r\\to \\infty} \\frac{\\max_n\\lvert a_nr^n\\rvert}{\\max_{\\lvert z\\rvert=r}\\lvert f(z)\\rvert}?\\] Original question: https://www.erdosproblems.com/513 The domain is the full set of entire power series with infinitely many nonzero coefficients. The proposed value and its attainment use the unique solution in the box in Theorem 1.1 of the cited preprint. The numerical approximation 0.58507882 is for comparison only. He–Tang's earlier construction gives a lower bound, https://arxiv.org/abs/2602.12217 ."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet phase (t : ℝ) : ℂ := ((t^2-1 : ℝ) + 2 * Complex.I * t) / (1+t^2 : ℝ);\nlet poly (y : ℝ) (n : ℕ) : ℝ := ((fun p : ℝ × ℝ => (p.2,(4*y-2)*p.2-p.1))^[n] (1,4*y-3)).1;\nlet R (q t y : ℝ) := 4*y * ‖∑' n : ℕ, ((q : ℂ) * phase t) ^ (n*(n+1)/2) * (poly y n : ℂ)‖ ^ 2;\nlet dq (q t y : ℝ) := deriv (fun u => R u t y) q;\nlet dt (q t y : ℝ) := deriv (fun u => R q u y) t;\nlet critical (q t y : ℝ) := q ∈ Set.Icc 0.28010 0.28040 ∧ t ∈ Set.Icc 0.43450 0.43472 ∧\n  y ∈ Set.Icc 0.633 0.643 ∧ deriv (R q t) y = 0 ∧ R q t 1 = R q t y ∧\n  dq q t 1 * dt q t y = dt q t 1 * dq q t y;\nlet admissible (a : ℕ → ℂ) := (∀ z : ℂ, Summable (fun n => a n * z^n)) ∧\n  (∃ᶠ n : ℕ in atTop, a n ≠ 0);\nlet beta (a : ℕ → ℂ) := atTop.liminf fun r : ℝ =>\n  (⨆ n : ℕ, ‖a n‖ * r^n) / (⨆ z : {z : ℂ // ‖z‖ = r}, ‖∑' n : ℕ, a n * z.val^n‖);\n∃ q t y : ℝ, critical q t y ∧\n  (∀ u v w : ℝ, critical u v w → u=q ∧ v=t ∧ w=y) ∧\n  IsGreatest {v : ℝ | ∃ a : ℕ → ℂ, admissible a ∧ beta a = v} (Real.sqrt (R q t 1))⁻¹\n)",
+  "source": "https://hexagonmath.org/2611.00583v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

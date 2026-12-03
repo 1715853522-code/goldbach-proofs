@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p710",
+  "plain_statement": {
+    "zh": "Erdős #710 · 开区间中互异倍数匹配的渐近首项",
+    "en": "Erdős #710 · Sharp leading term for distinct multiples in an open interval"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/710 。开区间中互异倍数匹配的渐近首项。 按原题使用开区间，除数从 1 到 n，所选倍数必须互异。候选首项是 (√2/e)n√(log n)，见 Turturean 提出的公式及所引预印本定理 1.1。",
+    "en": "Let $f(n)$ be minimal such that in $(n,n+f(n))$ there exist distinct integers $a_1,\\ldots,a_n$ such that $k\\mid a_k$ for all $1\\leq k\\leq n$. Obtain an asymptotic formula for $f(n)$. Original question: https://www.erdosproblems.com/710 Both endpoints of the interval are excluded. Every divisor from 1 to n needs a distinct multiple. The proposed leading constant √2/e is credited to Turturean and is stated in Theorem 1.1 of the cited preprint and its pinned companion https://github.com/Ghuffy1/erdos710-lean/tree/ee0440a8f58b07bcdc89c8b12606052cb84aac91 ."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) := sInf {h : ℕ | ∃ a : Fin n → ℕ, Function.Injective a ∧\n  ∀ i, n < a i ∧ a i < n+h ∧ (i.val+1) ∣ a i};\nTendsto (fun n : ℕ => (f n : ℝ) / ((n : ℝ) * Real.sqrt (Real.log n)))\n  atTop (nhds (Real.sqrt 2 / Real.exp 1))\n)",
+  "source": "https://hexagonmath.org/2611.00754v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
