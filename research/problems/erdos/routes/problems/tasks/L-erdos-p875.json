@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p875",
+  "plain_statement": {
+    "zh": "Erdős #875 · 无限可容许数列的增长与相邻间隔指数",
+    "en": "Erdős #875 · Growth and gap exponents for infinite admissible sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/875 。无限可容许数列的增长与相邻间隔指数。 数列从 a₁ 开始计数。声明包括任意快增长、项与间隔的联合多项式指数范围，以及间隔对每个 n 和对充分大 n 满足单位系数界的两个版本。阈值及其端点取自所引预印本定理 1.1，仍待审核。",
+    "en": "Let $A=\\{a_1<a_2<\\cdots\\}\\subset \\mathbb{N}$ be an infinite set such that the sets\\[S_r = \\{ a_1+\\cdots +a_r : a_1<\\cdots<a_r\\in A\\}\\]are disjoint for distinct $r\\geq 1$. How fast can such a sequence grow? How small can $a_{n+1}-a_n$ be? In particular, for which $c$ is it possible that $a_{n+1}-a_n\\leq n^{c}$? Original question: https://www.erdosproblems.com/875 The natural index k starts at zero and denotes the original index n=k+1. The proposal covers arbitrarily fast growth, the full joint region for polynomial term and gap bounds, and the exact gap threshold with coefficient one, both for all n and eventually. The closed endpoints and piecewise threshold follow Theorem 1.1 of the cited preprint."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Asymptotics in\nlet admissible (a : ℕ → ℕ) := 0 < a 0 ∧ StrictMono a ∧ ∀ S T : Finset ℕ,\n  S.sum a = T.sum a → S.card = T.card;\nlet term (a : ℕ → ℕ) (k : ℕ) := (a k : ℝ);\nlet gap (a : ℕ → ℕ) (k : ℕ) := (a (k+1) : ℝ) - a k;\nlet power (c : ℝ) (k : ℕ) := ((k : ℝ)+1)^c;\nlet cmin := (5 + Real.sqrt 17) / 2;\nlet pmin := 2 + 2 * Real.sqrt 2;\n(∀ target : ℕ → ℕ, ∃ a : ℕ → ℕ, admissible a ∧ ∀ k, target k < a k) ∧\n(∀ p c : ℝ,\n  ((∃ a : ℕ → ℕ, admissible a ∧ term a =O[atTop] power p ∧ gap a =O[atTop] power c) ↔\n    cmin ≤ c ∧ (if c ≤ pmin then 8*c/(c-2)^2 else pmin) ≤ p)) ∧\n(∀ c : ℝ, ((∃ a : ℕ → ℕ, admissible a ∧ ∀ k, gap a k ≤ power c k) ↔ cmin ≤ c)) ∧\n(∀ c : ℝ, ((∃ a : ℕ → ℕ, admissible a ∧ ∀ᶠ k : ℕ in atTop, gap a k ≤ power c k) ↔ cmin ≤ c))\n)",
+  "source": "https://hexagonmath.org/2611.00581v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

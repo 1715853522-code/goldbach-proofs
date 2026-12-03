@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p789",
+  "plain_statement": {
+    "zh": "Erdős #789 · 不同项数的子集和互异时可保证的子集规模",
+    "en": "Erdős #789 · Guaranteed size of a subset with sums separated by cardinality"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/789 。不同项数的子集和互异时可保证的子集规模。 A 允许任意整数；相等的两个和各自由非空子集构成，每个子集中每项只出现一次。候选答案是上下界同为 √n 量级，见上游的平方根猜想。Straus 给出上界，Korsky 的下界仍带对数因子。",
+    "en": "Let $h(n)$ be maximal such that if $A\\subseteq \\mathbb{Z}$ with $\\lvert A\\rvert=n$ then there is $B\\subseteq A$ with $\\lvert B\\rvert \\geq h(n)$ such that if $a_1+\\cdots+a_r=b_1+\\cdots+b_s$ with $a_i,b_i\\in B$ then $r=s$.Estimate $h(n)$. Original question: https://www.erdosproblems.com/789 The host can contain arbitrary integers. Both sums are indexed by nonempty subsets with no repetitions within each subset. The target is the matching square-root order in the upstream conjecture erdos_789.variants.sq. Straus supplies the upper bound. Korsky's lower bound contains a logarithmic loss."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid (B : Finset ℤ) := ∀ S T : Finset ℤ, S ⊆ B → T ⊆ B → S.Nonempty → T.Nonempty →\n  S.sum id = T.sum id → S.card = T.card;\nlet h (n : ℕ) := sSup {m : ℕ | ∀ A : Finset ℤ, A.card = n →\n  ∃ B : Finset ℤ, B ⊆ A ∧ m ≤ B.card ∧ valid B};\n∃ b B : ℝ, 0 < b ∧ 0 < B ∧ ∀ᶠ n : ℕ in atTop,\n  b * Real.sqrt n ≤ h n ∧ (h n : ℝ) ≤ B * Real.sqrt n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/789.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
