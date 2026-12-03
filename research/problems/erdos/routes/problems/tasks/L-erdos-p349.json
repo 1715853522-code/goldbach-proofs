@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p349",
+  "plain_statement": {
+    "zh": "Erdős #349 · 指数取整序列的完备参数与有限前缀判据",
+    "en": "Erdős #349 · Completeness parameters and a finite-prefix criterion for floored exponentials"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/349 。指数取整序列的完备参数与有限前缀判据。 指数从 0 起，同一整数只可用一次。候选分类在 α=2 时为 t=2⁻ᵏ；在 1<α<2 时由一个可以用有限枚举验证的前缀判定。其余正底数均不完备。正例可用有限前缀确认，搜索没有预设的截止位置。",
+    "en": "For what values of $t,\\alpha \\in (0,\\infty)$ is the sequence $\\lfloor t\\alpha^n\\rfloor$ complete (that is, all sufficiently large integers are the sum of distinct integers of the form $\\lfloor t\\alpha^n\\rfloor$)? Original question: https://www.erdosproblems.com/349 Indexing starts at zero and equal values are used only once. The proposed classification handles base two by the reciprocal powers of two, and bases strictly between one and two by a finite-prefix witness. The witness search has no prescribed stopping time on negative instances."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ t α : ℝ, 0 < t → 0 < α →\n  let a (n : ℕ) := ⌊t * α ^ n⌋₊;\n  let represented (x : ℕ) := ∃ F : Finset ℕ, (∀ b ∈ F, b ∈ Set.range a) ∧ F.sum id = x;\n  let certificate (m : ℕ) :=\n    let F := (Finset.range (m + 1)).image a;\n    let sums := F.powerset.image (fun U => U.sum id);\n    1 < (α - 1) * (t * α ^ m) ∧ 2 < (2 - α) * (t * α ^ m) ∧\n      ∃ s ∈ Finset.range (F.sum id + 1), ∀ j ∈ Finset.range (a (m + 1)), s + j ∈ sums;\n  ((∀ᶠ x : ℕ in atTop, represented x) ↔\n    (α = 2 ∧ ∃ k : ℕ, t * (2 : ℝ) ^ k = 1) ∨\n    (1 < α ∧ α < 2 ∧ ∃ m : ℕ, certificate m))\n)",
+  "source": "https://arxiv.org/abs/2609.25107",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

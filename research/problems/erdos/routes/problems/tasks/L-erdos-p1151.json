@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1151",
+  "plain_statement": {
+    "zh": "Erdős #1151 · 切比雪夫插值在指定点的全部子列极限",
+    "en": "Erdős #1151 · Prescribed cluster sets at a fixed Chebyshev interpolation point"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1151 。切比雪夫插值在指定点的全部子列极限。 原题保留了自由变量 x。候选声明对每个固定的 x 分类：当 x 的角度是 π 的有理倍、既约分母为奇数时，可实现每个闭集。有限实子列极限包括空集这一可能。在 x=0，节点数为奇数时，插值都取 f(0)，故无法实现空集。1943 年的补记陈述了特殊点的可实现性。",
+    "en": "Given $a_1,\\ldots,a_n\\in [-1,1]$ let\\[\\mathcal{L}^nf(x) = \\sum_{1\\leq i\\leq n}f(a_i)\\ell_i(x)\\]be the unique polynomial of degree $n-1$ which agrees with $f$ on $a_i$ for $1\\leq i\\leq n$ (that is, the Lagrange interpolation polynomial).Let $a_i$ be the set of Chebyshev nodes. Prove that, for any closed $A\\subseteq [-1,1]$, there exists a continuous function $f$ such that $A$ is the set of limit points of $\\mathcal{L}^nf(x)$. Original question: https://www.erdosproblems.com/1151 The printed question leaves the evaluation point free. The proposal classifies points with the property for every closed set, including the empty set. The positive direction uses the odd-over-odd angles in Erdős’s 1943 addendum and reflection. At zero the grids with an odd number of nodes contain zero, forcing a finite cluster value."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet I := Set.Icc (-1 : ℝ) 1;\nlet node (n : ℕ) (i : Fin n) : ℝ := Real.cos (((2 * (i.val : ℝ) + 1) * Real.pi) / (2 * n));\nlet interpolate (f : ℝ → ℝ) (x : ℝ) (n : ℕ) :=\n  ∑ i : Fin n, f (node n i) * ∏ j ∈ (Finset.univ.erase i),\n    ((x - node n j) / (node n i - node n j));\nlet cluster (f : ℝ → ℝ) (x : ℝ) := {y : ℝ | ∃ u : ℕ → ℕ,\n  StrictMono u ∧ Tendsto (fun k => interpolate f x (u k)) atTop (nhds y)};\nlet realizes (x : ℝ) := ∀ A : Set ℝ, IsClosed A → A ⊆ I →\n  ∃ f : ℝ → ℝ, ContinuousOn f I ∧ cluster f x = A;\n∀ x ∈ I, (realizes x ↔ ∃ p q : ℕ, 0 < q ∧ Odd q ∧ p ≤ q ∧ x = Real.cos ((p : ℝ) * Real.pi / q))\n)",
+  "source": "https://www.renyi.hu/~p_erdos/1943-03.pdf#page=2",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

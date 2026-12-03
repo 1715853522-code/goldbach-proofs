@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p408",
+  "plain_statement": {
+    "zh": "Erdős #408 · 欧拉函数迭代次数的极限分布与迭代值的最大素因子",
+    "en": "Erdős #408 · Limiting distribution of totient stopping times and the largest prime factor of an iterate"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/408 。欧拉函数迭代次数的极限分布与迭代值的最大素因子。 前两问的候选答案使用同一正常阶常数 α>0，分布函数在 α 处跳跃。第三问涵盖任意趋于无穷的迭代次数，包括向下取整的 log log n。声明不附加 Elliott–Halberstam 假设。",
+    "en": "Let $\\phi(n)$ be the Euler totient function and $\\phi_k(n)$ be the iterated $\\phi$ function, so that $\\phi_1(n)=\\phi(n)$ and $\\phi_k(n)=\\phi(\\phi_{k-1}(n))$. Let\\[f(n) = \\min \\{ k : \\phi_k(n)=1\\}.\\]Does $f(n)/\\log n$ have a distribution function? Is $f(n)/\\log n$ almost always constant? What can be said about the largest prime factor of $\\phi_k(n)$ when, say, $k=\\log\\log n$? Original question: https://www.erdosproblems.com/408 The first two parts propose concentration at a positive constant and its corresponding point-mass distribution, without an Elliott–Halberstam assumption. The largest-prime-factor estimate allows every depth tending to infinity, in particular the integer part of log log n."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) := sInf {k : ℕ | 1 ≤ k ∧ Nat.totient^[k] n = 1};\nlet ratio (n : ℕ) : ℝ := (f n : ℝ) / Real.log n;\nlet frequency (P : ℕ → Prop) (N : ℕ) : ℝ :=\n  (((Finset.Icc 1 N).filter P).card : ℝ) / N;\n(∃ α : ℝ, 0 < α ∧\n  (∀ t : ℝ, t ≠ α → Tendsto (frequency (fun n => ratio n ≤ t)) atTop\n    (nhds (if t < α then 0 else 1))) ∧\n  (∀ ε : ℝ, 0 < ε → Tendsto (frequency (fun n => |ratio n - α| < ε)) atTop (nhds 1))) ∧\n∀ k : ℕ → ℕ, Tendsto k atTop atTop → ∀ ε : ℝ, 0 < ε →\n  Tendsto (frequency (fun n => ((Nat.totient^[k n] n).maxPrimeFac : ℝ) ≤ (n : ℝ) ^ ε))\n    atTop (nhds 1)\n)",
+  "source": "https://math.dartmouth.edu/~carlp/iterate.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

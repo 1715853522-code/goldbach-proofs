@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1070",
+  "plain_statement": {
+    "zh": "Erdős #1070 · 平面点集中避开单位距离的最优比例",
+    "en": "Erdős #1070 · Optimal proportion of a planar point set avoiding unit distances"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1070 。平面点集中避开单位距离的最优比例。 Dúcz 与 Varga 的定理 1 给出小于 1/4 的有限反例。第一问采用同一论文猜想 1 给出的具体目标：极限为 Croft 常数，约为 0.22936。Lean 用唯一角度的方程精确表示常数。",
+    "en": "Let $f(n)$ be maximal such that, given any $n$ points in $\\mathbb{R}^2$, there exist $f(n)$ points such that no two are distance $1$ apart. Estimate $f(n)$. In particular, is it true that $f(n)\\geq n/4$? Original question: https://www.erdosproblems.com/1070 Dúcz and Varga give a finite counterexample to the one-quarter inequality in Theorem 1. Their Conjecture 1 suggests the Croft density as the exact limiting ratio. We specify the constant by its angle equation."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet E := EuclideanSpace ℝ (Fin 2);\nlet independent (X : Finset E) := ∀ x ∈ X, ∀ y ∈ X, dist x y ≠ 1;\nlet α (X : Finset E) := (X.powerset.filter independent).sup Finset.card;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ X : Finset E, X.card = n ∧ α X = k};\n(∃ θ : ℝ, 0 < θ ∧ θ < Real.pi / 6 ∧ θ + Real.sin θ = Real.pi / 6 ∧\n  Tendsto (fun n : ℕ => (f n : ℝ) / n) atTop (nhds (Real.sqrt 3 * Real.tan (θ / 2)))) ∧\n  ∃ n : ℕ, 4 * f n < n\n)",
+  "source": "https://arxiv.org/abs/2606.28157",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
