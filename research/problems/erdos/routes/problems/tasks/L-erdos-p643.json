@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p643",
+  "plain_statement": {
+    "zh": "Erdős #643 · 两对不交超边并集相同的阈值",
+    "en": "Erdős #643 · Thresholds forcing equal unions of disjoint edge pairs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/643 。两对不交超边并集相同的阈值。",
+    "en": "Let $f(n;t)$ be minimal such that if a $t$-uniform hypergraph on $n$ vertices contains at least $f(n;t)$ edges then there must be four edges $A,B,C,D$ such that\\[A\\cup B= C\\cup D\\]and\\[A\\cap B=C\\cap D=\\emptyset.\\]Estimate $f(n;t)$ - in particular, is it true that for $t\\geq 3$\\[f(n;t)=(1+o(1))\\binom{n}{t-1}?\\] Original question: https://www.erdosproblems.com/643"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter Asymptotics in\nlet F (n t : ℕ) :=\n  let free (H : Finset (Finset (Fin n))) := ¬ ∃ A ∈ H, ∃ B ∈ H, ∃ C ∈ H, ∃ D ∈ H,\n    ({A,B,C,D} : Finset (Finset (Fin n))).card = 4 ∧ Disjoint A B ∧ Disjoint C D ∧ A ∪ B = C ∪ D\n  (((Finset.univ : Finset (Fin n)).powersetCard t).powerset.filter free).sup Finset.card + 1;\n(∀ n, F n 1 = n + 1) ∧\n((fun n : ℕ => (F n 2 : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ) / 2)) ∧\n(∀ t : ℕ, 3 ≤ t → (fun n : ℕ => (F n t : ℝ)) ~[atTop] (fun n : ℕ => (n.choose (t-1) : ℝ)))\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7557",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

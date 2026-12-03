@@ -33513,6 +33513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1017",
+        "plain_statement": {
+          "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
+          "en": "Erdős #1017 · Asymptotics for clique partitions of dense graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1017 。稠密图的团边划分渐近式。",
+          "en": "Let $f(n,k)$ be such that every graph on $n$ vertices and $k$ edges can be partitioned into at most $f(n,k)$ edge-disjoint complete graphs. Estimate $f(n,k)$ for $k>n^2/4$. Original question: https://www.erdosproblems.com/1017"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet partition {V : Type} (G : SimpleGraph V) (P : Finset (Finset V)) :=\n  (∀ S ∈ P, 2 ≤ S.card ∧ G.IsClique (S : Set V)) ∧\n  ∀ u v : V, G.Adj u v → ∃! S, S ∈ P ∧ u ∈ S ∧ v ∈ S;\nlet f (n k : ℕ) := sInf {m : ℕ | ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard = k →\n  ∃ P : Finset (Finset (Fin n)), partition G P ∧ P.card ≤ m};\nlet splitIndex (r : ℝ) : ℕ := max 1 ⌈(1 - r) / r⌉₊;\nlet splitValue (r : ℝ) : ℝ :=\n  if r = 0 then 0 else\n    let j : ℝ := splitIndex r\n    (-(2 * j + 1) * r ^ 2 + 2 * (j + 1) * r - 1) / (j * (j + 1));\nlet sigmaZero : ℝ := (3 + Real.sqrt 21) / 6;\nlet epsilonStar : ℝ := (51 - 9 * Real.sqrt 21) / 100;\nlet mixedDenominator (s : ℝ) : ℝ := s ^ 2 + 8 * s + 2;\nlet mixedDensity (s : ℝ) : ℝ :=\n  (2 + 16 * s + 33 * s ^ 2 - 15 * s ^ 4) / (2 * mixedDenominator s ^ 2);\nlet mixedValue (s : ℝ) : ℝ :=\n  (6 + 46 * s + 85 * s ^ 2 - 16 * s ^ 3 - 16 * s ^ 4) /\n    (6 * mixedDenominator s ^ 2);\nlet mixedRootPolynomial (s : ℝ) : ℝ := 29 * s ^ 3 - 16 * s ^ 2 - 14 * s - 2;\nlet sigmaD : ℝ :=\n  sInf {s : ℝ | s ∈ Set.Icc 1 (11 / 10) ∧ mixedRootPolynomial s = 0};\nlet epsilonD : ℝ := mixedDensity sigmaD;\nlet mixedInverse (e : ℝ) : ℝ :=\n  sInf {s : ℝ | s ∈ Set.Icc sigmaD sigmaZero ∧ mixedDensity s = e};\nlet mixedCurve (e : ℝ) : ℝ :=\n  if e ≤ epsilonStar then splitValue (Real.sqrt (2 * e))\n  else if e ≤ epsilonD then mixedValue (mixedInverse e)\n  else e;\nlet twoHeadDenominator (z : ℝ) : ℝ := z ^ 2 + z - 1;\nlet twoHeadDensity (z : ℝ) : ℝ :=\n  z ^ 2 * (13 * z ^ 2 - 16 * z + 5) / (16 * twoHeadDenominator z ^ 2);\nlet twoHeadValue (z : ℝ) : ℝ :=\n  twoHeadDensity z + (3 * z - 2) ^ 2 * (1 - z) * (3 * z - 1) /\n    (24 * twoHeadDenominator z ^ 2);\nlet twoHeadRootPolynomial (z : ℝ) : ℝ :=\n  -95 * z ^ 4 + 18 * z ^ 3 + 193 * z ^ 2 - 168 * z + 40;\nlet zC : ℝ :=\n  sInf {z : ℝ | z ∈ Set.Icc (3 / 4) (4 / 5) ∧ twoHeadRootPolynomial z = 0};\nlet epsilonC : ℝ := twoHeadDensity zC;\nlet twoHeadInverse (e : ℝ) : ℝ :=\n  sInf {z : ℝ | z ∈ Set.Icc (2 / 3) zC ∧ twoHeadDensity z = e};\nlet twoHeadCurve (e : ℝ) : ℝ :=\n  if e = 0 then 0\n  else if e ≤ epsilonC then splitValue (Real.sqrt (2 * e))\n  else twoHeadValue (twoHeadInverse e);\nlet benchmark (d : ℝ) : ℝ :=\n  if d ≤ 1 / 4 then d\n  else if d < 1 / 2 then\n    max (mixedCurve (1 / 2 - d)) (twoHeadCurve (1 / 2 - d))\n  else 0;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, n^2 < 4*k → k ≤ n.choose 2 →\n  |(f n k : ℝ) / (n : ℝ)^2 - benchmark ((k : ℝ) / (n : ℝ)^2)| < ε\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7577",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1017",
+        "file": "lean/Conjectures/Erdos/P1017.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1020",
         "plain_statement": {
           "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
@@ -33527,8 +33547,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1020",
         "file": "lean/Conjectures/Erdos/P1020.lean",
+        "module": "Conjectures.Erdos.P1020",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34193,6 +34213,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1145",
+        "plain_statement": {
+          "zh": "Erdős #1145 · 覆盖尾部的渐近等价序列的表示数",
+          "en": "Erdős #1145 · Bounded representations for asymptotically equivalent additive complements"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1145 。覆盖尾部的渐近等价序列的表示数。",
+          "en": "Let $A=\\{1\\leq a_1<a_2<\\cdots\\}$ and $B=\\{1\\leq b_1<b_2<\\cdots\\}$ be sets of integers with $a_n/b_n\\to 1$. If $A+B$ contains all sufficiently large positive integers then is it true that $\\limsup 1_A\\ast 1_B(n)=\\infty$? Original question: https://www.erdosproblems.com/1145"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Pointwise Topology in\nlet rep (A B : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun i => i ∈ A ∧ n-i ∈ B)).card;\n∃ A B : Set ℕ, A.Infinite ∧ B.Infinite ∧ 0 ∉ A ∧ 0 ∉ B ∧\n  Tendsto (fun n : ℕ => (Nat.nth (· ∈ A) n : ℝ) / Nat.nth (· ∈ B) n) atTop (𝓝 1) ∧\n  (∀ᶠ n : ℕ in atTop, n ∈ A+B) ∧ ∃ C : ℕ, ∀ n, rep A B n ≤ C\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7528",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1145",
+        "file": "lean/Conjectures/Erdos/P1145.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1146",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Pointwise in\nlet IsEssentialComponent (A : Set ℕ) : Prop :=\n  open scoped Classical in\n  ∀ B : Set ℕ,\n    let b := schnirelmannDensity B;\n    0 < b → b < 1 → schnirelmannDensity ((A ∪ {0}) + (B ∪ {0})) > b;\nIsEssentialComponent { k | ∃ m n : ℕ, k = 2 ^ m * 3 ^ n }\n)",
         "plain_statement": {
@@ -34307,8 +34347,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1168",
         "file": "lean/Conjectures/Erdos/P1168.lean",
+        "module": "Conjectures.Erdos.P1168",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34327,8 +34367,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1169",
         "file": "lean/Conjectures/Erdos/P1169.lean",
+        "module": "Conjectures.Erdos.P1169",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34347,8 +34387,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1171",
         "file": "lean/Conjectures/Erdos/P1171.lean",
+        "module": "Conjectures.Erdos.P1171",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34367,8 +34407,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1173",
         "file": "lean/Conjectures/Erdos/P1173.lean",
+        "module": "Conjectures.Erdos.P1173",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34427,8 +34467,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1178",
         "file": "lean/Conjectures/Erdos/P1178.lean",
+        "module": "Conjectures.Erdos.P1178",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34667,8 +34707,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1218",
         "file": "lean/Conjectures/Erdos/P1218.lean",
+        "module": "Conjectures.Erdos.P1218",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34969,6 +35009,46 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P173.lean",
         "module": "Conjectures.Erdos.P173",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p174",
+        "statement": "open scoped TensorProduct in\nlet IsRamsey {n : ℕ} (A : Set (EuclideanSpace ℝ (Fin n))) : Prop :=\n  A.Finite ∧ ∀ k : ℕ, 1 ≤ k → ∃ d : ℕ, ∀ c : EuclideanSpace ℝ (Fin d) → Fin k,\n    ∃ p : A → EuclideanSpace ℝ (Fin d),\n      Congruent (fun a : A ↦ (a : EuclideanSpace ℝ (Fin n))) p ∧ ∃ i, ∀ a, c (p a) = i;\nlet FieldCriterion {s d : ℕ} (b : Fin s → EuclideanSpace ℝ (Fin d)) : Prop :=\n  let K : IntermediateField ℚ ℝ :=\n    IntermediateField.adjoin ℚ (Set.range (fun ij : Fin s × Fin d => b ij.1 ij.2));\n  let aug (i : Fin s) (o : Option (Fin d)) : K :=\n    match o with\n    | none => 1\n    | some j => ⟨b i j, IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self (i, j))⟩;\n  ∃ P : Matrix (Option (Fin d)) (Option (Fin d)) (K ⊗[ℚ] K),\n    (∀ i : Fin s, ∑ α, ∑ β,\n      ((aug i α) ⊗ₜ[ℚ] (1 : K)) * P α β * ((1 : K) ⊗ₜ[ℚ] (aug i β)) = 0) ∧\n    (∀ α β : Fin d,\n      (Algebra.TensorProduct.lmul' ℚ : (K ⊗[ℚ] K) →ₐ[ℚ] K) (P (some α) (some β)) =\n        if α = β then 1 else 0);\n∀ n : ℕ,\n  {A : Set (EuclideanSpace ℝ (Fin n)) | IsRamsey A} =\n    {A : Set (EuclideanSpace ℝ (Fin n)) |\n      A.Subsingleton ∨\n      ∃ (s d : ℕ), 2 ≤ s ∧ 1 ≤ d ∧\n        ∃ (a : Fin s → EuclideanSpace ℝ (Fin n)) (b : Fin s → EuclideanSpace ℝ (Fin d)),\n          Function.Injective a ∧ Set.range a = A ∧ Function.Injective b ∧\n          Congruent a b ∧ affineSpan ℝ (Set.range b) = ⊤ ∧ FieldCriterion b}",
+        "plain_statement": {
+          "zh": "Erdős #174 · 欧几里得 Ramsey 集的完整刻画",
+          "en": "Erdős #174 · Characterisation of Euclidean Ramsey sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/174 。将有限集 A ⊆ ℝⁿ 为欧几里得 Ramsey 集刻画为：要么 |A| ≤ 1，要么其全维仿射等距代表满足坐标域张量积上的 FieldCriterion。",
+          "en": "A finite set $A\\subset \\mathbb{R}^n$ is called Ramsey if, for any $k\\geq 1$, there exists some $d=d(A,k)$ such that in any $k$-colouring of $\\mathbb{R}^d$ there exists a monochromatic copy of $A$. Characterise the Ramsey sets in $\\mathbb{R}^n$. Original question: https://www.erdosproblems.com/174"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/ffa21f03faa54d609b58e4d8826ce9fcc78fe1ab/FormalConjectures/ErdosProblems/174.lean#L80",
+        "imports": [],
+        "module": "Conjectures.Erdos.P174",
+        "file": "lean/Conjectures/Erdos/P174.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p18",
+        "plain_statement": {
+          "zh": "Erdős #18 · 实践数的约数表示长度",
+          "en": "Erdős #18 · Lengths of divisor-sum representations for practical numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/18 。实践数的约数表示长度。",
+          "en": "We call $m$ practical if every integer $1\\leq n<m$ is the sum of distinct divisors of $m$. If $m$ is practical then let $h(m)$  be such that $h(m)$ many divisors always suffice.Are there infinitely many practical $m$ such that\\[h(m) < (\\log\\log m)^{O(1)}?\\]Is it true that $h(n!)<n^{o(1)}$? Or perhaps even $h(n!)<(\\log n)^{O(1)}$? Original question: https://www.erdosproblems.com/18"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cover (m h : ℕ) := ∀ t : ℕ, 1 ≤ t → t < m → ∃ S ⊆ m.divisors, S.sum id = t ∧ S.card ≤ h;\n(∃ C : ℝ, 0 < C ∧ {m : ℕ | ∃ h, cover m h ∧ (h : ℝ) < (Real.log (Real.log m))^C}.Infinite) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ h, cover n.factorial h ∧ (h : ℝ) < (n : ℝ)^ε) ∧\n(∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ h, cover n.factorial h ∧ (h : ℝ) < (Real.log n)^C)\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7511",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P18",
+        "file": "lean/Conjectures/Erdos/P18.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36967,8 +37047,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P554",
         "file": "lean/Conjectures/Erdos/P554.lean",
+        "module": "Conjectures.Erdos.P554",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36987,8 +37067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P556",
         "file": "lean/Conjectures/Erdos/P556.lean",
+        "module": "Conjectures.Erdos.P556",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37007,8 +37087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P562",
         "file": "lean/Conjectures/Erdos/P562.lean",
+        "module": "Conjectures.Erdos.P562",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37047,8 +37127,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P564",
         "file": "lean/Conjectures/Erdos/P564.lean",
+        "module": "Conjectures.Erdos.P564",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37513,6 +37593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p643",
+        "plain_statement": {
+          "zh": "Erdős #643 · 两对不交超边并集相同的阈值",
+          "en": "Erdős #643 · Thresholds forcing equal unions of disjoint edge pairs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/643 。两对不交超边并集相同的阈值。",
+          "en": "Let $f(n;t)$ be minimal such that if a $t$-uniform hypergraph on $n$ vertices contains at least $f(n;t)$ edges then there must be four edges $A,B,C,D$ such that\\[A\\cup B= C\\cup D\\]and\\[A\\cap B=C\\cap D=\\emptyset.\\]Estimate $f(n;t)$ - in particular, is it true that for $t\\geq 3$\\[f(n;t)=(1+o(1))\\binom{n}{t-1}?\\] Original question: https://www.erdosproblems.com/643"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter Asymptotics in\nlet F (n t : ℕ) :=\n  let free (H : Finset (Finset (Fin n))) := ¬ ∃ A ∈ H, ∃ B ∈ H, ∃ C ∈ H, ∃ D ∈ H,\n    ({A,B,C,D} : Finset (Finset (Fin n))).card = 4 ∧ Disjoint A B ∧ Disjoint C D ∧ A ∪ B = C ∪ D\n  (((Finset.univ : Finset (Fin n)).powersetCard t).powerset.filter free).sup Finset.card + 1;\n(∀ n, F n 1 = n + 1) ∧\n((fun n : ℕ => (F n 2 : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ) / 2)) ∧\n(∀ t : ℕ, 3 ≤ t → (fun n : ℕ => (F n t : ℝ)) ~[atTop] (fun n : ℕ => (n.choose (t-1) : ℝ)))\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7557",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P643",
+        "file": "lean/Conjectures/Erdos/P643.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p647",
         "statement": "letI := Classical.propDecidable;\nopen Filter ArithmeticFunction.sigma in\n∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2",
         "plain_statement": {
@@ -37667,8 +37767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P665",
         "file": "lean/Conjectures/Erdos/P665.lean",
+        "module": "Conjectures.Erdos.P665",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37849,6 +37949,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P683.lean",
         "module": "Conjectures.Erdos.P683",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p684",
+        "statement": "open Filter Real in\nlet smallPrimePart (n k : ℕ) : ℕ :=\n  ∏ p ∈ Nat.primesLE k, p ^ ((n.choose k).factorization p);\n(∀ᶠ n : ℕ in atTop, ∃ k ≤ n,\n  (k : ℝ) ≤ 514 * (log (n : ℝ)) ^ 2 ∧ n ^ 2 < smallPrimePart n k) ∧\n(∃ᶠ n : ℕ in atTop, 1 < n ∧\n  ∀ k : ℕ, (k : ℝ) ≤ log (n : ℝ) / 8 → smallPrimePart n k = 1)",
+        "plain_statement": {
+          "zh": "Erdős #684 · 二项式系数小素因子的初等上下界",
+          "en": "Erdős #684 · Elementary upper and lower bounds for small prime parts of binomial coefficients"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/684 。固定来源中的 erdos_684.upper_bound 与 erdos_684.lower_bound 给出了本任务的合取上下界目标。按回执中的完整命题提交证明。",
+          "en": "For $0\\leq k\\leq n$ write $\\binom{n}{k} = uv$ where the only primes dividing $u$ are in $[2,k]$ and the only primes dividing $v$ are in $(k,n]$. Let $f(n)$ be the smallest $k$ such that $u > n^2$. Prove the elementary upper and lower bounds $f(n) \\leq 514 (\\log n)^2$ eventually and $u = 1$ for all $k \\leq (\\log n)/8$ for infinitely many $n > 1$. Original question: https://www.erdosproblems.com/684"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/684.lean#L52",
+        "imports": [],
+        "module": "Conjectures.Erdos.P684",
+        "file": "lean/Conjectures/Erdos/P684.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38047,8 +38167,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P734",
         "file": "lean/Conjectures/Erdos/P734.lean",
+        "module": "Conjectures.Erdos.P734",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38147,8 +38267,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P749",
         "file": "lean/Conjectures/Erdos/P749.lean",
+        "module": "Conjectures.Erdos.P749",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38249,6 +38369,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P782.lean",
         "module": "Conjectures.Erdos.P782",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p790",
+        "plain_statement": {
+          "zh": "Erdős #790 · 整数集中的大无和子集",
+          "en": "Erdős #790 · Large subsets avoiding distinct subset sums"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/790 。整数集中的大无和子集。",
+          "en": "Let $l(n)$ be maximal such that if $A\\subset\\mathbb{Z}$ with $\\lvert A\\rvert=n$ then there exists a sum-free $B\\subseteq A$ with $\\lvert B\\rvert \\geq l(n)$ - that is, $B$ is such that there are no solutions to\\[a_1=a_2+\\cdots+a_r\\]with $a_i\\in B$ all distinct.Estimate $l(n)$. In particular, is it true that $l(n)n^{-1/2}\\to \\infty$? Is it true that $l(n)< n^{1-c}$ for some $c>0$? Original question: https://www.erdosproblems.com/790"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsSumFree : Finset ℤ → Prop := fun B =>\n  ∀ x ∈ B, ∀ S ⊆ B, x ∉ S → 2 ≤ S.card → ∑ s ∈ S, s ≠ x;\nlet l : ℕ → ℕ := fun n =>\n  sSup {k : ℕ | ∀ A : Finset ℤ, A.card = n → ∃ B ⊆ A, IsSumFree B ∧ k ≤ B.card};\n(∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → c * (n : ℝ) / Real.log (n : ℝ) ^ 2 ≤ (l n : ℝ)) ∧\n(∀ n : ℕ, l n ≤ n) ∧\nFilter.Tendsto (fun n : ℕ => (l n : ℝ) / Real.sqrt (n : ℝ)) Filter.atTop Filter.atTop ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ (1 - ε) ≤ (l n : ℝ)) ∧\n¬ (∃ c : ℝ, 0 < c ∧ ∃ᶠ n : ℕ in Filter.atTop, (l n : ℝ) < (n : ℝ) ^ (1 - c))\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7516",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P790",
+        "file": "lean/Conjectures/Erdos/P790.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38693,6 +38833,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p881",
+        "plain_statement": {
+          "zh": "Erdős #881 · 移去无穷子集后的极小加法基",
+          "en": "Erdős #881 · Removing infinite subsets of minimal additive bases"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/881 。移去无穷子集后的极小加法基。",
+          "en": "Let $A\\subset\\mathbb{N}$ be an additive basis of order $k$ which is minimal, in the sense that if $B\\subset A$ is any infinite set then $A\\backslash B$ is not a basis of order $k$. Must there exist an infinite $B\\subset A$ such that $A\\backslash B$ is a basis of order $k+1$? Original question: https://www.erdosproblems.com/881"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet basis (k : ℕ) (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ f : Fin k → ℕ,\n  (∀ i, f i ∈ A) ∧ ∑ i, f i = n;\n∃ A : Set ℕ, 0 ∈ A ∧ basis 17 A ∧\n  (∀ B : Set ℕ, B ⊆ A → B.Infinite → ¬ basis 17 (A \\ B)) ∧\n  (∀ B : Set ℕ, B ⊆ A → B.Infinite → ¬ basis 18 (A \\ B))\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7539",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P881",
+        "file": "lean/Conjectures/Erdos/P881.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p885",
         "statement": "open Nat Set Finset in\nlet factorDifferenceSet (n : ℕ) : Set ℕ :=\n  {d | ∃ a b : ℕ, n = a * b ∧ (d : ℤ) = |(a : ℤ) - b|};\n∀ k ≥ 1,\n    ∃ Ns : Finset ℕ,\n      (∀ n ∈ Ns, 1 ≤ n) ∧\n      Ns.card = k ∧\n      (⋂ n ∈ Ns, factorDifferenceSet n).ncard ≥ k",
         "plain_statement": {
@@ -38967,8 +39127,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P918",
         "file": "lean/Conjectures/Erdos/P918.lean",
+        "module": "Conjectures.Erdos.P918",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39500,6 +39660,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1017",
+            "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
+            "en": "Erdős #1017 · Asymptotics for clique partitions of dense graphs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1020",
             "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
             "en": "Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number",
@@ -39701,6 +39867,12 @@
             "id": "L-erdos-p1142",
             "zh": "Erdős #1142 · 同时减去二的幂得到素数",
             "en": "Erdős #1142 · Are there infinitely many $n > 2$ such that $n - 2^k$ is prime for all $k \\geq 1$ with $2^k < n$? The only known such $n$ are $4, 7, 15, 21, 45, 75, 105$ (OEIS [A039669](https://oeis.org/A039669)).",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1145",
+            "zh": "Erdős #1145 · 覆盖尾部的渐近等价序列的表示数",
+            "en": "Erdős #1145 · Bounded representations for asymptotically equivalent additive complements",
             "route_source": "problems"
           },
           {
@@ -39935,6 +40107,18 @@
             "id": "L-erdos-p173",
             "zh": "Erdős #173 · 平面二染色中没有单色副本的三角形",
             "en": "Erdős #173 · Triangles without monochromatic congruent copies",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p174",
+            "zh": "Erdős #174 · 欧几里得 Ramsey 集的完整刻画",
+            "en": "Erdős #174 · Characterisation of Euclidean Ramsey sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p18",
+            "zh": "Erdős #18 · 实践数的约数表示长度",
+            "en": "Erdős #18 · Lengths of divisor-sum representations for practical numbers",
             "route_source": "problems"
           },
           {
@@ -40700,6 +40884,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p643",
+            "zh": "Erdős #643 · 两对不交超边并集相同的阈值",
+            "en": "Erdős #643 · Thresholds forcing equal unions of disjoint edge pairs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p647",
             "zh": "Erdős #647 · 整数加约数个数的最大值",
             "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$",
@@ -40799,6 +40989,12 @@
             "id": "L-erdos-p683",
             "zh": "Erdős #683 · 二项式系数的素因子",
             "en": "Erdős #683 · Main statement erdos_683",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p684",
+            "zh": "Erdős #684 · 二项式系数小素因子的初等上下界",
+            "en": "Erdős #684 · Elementary upper and lower bounds for small prime parts of binomial coefficients",
             "route_source": "problems"
           },
           {
@@ -40919,6 +41115,12 @@
             "id": "L-erdos-p782",
             "zh": "Erdős #782 · 平方数中的拟等差数列与希尔伯特立方体",
             "en": "Erdős #782 · Quasi-progressions and Hilbert cubes among squares",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p790",
+            "zh": "Erdős #790 · 整数集中的大无和子集",
+            "en": "Erdős #790 · Large subsets avoiding distinct subset sums",
             "route_source": "problems"
           },
           {
@@ -41051,6 +41253,12 @@
             "id": "L-erdos-p873",
             "zh": "Erdős #873 · 连续子段最小公倍数的计数",
             "en": "Erdős #873 · Counting least common multiples in consecutive blocks",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p881",
+            "zh": "Erdős #881 · 移去无穷子集后的极小加法基",
+            "en": "Erdős #881 · Removing infinite subsets of minimal additive bases",
             "route_source": "problems"
           },
           {

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p881",
+  "plain_statement": {
+    "zh": "Erdős #881 · 移去无穷子集后的极小加法基",
+    "en": "Erdős #881 · Removing infinite subsets of minimal additive bases"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/881 。移去无穷子集后的极小加法基。",
+    "en": "Let $A\\subset\\mathbb{N}$ be an additive basis of order $k$ which is minimal, in the sense that if $B\\subset A$ is any infinite set then $A\\backslash B$ is not a basis of order $k$. Must there exist an infinite $B\\subset A$ such that $A\\backslash B$ is a basis of order $k+1$? Original question: https://www.erdosproblems.com/881"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet basis (k : ℕ) (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ f : Fin k → ℕ,\n  (∀ i, f i ∈ A) ∧ ∑ i, f i = n;\n∃ A : Set ℕ, 0 ∈ A ∧ basis 17 A ∧\n  (∀ B : Set ℕ, B ⊆ A → B.Infinite → ¬ basis 17 (A \\ B)) ∧\n  (∀ B : Set ℕ, B ⊆ A → B.Infinite → ¬ basis 18 (A \\ B))\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7539",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

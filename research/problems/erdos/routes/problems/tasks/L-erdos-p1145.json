@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1145",
+  "plain_statement": {
+    "zh": "Erdős #1145 · 覆盖尾部的渐近等价序列的表示数",
+    "en": "Erdős #1145 · Bounded representations for asymptotically equivalent additive complements"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1145 。覆盖尾部的渐近等价序列的表示数。",
+    "en": "Let $A=\\{1\\leq a_1<a_2<\\cdots\\}$ and $B=\\{1\\leq b_1<b_2<\\cdots\\}$ be sets of integers with $a_n/b_n\\to 1$. If $A+B$ contains all sufficiently large positive integers then is it true that $\\limsup 1_A\\ast 1_B(n)=\\infty$? Original question: https://www.erdosproblems.com/1145"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Pointwise Topology in\nlet rep (A B : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun i => i ∈ A ∧ n-i ∈ B)).card;\n∃ A B : Set ℕ, A.Infinite ∧ B.Infinite ∧ 0 ∉ A ∧ 0 ∉ B ∧\n  Tendsto (fun n : ℕ => (Nat.nth (· ∈ A) n : ℝ) / Nat.nth (· ∈ B) n) atTop (𝓝 1) ∧\n  (∀ᶠ n : ℕ in atTop, n ∈ A+B) ∧ ∃ C : ℕ, ∀ n, rep A B n ≤ C\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7528",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

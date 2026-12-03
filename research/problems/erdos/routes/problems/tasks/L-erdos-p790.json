@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p790",
+  "plain_statement": {
+    "zh": "Erdős #790 · 整数集中的大无和子集",
+    "en": "Erdős #790 · Large subsets avoiding distinct subset sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/790 。整数集中的大无和子集。",
+    "en": "Let $l(n)$ be maximal such that if $A\\subset\\mathbb{Z}$ with $\\lvert A\\rvert=n$ then there exists a sum-free $B\\subseteq A$ with $\\lvert B\\rvert \\geq l(n)$ - that is, $B$ is such that there are no solutions to\\[a_1=a_2+\\cdots+a_r\\]with $a_i\\in B$ all distinct.Estimate $l(n)$. In particular, is it true that $l(n)n^{-1/2}\\to \\infty$? Is it true that $l(n)< n^{1-c}$ for some $c>0$? Original question: https://www.erdosproblems.com/790"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsSumFree : Finset ℤ → Prop := fun B =>\n  ∀ x ∈ B, ∀ S ⊆ B, x ∉ S → 2 ≤ S.card → ∑ s ∈ S, s ≠ x;\nlet l : ℕ → ℕ := fun n =>\n  sSup {k : ℕ | ∀ A : Finset ℤ, A.card = n → ∃ B ⊆ A, IsSumFree B ∧ k ≤ B.card};\n(∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 2 ≤ n → c * (n : ℝ) / Real.log (n : ℝ) ^ 2 ≤ (l n : ℝ)) ∧\n(∀ n : ℕ, l n ≤ n) ∧\nFilter.Tendsto (fun n : ℕ => (l n : ℝ) / Real.sqrt (n : ℝ)) Filter.atTop Filter.atTop ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, (n : ℝ) ^ (1 - ε) ≤ (l n : ℝ)) ∧\n¬ (∃ c : ℝ, 0 < c ∧ ∃ᶠ n : ℕ in Filter.atTop, (l n : ℝ) < (n : ℝ) ^ (1 - c))\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7516",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
