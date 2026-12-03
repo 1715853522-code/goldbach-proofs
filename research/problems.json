@@ -33513,6 +33513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1016",
+        "plain_statement": {
+          "zh": "Erdős #1016 · 泛圈图的最少额外边数与迭代对数二阶项",
+          "en": "Erdős #1016 · Minimum excess of a pancyclic graph and the iterated-logarithm term"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1016 。泛圈图的最少额外边数与迭代对数二阶项。 候选答案为 h(n) = log₂ n + log* n + O(1)。这里 h(n) 对每个 n ≥ 3 取遍含所有长度 3 至 n 的圈的简单图。log* n 是从 1 开始迭代 t ↦ 2^t 直至首次达到 n 所需的次数。绝对误差界同时给出原题单列的下界。",
+          "en": "Let $h(n)$ be minimal such that there is a graph on $n$ vertices with $n+h(n)$ edges which contains a cycle on $k$ vertices, for all $3\\leq k\\leq n$. Estimate $h(n)$. In particular, is it true that\\[h(n) \\geq \\log_2n+\\log_*n-O(1),\\]where $\\log_*n$ is the iterated logarithmic function? Original question: https://www.erdosproblems.com/1016 Proposed estimate: h(n) = log₂ n + log* n + O(1). Both bounds cover every n ≥ 3. The iterated logarithm is the first height at which the base-two tower starting at 1 reaches n. The lower half gives the original question’s explicit inequality."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet h (n : ℕ) : ℕ := sInf {s : ℕ | ∃ G : SimpleGraph (Fin n),\n  G.edgeSet.ncard = n + s ∧ ∀ k : ℕ, 3 ≤ k → k ≤ n →\n    ∃ v : Fin n, ∃ w : G.Walk v v, w.IsCycle ∧ w.length = k};\nlet tower (k : ℕ) : ℕ := (fun t : ℕ => 2 ^ t)^[k] 1;\nlet logStar (n : ℕ) : ℕ := sInf {k : ℕ | n ≤ tower k};\n∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 3 ≤ n →\n  |(h n : ℝ) - (Real.logb 2 (n : ℝ) + (logStar n : ℝ))| ≤ C\n)",
+        "source": "https://github.com/JWKNT/erdos1016/tree/a7bfc1b7f6b9dfc029e2bbe9906f563dd8d3ca77",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1016.lean",
+        "module": "Conjectures.Erdos.P1016",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1017",
         "plain_statement": {
           "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
@@ -42057,6 +42077,12 @@
             "id": "L-erdos-p101",
             "zh": "Erdős #101 · 无五点共线构型中的四点直线",
             "en": "Erdős #101 · Four-point lines in sets with no five collinear points",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1016",
+            "zh": "Erdős #1016 · 泛圈图的最少额外边数与迭代对数二阶项",
+            "en": "Erdős #1016 · Minimum excess of a pancyclic graph and the iterated-logarithm term",
             "route_source": "problems"
           },
           {
