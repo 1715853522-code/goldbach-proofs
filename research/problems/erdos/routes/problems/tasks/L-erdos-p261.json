@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p261",
+  "plain_statement": {
+    "zh": "Erdős #261 · 有限和无穷二进分数和的表示",
+    "en": "Erdős #261 · Finite and infinite representations by dyadic sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/261 。有限和无穷二进分数和的表示。",
+    "en": "Are there infinitely many $n$ such that there exists some $t\\geq 2$ and distinct integers $a_1,\\ldots,a_t\\geq 1$ such that\\[\\frac{n}{2^n}=\\sum_{1\\leq k\\leq t}\\frac{a_k}{2^{a_k}}?\\]Is this true for all $n$? Is there a rational $x$ such that\\[x = \\sum_{k=1}^\\infty \\frac{a_k}{2^{a_k}}\\]has at least $2^{\\aleph_0}$ solutions? Original question: https://www.erdosproblems.com/261"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Cardinal in\nlet Erdos261Prop (n : ℕ) : Prop := ∃ A : Finset ℕ, 2 ≤ A.card ∧ (∀ a ∈ A, 1 ≤ a) ∧\n  n / (2 ^ n : ℚ) = ∑ a ∈ A, a / (2 ^ a : ℚ);\nlet Erdos261InfiniteRepresentation (x : ℚ) (a : ℕ → ℕ) : Prop :=\n  StrictMono a ∧ (∀ k, 1 ≤ a k) ∧ HasSum (fun k => (a k : ℝ) / 2 ^ a k) (x : ℝ);\n({n : ℕ | 0 < n ∧ Erdos261Prop n}.Infinite) ∧\n(∀ n > 0, Erdos261Prop n) ∧\n(∃ x : ℚ,\n    𝔠 ≤ #{a : ℕ → ℕ | Erdos261InfiniteRepresentation x a})\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/261.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

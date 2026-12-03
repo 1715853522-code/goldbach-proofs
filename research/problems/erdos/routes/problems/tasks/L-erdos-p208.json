@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p208",
+  "plain_statement": {
+    "zh": "Erdős #208 · 相邻无平方因子数间距的两种上界",
+    "en": "Erdős #208 · Two bounds for gaps between squarefree numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/208 。相邻无平方因子数间距的两种上界。",
+    "en": "Let $s_1<s_2<\\cdots$ be the sequence of squarefree numbers. Is it true that, for any $\\epsilon>0$ and large $n$,\\[s_{n+1}-s_n \\ll_\\epsilon s_n^{\\epsilon}?\\]Is it true that\\[s_{n+1}-s_n \\leq (1+o(1))\\frac{\\pi^2}{6}\\frac{\\log s_n}{\\log\\log s_n}?\\] Original question: https://www.erdosproblems.com/208"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Real in\nlet s := Nat.nth (Squarefree : ℕ → Prop);\n(∀ ε > (0 : ℝ), (fun n => (s (n + 1) - s n : ℝ)) =O[atTop] (fun n => (s n : ℝ)^ε)) ∧\n(∃ (c : ℕ → ℝ), (c =o[atTop] (1 : ℕ → ℝ)) ∧ ∀ᶠ n in atTop,\n      s (n + 1) - s n ≤ (1 + (c n)) * (π^2 / 6) * log (s n) / log (log (s n)))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/208.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

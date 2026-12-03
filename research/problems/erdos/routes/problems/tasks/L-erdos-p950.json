@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p950",
+  "plain_statement": {
+    "zh": "Erdős #950 · 素数倒数间距和的极限与增长",
+    "en": "Erdős #950 · Extremal limits and growth of reciprocal prime-distance sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/950 。素数倒数间距和的极限与增长。",
+    "en": "Let\\[f(n) = \\sum_{p<n}\\frac{1}{n-p}.\\]Is it true that\\[\\liminf f(n)=1\\]and\\[\\limsup f(n)=\\infty?\\]Is it true that $f(n)=o(\\log\\log n)$ for all $n$? Original question: https://www.erdosproblems.com/950"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) : ℝ := ∑ p ∈ (Finset.range n).filter Nat.Prime, (1 : ℝ) / ((n : ℝ) - p);\n(atTop.liminf (fun n : ℕ ↦ (f n : EReal)) = 1) ∧\n(atTop.limsup (fun n : ℕ ↦ (f n : EReal)) = ⊤) ∧\n(f =o[atTop] (fun n : ℕ ↦ Real.log (Real.log n)))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/950.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

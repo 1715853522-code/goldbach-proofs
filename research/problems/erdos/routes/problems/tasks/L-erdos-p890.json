@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p890",
+  "plain_statement": {
+    "zh": "Erdős #890 · 相邻整数的素因子个数的极限",
+    "en": "Erdős #890 · Extremal limits of prime-factor counts on consecutive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/890 。相邻整数的素因子个数的极限。",
+    "en": "If $\\omega_k(n)$ counts the number of distinct prime factors of $n$ which are $>k$, then is it true that, for every $k\\geq 1$,\\[\\liminf_{n\\to \\infty}\\sum_{0\\leq i<k}\\omega_k(n+i)\\leq k?\\]Is it true that\\[\\limsup_{n\\to \\infty}\\left(\\sum_{0\\leq i<k}\\omega(n+i)\\right) \\frac{\\log\\log n}{\\log n}=1,\\]where $\\omega$ counts the number of distinct prime factors without restriction? Original question: https://www.erdosproblems.com/890"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Finset Real in\nlet omegaGt (k n : ℕ) := (n.primeFactors.filter (· > k)).card;\nlet omega (n : ℕ) := n.primeFactors.card;\n(∀ k ≥ 1, liminf (fun n ↦ (∑ i ∈ range k, (omegaGt k (n + i) : EReal))) atTop ≤ k) ∧\n(∀ k ≥ 1, limsup (fun n ↦ (∑ i ∈ range k, (omega (n + i) : EReal)) *\n      ((log (log n) / log n : ℝ) : EReal)) atTop = 1)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/890.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

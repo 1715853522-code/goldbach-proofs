@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p291",
+  "plain_statement": {
+    "zh": "Erdős #291 · 调和数分子与公分母的公因子",
+    "en": "Erdős #291 · Common factors in harmonic sums over a common denominator"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/291 。调和数分子与公分母的公因子。",
+    "en": "Let $n\\geq 1$ and define $L_n$ to be the least common multiple of $\\{1,\\ldots,n\\}$ and $a_n$ by\\[\\sum_{1\\leq k\\leq n}\\frac{1}{k}=\\frac{a_n}{L_n}.\\]Is it true that $(a_n,L_n)=1$ and $(a_n,L_n)>1$ both occur for infinitely many $n$? Original question: https://www.erdosproblems.com/291"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet L (n : ℕ) := (Finset.Icc 1 n).lcm id;\nlet a (n : ℕ) := ∑ k ∈ Finset.Icc 1 n, L n / k;\n({ n : ℕ | Nat.gcd (a n) (L n) = 1 }.Infinite) ∧\n({ n : ℕ | Nat.gcd (a n) (L n) > 1 }.Infinite)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/291.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1191",
+  "plain_statement": {
+    "zh": "Erdős #1191 · 无穷 Sidon 集计数函数的对数因子",
+    "en": "Erdős #1191 · Logarithmic factors in counts of infinite Sidon sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1191 。无穷 Sidon 集计数函数的对数因子。",
+    "en": "Let $A\\subset\\mathbb{N}$ be an infinite Sidon set. Is it true that\\[\\liminf_{x\\to \\infty} \\frac{\\lvert A\\cap [1,x]\\rvert}{x^{1/2}}(\\log x)^{1/2}=0?\\]Does there exist an infinite Sidon set $A$ such that\\[\\liminf_{x\\to \\infty} \\frac{\\lvert A\\cap [1,x]\\rvert}{x^{1/2}}(\\log x)^c>0\\]for some $c>0$? Original question: https://www.erdosproblems.com/1191"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Real in\nlet IsSidon (A : Set ℕ) : Prop := ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c);\n(∀ A : Set ℕ, A.Infinite → IsSidon A →\n    liminf (fun x : ℕ ↦ ENNReal.ofReal\n      ((A ∩ .Icc 1 x).ncard / (x : ℝ) ^ (1 / 2 : ℝ) * log x ^ (1 / 2 : ℝ))) atTop = 0) ∧\n(∃ A : Set ℕ, A.Infinite ∧ IsSidon A ∧\n    ∃ c > (0 : ℝ), 0 < liminf (fun x : ℕ ↦ ENNReal.ofReal\n      ((A ∩ .Icc 1 x).ncard / (x : ℝ) ^ (1 / 2 : ℝ) * log x ^ c)) atTop)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1191.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

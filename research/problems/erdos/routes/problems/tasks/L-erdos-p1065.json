@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1065",
+  "plain_statement": {
+    "zh": "Erdős #1065 · 两类移位素数的无穷性",
+    "en": "Erdős #1065 · Infinitude for two families of shifted primes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1065 。两类移位素数的无穷性。",
+    "en": "Are there infinitely many primes $p$ such that $p=2^kq+1$ for some prime $q$ and $k\\geq 0$? Or $p=2^k3^lq+1$? Original question: https://www.erdosproblems.com/1065"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n(Set.Infinite {p | ∃ q k, p.Prime ∧ q.Prime ∧ p = 2^k * q + 1}) ∧\n(Set.Infinite {p | ∃ q k l, p.Prime ∧ q.Prime ∧ p = 2^k * 3^l * q + 1})\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1065.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

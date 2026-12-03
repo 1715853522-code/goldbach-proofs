@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p385",
+  "plain_statement": {
+    "zh": "Erdős #385 · 合数加最小素因子的最大值",
+    "en": "Erdős #385 · Maximum of a composite plus its smallest prime factor"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/385 。合数加最小素因子的最大值。",
+    "en": "Let\\[F(n) = \\max_{\\substack{m<n\\\\ m\\textrm{ composite}}} m+p(m),\\]where $p(m)$ is the least prime divisor of $m$. Is it true that $F(n)>n$ for all sufficiently large $n$? Does $F(n)-n\\to \\infty$ as $n\\to\\infty$? Original question: https://www.erdosproblems.com/385"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet F (n : ℕ) := ((Finset.range n).filter (fun m => 1 < m ∧ ¬ m.Prime)).sup (fun m => m + m.minFac);\n(∀ᶠ n in atTop, n < F n) ∧\n(Tendsto (fun n : ℕ ↦ (F n : ℤ) - n) atTop atTop)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/385.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

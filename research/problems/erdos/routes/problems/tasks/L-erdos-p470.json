@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p470",
+  "plain_statement": {
+    "zh": "Erdős #470 · 奇怪数的奇偶性与本原性",
+    "en": "Erdős #470 · Odd and primitive weird numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/470 。奇怪数的奇偶性与本原性。",
+    "en": "Call $n$ weird if $\\sigma(n)\\geq 2n$ and $n$ is not pseudoperfect, that is, it is not the sum of any set of its divisors.Are there any odd weird numbers? Are there infinitely many primitive weird numbers, i.e. those such that no proper divisor of $n$ is weird? Original question: https://www.erdosproblems.com/470"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Weird (n : ℕ) : Prop := 0 < n ∧ 2 * n ≤ n.divisors.sum id ∧\n  ¬ ∃ S : Finset ℕ, S ⊆ n.properDivisors ∧ S.sum id = n;\n(∃ n : ℕ, Weird n ∧ Odd n) ∧\n  {n : ℕ | Weird n ∧ ∀ d ∈ n.properDivisors, ¬ Weird d}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/470.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
