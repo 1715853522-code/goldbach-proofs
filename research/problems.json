@@ -35633,6 +35633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p161",
+        "plain_statement": {
+          "zh": "Erdős #161 · 均匀超图双色阈值的有限跳跃与渐近增长",
+          "en": "Erdős #161 · Finite jumps and asymptotic growth of two-colour balance thresholds"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/161 。均匀超图双色阈值的有限跳跃与渐近增长。 固定 n,t 的有限问题用有理断点描述，每个区间上跳过多少个阈值都可精确计数。n=8,t=1 已有多次跳跃。另按原作者在零密度处要求两色均出现的 Ramsey 约定，陈述渐近增长分类；t≥3 时只有零与正密度分属不同增长类是待审核的猜想。",
+          "en": "Let $\\alpha\\in[0,1/2)$ and $n,t\\geq 1$. Let $F^{(t)}(n,\\alpha)$ be the smallest $m$ such that we can $2$-colour the edges of the complete $t$-uniform hypergraph on $n$ vertices such that if $X\\subseteq [n]$ with $\\lvert X\\rvert \\geq m$ then there are at least $\\alpha \\binom{\\lvert X\\rvert}{t}$ many $t$-subsets of $X$ of each colour. For fixed $n,t$ as we change $\\alpha$ from $0$ to $1/2$ does $F^{(t)}(n,\\alpha)$ increase continuously or are there jumps? Only one jump? Original question: https://www.erdosproblems.com/161 Rational breakpoints describe every finite change at fixed n,t; n=8,t=1 already gives several jumps. The asymptotic clause uses the source's Ramsey convention that both colours must occur at density zero. It proposes one change of growth class, exactly at zero for uniformity at least three. This classification is conjectural."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet counts {n : ℕ} (t : ℕ) (red : Finset (Finset (Fin n))) (X : Finset (Fin n)) :=\n  let E := X.powersetCard t\n  min (E ∩ red).card (E \\ red).card\nlet capacity (ramsey : Bool) (n t m : ℕ) : ℚ :=\n  let V : Finset (Fin n) := Finset.univ\n  let colorings := (V.powersetCard t).powerset\n  let quality (red : Finset (Finset (Fin n))) : ℚ :=\n    let fractions := (V.powerset.filter (fun X => m ≤ X.card)).image (fun X =>\n      let a := counts t red X\n      let b := X.card.choose t\n      if ramsey = true ∧ a = 0 then (-1 : ℚ)\n      else if b = 0 then 1/2 else (a : ℚ)/b)\n    (insert (1/2) fractions).min' (Finset.insert_nonempty _ _)\n  let values := colorings.image quality\n  (insert (-1) values).max' (Finset.insert_nonempty _ _)\nlet f (ramsey : Bool) (n t : ℕ) (α : ℝ) :=\n  ((Finset.range (n+1)).filter (fun m => (capacity ramsey n t m : ℝ) < α)).card\nlet comparable (t : ℕ) (α β : ℝ) : Prop :=\n  ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n : ℕ in atTop,\n    (f true n t α : ℝ) ≤ C * f true n t β ∧ (f true n t β : ℝ) ≤ C * f true n t α\n(∀ (ramsey : Bool) (n t : ℕ) (α : ℝ), 1 ≤ n → 1 ≤ t → α ∈ Set.Ico 0 (1/2) →\n  IsLeast {m : ℕ | ∃ red ⊆ (Finset.univ : Finset (Fin n)).powersetCard t,\n    ∀ X : Finset (Fin n), m ≤ X.card →\n      (ramsey = true → 0 < counts t red X) ∧ α * (X.card.choose t : ℝ) ≤ counts t red X}\n    (f ramsey n t α)) ∧\n  (∀ (ramsey : Bool) (n t : ℕ) (α β : ℝ), 1 ≤ n → 1 ≤ t → 0 ≤ α → α ≤ β → β < 1/2 →\n    f ramsey n t β - f ramsey n t α =\n      ((Finset.range (n+1)).filter (fun m =>\n        (capacity ramsey n t m : ℝ) ∈ Set.Ico α β)).card) ∧\n  f false 8 1 (1/5) = 5 ∧ f false 8 1 (1/4) = 6 ∧\n  f false 8 1 (2/5) = 7 ∧ f false 8 1 (9/20) = 8 ∧\n  (∀ α ∈ Set.Ioo (0 : ℝ) (1/2), ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c * Real.sqrt (Real.log n) ≤ (f true n 3 α : ℝ) ∧\n      (f true n 3 α : ℝ) ≤ C * Real.sqrt (Real.log n)) ∧\n  (∀ (t : ℕ) (α β : ℝ), 1 ≤ t → α ∈ Set.Ico 0 (1/2) → β ∈ Set.Ico 0 (1/2) →\n    (comparable t α β ↔ t ≤ 2 ∨ (α = 0 ↔ β = 0)))\n)",
+        "source": "https://www.erdosproblems.com/161",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P161.lean",
+        "module": "Conjectures.Erdos.P161",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p162",
         "plain_statement": {
           "zh": "Erdős #162 · 双色图中局部均衡的最小阈值",
@@ -42693,6 +42713,12 @@
             "id": "L-erdos-p160",
             "zh": "Erdős #160 · 四项等差数列至少三色的染色数",
             "en": "Erdős #160 · Colorings with at least three colors on every four-term progression",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p161",
+            "zh": "Erdős #161 · 均匀超图双色阈值的有限跳跃与渐近增长",
+            "en": "Erdős #161 · Finite jumps and asymptotic growth of two-colour balance thresholds",
             "route_source": "problems"
           },
           {
