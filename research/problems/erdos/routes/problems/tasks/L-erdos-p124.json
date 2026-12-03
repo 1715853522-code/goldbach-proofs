@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p124",
+  "plain_statement": {
+    "zh": "Erdős #124 · 不同进制的零一数字幂和与截尾幂和",
+    "en": "Erdős #124 · Sums of distinct powers in several bases and their truncated tails"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/124 。不同进制的零一数字幂和与截尾幂和。 题库分母印为 d_r−1，此时没有一组底数满足前提。声明同时记录这个事实，以及原文按 d_i−1 求和时两问的完整形式。",
+    "en": "For any $d\\geq 1$ and $k\\geq 0$ let $P(d,k)$ be the set of integers which are the sum of distinct powers $d^i$ with $i\\geq k$. Let $3\\leq d_1<d_2<\\cdots <d_r$ be integers such that\\[\\sum_{1\\leq i\\leq r}\\frac{1}{d_r-1}\\geq 1.\\]Can all sufficiently large integers be written as a sum of the shape $\\sum_i c_ia_i$ where $c_i\\in \\{0,1\\}$ and $a_i\\in P(d_i,0)$? If we further have $\\mathrm{gcd}(d_1,\\ldots,d_r)=1$ then, for any $k\\geq 1$, can all sufficiently large integers be written as a sum of the shape $\\sum_i c_ia_i$ where $c_i\\in \\{0,1\\}$ and $a_i\\in P(d_i,k)$? Original question: https://www.erdosproblems.com/124 The printed denominator d_r−1 makes the hypothesis impossible. The statement records this and both questions with the per-base denominator d_i−1 from the cited source."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet represented (D : Finset ℕ) (k n : ℕ) := ∃ E : ℕ → Finset ℕ,\n  (∀ d ∈ D, ∀ i ∈ E d, k ≤ i) ∧ n=∑ d ∈ D, ∑ i ∈ E d, d^i;\n∀ D : Finset ℕ, (∀ d ∈ D, 3 ≤ d) →\n  (∀ h : D.Nonempty, (D.card : ℚ) / ((D.max' h : ℚ)-1) < 1) ∧\n  (1 ≤ ∑ d ∈ D, ((d : ℚ)-1)⁻¹ →\n    (∀ᶠ n : ℕ in atTop, represented D 0 n) ∧\n    (D.gcd id=1 → ∀ k : ℕ, 1 ≤ k → ∀ᶠ n : ℕ in atTop, represented D k n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/124.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
