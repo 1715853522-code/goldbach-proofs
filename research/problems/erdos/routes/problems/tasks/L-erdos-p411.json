@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p411",
+  "plain_statement": {
+    "zh": "Erdős #411 · 欧拉函数迭代最终倍增的初值与步长",
+    "en": "Erdős #411 · Initial values and strides for eventual doubling of the totient iteration"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/411 。欧拉函数迭代最终倍增的初值与步长。 候选分类：步长必须为 2，且轨道最终到达 4、6、10、14、70、94 之一的 2 的幂倍。允许有过渡段，例如 22 的下一项是 32。文献给出已知的两步倍增族；没有其他倍增轨道是待审核的猜测。",
+    "en": "Let $g_1=g(n)=n+\\phi(n)$ and $g_k(n)=g(g_{k-1}(n))$. For which $n$ and $r$ is it true that $g_{k+r}(n)=2g_k(n)$ for all large $k$? Original question: https://www.erdosproblems.com/411 The candidate requires stride 2 and eventual entry into a power-of-two multiple of 4, 6, 10, 14, 70 or 94. A transient is allowed, as for 22 → 32. The exhaustiveness of these cycles for every stride is conjectural."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet g (x : ℕ) := x + Nat.totient x;\nlet cycle (x : ℕ) := ∃ j : ℕ, ∃ b ∈ ({4, 6, 10, 14, 70, 94} : Finset ℕ), x = 2 ^ j * b;\n∀ n r : ℕ, 0 < n → 0 < r →\n  ((∀ᶠ k : ℕ in atTop, g^[k + r] n = 2 * g^[k] n) ↔\n    r = 2 ∧ ∃ j : ℕ, cycle (g^[j] n))\n)",
+  "source": "https://arxiv.org/abs/2504.08023",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

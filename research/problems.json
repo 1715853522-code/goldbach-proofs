@@ -34713,6 +34713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1163",
+        "plain_statement": {
+          "zh": "Erdős #1163 · 对称群子群阶的精确分布、素数幂概率与二进赋值",
+          "en": "Erdős #1163 · Exact subgroup-order histogram, prime-power probabilities and typical 2-adic valuation"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1163 。对称群子群阶的精确分布、素数幂概率与二进赋值。 候选答案给出每个正整数 d 作为子群阶的精确频数。公式按 d 元群的乘法表、轨道分解与容斥计数忠实置换作用。另给出每个素数的素数幂阶概率在指数尺度上的极限，以及几乎所有子群的阶中因子 2 的重数下界。等概率抽取 Sₙ 的实际子群。",
+          "en": "Describe (by statistical means) the arithmetic structure of the orders of subgroups of $S_n$. Original question: https://www.erdosproblems.com/1163 The candidate gives the exact frequency of every positive subgroup order, using labelled finite group laws, transitive orbits and inclusion–exclusion for faithful actions. It also specifies the exponential probability rate of a p-power order for each prime, and a high-probability lower bound on the 2-adic valuation. The sample space is uniform over the actual subgroups of Sₙ."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet S (n : ℕ) := Subgroup (Equiv.Perm (Fin n));\nlet exactCount (n d : ℕ) := Nat.card {H : S n // Nat.card H = d};\nlet histogram (n d : ℕ) : ℤ :=\n  let V := Fin (d + 1);\n  let e : V := 0;\n  let groupLaw (op : V → V → V) := (∀ x : V, op e x = x ∧ op x e = x) ∧\n    (∀ x y z : V, op (op x y) z = op x (op y z)) ∧\n    ∀ x : V, ∃ y : V, op x y = e ∧ op y x = e;\n  let laws := (Finset.univ : Finset (V → V → V)).filter groupLaw;\n  let subsets := (Finset.univ : Finset V).powerset;\n  let orbitCount (op : V → V → V) (T : Finset V) (j : ℕ) :=\n    (subsets.filter fun H => e ∈ H ∧ j * H.card = d + 1 ∧\n      (∀ x ∈ H, ∀ y ∈ H, op x y ∈ H) ∧\n      (∀ t ∈ T, ∀ g : V, ∃ h ∈ H, op t g = op g h)).card;\n  let actions (op : V → V → V) (T : Finset V) :=\n    let advance (c : ℕ → ℕ) (m : ℕ) := if m = 0 then 1 else\n      ∑ j ∈ Finset.range m, (m - 1).choose j * j.factorial * orbitCount op T (j + 1) * c (m - 1 - j);\n    (advance^[n] (fun m => if m = 0 then 1 else 0)) n;\n  ∑ op ∈ laws, ∑ T ∈ ((Finset.univ : Finset V).erase e).powerset,\n    (-1 : ℤ) ^ T.card * (actions op T : ℤ);\n(∀ n d : ℕ, (d.factorial : ℤ) * (exactCount n (d+1) : ℤ) = histogram n d) ∧\n(∀ p : ℕ, p.Prime →\n  Tendsto (fun n : ℕ => Real.logb 2\n    ((Nat.card {H : S n // ∃ j : ℕ, Nat.card H = p ^ j} : ℝ) / (Nat.card (S n) : ℝ)) /\n    (n : ℝ)^2) atTop (nhds (Real.logb 2 p / (4 * (p : ℝ)^2) - 1 / 16))) ∧\n∀ ν : ℝ, 0 ≤ ν → ν < 1 / 2 - Real.sqrt 3 / 4 →\n  Tendsto (fun n : ℕ =>\n    (Nat.card {H : S n // ν * n ≤ ((Nat.card H).factorization 2 : ℝ)} : ℝ) /\n      (Nat.card (S n) : ℝ)) atTop (nhds 1)\n)",
+        "source": "https://arxiv.org/abs/2503.05416",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1163.lean",
+        "module": "Conjectures.Erdos.P1163",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1167",
         "plain_statement": {
           "zh": "Erdős #1167 · 无限基数分划关系的降阶问题",
@@ -37429,6 +37449,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P410.lean",
         "module": "Conjectures.Erdos.P410",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p411",
+        "plain_statement": {
+          "zh": "Erdős #411 · 欧拉函数迭代最终倍增的初值与步长",
+          "en": "Erdős #411 · Initial values and strides for eventual doubling of the totient iteration"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/411 。欧拉函数迭代最终倍增的初值与步长。 候选分类：步长必须为 2，且轨道最终到达 4、6、10、14、70、94 之一的 2 的幂倍。允许有过渡段，例如 22 的下一项是 32。文献给出已知的两步倍增族；没有其他倍增轨道是待审核的猜测。",
+          "en": "Let $g_1=g(n)=n+\\phi(n)$ and $g_k(n)=g(g_{k-1}(n))$. For which $n$ and $r$ is it true that $g_{k+r}(n)=2g_k(n)$ for all large $k$? Original question: https://www.erdosproblems.com/411 The candidate requires stride 2 and eventual entry into a power-of-two multiple of 4, 6, 10, 14, 70 or 94. A transient is allowed, as for 22 → 32. The exhaustiveness of these cycles for every stride is conjectural."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet g (x : ℕ) := x + Nat.totient x;\nlet cycle (x : ℕ) := ∃ j : ℕ, ∃ b ∈ ({4, 6, 10, 14, 70, 94} : Finset ℕ), x = 2 ^ j * b;\n∀ n r : ℕ, 0 < n → 0 < r →\n  ((∀ᶠ k : ℕ in atTop, g^[k + r] n = 2 * g^[k] n) ↔\n    r = 2 ∧ ∃ j : ℕ, cycle (g^[j] n))\n)",
+        "source": "https://arxiv.org/abs/2504.08023",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P411.lean",
+        "module": "Conjectures.Erdos.P411",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42420,6 +42460,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1163",
+            "zh": "Erdős #1163 · 对称群子群阶的精确分布、素数幂概率与二进赋值",
+            "en": "Erdős #1163 · Exact subgroup-order histogram, prime-power probabilities and typical 2-adic valuation",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1167",
             "zh": "Erdős #1167 · 无限基数分划关系的降阶问题",
             "en": "Erdős #1167 · Stepping down cardinal partition relations",
@@ -43233,6 +43279,12 @@
             "id": "L-erdos-p410",
             "zh": "Erdős #410 · 迭代约数和的增长",
             "en": "Erdős #410 · Main statement (erdos_410)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p411",
+            "zh": "Erdős #411 · 欧拉函数迭代最终倍增的初值与步长",
+            "en": "Erdős #411 · Initial values and strides for eventual doubling of the totient iteration",
             "route_source": "problems"
           },
           {
