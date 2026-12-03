@@ -36433,6 +36433,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p278",
+        "plain_statement": {
+          "zh": "Erdős #278 · 有限同余类并集的最大覆盖密度与共同余数极小性",
+          "en": "Erdős #278 · Maximum coverage density for finitely many moduli and minimum at equal residues"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/278 。有限同余类并集的最大覆盖密度与共同余数极小性。 候选答案给出只依赖模数的有限和式。设 L 是模数的最小公倍数，以 1 加模数之积为底数 B，对一个周期的子集作容斥；所得整数以 B 为底的最高位指数除以 L 即最大密度。声明同时要求最大值可达、共同余数给出最小值，以及这些密度是通常的自然密度。计算需遍历周期的所有子集。",
+          "en": "Let $A=\\{n_1<\\cdots<n_r\\}$ be a finite set of positive integers. What is the maximum density of integers covered by a suitable choice of congruences $a_i\\pmod{n_i}$?Is the minimum density achieved when all the $a_i$ are equal? Original question: https://www.erdosproblems.com/278 The proposed finite sum uses only the moduli. Over a common period, inclusion–exclusion computes the sum of B to the covered count over all residue assignments, where B exceeds their number. Its highest base-B exponent gives the maximum count. All densities are natural densities. The formula enumerates all subsets of a full period."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ A : Finset ℕ, (∀ d ∈ A, 0 < d) →\n  let L := A.lcm id;\n  let B := A.prod id + 1;\n  let residues := Finset.range L;\n  let covered (a : ℕ → ℕ) (x : ℕ) := ∃ d ∈ A, x % d = a d % d;\n  let mass : ℤ := ∑ S ∈ residues.powerset,\n    (B : ℤ) ^ (L - S.card) * (1 - (B : ℤ)) ^ S.card *\n      (∏ d ∈ A, ((d : ℤ) - ((S.image (fun x => x % d)).card : ℤ)));\n  let maximum := (Nat.log B mass.toNat : ℝ) / (L : ℝ);\n  let density (a : ℕ → ℕ) : ℝ := ((residues.filter (covered a)).card : ℝ) / (L : ℝ);\n  (∀ a : ℕ → ℕ, Tendsto (fun N : ℕ =>\n    (((Finset.Icc 1 N).filter (covered a)).card : ℝ) / (N : ℝ)) atTop (nhds (density a))) ∧\n  (∀ a : ℕ → ℕ, density (fun _ => 0) ≤ density a ∧ density a ≤ maximum) ∧\n  ∃ a : ℕ → ℕ, density a = maximum\n)",
+        "source": "https://www.erdosproblems.com/278",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P278.lean",
+        "module": "Conjectures.Erdos.P278",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p279",
         "statement": "letI := Classical.propDecidable;\n∀ k : Nat, k ≥ 3 →\n    ∃ a : Nat → Nat, ∃ N : Nat, (∀ p : Nat, p.Prime → a p < p) ∧\n    ∀ n ≥ N, ∃ p : Nat, ∃ t ≥ k, p.Prime ∧ n = a p + t * p",
         "plain_statement": {
@@ -39629,6 +39649,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P688.lean",
         "module": "Conjectures.Erdos.P688",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p691",
+        "plain_statement": {
+          "zh": "Erdős #691 · 倍数集具有自然密度一的有限因子判据",
+          "en": "Erdős #691 · An arithmetic criterion for a set of multiples to have natural density one"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/691 。倍数集具有自然密度一的有限因子判据。 候选判据只用 A 本身。除去 1 ∈ A 的情形，对每个 k，从大于 k 的元素中选一个有限子集 F。设 L 是 F 的最小公倍数，将 L 的因子 d 中不被任何 F 中元素整除的项按 φ(L/d) 加权，要求总和小于 L/2ᵏ。任意尾部可选这样的 F 由 Hall–Tenenbaum 的尾部性质和 Davenport–Erdős 的有限逼近得到。此判据仍需搜索有限子集。",
+          "en": "Given $A\\subseteq \\mathbb{N}$ let $M_A=\\{ n \\geq 1 : a\\mid n\\textrm{ for some }a\\in A\\}$ be the set of multiples of $A$. Find a necessary and sufficient condition on $A$ for $M_A$ to have density $1$. Original question: https://www.erdosproblems.com/691 Proposed criterion on A: unless 1 is present, every tail admits a finite certificate with an exponentially small weighted divisor sum. Grouping residues by their gcd with the lcm gives the totient weights. Necessity uses the tail property of Hall–Tenenbaum and finite approximation of lower density by Davenport–Erdős. Finding a suitable finite subset can still be difficult."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ A : Set ℕ,\n  (Tendsto (fun N : ℕ =>\n      (((Finset.Icc 1 N).filter (fun x => ∃ a ∈ A, a ∣ x)).card : ℝ) / (N : ℝ))\n    atTop (nhds 1)) ↔\n  1 ∈ A ∨ ∀ k : ℕ, ∃ F : Finset ℕ,\n    (∀ a ∈ F, a ∈ A ∧ k < a) ∧\n    let L := F.lcm id;\n    let missed := L.divisors.filter (fun d => ∀ a ∈ F, ¬ a ∣ d);\n    2 ^ k * (∑ d ∈ missed, Nat.totient (L / d)) < L\n)",
+        "source": "https://tenenb.perso.math.cnrs.fr/PPP/Behrend.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P691.lean",
+        "module": "Conjectures.Erdos.P691",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42936,6 +42976,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p278",
+            "zh": "Erdős #278 · 有限同余类并集的最大覆盖密度与共同余数极小性",
+            "en": "Erdős #278 · Maximum coverage density for finitely many moduli and minimum at equal residues",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p279",
             "zh": "Erdős #279 · 素模数剩余类的覆盖",
             "en": "Erdős #279 · Let $k\\geq 3$. Is there a choice of congruence classes $a_p\\pmod{p}$ for every prime $p$ such that all sufficiently large integers can be written as $a_p+tp$ for some prime $p$ and integer $t\\geq k$?",
@@ -43893,6 +43939,12 @@
             "id": "L-erdos-p688",
             "zh": "Erdős #688 · 覆盖初始区间所需的素数模数范围",
             "en": "Erdős #688 · Exponent cutoff for prime residue coverings of initial intervals",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p691",
+            "zh": "Erdős #691 · 倍数集具有自然密度一的有限因子判据",
+            "en": "Erdős #691 · An arithmetic criterion for a set of multiples to have natural density one",
             "route_source": "problems"
           },
           {

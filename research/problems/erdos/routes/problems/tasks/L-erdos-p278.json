@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p278",
+  "plain_statement": {
+    "zh": "Erdős #278 · 有限同余类并集的最大覆盖密度与共同余数极小性",
+    "en": "Erdős #278 · Maximum coverage density for finitely many moduli and minimum at equal residues"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/278 。有限同余类并集的最大覆盖密度与共同余数极小性。 候选答案给出只依赖模数的有限和式。设 L 是模数的最小公倍数，以 1 加模数之积为底数 B，对一个周期的子集作容斥；所得整数以 B 为底的最高位指数除以 L 即最大密度。声明同时要求最大值可达、共同余数给出最小值，以及这些密度是通常的自然密度。计算需遍历周期的所有子集。",
+    "en": "Let $A=\\{n_1<\\cdots<n_r\\}$ be a finite set of positive integers. What is the maximum density of integers covered by a suitable choice of congruences $a_i\\pmod{n_i}$?Is the minimum density achieved when all the $a_i$ are equal? Original question: https://www.erdosproblems.com/278 The proposed finite sum uses only the moduli. Over a common period, inclusion–exclusion computes the sum of B to the covered count over all residue assignments, where B exceeds their number. Its highest base-B exponent gives the maximum count. All densities are natural densities. The formula enumerates all subsets of a full period."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ A : Finset ℕ, (∀ d ∈ A, 0 < d) →\n  let L := A.lcm id;\n  let B := A.prod id + 1;\n  let residues := Finset.range L;\n  let covered (a : ℕ → ℕ) (x : ℕ) := ∃ d ∈ A, x % d = a d % d;\n  let mass : ℤ := ∑ S ∈ residues.powerset,\n    (B : ℤ) ^ (L - S.card) * (1 - (B : ℤ)) ^ S.card *\n      (∏ d ∈ A, ((d : ℤ) - ((S.image (fun x => x % d)).card : ℤ)));\n  let maximum := (Nat.log B mass.toNat : ℝ) / (L : ℝ);\n  let density (a : ℕ → ℕ) : ℝ := ((residues.filter (covered a)).card : ℝ) / (L : ℝ);\n  (∀ a : ℕ → ℕ, Tendsto (fun N : ℕ =>\n    (((Finset.Icc 1 N).filter (covered a)).card : ℝ) / (N : ℝ)) atTop (nhds (density a))) ∧\n  (∀ a : ℕ → ℕ, density (fun _ => 0) ≤ density a ∧ density a ≤ maximum) ∧\n  ∃ a : ℕ → ℕ, density a = maximum\n)",
+  "source": "https://www.erdosproblems.com/278",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

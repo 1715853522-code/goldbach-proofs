@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p691",
+  "plain_statement": {
+    "zh": "Erdős #691 · 倍数集具有自然密度一的有限因子判据",
+    "en": "Erdős #691 · An arithmetic criterion for a set of multiples to have natural density one"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/691 。倍数集具有自然密度一的有限因子判据。 候选判据只用 A 本身。除去 1 ∈ A 的情形，对每个 k，从大于 k 的元素中选一个有限子集 F。设 L 是 F 的最小公倍数，将 L 的因子 d 中不被任何 F 中元素整除的项按 φ(L/d) 加权，要求总和小于 L/2ᵏ。任意尾部可选这样的 F 由 Hall–Tenenbaum 的尾部性质和 Davenport–Erdős 的有限逼近得到。此判据仍需搜索有限子集。",
+    "en": "Given $A\\subseteq \\mathbb{N}$ let $M_A=\\{ n \\geq 1 : a\\mid n\\textrm{ for some }a\\in A\\}$ be the set of multiples of $A$. Find a necessary and sufficient condition on $A$ for $M_A$ to have density $1$. Original question: https://www.erdosproblems.com/691 Proposed criterion on A: unless 1 is present, every tail admits a finite certificate with an exponentially small weighted divisor sum. Grouping residues by their gcd with the lcm gives the totient weights. Necessity uses the tail property of Hall–Tenenbaum and finite approximation of lower density by Davenport–Erdős. Finding a suitable finite subset can still be difficult."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ A : Set ℕ,\n  (Tendsto (fun N : ℕ =>\n      (((Finset.Icc 1 N).filter (fun x => ∃ a ∈ A, a ∣ x)).card : ℝ) / (N : ℝ))\n    atTop (nhds 1)) ↔\n  1 ∈ A ∨ ∀ k : ℕ, ∃ F : Finset ℕ,\n    (∀ a ∈ F, a ∈ A ∧ k < a) ∧\n    let L := F.lcm id;\n    let missed := L.divisors.filter (fun d => ∀ a ∈ F, ¬ a ∣ d);\n    2 ^ k * (∑ d ∈ missed, Nat.totient (L / d)) < L\n)",
+  "source": "https://tenenb.perso.math.cnrs.fr/PPP/Behrend.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
