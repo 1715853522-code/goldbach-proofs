@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1131",
+  "plain_statement": {
+    "zh": "Erdős #1131 · 拉格朗日插值平方积分最小值的代数根公式",
+    "en": "Erdős #1131 · Algebraic root formula for the minimum squared Lagrange interpolation integral"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1131 。拉格朗日插值平方积分最小值的代数根公式。",
+    "en": "For $x_1,\\ldots,x_n\\in [-1,1]$ let\\[l_k(x)=\\frac{\\prod_{i\\neq k}(x-x_i)}{\\prod_{i\\neq k}(x_k-x_i)},\\]which are such that $l_k(x_k)=1$ and $l_k(x_i)=0$ for $i\\neq k$.What is the minimal value of\\[I(x_1,\\ldots,x_n)=\\int_{-1}^1 \\sum_k \\lvert l_k(x)\\rvert^2\\mathrm{d}x?\\]In particular, is it true that\\[\\min I =2-(1+o(1))\\frac{1}{n}?\\] Original question: https://www.erdosproblems.com/1131"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ n : ℕ, 0 < n →\n  let energies : Set ℝ := {v | ∃ x : Fin n → ℝ, Function.Injective x ∧\n    (∀ i, x i ∈ Set.Icc (-1 : ℝ) 1) ∧\n    v = ∫ z in (-1 : ℝ)..1, ∑ i : Fin n,\n      ((∏ j ∈ Finset.univ.erase i, (z-x j)) / ∏ j ∈ Finset.univ.erase i, (x i-x j))^2};\n  ∃ m : ℝ, IsLeast energies m ∧ (n=1 → m=2) ∧\n    (24781 ≤ n → (106/105 : ℝ) ≤ n*(2-m)) ∧ (2 ≤ n →\n      let k := n-1;\n      let d := 2*n*k;\n      let R := MvPolynomial (Fin k) ℝ;\n      let idx := Fin k → Fin (d+1);\n      let u (i : Fin k) : R := MvPolynomial.X i;\n      let T : R := ∑ i, u i ^ 2;\n      let Y (j : Fin n) : R := -T + 2 * ∑ i ∈ Finset.univ.filter (fun i : Fin k => i.val < j.val), u i ^ 2;\n      let pairs := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2);\n      let D : R := (∏ p ∈ pairs, (Y p.2 - Y p.1))^2;\n      let replaceNode (i j : Fin n) : Polynomial R :=\n        if j=i then Polynomial.C T * Polynomial.X else Polynomial.C (Y j);\n      let moment (f : Polynomial R) : R :=\n        ∑ j ∈ f.support, f.coeff j * MvPolynomial.C (if Even j then (2 : ℝ)/(j+1) else 0);\n      let N : R := ∑ i : Fin n, moment ((∏ p ∈ pairs, (replaceNode i p.2 - replaceNode i p.1))^2);\n      let Q (t : ℝ) : R := N - MvPolynomial.C t * D + ∑ i : Fin k, u i ^ (d+2);\n      let J (t : ℝ) : Ideal R := Ideal.span (Set.range (fun i : Fin k => MvPolynomial.pderiv i (Q t)));\n      let mon (a : idx) : R := ∏ i : Fin k, u i ^ (a i).val;\n      let H (t : ℝ) : Matrix idx idx ℝ := fun a b =>\n        Algebra.trace ℝ (R ⧸ J t) (Ideal.Quotient.mk (J t) (mon a * mon b));\n      let coeff (j : ℕ) (t : ℝ) := (H t).charpoly.coeff j;\n      let e := sInf {j : ℕ | ∃ t : ℝ, coeff j t ≠ 0};\n      let roots : Set ℝ := {r ∈ Set.Ioo (0 : ℝ) 2 | coeff e r = 0};\n      let sig (t : ℝ) : ℤ :=\n        let eigen := (H t).charpoly.roots;\n        ((eigen.filter (fun z => 0 < z)).card : ℤ) - ((eigen.filter (fun z => z < 0)).card : ℤ);\n      let sampled : Set ℝ := {r ∈ roots | ∃ q : ℚ, r < (q : ℝ) ∧ (q : ℝ) < 2 ∧\n        (∀ v ∈ roots, r < v → (q : ℝ) < v) ∧ sig q = 1};\n      roots.Finite ∧ m ∈ roots ∧ {r ∈ roots | r < m}.ncard = sampled.ncard)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7545",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
