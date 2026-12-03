@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p695-v2",
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet chain (p : ℕ → ℕ) := StrictMono p ∧ (∀ i, (p i).Prime) ∧ ∀ i, p (i+1) % p i = 1;\n(∀ p : ℕ → ℕ, chain p → Tendsto (fun k : ℕ => (p k : ℝ)^((1 : ℝ)/(k+1))) atTop atTop) ∧\n  ∃ p : ℕ → ℕ, chain p ∧ ∀ ε > (0 : ℝ), ∀ᶠ i : ℕ in atTop,\n    (p i : ℝ) ≤ Real.exp (((i : ℝ)+1) * (Real.log ((i : ℝ)+1))^(1+ε))\n)",
+  "plain_statement": {
+    "zh": "Erdős #695 · 素数链的必要增长与所能达到的上界",
+    "en": "Erdős #695 · Necessary growth and an attainable upper bound for prime chains"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/695 。素数链的必要增长与所能达到的上界。历史任务 L-erdos-p695 仍保留其原声明。",
+    "en": "Let $p_1<p_2<\\cdots$ be a sequence of primes such that $p_{i+1}\\equiv 1\\pmod{p_i}$. Is it true that\\[\\lim_k p_k^{1/k}=\\infty?\\]Does there exist such a sequence with\\[p_k \\leq \\exp(k(\\log k)^{1+o(1)})?\\] The earlier statement is archived under L-erdos-p695."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/695.lean",
+  "imports": []
+}
