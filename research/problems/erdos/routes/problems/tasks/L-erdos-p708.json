@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p708",
+  "plain_statement": {
+    "zh": "Erdős #708 · 区间内整除乘积所需的元素数",
+    "en": "Erdős #708 · The number of selected interval elements needed for divisibility of products"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/708 。区间内整除乘积所需的元素数。 原文求最多要选多少个元素。若逐字要求对所有输入恰选同一个数，长度 n+1 的短区间与其他需要 (2−o(1))n 个元素的例子相冲突。声明同时包含这个区别与两个原猜想的上界。",
+    "en": "Let $g(n)$ be minimal such that for any $A\\subseteq [2,\\infty)\\cap \\mathbb{N}$ with $\\lvert A\\rvert =n$ and any set $I$ of $\\max(A)$ consecutive integers there exists some $B\\subseteq I$ with $\\lvert B\\rvert=g(n)$ such that\\[\\prod_{a\\in A} a \\mid \\prod_{b\\in B}b.\\]Is it true that\\[g(n) \\leq (2+o(1))n?\\]Or perhaps even $g(n)\\leq 2n$? Original question: https://www.erdosproblems.com/708 The 1959 problem asks for at most the specified number of elements. A single exact cardinality eventually cannot work for all instances: small intervals have only n+1 elements while other instances require (2−o(1))n. The formal target retains this distinction and both proposed at-most bounds."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cover (n : ℕ) (budget : ℕ → Prop) := ∀ (A : Finset ℕ) (M : ℕ),\n  A.card=n → (∀ a ∈ A, 2 ≤ a) → IsGreatest (A : Set ℕ) M → ∀ t : ℤ,\n    ∃ B : Finset ℤ, B ⊆ Finset.Ico t (t+M) ∧ budget B.card ∧\n      (∏ a ∈ A, (a : ℤ)) ∣ ∏ b ∈ B, b;\n(∀ᶠ n : ℕ in atTop, ¬ ∃ g : ℕ, cover n (fun b => b=g)) ∧\n  (∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, cover n (fun b => (b : ℝ) ≤ (2+ε)*n)) ∧\n  ∀ n : ℕ, 1 ≤ n → cover n (fun b => b ≤ 2*n)\n)",
+  "source": "https://users.renyi.hu/~p_erdos/1959-07.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
