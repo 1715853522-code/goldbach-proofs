@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p354",
+  "plain_statement": {
+    "zh": "Erdős #354 · 两列取整几何数列并在一起的完备性",
+    "en": "Erdős #354 · Completeness of two interleaved geometric floor sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/354 。两列取整几何数列并在一起的完备性。",
+    "en": "Let $\\alpha,\\beta\\in \\mathbb{R}_{>0}$ such that $\\alpha/\\beta$ is irrational. Is the multiset\\[\\{ \\lfloor \\alpha\\rfloor,\\lfloor 2\\alpha\\rfloor,\\lfloor 4\\alpha\\rfloor,\\ldots\\}\\cup \\{ \\lfloor \\beta\\rfloor,\\lfloor 2\\beta\\rfloor,\\lfloor 4\\beta\\rfloor,\\ldots\\}\\]complete? That is, can all sufficiently large natural numbers $n$ be written as\\[n=\\sum_{s\\in S}\\lfloor 2^s\\alpha\\rfloor+\\sum_{t\\in T}\\lfloor 2^t\\beta\\rfloor\\]for some finite $S,T\\subset \\mathbb{N}$?What if $2$ is replaced by some $\\gamma\\in(1,2)$? Original question: https://www.erdosproblems.com/354"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet complete (g a b : ℝ) := ∀ᶠ n : ℕ in atTop, ∃ S T : Finset ℕ,\n  n = (∑ i ∈ S, ⌊g^i * a⌋₊) + ∑ i ∈ T, ⌊g^i * b⌋₊;\n(∀ a b : ℝ, 0 < a → 0 < b → Irrational (a/b) → complete 2 a b) ∧\n(∃ g ∈ Set.Ioo (1 : ℝ) 2, ∀ a b : ℝ, 0 < a → 0 < b → Irrational (a/b) → complete g a b)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/354.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

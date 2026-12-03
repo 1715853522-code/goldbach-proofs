@@ -33527,8 +33527,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1017",
         "file": "lean/Conjectures/Erdos/P1017.lean",
+        "module": "Conjectures.Erdos.P1017",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34227,8 +34227,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1145",
         "file": "lean/Conjectures/Erdos/P1145.lean",
+        "module": "Conjectures.Erdos.P1145",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34733,6 +34733,46 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p129",
+        "plain_statement": {
+          "zh": "Erdős #129 · 多色图中避开一种单色三角形的阈值",
+          "en": "Erdős #129 · A counterexample to the proposed multicolor triangle bound"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/129 。多色图中避开一种单色三角形的阈值。",
+          "en": "Let $R(n;k,r)$ be the smallest $N$ such that if the edges of $K_N$ are $r$-coloured then there is a set of $n$ vertices which does not contain a copy of $K_k$ in at least one of the $r$ colours. Prove that there is a constant $C=C(r)>1$ such that\\[R(n;3,r) < C^{\\sqrt{n}}.\\] Original question: https://www.erdosproblems.com/129"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet avoids {m : ℕ} (c : Sym2 (Fin m) → Fin 2) (S : Finset (Fin m)) :=\n  ∃ i : Fin 2, ∀ a ∈ S, ∀ b ∈ S, ∀ d ∈ S, a ≠ b → a ≠ d → b ≠ d →\n    ¬ (c s(a,b) = i ∧ c s(a,d) = i ∧ c s(b,d) = i);\nlet R (n : ℕ) := sInf {m : ℕ | ∀ c : Sym2 (Fin m) → Fin 2,\n  ∃ S : Finset (Fin m), S.card = n ∧ avoids c S};\n¬ ∃ C : ℝ, 1 < C ∧ ∀ᶠ n : ℕ in atTop, (R n : ℝ) < C ^ Real.sqrt n\n)",
+        "source": "https://www.erdosproblems.com/129",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P129",
+        "file": "lean/Conjectures/Erdos/P129.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p132",
+        "plain_statement": {
+          "zh": "Erdős #132 · 出现至多 n 次的平面距离",
+          "en": "Erdős #132 · Planar distances of multiplicity at most n"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/132 。出现至多 n 次的平面距离。",
+          "en": "Let $A\\subset \\mathbb{R}^2$ be a set of $n$ points. Must there be two distances which occur at least once but between at most $n$ pairs of points? Must the number of such distances $\\to \\infty$ as $n\\to \\infty$? Original question: https://www.erdosproblems.com/132"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet low (A : Finset Plane) := (A.offDiag.image (fun p => dist p.1 p.2)).filter (fun d =>\n  (A.offDiag.filter (fun p => dist p.1 p.2 = d)).card ≤ 2*A.card);\n(∃ A : Finset Plane, A.card = 4 ∧ (low A).card < 2) ∧\n(∀ A : Finset Plane, 5 ≤ A.card → 2 ≤ (low A).card) ∧\n(∀ K : ℕ, ∀ᶠ n : ℕ in atTop, ∀ A : Finset Plane, A.card = n → K ≤ (low A).card)\n)",
+        "source": "https://www.erdosproblems.com/132",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P132",
+        "file": "lean/Conjectures/Erdos/P132.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p137",
         "plain_statement": {
           "zh": "Erdős #137 · 连续正整数之积能否为强数",
@@ -35027,8 +35067,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/ffa21f03faa54d609b58e4d8826ce9fcc78fe1ab/FormalConjectures/ErdosProblems/174.lean#L80",
         "imports": [],
-        "module": "Conjectures.Erdos.P174",
         "file": "lean/Conjectures/Erdos/P174.lean",
+        "module": "Conjectures.Erdos.P174",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35047,8 +35087,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P18",
         "file": "lean/Conjectures/Erdos/P18.lean",
+        "module": "Conjectures.Erdos.P18",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35213,6 +35253,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p218",
+        "plain_statement": {
+          "zh": "Erdős #218 · 连续素数间隔的比较与相等",
+          "en": "Erdős #218 · Comparisons and coincidences of consecutive prime gaps"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/218 。连续素数间隔的比较与相等。",
+          "en": "Let $d_n=p_{n+1}-p_n$. The set of $n$ such that $d_{n+1}\\geq d_n$ has density $1/2$, and similarly for $d_{n+1}\\leq d_n$. Furthermore, there are infinitely many $n$ such that $d_{n+1}=d_n$. Original question: https://www.erdosproblems.com/218"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet p := Nat.nth Nat.Prime;\nlet gap (n : ℕ) := p (n+1) - p n;\nlet half (P : ℕ → Prop) := Tendsto (fun N : ℕ => (((Finset.range N).filter P).card : ℝ) / N) atTop (𝓝 (1/2 : ℝ));\nhalf (fun n => gap n ≤ gap (n+1)) ∧ half (fun n => gap (n+1) ≤ gap n) ∧\n  {n : ℕ | gap n = gap (n+1)}.Infinite\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/218.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P218",
+        "file": "lean/Conjectures/Erdos/P218.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p23",
         "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin (5*n))), G.CliqueFree 3 →\n  ∃ color : Fin (5*n) → Bool,\n    (G.edgeFinset.filter (Sym2.lift ⟨fun i j => color i = color j, fun _ _ => propext eq_comm⟩)).card ≤ n^2\n)",
         "plain_statement": {
@@ -35373,6 +35433,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p244",
+        "plain_statement": {
+          "zh": "Erdős #244 · 素数与指数序列之和的下密度",
+          "en": "Erdős #244 · Lower density of sums of primes and exponential sequences"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/244 。素数与指数序列之和的下密度。",
+          "en": "Let $C>1$. Does the set of integers of the form $p+\\lfloor C^k\\rfloor$, for some prime $p$ and $k\\geq 0$, have density $>0$? Original question: https://www.erdosproblems.com/244"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ C : ℝ, 1 < C →\n  let A (m : ℕ) := ∃ p k : ℕ, p.Prime ∧ m = p + ⌊C^k⌋₊\n  0 < liminf (fun N : ℕ => (((Finset.range N).filter A).card : ℝ) / N) atTop\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/244.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P244",
+        "file": "lean/Conjectures/Erdos/P244.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p247",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ (n : ℕ → ℕ), (StrictMono n) →\n    atTop.limsup (fun k => (n k / k.succ : EReal)) = ⊤ →\n    Transcendental ℚ (∑' k, (1 : ℝ) / 2 ^ n k)",
         "plain_statement": {
@@ -35509,6 +35589,66 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P261.lean",
         "module": "Conjectures.Erdos.P261",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p263",
+        "plain_statement": {
+          "zh": "Erdős #263 · 渐近等价数列的倒数和无理性",
+          "en": "Erdős #263 · Irrational reciprocal sums under asymptotic equivalence"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/263 。渐近等价数列的倒数和无理性。",
+          "en": "Let $a_n$ be an increasing sequence of positive integers such that for every sequence of positive integers $b_n$ with $b_n/a_n\\to 1$ the sum\\[\\sum\\frac{1}{b_n}\\]is irrational. Is $a_n=2^{2^n}$ such a sequence? Must such a sequence satisfy $a_n^{1/n}\\to \\infty$? Original question: https://www.erdosproblems.com/263"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet IsIrrationalitySequence (a : ℕ → ℕ) : Prop :=\n  (∀ n : ℕ, a n > 0) ∧\n    StrictMono a ∧\n    (∀ b : ℕ → ℕ, (∀ n : ℕ, b n > 0) ∧\n      atTop.Tendsto (fun n : ℕ => (b n : ℝ) / (a n : ℝ)) (𝓝 1) →\n      Irrational (∑' n, 1 / (b n : ℝ)));\n(IsIrrationalitySequence (fun n : ℕ => 2 ^ 2 ^ n)) ∧\n(¬ (∀ a : ℕ → ℕ,\n      IsIrrationalitySequence a →\n        atTop.Tendsto (fun n : ℕ => (a n : ℝ) ^ (1 / (n : ℝ))) atTop))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/263.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P263",
+        "file": "lean/Conjectures/Erdos/P263.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p264",
+        "plain_statement": {
+          "zh": "Erdős #264 · 有界整数扰动后的倒数和",
+          "en": "Erdős #264 · Reciprocal sums after bounded integer perturbations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/264 。有界整数扰动后的倒数和。",
+          "en": "Let $a_n$ be a sequence of positive integers such that for every bounded sequence of integers $b_n$ (with $a_n+b_n\\neq 0$ and $b_n\\neq 0$ for all $n$) the sum\\[\\sum \\frac{1}{a_n+b_n}\\]is irrational. Are $a_n=2^n$ or $a_n=n!$ examples of such a sequence? Original question: https://www.erdosproblems.com/264"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsIrrationalitySequence (a : ℕ → ℕ) : Prop := ∀ b : ℕ → ℤ,\n  BddAbove (Set.range b) → BddBelow (Set.range b) →\n  0 ∉ Set.range (fun n ↦ (a n : ℤ) + b n) → 0 ∉ Set.range b →\n  Irrational (∑' n, (1 : ℝ) / ((a n : ℤ) + b n));\n(¬IsIrrationalitySequence (2 ^ ·)) ∧\n(IsIrrationalitySequence Nat.factorial)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/264.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P264",
+        "file": "lean/Conjectures/Erdos/P264.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p269",
+        "plain_statement": {
+          "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
+          "en": "Erdős #269 · Reciprocals of successive least common multiples of smooth numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/269 。光滑数前缀最小公倍数的倒数和。",
+          "en": "Let $P$ be a finite set of primes with $\\lvert P\\rvert \\geq 2$ and let $\\{a_1<a_2<\\cdots\\}=\\{ n\\in \\mathbb{N} : \\textrm{if }p\\mid n\\textrm{ then }p\\in P\\}$. Is the sum\\[\\sum_{n=1}^\\infty \\frac{1}{[a_1,\\ldots,a_n]},\\]where $[a_1,\\ldots,a_n]$ is the lowest common multiple of $a_1,\\ldots,a_n$, irrational? Original question: https://www.erdosproblems.com/269"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) → 2 ≤ P.card →\n  let a := Nat.nth (fun m : ℕ => 0 < m ∧ ∀ p ∈ m.primeFactors, p ∈ P)\n  Irrational (∑' n : ℕ, (1 : ℝ) / (Finset.range (n+1)).lcm a)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/269.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P269",
+        "file": "lean/Conjectures/Erdos/P269.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35853,6 +35993,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p323",
+        "plain_statement": {
+          "zh": "Erdős #323 · 若干非负整数幂之和的计数",
+          "en": "Erdős #323 · Counting sums of nonnegative powers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/323 。若干非负整数幂之和的计数。",
+          "en": "Let $1\\leq m\\leq k$ and $f_{k,m}(x)$ denote the number of integers $\\leq x$ which are the sum of $m$ many nonnegative $k$th powers. Is it true that\\[f_{k,k}(x) \\gg_\\epsilon x^{1-\\epsilon}\\]for all $\\epsilon>0$? Is it true that if $m<k$ then\\[f_{k,m}(x) \\gg x^{m/k}\\]for sufficiently large $x$? Original question: https://www.erdosproblems.com/323"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k m x : ℕ) := ((Finset.range (x+1)).filter (fun n => ∃ a : Fin m → ℕ, n = ∑ i, a i ^ k)).card;\n(∀ k ≥ 1, ∀ ε > (0 : ℝ),\n      (fun (x : ℕ) ↦ (x : ℝ) ^ (1 - ε)) =O[atTop] (fun (x : ℕ) ↦ (f k k x : ℝ))) ∧\n(∀ k m : ℕ, 1 ≤ m → m < k →\n      (fun (x : ℕ) ↦ (x : ℝ) ^ ((m : ℝ) / (k : ℝ))) =O[atTop] (fun (x : ℕ) ↦ (f k m x : ℝ)))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/323.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P323",
+        "file": "lean/Conjectures/Erdos/P323.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p324",
         "statement": "letI := Classical.propDecidable;\nopen scoped Polynomial in\n∃ f : ℤ[X], {(a, b) : ℕ × ℕ | a < b}.InjOn fun (a, b) => f.eval (a : ℤ) + f.eval (b : ℤ)",
         "plain_statement": {
@@ -35913,6 +36073,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p332",
+        "plain_statement": {
+          "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
+          "en": "Erdős #332 · A sufficient density condition for bounded gaps in recurrent differences"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/332 。保证反复出现的差有界间隔的条件。",
+          "en": "Let $A\\subseteq \\mathbb{N}$ and $D(A)$ be the set of those numbers which occur infinitely often as $a_1-a_2$ with $a_1,a_2\\in A$. What conditions on $A$ are sufficient to ensure $D(A)$ has bounded gaps? Original question: https://www.erdosproblems.com/332"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet upperDensity (A : Set ℕ) := limsup (fun N : ℕ => (((Finset.range N).filter (· ∈ A)).card : ℝ) / N) atTop;\nlet differences (A : Set ℕ) := {d : ℤ | {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ (p.1 : ℤ) - p.2 = d}.Infinite};\n∀ A : Set ℕ, 0 < upperDensity A → ∃ M : ℕ, 0 < M ∧ ∀ z : ℤ, ∃ s ∈ differences A, z ≤ s ∧ s < z + M\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7583",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P332",
+        "file": "lean/Conjectures/Erdos/P332.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p345",
         "plain_statement": {
           "zh": "Erdős #345 · 幂序列完备阈值的下降",
@@ -35949,6 +36129,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P352.lean",
         "module": "Conjectures.Erdos.P352",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p354",
+        "plain_statement": {
+          "zh": "Erdős #354 · 两列取整几何数列并在一起的完备性",
+          "en": "Erdős #354 · Completeness of two interleaved geometric floor sequences"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/354 。两列取整几何数列并在一起的完备性。",
+          "en": "Let $\\alpha,\\beta\\in \\mathbb{R}_{>0}$ such that $\\alpha/\\beta$ is irrational. Is the multiset\\[\\{ \\lfloor \\alpha\\rfloor,\\lfloor 2\\alpha\\rfloor,\\lfloor 4\\alpha\\rfloor,\\ldots\\}\\cup \\{ \\lfloor \\beta\\rfloor,\\lfloor 2\\beta\\rfloor,\\lfloor 4\\beta\\rfloor,\\ldots\\}\\]complete? That is, can all sufficiently large natural numbers $n$ be written as\\[n=\\sum_{s\\in S}\\lfloor 2^s\\alpha\\rfloor+\\sum_{t\\in T}\\lfloor 2^t\\beta\\rfloor\\]for some finite $S,T\\subset \\mathbb{N}$?What if $2$ is replaced by some $\\gamma\\in(1,2)$? Original question: https://www.erdosproblems.com/354"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet complete (g a b : ℝ) := ∀ᶠ n : ℕ in atTop, ∃ S T : Finset ℕ,\n  n = (∑ i ∈ S, ⌊g^i * a⌋₊) + ∑ i ∈ T, ⌊g^i * b⌋₊;\n(∀ a b : ℝ, 0 < a → 0 < b → Irrational (a/b) → complete 2 a b) ∧\n(∃ g ∈ Set.Ioo (1 : ℝ) 2, ∀ a b : ℝ, 0 < a → 0 < b → Irrational (a/b) → complete g a b)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/354.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P354",
+        "file": "lean/Conjectures/Erdos/P354.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36433,6 +36633,46 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p417",
+        "plain_statement": {
+          "zh": "Erdős #417 · 两种欧拉函数值计数之比",
+          "en": "Erdős #417 · Ratio of two counts of distinct totient values"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/417 。两种欧拉函数值计数之比。",
+          "en": "Let\\[V'(x)=\\#\\{\\phi(m) : 1\\leq m\\leq x\\}\\]and\\[V(x)=\\#\\{\\phi(m) \\leq x : 1\\leq m\\}.\\]Does $\\lim V(x)/V'(x)$ exist? Is it $>1$? Original question: https://www.erdosproblems.com/417"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology ENNReal in\nlet V (x : ℝ) := {k : ℕ | (k : ℝ) ≤ x ∧ ∃ m : ℕ, 1 ≤ m ∧ m.totient = k}.ncard;\nlet W (x : ℝ) := ((Finset.Icc 1 ⌊x⌋₊).image Nat.totient).card;\n∃ L : ℝ≥0∞, 1 < L ∧ Tendsto (fun x : ℝ => (V x : ℝ≥0∞) / W x) atTop (𝓝 L)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/417.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P417",
+        "file": "lean/Conjectures/Erdos/P417.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p420",
+        "plain_statement": {
+          "zh": "Erdős #420 · 相邻阶乘约数个数的比值",
+          "en": "Erdős #420 · Ratios of divisor counts of nearby factorials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/420 。相邻阶乘约数个数的比值。",
+          "en": "If $\\tau(n)$ counts the number of divisors of $n$ then let\\[F(f,n)=\\frac{\\tau((n+\\lfloor f(n)\\rfloor)!)}{\\tau(n!)}.\\]Is it true that\\[\\lim_{n\\to \\infty}F((\\log n)^C,n)=\\infty\\]for large $C$? Is it true that $F(\\log n,n)$ is everywhere dense in $(1,\\infty)$? More generally, if $f(n)\\leq \\log n$ is a monotonic function such that $f(n)\\to \\infty$ as $n\\to \\infty$, then is $F(f,n)$ everywhere dense? Original question: https://www.erdosproblems.com/420"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet F (f : ℕ → ℝ) (n : ℕ) : ℝ := (((n : ℤ) + ⌊f n⌋).toNat.factorial.divisors.card : ℝ) / n.factorial.divisors.card;\n(∀ᶠ C : ℝ in atTop, Tendsto (F fun m ↦ Real.log m ^ C) atTop atTop) ∧\n(Set.Ioi (1 : ℝ) ⊆ closure (Set.range (F fun m ↦ Real.log m))) ∧\n(∀ f : ℕ → ℝ, Monotone f → (∀ n, f n ≤ Real.log n) → Tendsto f atTop atTop →\n      Set.Ioi (1 : ℝ) ⊆ closure (Set.range (F f)))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/420.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P420",
+        "file": "lean/Conjectures/Erdos/P420.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p422",
         "statement": "open Filter in\nopen scoped Topology in\nlet IsHofstadterQ (f : ℕ+ → ℕ+) : Prop :=\n  f 1 = 1 ∧ f 2 = 1 ∧\n  ∀ n : ℕ+, 2 < n →\n    f (n - 1) < n ∧ f (n - 2) < n ∧ f n = f (n - f (n - 1)) + f (n - f (n - 2));\n∀ f : ℕ+ → ℕ+, IsHofstadterQ f → Set.Infinite {n | ∀ x, f x ≠ n}",
         "plain_statement": {
@@ -36589,6 +36829,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P455.lean",
         "module": "Conjectures.Erdos.P455",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p456",
+        "plain_statement": {
+          "zh": "Erdős #456 · 两个由欧拉函数和同余定义的极小数",
+          "en": "Erdős #456 · Least totient multiples and primes in an arithmetic progression"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/456 。两个由欧拉函数和同余定义的极小数。",
+          "en": "Let $p_n$ be the smallest prime $\\equiv 1\\pmod{n}$ and let $m_n$ be the smallest integer such that $n\\mid \\phi(m_n)$.Is it true that $m_n<p_n$ for almost all $n$? Does $p_n/m_n\\to \\infty$ for almost all $n$? Are there infinitely many primes $p$ such that $p-1$ is the only $n$ for which $m_n=p$? Original question: https://www.erdosproblems.com/456"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet p (n : ℕ) := sInf {v : ℕ | v.Prime ∧ v ≡ 1 [MOD n]};\nlet m (n : ℕ) := sInf {v : ℕ | 0 < v ∧ n ∣ v.totient};\nlet count (P : ℕ → Prop) (N : ℕ) := ((Finset.Icc 1 N).filter P).card;\n(Tendsto (fun N ↦ (count (fun n ↦ m n < p n) N : ℝ) / (N : ℝ)) atTop (𝓝 1)) ∧\n(∃ A : Set ℕ, Tendsto (fun N ↦ (count (· ∈ A) N : ℝ) / (N : ℝ)) atTop (𝓝 1) ∧\n      Tendsto (fun n ↦ (p n : ℝ) / (m n : ℝ)) (atTop ⊓ principal A) atTop) ∧\n({ q | q.Prime ∧ ∀ n, m n = q ↔ n = q - 1 }.Infinite)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/456.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P456",
+        "file": "lean/Conjectures/Erdos/P456.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36969,6 +37229,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P52.lean",
         "module": "Conjectures.Erdos.P52",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p529",
+        "plain_statement": {
+          "zh": "Erdős #529 · 自避格路的平均末端距离",
+          "en": "Erdős #529 · Mean end-to-end distance of self-avoiding lattice walks"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/529 。自避格路的平均末端距离。",
+          "en": "Let $d_k(n)$ be the expected distance from the origin after taking $n$ random steps from the origin in $\\mathbb{Z}^k$ (conditional on no self intersections) - that is, a self-avoiding walk. Is it true that\\[\\lim_{n\\to \\infty}\\frac{d_2(n)}{n^{1/2}}= \\infty?\\]Is it true that\\[d_k(n)\\ll n^{1/2}\\]for $k\\geq 3$? Original question: https://www.erdosproblems.com/529"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pos {k n : ℕ} (w : Fin n → Fin k × Bool) (i : Fin (n+1)) (j : Fin k) : ℤ :=\n  ∑ t : Fin n, if t.val < i.val ∧ (w t).1 = j then (if (w t).2 then 1 else -1) else 0;\nlet mean (k n : ℕ) : ℝ :=\n  let walks := (Finset.univ : Finset (Fin n → Fin k × Bool)).filter (fun w => Function.Injective (pos w))\n  (∑ w ∈ walks, Real.sqrt (∑ j : Fin k, ((pos w (Fin.last n) j : ℤ) : ℝ)^2)) / walks.card;\n(Tendsto (fun n : ℕ => mean 2 n / Real.sqrt n) atTop atTop) ∧\n(∀ k : ℕ, 3 ≤ k → mean k =O[atTop] (fun n : ℕ => Real.sqrt n))\n)",
+        "source": "https://www.erdosproblems.com/529",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P529",
+        "file": "lean/Conjectures/Erdos/P529.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37607,8 +37887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P643",
         "file": "lean/Conjectures/Erdos/P643.lean",
+        "module": "Conjectures.Erdos.P643",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37967,8 +38247,8 @@
         "parallel": true,
         "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/684.lean#L52",
         "imports": [],
-        "module": "Conjectures.Erdos.P684",
         "file": "lean/Conjectures/Erdos/P684.lean",
+        "module": "Conjectures.Erdos.P684",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38387,8 +38667,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P790",
         "file": "lean/Conjectures/Erdos/P790.lean",
+        "module": "Conjectures.Erdos.P790",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38569,6 +38849,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P829.lean",
         "module": "Conjectures.Erdos.P829",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p830",
+        "plain_statement": {
+          "zh": "Erdős #830 · 亲和数对的无穷性与计数",
+          "en": "Erdős #830 · Infinitude and counting of amicable pairs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/830 。亲和数对的无穷性与计数。",
+          "en": "We say that $a,b\\in \\mathbb{N}$ are an  amicable pair if $\\sigma(a)=\\sigma(b)=a+b$. Are there infinitely many amicable pairs? If $A(x)$ counts the number of amicable $1\\leq a\\leq b\\leq x$ then is it true that\\[A(x)>x^{1-o(1)}?\\] Original question: https://www.erdosproblems.com/830"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet amicable (a b : ℕ) := 0 < a ∧ a < b ∧ a.divisors.sum id = a+b ∧ b.divisors.sum id = a+b;\nlet A (x : ℕ) := (((Finset.Icc 1 x).product (Finset.Icc 1 x)).filter (fun p => amicable p.1 p.2)).card;\n({p : ℕ × ℕ | amicable p.1 p.2}.Infinite) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ x : ℕ in atTop, (x : ℝ)^(1-ε) < A x)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/830.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P830",
+        "file": "lean/Conjectures/Erdos/P830.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38847,8 +39147,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P881",
         "file": "lean/Conjectures/Erdos/P881.lean",
+        "module": "Conjectures.Erdos.P881",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39269,6 +39569,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P940.lean",
         "module": "Conjectures.Erdos.P940",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p943",
+        "plain_statement": {
+          "zh": "Erdős #943 · 两个强数的加法表示数",
+          "en": "Erdős #943 · Counting additive representations by two powerful numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/943 。两个强数的加法表示数。",
+          "en": "Let $A$ be the set of powerful numbers (if $p\\mid n$ then $p^2\\mid n$). Is it true that\\[1_A\\ast 1_A(n)=n^{o(1)}\\]for every $n$? Original question: https://www.erdosproblems.com/943"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet powerful (a : ℕ) := 0 < a ∧ ∀ p ∈ a.primeFactors, p^2 ∣ a;\nlet rep (n : ℕ) := ((Finset.range (n+1)).filter (fun a => powerful a ∧ powerful (n-a))).card;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (rep n : ℝ) ≤ (n : ℝ)^ε\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/943.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P943",
+        "file": "lean/Conjectures/Erdos/P943.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40026,6 +40346,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p129",
+            "zh": "Erdős #129 · 多色图中避开一种单色三角形的阈值",
+            "en": "Erdős #129 · A counterexample to the proposed multicolor triangle bound",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p132",
+            "zh": "Erdős #132 · 出现至多 n 次的平面距离",
+            "en": "Erdős #132 · Planar distances of multiplicity at most n",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p137",
             "zh": "Erdős #137 · 连续正整数之积能否为强数",
             "en": "Erdős #137 · Powerful products of consecutive positive integers",
@@ -40170,6 +40502,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p218",
+            "zh": "Erdős #218 · 连续素数间隔的比较与相等",
+            "en": "Erdős #218 · Comparisons and coincidences of consecutive prime gaps",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p23",
             "zh": "Erdős #23 · 无三角形图二部化的删边上界",
             "en": "Erdős #23 · Edge deletions making a triangle-free graph bipartite",
@@ -40218,6 +40556,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p244",
+            "zh": "Erdős #244 · 素数与指数序列之和的下密度",
+            "en": "Erdős #244 · Lower density of sums of primes and exponential sequences",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p247",
             "zh": "Erdős #247 · 稀疏二进制级数的超越性",
             "en": "Erdős #247 · Let $n_1 < n_2 < \\cdots$ be a sequence of integers such that $$ \\limsup \\frac{n_k}{k} = \\infty. $$ Is $$ \\sum_{k=1}^{\\infty} \\frac{1}{2^{n_k}} $$ transcendental?",
@@ -40257,6 +40601,24 @@
             "id": "L-erdos-p261",
             "zh": "Erdős #261 · 有限和无穷二进分数和的表示",
             "en": "Erdős #261 · Finite and infinite representations by dyadic sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p263",
+            "zh": "Erdős #263 · 渐近等价数列的倒数和无理性",
+            "en": "Erdős #263 · Irrational reciprocal sums under asymptotic equivalence",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p264",
+            "zh": "Erdős #264 · 有界整数扰动后的倒数和",
+            "en": "Erdős #264 · Reciprocal sums after bounded integer perturbations",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p269",
+            "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
+            "en": "Erdős #269 · Reciprocals of successive least common multiples of smooth numbers",
             "route_source": "problems"
           },
           {
@@ -40362,6 +40724,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p323",
+            "zh": "Erdős #323 · 若干非负整数幂之和的计数",
+            "en": "Erdős #323 · Counting sums of nonnegative powers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p324",
             "zh": "Erdős #324 · 多项式值的两两和",
             "en": "Erdős #324 · Does there exist a polynomial $f(x)\\in\\mathbb{Z}[x]$ such that all the sums $f(a)+f(b)$ with $a < b$ nonnegative integers are distinct?",
@@ -40380,6 +40748,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p332",
+            "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
+            "en": "Erdős #332 · A sufficient density condition for bounded gaps in recurrent differences",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p345",
             "zh": "Erdős #345 · 幂序列完备阈值的下降",
             "en": "Erdős #345 · Decreasing completeness thresholds of power sequences",
@@ -40389,6 +40763,12 @@
             "id": "L-erdos-p352",
             "zh": "Erdős #352 · 正测度平面集中的单位面积三角形",
             "en": "Erdős #352 · Unit-area triangles in plane sets of large measure",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p354",
+            "zh": "Erdős #354 · 两列取整几何数列并在一起的完备性",
+            "en": "Erdős #354 · Completeness of two interleaved geometric floor sequences",
             "route_source": "problems"
           },
           {
@@ -40536,6 +40916,18 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p417",
+            "zh": "Erdős #417 · 两种欧拉函数值计数之比",
+            "en": "Erdős #417 · Ratio of two counts of distinct totient values",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p420",
+            "zh": "Erdős #420 · 相邻阶乘约数个数的比值",
+            "en": "Erdős #420 · Ratios of divisor counts of nearby factorials",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p422",
             "zh": "Erdős #422 · 递归数列遗漏的整数",
             "en": "Erdős #422 · Let $f(1) = f(2) = 1$ and for $n > 2$ $$ f(n) = f(n - f(n - 1)) + f(n - f(n - 2)). $$ Does $f(n)$ miss infinitely many integers?",
@@ -40581,6 +40973,12 @@
             "id": "L-erdos-p455",
             "zh": "Erdős #455 · 差分单调的素数列",
             "en": "Erdős #455 · Let `q : ℕ → ℕ` be a strictly increasing sequence of primes such that `q (n + 2) - q (n + 1) ≥ q (n + 1) - q n`. Must `lim q n / (n ^ 2) = ∞`?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p456",
+            "zh": "Erdős #456 · 两个由欧拉函数和同余定义的极小数",
+            "en": "Erdős #456 · Least totient multiples and primes in an arithmetic progression",
             "route_source": "problems"
           },
           {
@@ -40695,6 +41093,12 @@
             "id": "L-erdos-p52",
             "zh": "Erdős #52 · 整数集的和积问题",
             "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p529",
+            "zh": "Erdős #529 · 自避格路的平均末端距离",
+            "en": "Erdős #529 · Mean end-to-end distance of self-avoiding lattice walks",
             "route_source": "problems"
           },
           {
@@ -41178,6 +41582,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p830",
+            "zh": "Erdős #830 · 亲和数对的无穷性与计数",
+            "en": "Erdős #830 · Infinitude and counting of amicable pairs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p835",
             "zh": "Erdős #835 · 等大子集的着色",
             "en": "Erdős #835 · Main statement (erdos_835)",
@@ -41385,6 +41795,12 @@
             "id": "L-erdos-p940",
             "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
             "en": "Erdős #940 · Density and exceptions for short sums of powerful numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p943",
+            "zh": "Erdős #943 · 两个强数的加法表示数",
+            "en": "Erdős #943 · Counting additive representations by two powerful numbers",
             "route_source": "problems"
           },
           {

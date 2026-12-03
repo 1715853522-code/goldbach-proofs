@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p417",
+  "plain_statement": {
+    "zh": "Erdős #417 · 两种欧拉函数值计数之比",
+    "en": "Erdős #417 · Ratio of two counts of distinct totient values"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/417 。两种欧拉函数值计数之比。",
+    "en": "Let\\[V'(x)=\\#\\{\\phi(m) : 1\\leq m\\leq x\\}\\]and\\[V(x)=\\#\\{\\phi(m) \\leq x : 1\\leq m\\}.\\]Does $\\lim V(x)/V'(x)$ exist? Is it $>1$? Original question: https://www.erdosproblems.com/417"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology ENNReal in\nlet V (x : ℝ) := {k : ℕ | (k : ℝ) ≤ x ∧ ∃ m : ℕ, 1 ≤ m ∧ m.totient = k}.ncard;\nlet W (x : ℝ) := ((Finset.Icc 1 ⌊x⌋₊).image Nat.totient).card;\n∃ L : ℝ≥0∞, 1 < L ∧ Tendsto (fun x : ℝ => (V x : ℝ≥0∞) / W x) atTop (𝓝 L)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/417.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

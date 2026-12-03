@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p456",
+  "plain_statement": {
+    "zh": "Erdős #456 · 两个由欧拉函数和同余定义的极小数",
+    "en": "Erdős #456 · Least totient multiples and primes in an arithmetic progression"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/456 。两个由欧拉函数和同余定义的极小数。",
+    "en": "Let $p_n$ be the smallest prime $\\equiv 1\\pmod{n}$ and let $m_n$ be the smallest integer such that $n\\mid \\phi(m_n)$.Is it true that $m_n<p_n$ for almost all $n$? Does $p_n/m_n\\to \\infty$ for almost all $n$? Are there infinitely many primes $p$ such that $p-1$ is the only $n$ for which $m_n=p$? Original question: https://www.erdosproblems.com/456"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet p (n : ℕ) := sInf {v : ℕ | v.Prime ∧ v ≡ 1 [MOD n]};\nlet m (n : ℕ) := sInf {v : ℕ | 0 < v ∧ n ∣ v.totient};\nlet count (P : ℕ → Prop) (N : ℕ) := ((Finset.Icc 1 N).filter P).card;\n(Tendsto (fun N ↦ (count (fun n ↦ m n < p n) N : ℝ) / (N : ℝ)) atTop (𝓝 1)) ∧\n(∃ A : Set ℕ, Tendsto (fun N ↦ (count (· ∈ A) N : ℝ) / (N : ℝ)) atTop (𝓝 1) ∧\n      Tendsto (fun n ↦ (p n : ℝ) / (m n : ℝ)) (atTop ⊓ principal A) atTop) ∧\n({ q | q.Prime ∧ ∀ n, m n = q ↔ n = q - 1 }.Infinite)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/456.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

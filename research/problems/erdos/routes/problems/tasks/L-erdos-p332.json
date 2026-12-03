@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p332",
+  "plain_statement": {
+    "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
+    "en": "Erdős #332 · A sufficient density condition for bounded gaps in recurrent differences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/332 。保证反复出现的差有界间隔的条件。",
+    "en": "Let $A\\subseteq \\mathbb{N}$ and $D(A)$ be the set of those numbers which occur infinitely often as $a_1-a_2$ with $a_1,a_2\\in A$. What conditions on $A$ are sufficient to ensure $D(A)$ has bounded gaps? Original question: https://www.erdosproblems.com/332"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet upperDensity (A : Set ℕ) := limsup (fun N : ℕ => (((Finset.range N).filter (· ∈ A)).card : ℝ) / N) atTop;\nlet differences (A : Set ℕ) := {d : ℤ | {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ (p.1 : ℤ) - p.2 = d}.Infinite};\n∀ A : Set ℕ, 0 < upperDensity A → ∃ M : ℕ, 0 < M ∧ ∀ z : ℤ, ∃ s ∈ differences A, z ≤ s ∧ s < z + M\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7583",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

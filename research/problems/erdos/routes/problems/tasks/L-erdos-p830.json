@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p830",
+  "plain_statement": {
+    "zh": "Erdős #830 · 亲和数对的无穷性与计数",
+    "en": "Erdős #830 · Infinitude and counting of amicable pairs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/830 。亲和数对的无穷性与计数。",
+    "en": "We say that $a,b\\in \\mathbb{N}$ are an  amicable pair if $\\sigma(a)=\\sigma(b)=a+b$. Are there infinitely many amicable pairs? If $A(x)$ counts the number of amicable $1\\leq a\\leq b\\leq x$ then is it true that\\[A(x)>x^{1-o(1)}?\\] Original question: https://www.erdosproblems.com/830"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet amicable (a b : ℕ) := 0 < a ∧ a < b ∧ a.divisors.sum id = a+b ∧ b.divisors.sum id = a+b;\nlet A (x : ℕ) := (((Finset.Icc 1 x).product (Finset.Icc 1 x)).filter (fun p => amicable p.1 p.2)).card;\n({p : ℕ × ℕ | amicable p.1 p.2}.Infinite) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ x : ℕ in atTop, (x : ℝ)^(1-ε) < A x)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/830.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p529",
+  "plain_statement": {
+    "zh": "Erdős #529 · 自避格路的平均末端距离",
+    "en": "Erdős #529 · Mean end-to-end distance of self-avoiding lattice walks"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/529 。自避格路的平均末端距离。",
+    "en": "Let $d_k(n)$ be the expected distance from the origin after taking $n$ random steps from the origin in $\\mathbb{Z}^k$ (conditional on no self intersections) - that is, a self-avoiding walk. Is it true that\\[\\lim_{n\\to \\infty}\\frac{d_2(n)}{n^{1/2}}= \\infty?\\]Is it true that\\[d_k(n)\\ll n^{1/2}\\]for $k\\geq 3$? Original question: https://www.erdosproblems.com/529"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pos {k n : ℕ} (w : Fin n → Fin k × Bool) (i : Fin (n+1)) (j : Fin k) : ℤ :=\n  ∑ t : Fin n, if t.val < i.val ∧ (w t).1 = j then (if (w t).2 then 1 else -1) else 0;\nlet mean (k n : ℕ) : ℝ :=\n  let walks := (Finset.univ : Finset (Fin n → Fin k × Bool)).filter (fun w => Function.Injective (pos w))\n  (∑ w ∈ walks, Real.sqrt (∑ j : Fin k, ((pos w (Fin.last n) j : ℤ) : ℝ)^2)) / walks.card;\n(Tendsto (fun n : ℕ => mean 2 n / Real.sqrt n) atTop atTop) ∧\n(∀ k : ℕ, 3 ≤ k → mean k =O[atTop] (fun n : ℕ => Real.sqrt n))\n)",
+  "source": "https://www.erdosproblems.com/529",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

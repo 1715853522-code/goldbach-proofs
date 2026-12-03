@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p263",
+  "plain_statement": {
+    "zh": "Erdős #263 · 渐近等价数列的倒数和无理性",
+    "en": "Erdős #263 · Irrational reciprocal sums under asymptotic equivalence"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/263 。渐近等价数列的倒数和无理性。",
+    "en": "Let $a_n$ be an increasing sequence of positive integers such that for every sequence of positive integers $b_n$ with $b_n/a_n\\to 1$ the sum\\[\\sum\\frac{1}{b_n}\\]is irrational. Is $a_n=2^{2^n}$ such a sequence? Must such a sequence satisfy $a_n^{1/n}\\to \\infty$? Original question: https://www.erdosproblems.com/263"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet IsIrrationalitySequence (a : ℕ → ℕ) : Prop :=\n  (∀ n : ℕ, a n > 0) ∧\n    StrictMono a ∧\n    (∀ b : ℕ → ℕ, (∀ n : ℕ, b n > 0) ∧\n      atTop.Tendsto (fun n : ℕ => (b n : ℝ) / (a n : ℝ)) (𝓝 1) →\n      Irrational (∑' n, 1 / (b n : ℝ)));\n(IsIrrationalitySequence (fun n : ℕ => 2 ^ 2 ^ n)) ∧\n(¬ (∀ a : ℕ → ℕ,\n      IsIrrationalitySequence a →\n        atTop.Tendsto (fun n : ℕ => (a n : ℝ) ^ (1 / (n : ℝ))) atTop))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/263.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
