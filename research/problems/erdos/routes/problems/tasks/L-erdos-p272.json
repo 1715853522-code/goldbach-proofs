@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p272",
+  "plain_statement": {
+    "zh": "Erdős #272 · 两两交集为非空等差数列的集族最大大小",
+    "en": "Erdős #272 · Largest families with nonempty arithmetic-progression intersections"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/272 。两两交集为非空等差数列的集族最大大小。 候选答案采用 Yang 预印本提出的二项式系数 C(N,2) 加 1 加 ⌊(N−1)/4⌋。任意两个不同成员都须满足交集条件，允许单点和两点数列。待审核的等式涵盖所有 N≥1，包括没有公共点的集族。",
+    "en": "Let $N\\geq 1$. What is the largest $t$ such that there are $A_1,\\ldots,A_t\\subseteq \\{1,\\ldots,N\\}$ with $A_i\\cap A_j$ a non-empty arithmetic progression for all $i\\neq j$? Original question: https://www.erdosproblems.com/272 The proposed exact value for all N ≥ 1 is Yang's conjecture. The pairwise condition allows one- and two-term progressions. The candidate upper bound also applies to families with no common element."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet isProgression (S : Finset ℕ) : Prop :=\n  ∃ a d l : ℕ, 0 < d ∧ 0 < l ∧ S = (Finset.range l).image (fun i => a + i * d)\nlet admissible (N : ℕ) (F : Finset (Finset ℕ)) : Prop :=\n  F ⊆ (Finset.Icc 1 N).powerset ∧\n    ∀ A ∈ F, ∀ B ∈ F, A ≠ B → isProgression (A ∩ B)\n∀ N : ℕ, 1 ≤ N →\n  IsGreatest {t : ℕ | ∃ F : Finset (Finset ℕ), admissible N F ∧ F.card = t}\n    (N.choose 2 + 1 + (N - 1) / 4)\n)",
+  "source": "https://arxiv.org/abs/2607.23004v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -36373,6 +36373,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p272",
+        "plain_statement": {
+          "zh": "Erdős #272 · 两两交集为非空等差数列的集族最大大小",
+          "en": "Erdős #272 · Largest families with nonempty arithmetic-progression intersections"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/272 。两两交集为非空等差数列的集族最大大小。 候选答案采用 Yang 预印本提出的二项式系数 C(N,2) 加 1 加 ⌊(N−1)/4⌋。任意两个不同成员都须满足交集条件，允许单点和两点数列。待审核的等式涵盖所有 N≥1，包括没有公共点的集族。",
+          "en": "Let $N\\geq 1$. What is the largest $t$ such that there are $A_1,\\ldots,A_t\\subseteq \\{1,\\ldots,N\\}$ with $A_i\\cap A_j$ a non-empty arithmetic progression for all $i\\neq j$? Original question: https://www.erdosproblems.com/272 The proposed exact value for all N ≥ 1 is Yang's conjecture. The pairwise condition allows one- and two-term progressions. The candidate upper bound also applies to families with no common element."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet isProgression (S : Finset ℕ) : Prop :=\n  ∃ a d l : ℕ, 0 < d ∧ 0 < l ∧ S = (Finset.range l).image (fun i => a + i * d)\nlet admissible (N : ℕ) (F : Finset (Finset ℕ)) : Prop :=\n  F ⊆ (Finset.Icc 1 N).powerset ∧\n    ∀ A ∈ F, ∀ B ∈ F, A ≠ B → isProgression (A ∩ B)\n∀ N : ℕ, 1 ≤ N →\n  IsGreatest {t : ℕ | ∃ F : Finset (Finset ℕ), admissible N F ∧ F.card = t}\n    (N.choose 2 + 1 + (N - 1) / 4)\n)",
+        "source": "https://arxiv.org/abs/2607.23004v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P272.lean",
+        "module": "Conjectures.Erdos.P272",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p273",
         "plain_statement": {
           "zh": "Erdős #273 · 模数为素数减一的覆盖系",
@@ -36889,6 +36909,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P332.lean",
         "module": "Conjectures.Erdos.P332",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p334",
+        "plain_statement": {
+          "zh": "Erdős #334 · 分解成两个光滑数所需的最小光滑度",
+          "en": "Erdős #334 · Least smoothness cutoff for a sum of two positive integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/334 。分解成两个光滑数所需的最小光滑度。 用正整数作光滑度阈值，故 f(2)=1。对每个阈值，把所有可用加数 m 编码为 (n+1) 的 m 次幂，平方后第 n 位给出有序分拆数。声明同时给出逐点最小阈值和对每个 ε>0 最终成立的 n^ε 上界。后者与所引预印本的目标相同，更精细的渐近阶仍待研究。",
+          "en": "Find the best function $f(n)$ such that every $n$ can be written as $n=a+b$ where both $a,b$ are $f(n)$-smooth (that is, are not divisible by any prime $p>f(n)$.) Original question: https://www.erdosproblems.com/334 With positive integer cutoffs, f(2)=1. Encode each allowed summand m as the m-th power of n+1. The n-th digit of the square counts ordered representations, since no coefficient reaches the base. The proposal gives the pointwise optimum as well as the subpower upper bound targeted by the linked preprint. Its sharp asymptotic order is a further question."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet smooth (y m : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ m → p ≤ y\nlet digit (n y : ℕ) : ℕ :=\n  let base := n + 1\n  let terms := (Finset.Ico 1 n).filter (fun m => m.primeFactors.sup id ≤ y)\n  let packed := ∑ m ∈ terms, base ^ m\n  packed ^ 2 / base ^ n % base\nlet cutoff (n : ℕ) : ℕ := 1 + ((Finset.Icc 1 n).filter (fun y => digit n y = 0)).card\n(∀ n : ℕ, 2 ≤ n →\n  IsLeast {y : ℕ | 1 ≤ y ∧ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧\n      a + b = n ∧ smooth y a ∧ smooth y b} (cutoff n)) ∧\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (cutoff n : ℝ) ≤ (n : ℝ) ^ ε\n)",
+        "source": "https://github.com/Ghuffy1/erdos-334/tree/0f66e1d94275854de3a6bee7d109c4d2b5cecb35",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P334.lean",
+        "module": "Conjectures.Erdos.P334",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42918,6 +42958,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p272",
+            "zh": "Erdős #272 · 两两交集为非空等差数列的集族最大大小",
+            "en": "Erdős #272 · Largest families with nonempty arithmetic-progression intersections",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p273",
             "zh": "Erdős #273 · 模数为素数减一的覆盖系",
             "en": "Erdős #273 · Covering systems with shifted prime moduli",
@@ -43071,6 +43117,12 @@
             "id": "L-erdos-p332",
             "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
             "en": "Erdős #332 · A sufficient density condition for bounded gaps in recurrent differences",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p334",
+            "zh": "Erdős #334 · 分解成两个光滑数所需的最小光滑度",
+            "en": "Erdős #334 · Least smoothness cutoff for a sum of two positive integers",
             "route_source": "problems"
           },
           {

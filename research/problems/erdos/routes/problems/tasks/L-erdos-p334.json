@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p334",
+  "plain_statement": {
+    "zh": "Erdős #334 · 分解成两个光滑数所需的最小光滑度",
+    "en": "Erdős #334 · Least smoothness cutoff for a sum of two positive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/334 。分解成两个光滑数所需的最小光滑度。 用正整数作光滑度阈值，故 f(2)=1。对每个阈值，把所有可用加数 m 编码为 (n+1) 的 m 次幂，平方后第 n 位给出有序分拆数。声明同时给出逐点最小阈值和对每个 ε>0 最终成立的 n^ε 上界。后者与所引预印本的目标相同，更精细的渐近阶仍待研究。",
+    "en": "Find the best function $f(n)$ such that every $n$ can be written as $n=a+b$ where both $a,b$ are $f(n)$-smooth (that is, are not divisible by any prime $p>f(n)$.) Original question: https://www.erdosproblems.com/334 With positive integer cutoffs, f(2)=1. Encode each allowed summand m as the m-th power of n+1. The n-th digit of the square counts ordered representations, since no coefficient reaches the base. The proposal gives the pointwise optimum as well as the subpower upper bound targeted by the linked preprint. Its sharp asymptotic order is a further question."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet smooth (y m : ℕ) : Prop := ∀ p : ℕ, p.Prime → p ∣ m → p ≤ y\nlet digit (n y : ℕ) : ℕ :=\n  let base := n + 1\n  let terms := (Finset.Ico 1 n).filter (fun m => m.primeFactors.sup id ≤ y)\n  let packed := ∑ m ∈ terms, base ^ m\n  packed ^ 2 / base ^ n % base\nlet cutoff (n : ℕ) : ℕ := 1 + ((Finset.Icc 1 n).filter (fun y => digit n y = 0)).card\n(∀ n : ℕ, 2 ≤ n →\n  IsLeast {y : ℕ | 1 ≤ y ∧ ∃ a b : ℕ, 0 < a ∧ 0 < b ∧\n      a + b = n ∧ smooth y a ∧ smooth y b} (cutoff n)) ∧\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (cutoff n : ℝ) ≤ (n : ℝ) ^ ε\n)",
+  "source": "https://github.com/Ghuffy1/erdos-334/tree/0f66e1d94275854de3a6bee7d109c4d2b5cecb35",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
