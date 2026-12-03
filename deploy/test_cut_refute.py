@@ -340,12 +340,14 @@ class CutFlow(DeskServerTestCase):
 
     def test_open_tasks_can_be_split_across_desks(self):
         unflagged = json.loads((self.published / "gaps.json").read_bytes())["gaps"][0]
-        without_flags = [("", unflagged)] + [
-            (f"/problems/{slug}", next(gap for gap in problem["gaps"] if not gap.get("reductions")
-                                     and not gap.get("claims_closed") and not gap.get("refutation")))
-            for slug, problem in PROBLEMS.items()
-        ]
-        for index, (prefix, task) in enumerate(without_flags):
+        open_tasks = [("", unflagged)]
+        for slug, problem in PROBLEMS.items():
+            eligible = (gap for gap in problem["gaps"]
+                        if not gap.get("claims_closed") and not gap.get("refutation"))
+            # Prefer an unflagged task to exercise the default. Some desks opt in on every task.
+            task = min(eligible, key=lambda gap: bool(gap.get("reductions")))
+            open_tasks.append((f"/problems/{slug}", task))
+        for index, (prefix, task) in enumerate(open_tasks):
             with self.subTest(desk=prefix):
                 ident = task["id"]
                 self.assertTrue(self.request(f"{prefix}/api/task?lemma={ident}")["takes_cuts"])
