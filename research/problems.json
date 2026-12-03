@@ -33773,6 +33773,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1055",
+        "plain_statement": {
+          "zh": "Erdős #1055 · Erdős–Selfridge 素数分类与每类最小素数",
+          "en": "Erdős #1055 · Infinitude and least-prime growth in the Erdős–Selfridge prime classes"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1055 。Erdős–Selfridge 素数分类与每类最小素数。 本题取 Erdős 提出的方向：每类都有无穷多素数，而且最小素数的 r 次根趋于无穷。Selfridge 曾提出有界这一不同猜测。",
+          "en": "A prime $p$ is in class $1$ if the only prime divisors of $p+1$ are $2$ or $3$. In general, a prime $p$ is in class $r$ if every prime factor of $p+1$ is in some class $\\leq r-1$, with equality for at least one prime factor.Are there infinitely many primes in each class? If $p_r$ is the least prime in class $r$, then how does $p_r^{1/r}$ behave? Original question: https://www.erdosproblems.com/1055 For the second question the proposed target uses Erdős’s divergence conjecture. Selfridge instead suggested boundedness. The first question concerns infinitude in each exact class."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet level : ℕ → Set ℕ := fun r => Nat.rec (∅ : Set ℕ)\n  (fun j prev => if j=0 then {p : ℕ | p.Prime ∧ (p+1).primeFactors ⊆ {2,3}}\n    else prev ∪ {p : ℕ | p.Prime ∧ ∀ q ∈ (p+1).primeFactors, q ∈ prev}) r;\nlet exactClass (r : ℕ) := level r \\ level (r-1);\n(∀ r : ℕ, 1 ≤ r → (exactClass r).Infinite) ∧\n  Tendsto (fun r : ℕ => ((sInf (exactClass r) : ℕ) : ℝ)^((1 : ℝ)/r)) atTop atTop\n)",
+        "source": "https://www.erdosproblems.com/1055",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1055.lean",
+        "module": "Conjectures.Erdos.P1055",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1056",
         "statement": "letI := Classical.propDecidable;\nopen Nat in\nlet AllModProdEqualsOne (p : ℕ) {k : ℕ} (boundaries : Fin (k + 1) → ℕ) : Prop :=\n  ∀ i : Fin k,\n    (∏ n ∈ Finset.Ico (boundaries i.castSucc) (boundaries (i.castSucc + 1)), n) ≡ 1 [MOD p];\n∀ k ≥ 2, ∃ (p : ℕ) (_ : p.Prime) (boundaries : Fin (k + 1) → ℕ) (_ : StrictMono boundaries),\n    AllModProdEqualsOne p boundaries",
         "plain_statement": {
@@ -33989,6 +34009,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1073.lean",
         "module": "Conjectures.Erdos.P1073",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1074",
+        "plain_statement": {
+          "zh": "Erdős #1074 · EHS 数的密度与 Pillai 素数的相对密度",
+          "en": "Erdős #1074 · Densities of EHS numbers and Pillai primes"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1074 。EHS 数的密度与 Pillai 素数的相对密度。 候选答案将两个极限都取为 1。第一个分母是整数个数，第二个是素数个数。原作者也讨论过第二个极限在 0.5 到 0.6 之间的可能性。",
+          "en": "Let $S$ be the set of all $m\\geq 1$ such that there exists a prime $p\\not\\equiv 1\\pmod{m}$ such that $m!+1\\equiv 0\\pmod{p}$. Does\\[\\lim \\frac{\\lvert S\\cap [1,x]\\rvert}{x}\\]exist? What is it?Similarly, if $P$ is the set of all primes $p$ such that there exists an $m$ with $p\\not\\equiv 1\\pmod{m}$ such that $m!+1\\equiv 0\\pmod{p}$, then does\\[\\lim \\frac{\\lvert P\\cap [1,x]\\rvert}{\\pi(x)}\\]exist? What is it? Original question: https://www.erdosproblems.com/1074 The proposed values are both 1. The denominators count positive integers and primes, respectively. Hardy and Subbarao also discussed a smaller second limit suggested by their numerical data."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet linked (m p : ℕ) := 1 ≤ m ∧ p.Prime ∧ ¬Nat.ModEq m p 1 ∧ p ∣ m.factorial+1;\nlet count (A : Set ℕ) (N : ℕ) : ℝ := ((Finset.Icc 1 N).filter (· ∈ A)).card;\nTendsto (fun N : ℕ => count {m | ∃ p, linked m p} N / N) atTop (nhds 1) ∧\n  Tendsto (fun N : ℕ => count {p | ∃ m, linked m p} N / Nat.primeCounting N) atTop (nhds 1)\n)",
+        "source": "https://www.math.ualberta.ca/~subbarao/documents/2002_Pillai.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1074.lean",
+        "module": "Conjectures.Erdos.P1074",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34727,8 +34767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1167",
         "file": "lean/Conjectures/Erdos/P1167.lean",
+        "module": "Conjectures.Erdos.P1167",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35569,6 +35609,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P160.lean",
         "module": "Conjectures.Erdos.P160",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p165",
+        "plain_statement": {
+          "zh": "Erdős #165 · 三角形对独立集 Ramsey 数的首项常数",
+          "en": "Erdős #165 · The leading constant for the triangle versus independent-set Ramsey number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/165 。三角形对独立集 Ramsey 数的首项常数。 待审核的答案为 k²/(2 log k)，即首项常数 1/2。这是文献中的猜测。",
+          "en": "Give an asymptotic formula for $R(3,k)$. Original question: https://www.erdosproblems.com/165 The proposed leading term is k²/(2 log k). Its coefficient 1/2 is conjectural."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet R (k : ℕ) := sInf {N : ℕ | ∀ G : SimpleGraph (Fin N), G.CliqueFree 3 → ¬ Gᶜ.CliqueFree k};\nAsymptotics.IsEquivalent atTop (fun k : ℕ => (R k : ℝ))\n  (fun k : ℕ => (k : ℝ)^2/(2*Real.log k))\n)",
+        "source": "https://arxiv.org/abs/2510.19718",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P165.lean",
+        "module": "Conjectures.Erdos.P165",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38567,8 +38627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P584",
         "file": "lean/Conjectures/Erdos/P584.lean",
+        "module": "Conjectures.Erdos.P584",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39887,8 +39947,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P738",
         "file": "lean/Conjectures/Erdos/P738.lean",
+        "module": "Conjectures.Erdos.P738",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40007,8 +40067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P761",
         "file": "lean/Conjectures/Erdos/P761.lean",
+        "module": "Conjectures.Erdos.P761",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40747,8 +40807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P87",
         "file": "lean/Conjectures/Erdos/P87.lean",
+        "module": "Conjectures.Erdos.P87",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40827,8 +40887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P879",
         "file": "lean/Conjectures/Erdos/P879.lean",
+        "module": "Conjectures.Erdos.P879",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41147,8 +41207,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P917",
         "file": "lean/Conjectures/Erdos/P917.lean",
+        "module": "Conjectures.Erdos.P917",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41958,6 +42018,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1055",
+            "zh": "Erdős #1055 · Erdős–Selfridge 素数分类与每类最小素数",
+            "en": "Erdős #1055 · Infinitude and least-prime growth in the Erdős–Selfridge prime classes",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1056",
             "zh": "Erdős #1056 · 连续区间乘积的素模同余",
             "en": "Erdős #1056 · Let $k ≥ 2$. Does there exist a prime $p$ and consecutive intervals $I_0,\\dots,I_k$ such that $\\prod\\limits_{n{\\in}I_i}n \\equiv 1 \\mod n$ for all $1 \\le i \\le k$?",
@@ -42021,6 +42087,12 @@
             "id": "L-erdos-p1073",
             "zh": "Erdős #1073 · 整除阶乘加一的合数计数",
             "en": "Erdős #1073 · Counting composite divisors of factorials plus one",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1074",
+            "zh": "Erdős #1074 · EHS 数的密度与 Pillai 素数的相对密度",
+            "en": "Erdős #1074 · Densities of EHS numbers and Pillai primes",
             "route_source": "problems"
           },
           {
@@ -42495,6 +42567,12 @@
             "id": "L-erdos-p160",
             "zh": "Erdős #160 · 四项等差数列至少三色的染色数",
             "en": "Erdős #160 · Colorings with at least three colors on every four-term progression",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p165",
+            "zh": "Erdős #165 · 三角形对独立集 Ramsey 数的首项常数",
+            "en": "Erdős #165 · The leading constant for the triangle versus independent-set Ramsey number",
             "route_source": "problems"
           },
           {

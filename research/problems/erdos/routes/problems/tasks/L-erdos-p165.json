@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p165",
+  "plain_statement": {
+    "zh": "Erdős #165 · 三角形对独立集 Ramsey 数的首项常数",
+    "en": "Erdős #165 · The leading constant for the triangle versus independent-set Ramsey number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/165 。三角形对独立集 Ramsey 数的首项常数。 待审核的答案为 k²/(2 log k)，即首项常数 1/2。这是文献中的猜测。",
+    "en": "Give an asymptotic formula for $R(3,k)$. Original question: https://www.erdosproblems.com/165 The proposed leading term is k²/(2 log k). Its coefficient 1/2 is conjectural."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet R (k : ℕ) := sInf {N : ℕ | ∀ G : SimpleGraph (Fin N), G.CliqueFree 3 → ¬ Gᶜ.CliqueFree k};\nAsymptotics.IsEquivalent atTop (fun k : ℕ => (R k : ℝ))\n  (fun k : ℕ => (k : ℝ)^2/(2*Real.log k))\n)",
+  "source": "https://arxiv.org/abs/2510.19718",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

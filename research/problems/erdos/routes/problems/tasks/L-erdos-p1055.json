@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1055",
+  "plain_statement": {
+    "zh": "Erdős #1055 · Erdős–Selfridge 素数分类与每类最小素数",
+    "en": "Erdős #1055 · Infinitude and least-prime growth in the Erdős–Selfridge prime classes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1055 。Erdős–Selfridge 素数分类与每类最小素数。 本题取 Erdős 提出的方向：每类都有无穷多素数，而且最小素数的 r 次根趋于无穷。Selfridge 曾提出有界这一不同猜测。",
+    "en": "A prime $p$ is in class $1$ if the only prime divisors of $p+1$ are $2$ or $3$. In general, a prime $p$ is in class $r$ if every prime factor of $p+1$ is in some class $\\leq r-1$, with equality for at least one prime factor.Are there infinitely many primes in each class? If $p_r$ is the least prime in class $r$, then how does $p_r^{1/r}$ behave? Original question: https://www.erdosproblems.com/1055 For the second question the proposed target uses Erdős’s divergence conjecture. Selfridge instead suggested boundedness. The first question concerns infinitude in each exact class."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet level : ℕ → Set ℕ := fun r => Nat.rec (∅ : Set ℕ)\n  (fun j prev => if j=0 then {p : ℕ | p.Prime ∧ (p+1).primeFactors ⊆ {2,3}}\n    else prev ∪ {p : ℕ | p.Prime ∧ ∀ q ∈ (p+1).primeFactors, q ∈ prev}) r;\nlet exactClass (r : ℕ) := level r \\ level (r-1);\n(∀ r : ℕ, 1 ≤ r → (exactClass r).Infinite) ∧\n  Tendsto (fun r : ℕ => ((sInf (exactClass r) : ℕ) : ℝ)^((1 : ℝ)/r)) atTop atTop\n)",
+  "source": "https://www.erdosproblems.com/1055",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

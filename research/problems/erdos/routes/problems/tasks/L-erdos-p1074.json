@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1074",
+  "plain_statement": {
+    "zh": "Erdős #1074 · EHS 数的密度与 Pillai 素数的相对密度",
+    "en": "Erdős #1074 · Densities of EHS numbers and Pillai primes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1074 。EHS 数的密度与 Pillai 素数的相对密度。 候选答案将两个极限都取为 1。第一个分母是整数个数，第二个是素数个数。原作者也讨论过第二个极限在 0.5 到 0.6 之间的可能性。",
+    "en": "Let $S$ be the set of all $m\\geq 1$ such that there exists a prime $p\\not\\equiv 1\\pmod{m}$ such that $m!+1\\equiv 0\\pmod{p}$. Does\\[\\lim \\frac{\\lvert S\\cap [1,x]\\rvert}{x}\\]exist? What is it?Similarly, if $P$ is the set of all primes $p$ such that there exists an $m$ with $p\\not\\equiv 1\\pmod{m}$ such that $m!+1\\equiv 0\\pmod{p}$, then does\\[\\lim \\frac{\\lvert P\\cap [1,x]\\rvert}{\\pi(x)}\\]exist? What is it? Original question: https://www.erdosproblems.com/1074 The proposed values are both 1. The denominators count positive integers and primes, respectively. Hardy and Subbarao also discussed a smaller second limit suggested by their numerical data."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet linked (m p : ℕ) := 1 ≤ m ∧ p.Prime ∧ ¬Nat.ModEq m p 1 ∧ p ∣ m.factorial+1;\nlet count (A : Set ℕ) (N : ℕ) : ℝ := ((Finset.Icc 1 N).filter (· ∈ A)).card;\nTendsto (fun N : ℕ => count {m | ∃ p, linked m p} N / N) atTop (nhds 1) ∧\n  Tendsto (fun N : ℕ => count {p | ∃ m, linked m p} N / Nat.primeCounting N) atTop (nhds 1)\n)",
+  "source": "https://www.math.ualberta.ca/~subbarao/documents/2002_Pillai.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
