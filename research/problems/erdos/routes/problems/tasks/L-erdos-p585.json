@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p585",
+  "plain_statement": {
+    "zh": "Erdős #585 · 禁止同顶点集边不交双圈的图的最大边数",
+    "en": "Erdős #585 · Maximum edge count without two edge-disjoint cycles on the same vertices"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/585 。禁止同顶点集边不交双圈的图的最大边数。 用容斥构造按边数计数的多项式，通过整数对数得到每个 n 的精确最大值。另提出 n log log n 阶的渐近目标。这个上界是作者讨论的待解方向，文中证明的上界为 n 乘以对数的某个固定幂。",
+    "en": "What is the maximum number of edges that a graph on $n$ vertices can have if it does not contain two edge-disjoint cycles with the same vertex set? Original question: https://www.erdosproblems.com/585 The finite formula evaluates the edge-count generating polynomial by inclusion–exclusion and extracts its highest degree. The additional proposed asymptotic order n log log n matches the lower construction. Chakraborti et al. explicitly ask about this improvement of their polylogarithmic upper bound."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edges (n : ℕ) := (Finset.univ : Finset (Fin n)).powersetCard 2\nlet cycleEdges {n l : ℕ} (f : Fin l ↪ Fin n) : Finset (Finset (Fin n)) :=\n  Finset.univ.image (fun i => {f i, f ⟨(i.val + 1) % l, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩})\nlet forbidden {n : ℕ} (H : Finset (Finset (Fin n))) : Prop :=\n  ∃ l : ℕ, 3 ≤ l ∧ ∃ a b : Fin l ↪ Fin n,\n    Finset.univ.image a = Finset.univ.image b ∧ Disjoint (cycleEdges a) (cycleEdges b) ∧\n      H = cycleEdges a ∪ cycleEdges b\nlet value (n : ℕ) : ℕ :=\n  let M := (edges n).card\n  let B : ℕ := 2 ^ M + 1\n  let blocks := (edges n).powerset.filter forbidden\n  let total : ℤ := ∑ S ∈ blocks.powerset,\n    let u := (S.biUnion id).card\n    (-1 : ℤ) ^ S.card * (B : ℤ) ^ u * (1 + (B : ℤ)) ^ (M - u)\n  Nat.log B total.toNat\n(∀ n : ℕ, IsGreatest {m : ℕ | ∃ G ∈ (edges n).powerset, G.card = m ∧\n    ∀ H ⊆ G, ¬ forbidden H} (value n)) ∧\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c * n * Real.log (Real.log n) ≤ (value n : ℝ) ∧\n    (value n : ℝ) ≤ C * n * Real.log (Real.log n)\n)",
+  "source": "https://arxiv.org/abs/2404.07190",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

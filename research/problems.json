@@ -38693,6 +38693,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p585",
+        "plain_statement": {
+          "zh": "Erdős #585 · 禁止同顶点集边不交双圈的图的最大边数",
+          "en": "Erdős #585 · Maximum edge count without two edge-disjoint cycles on the same vertices"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/585 。禁止同顶点集边不交双圈的图的最大边数。 用容斥构造按边数计数的多项式，通过整数对数得到每个 n 的精确最大值。另提出 n log log n 阶的渐近目标。这个上界是作者讨论的待解方向，文中证明的上界为 n 乘以对数的某个固定幂。",
+          "en": "What is the maximum number of edges that a graph on $n$ vertices can have if it does not contain two edge-disjoint cycles with the same vertex set? Original question: https://www.erdosproblems.com/585 The finite formula evaluates the edge-count generating polynomial by inclusion–exclusion and extracts its highest degree. The additional proposed asymptotic order n log log n matches the lower construction. Chakraborti et al. explicitly ask about this improvement of their polylogarithmic upper bound."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edges (n : ℕ) := (Finset.univ : Finset (Fin n)).powersetCard 2\nlet cycleEdges {n l : ℕ} (f : Fin l ↪ Fin n) : Finset (Finset (Fin n)) :=\n  Finset.univ.image (fun i => {f i, f ⟨(i.val + 1) % l, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩})\nlet forbidden {n : ℕ} (H : Finset (Finset (Fin n))) : Prop :=\n  ∃ l : ℕ, 3 ≤ l ∧ ∃ a b : Fin l ↪ Fin n,\n    Finset.univ.image a = Finset.univ.image b ∧ Disjoint (cycleEdges a) (cycleEdges b) ∧\n      H = cycleEdges a ∪ cycleEdges b\nlet value (n : ℕ) : ℕ :=\n  let M := (edges n).card\n  let B : ℕ := 2 ^ M + 1\n  let blocks := (edges n).powerset.filter forbidden\n  let total : ℤ := ∑ S ∈ blocks.powerset,\n    let u := (S.biUnion id).card\n    (-1 : ℤ) ^ S.card * (B : ℤ) ^ u * (1 + (B : ℤ)) ^ (M - u)\n  Nat.log B total.toNat\n(∀ n : ℕ, IsGreatest {m : ℕ | ∃ G ∈ (edges n).powerset, G.card = m ∧\n    ∀ H ⊆ G, ¬ forbidden H} (value n)) ∧\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c * n * Real.log (Real.log n) ≤ (value n : ℝ) ∧\n    (value n : ℝ) ≤ C * n * Real.log (Real.log n)\n)",
+        "source": "https://arxiv.org/abs/2404.07190",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P585.lean",
+        "module": "Conjectures.Erdos.P585",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p588",
         "plain_statement": {
           "zh": "Erdős #588 · 共线点数有界时的富直线数",
@@ -41453,6 +41473,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p934",
+        "plain_statement": {
+          "zh": "Erdős #934 · 最大度受限时迫使两条边相距至少 t 的阈值",
+          "en": "Erdős #934 · Edge thresholds forcing two distant edges under a maximum degree bound"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/934 。最大度受限时迫使两条边相距至少 t 的阈值。 对每个固定 t≥1，声明给出关于最大度 d 的 d^t 阶估计。t≥2 的下界对所有充分大的 d 成立；t=3 的下界系数进一步提高到 253/225，且 h₃(4)≥71。两条边的距离取两端点间的最短路，不连通时采用无穷距离。",
+          "en": "Let $h_t(d)$ be minimal such that every graph $G$ with $h_t(d)$ edges and maximal degree $\\leq d$ contains two edges whose shortest path between them has length $\\geq t$.Estimate $h_t(d)$. Original question: https://www.erdosproblems.com/934 For each fixed positive t the order in d is d^t. The eventual lower bound for all large degrees follows Cames van Batenburg–Korsky. The cubic lower coefficient and the Kneser-graph exception follow Kumar–Mohar–Pragada (arXiv:2607.02698). The distance is the minimum endpoint distance; disconnected pairs have infinite distance."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet far {n : ℕ} (G : SimpleGraph (Fin n)) (t : ℕ) : Prop :=\n  ∃ u v w x, G.Adj u v ∧ G.Adj w x ∧\n    ∀ a ∈ ({u, v} : Set (Fin n)), ∀ b ∈ ({w, x} : Set (Fin n)), (t : ℕ∞) ≤ G.edist a b\nlet thresholds (t d : ℕ) : Set ℕ :=\n  {m | ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (∀ v, G.degree v ≤ d) →\n    m ≤ G.edgeFinset.card → far G t}\nlet h (t d : ℕ) := sInf (thresholds t d)\n(∀ t d : ℕ, 1 ≤ t → IsLeast (thresholds t d) (h t d)) ∧\n  (∀ d : ℕ, h 1 d = if d = 2 then 4 else d + 1) ∧\n  (∀ d : ℕ, 4 * h 2 d ≤ 5 * d ^ 2 + 4 ∧ (Even d → 4 * h 2 d = 5 * d ^ 2 + 4)) ∧\n  (∀ t d : ℕ, 1 ≤ t → 2 * h t d ≤ 3 * d ^ t + 2) ∧\n  (∀ t : ℕ, 2 ≤ t → ∀ ε : ℝ, 0 < ε → ∀ᶠ d : ℕ in atTop,\n    (1 - ε) * (d : ℝ) ^ t ≤ (h t d : ℝ)) ∧\n  h 3 3 = 23 ∧ 71 ≤ h 3 4 ∧\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ d : ℕ in atTop, ((253 : ℝ) / 225 - ε) * (d : ℝ) ^ 3 ≤ (h 3 d : ℝ)\n)",
+        "source": "https://arxiv.org/abs/2608.03965v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P934.lean",
+        "module": "Conjectures.Erdos.P934",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p935",
         "plain_statement": {
           "zh": "Erdős #935 · 连续整数乘积的强数部分",
@@ -43614,6 +43654,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p585",
+            "zh": "Erdős #585 · 禁止同顶点集边不交双圈的图的最大边数",
+            "en": "Erdős #585 · Maximum edge count without two edge-disjoint cycles on the same vertices",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p588",
             "zh": "Erdős #588 · 共线点数有界时的富直线数",
             "en": "Erdős #588 · Rich lines with a bound on collinear points",
@@ -44439,6 +44485,12 @@
             "id": "L-erdos-p933",
             "zh": "Erdős #933 · 相邻整数乘积的二、三光滑部分",
             "en": "Erdős #933 · If $n(n+1)=2^k3^lm$, where $(m,6)=1$, then is it true that $\\limsup_{n\\to \\infty} \\frac{2^k3^l}{n\\log n}=\\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p934",
+            "zh": "Erdős #934 · 最大度受限时迫使两条边相距至少 t 的阈值",
+            "en": "Erdős #934 · Edge thresholds forcing two distant edges under a maximum degree bound",
             "route_source": "problems"
           },
           {
