@@ -38413,6 +38413,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p560",
+        "plain_statement": {
+          "zh": "Erdős #560 · 平衡完全二部图的边数拉姆齐数",
+          "en": "Erdős #560 · Size Ramsey number of the balanced complete bipartite graph"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/560 。平衡完全二部图的边数拉姆齐数。 对完全图的每种红蓝染色选一个单色 Kₙ,ₙ，逐步合并所选边集，最后取最小并集的大小。允许任意宿主图。另提出 Conlon–Fox–Wigderson 猜测在平衡情形的 n³2ⁿ 阶目标。",
+          "en": "Let $\\hat{R}(G)$ denote the size Ramsey number, the minimal number of edges $m$ such that there is a graph $H$ with $m$ edges such that in any $2$-colouring of the edges of $H$ there is a monochromatic copy of $G$. Determine\\[\\hat{R}(K_{n,n}),\\]where $K_{n,n}$ is the complete bipartite graph with $n$ vertices in each component. Original question: https://www.erdosproblems.com/560 Choose a monochromatic copy for each red–blue colouring of a sufficiently large complete graph. A least union of witness edge sets gives the exact minimum host size, including noncomplete hosts. The proposed asymptotic is the balanced case of the Conlon–Fox–Wigderson conjecture."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet copies (N n : ℕ) : Finset (Finset ℕ) :=\n  ((((Finset.range N).powersetCard n).product ((Finset.range N).powersetCard n)).filter\n    (fun (A,B) => Disjoint A B)).image (fun (A,B) => (A.product B).image (fun (i,j) => edge N i j))\nlet isMono (red B : Finset ℕ) : Prop := B ⊆ red ∨ Disjoint B red\nlet answer (n : ℕ) : ℕ :=\n  let U := 2 * n ^ 3 * 2 ^ n\n  let N := 2 * U\n  let patterns := copies N n\n  let step (states : Finset (Finset ℕ)) (red : Finset ℕ) : Finset (Finset ℕ) :=\n    (states.product (patterns.filter (isMono red))).image (fun (X,B) => X ∪ B)\n  let unions := ((edges N).powerset.toList).foldl step {∅}\n  ((Finset.range (U + 1)).filter (fun m => ∀ X ∈ unions, m < X.card)).card\n(∀ n : ℕ, IsLeast {m : ℕ | ∃ N : ℕ, ∃ H ∈ (edges N).powerset, H.card = m ∧\n    ∀ red ∈ H.powerset, ∃ B ∈ copies N n, B ⊆ H ∧ isMono red B} (answer n)) ∧\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c * (n : ℝ)^3 * 2^n ≤ (answer n : ℝ) ∧ (answer n : ℝ) ≤ C * (n : ℝ)^3 * 2^n\n)",
+        "source": "https://arxiv.org/abs/2111.05420",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P560.lean",
+        "module": "Conjectures.Erdos.P560",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p561",
         "plain_statement": {
           "zh": "Erdős #561 · 星森林的大小 Ramsey 数",
@@ -38849,6 +38869,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P602.lean",
         "module": "Conjectures.Erdos.P602",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p609",
+        "plain_statement": {
+          "zh": "Erdős #609 · 多色完全图中最短单色奇圈的最坏长度",
+          "en": "Erdős #609 · Worst-case shortest monochromatic odd cycle"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/609 。多色完全图中最短单色奇圈的最坏长度。 在 2ᵏ+1 个顶点上枚举长度至多 m 的简单奇圈，对单色事件作容斥，得到最坏情形下最短单色奇圈长度的有限精确表达式。另列出 Day–Johnson 下界和 Janzer–Yip 上界。这两个已知估计之间仍有差距。",
+          "en": "Let $f(n)$ be the minimal $m$ such that if the edges of $K_{2^n+1}$ are coloured with $n$ colours then there must be a monochromatic odd cycle of length at most $m$. Estimate $f(n)$. Original question: https://www.erdosproblems.com/609 Apply inclusion–exclusion to the simple odd cycles of length at most m in K_(2^k+1). This gives an exact, combinatorially expensive finite expression for the worst shortest length. The Day–Johnson lower estimate and the Janzer–Yip upper estimate give its known growth bounds."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet oddCycles (N m : ℕ) : Finset (Finset ℕ) :=\n  ((Finset.Icc 3 (min m N)).filter Odd).biUnion (fun l =>\n    (Finset.univ : Finset (Fin l ↪ Fin N)).image (fun f =>\n      Finset.univ.image (fun i => edge N (f i).val\n        (f ⟨(i.val + 1) % l, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩).val)))\nlet avoid (k m : ℕ) : ℤ :=\n  let N := 2 ^ k + 1\n  ∑ S ∈ (oddCycles N m).powerset,\n    let linked (e f : ℕ) : Prop := ∃ B ∈ S, e ∈ B ∧ f ∈ B\n    let roots := (edges N).filter (fun e =>\n      ∀ f ∈ edges N, Relation.EqvGen linked e f → e ≤ f)\n    (-1 : ℤ) ^ S.card * (k : ℤ) ^ roots.card\nlet bound (k : ℕ) := ((Finset.range (2^k + 2)).filter (fun m => 0 < avoid k m)).card\n(∀ k : ℕ, 1 ≤ k → IsLeast {m : ℕ | ∀ c : ℕ → Fin k, ∃ B ∈ oddCycles (2^k+1) m,\n      ∃ i : Fin k, ∀ e ∈ B, c e = i} (bound k)) ∧\n  ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,\n    (2 : ℝ) ^ (a * Real.sqrt (Real.log k)) ≤ (bound k : ℝ) ∧\n    (bound k : ℝ) ≤ C * (k : ℝ) ^ ((3 : ℝ)/2) * (2 : ℝ) ^ ((k : ℝ)/2)\n)",
+        "source": "https://arxiv.org/abs/2506.14910",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P609.lean",
+        "module": "Conjectures.Erdos.P609",
         "track": "problems",
         "route_source": "problems"
       },
@@ -43530,6 +43570,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p560",
+            "zh": "Erdős #560 · 平衡完全二部图的边数拉姆齐数",
+            "en": "Erdős #560 · Size Ramsey number of the balanced complete bipartite graph",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p561",
             "zh": "Erdős #561 · 星森林的大小 Ramsey 数",
             "en": "Erdős #561 · Size Ramsey numbers of star forests",
@@ -43659,6 +43705,12 @@
             "id": "L-erdos-p602",
             "zh": "Erdős #602 · 可数集族的非单色二染色",
             "en": "Erdős #602 · Two-colourings of families of countably infinite sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p609",
+            "zh": "Erdős #609 · 多色完全图中最短单色奇圈的最坏长度",
+            "en": "Erdős #609 · Worst-case shortest monochromatic odd cycle",
             "route_source": "problems"
           },
           {

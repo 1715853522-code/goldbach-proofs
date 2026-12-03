@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p609",
+  "plain_statement": {
+    "zh": "Erdős #609 · 多色完全图中最短单色奇圈的最坏长度",
+    "en": "Erdős #609 · Worst-case shortest monochromatic odd cycle"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/609 。多色完全图中最短单色奇圈的最坏长度。 在 2ᵏ+1 个顶点上枚举长度至多 m 的简单奇圈，对单色事件作容斥，得到最坏情形下最短单色奇圈长度的有限精确表达式。另列出 Day–Johnson 下界和 Janzer–Yip 上界。这两个已知估计之间仍有差距。",
+    "en": "Let $f(n)$ be the minimal $m$ such that if the edges of $K_{2^n+1}$ are coloured with $n$ colours then there must be a monochromatic odd cycle of length at most $m$. Estimate $f(n)$. Original question: https://www.erdosproblems.com/609 Apply inclusion–exclusion to the simple odd cycles of length at most m in K_(2^k+1). This gives an exact, combinatorially expensive finite expression for the worst shortest length. The Day–Johnson lower estimate and the Janzer–Yip upper estimate give its known growth bounds."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet oddCycles (N m : ℕ) : Finset (Finset ℕ) :=\n  ((Finset.Icc 3 (min m N)).filter Odd).biUnion (fun l =>\n    (Finset.univ : Finset (Fin l ↪ Fin N)).image (fun f =>\n      Finset.univ.image (fun i => edge N (f i).val\n        (f ⟨(i.val + 1) % l, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩).val)))\nlet avoid (k m : ℕ) : ℤ :=\n  let N := 2 ^ k + 1\n  ∑ S ∈ (oddCycles N m).powerset,\n    let linked (e f : ℕ) : Prop := ∃ B ∈ S, e ∈ B ∧ f ∈ B\n    let roots := (edges N).filter (fun e =>\n      ∀ f ∈ edges N, Relation.EqvGen linked e f → e ≤ f)\n    (-1 : ℤ) ^ S.card * (k : ℤ) ^ roots.card\nlet bound (k : ℕ) := ((Finset.range (2^k + 2)).filter (fun m => 0 < avoid k m)).card\n(∀ k : ℕ, 1 ≤ k → IsLeast {m : ℕ | ∀ c : ℕ → Fin k, ∃ B ∈ oddCycles (2^k+1) m,\n      ∃ i : Fin k, ∀ e ∈ B, c e = i} (bound k)) ∧\n  ∃ a C : ℝ, 0 < a ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,\n    (2 : ℝ) ^ (a * Real.sqrt (Real.log k)) ≤ (bound k : ℝ) ∧\n    (bound k : ℝ) ≤ C * (k : ℝ) ^ ((3 : ℝ)/2) * (2 : ℝ) ^ ((k : ℝ)/2)\n)",
+  "source": "https://arxiv.org/abs/2506.14910",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

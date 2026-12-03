@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p560",
+  "plain_statement": {
+    "zh": "Erdős #560 · 平衡完全二部图的边数拉姆齐数",
+    "en": "Erdős #560 · Size Ramsey number of the balanced complete bipartite graph"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/560 。平衡完全二部图的边数拉姆齐数。 对完全图的每种红蓝染色选一个单色 Kₙ,ₙ，逐步合并所选边集，最后取最小并集的大小。允许任意宿主图。另提出 Conlon–Fox–Wigderson 猜测在平衡情形的 n³2ⁿ 阶目标。",
+    "en": "Let $\\hat{R}(G)$ denote the size Ramsey number, the minimal number of edges $m$ such that there is a graph $H$ with $m$ edges such that in any $2$-colouring of the edges of $H$ there is a monochromatic copy of $G$. Determine\\[\\hat{R}(K_{n,n}),\\]where $K_{n,n}$ is the complete bipartite graph with $n$ vertices in each component. Original question: https://www.erdosproblems.com/560 Choose a monochromatic copy for each red–blue colouring of a sufficiently large complete graph. A least union of witness edge sets gives the exact minimum host size, including noncomplete hosts. The proposed asymptotic is the balanced case of the Conlon–Fox–Wigderson conjecture."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet copies (N n : ℕ) : Finset (Finset ℕ) :=\n  ((((Finset.range N).powersetCard n).product ((Finset.range N).powersetCard n)).filter\n    (fun (A,B) => Disjoint A B)).image (fun (A,B) => (A.product B).image (fun (i,j) => edge N i j))\nlet isMono (red B : Finset ℕ) : Prop := B ⊆ red ∨ Disjoint B red\nlet answer (n : ℕ) : ℕ :=\n  let U := 2 * n ^ 3 * 2 ^ n\n  let N := 2 * U\n  let patterns := copies N n\n  let step (states : Finset (Finset ℕ)) (red : Finset ℕ) : Finset (Finset ℕ) :=\n    (states.product (patterns.filter (isMono red))).image (fun (X,B) => X ∪ B)\n  let unions := ((edges N).powerset.toList).foldl step {∅}\n  ((Finset.range (U + 1)).filter (fun m => ∀ X ∈ unions, m < X.card)).card\n(∀ n : ℕ, IsLeast {m : ℕ | ∃ N : ℕ, ∃ H ∈ (edges N).powerset, H.card = m ∧\n    ∀ red ∈ H.powerset, ∃ B ∈ copies N n, B ⊆ H ∧ isMono red B} (answer n)) ∧\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c * (n : ℝ)^3 * 2^n ≤ (answer n : ℝ) ∧ (answer n : ℝ) ≤ C * (n : ℝ)^3 * 2^n\n)",
+  "source": "https://arxiv.org/abs/2111.05420",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
