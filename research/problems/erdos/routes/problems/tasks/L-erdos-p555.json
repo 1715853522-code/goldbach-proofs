@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p555",
+  "plain_statement": {
+    "zh": "Erdős #555 · 偶圈的多色拉姆齐数",
+    "en": "Erdős #555 · Multicolour Ramsey numbers for even cycles"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/555 。偶圈的多色拉姆齐数。 以偶圈的不同边集为容斥事件，按边之间必须同色的等价类数计算避开单色偶圈的染色数，得到所有颜色数和圈长的有限精确表达式。另给出双色的完整闭式以及四顶点圈 C₄ 的多色渐近主项 k²。",
+    "en": "Let $R_k(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $k$-coloured then there is a monochromatic copy of $G$. Determine the value of\\[R_k(C_{2n}).\\] Original question: https://www.erdosproblems.com/555 Each distinct cycle edge set gives a monochromatic event. Inclusion–exclusion counts avoiding colourings by the number of remaining independent edge-colour choices. The statement includes the complete two-colour answer and the leading multicolour asymptotic for the four-cycle."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet cycles (N n : ℕ) : Finset (Finset ℕ) :=\n  (Finset.univ : Finset (Fin (2*n) ↪ Fin N)).image (fun f =>\n    Finset.univ.image (fun i => edge N (f i).val\n      (f ⟨(i.val + 1) % (2*n), Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩).val))\nlet avoidCount (N k : ℕ) (blocks : Finset (Finset ℕ)) : ℤ :=\n  ∑ S ∈ blocks.powerset,\n    let linked (e f : ℕ) : Prop := ∃ B ∈ S, e ∈ B ∧ f ∈ B\n    let roots := (edges N).filter (fun e =>\n      ∀ f ∈ edges N, Relation.EqvGen linked e f → e ≤ f)\n    (-1 : ℤ) ^ S.card * (k : ℤ) ^ roots.card\nlet forces (N k : ℕ) (blocks : Finset (Finset ℕ)) : Prop :=\n  ∀ colour : ℕ → Fin k, ∃ B ∈ blocks, ∃ i : Fin k, ∀ e ∈ B, colour e = i\nlet R (k n : ℕ) : ℕ :=\n  ((Finset.range ((k+1)^(k*(2*n)+1)+1)).filter (fun N => 0 < avoidCount N k (cycles N n))).card\n(∀ k n : ℕ, 1 ≤ k → 2 ≤ n → IsLeast {N : ℕ | forces N k (cycles N n)} (R k n)) ∧\n  R 2 2 = 6 ∧ (∀ n : ℕ, 3 ≤ n → R 2 n = 3*n-1) ∧\n  Tendsto (fun k : ℕ => (R k 2 : ℝ) / (k : ℝ)^2) atTop (nhds 1)\n)",
+  "source": "https://mathweb.ucsd.edu/~ronspubs/75_05_multicolor.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -38393,6 +38393,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p555",
+        "plain_statement": {
+          "zh": "Erdős #555 · 偶圈的多色拉姆齐数",
+          "en": "Erdős #555 · Multicolour Ramsey numbers for even cycles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/555 。偶圈的多色拉姆齐数。 以偶圈的不同边集为容斥事件，按边之间必须同色的等价类数计算避开单色偶圈的染色数，得到所有颜色数和圈长的有限精确表达式。另给出双色的完整闭式以及四顶点圈 C₄ 的多色渐近主项 k²。",
+          "en": "Let $R_k(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $k$-coloured then there is a monochromatic copy of $G$. Determine the value of\\[R_k(C_{2n}).\\] Original question: https://www.erdosproblems.com/555 Each distinct cycle edge set gives a monochromatic event. Inclusion–exclusion counts avoiding colourings by the number of remaining independent edge-colour choices. The statement includes the complete two-colour answer and the leading multicolour asymptotic for the four-cycle."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet cycles (N n : ℕ) : Finset (Finset ℕ) :=\n  (Finset.univ : Finset (Fin (2*n) ↪ Fin N)).image (fun f =>\n    Finset.univ.image (fun i => edge N (f i).val\n      (f ⟨(i.val + 1) % (2*n), Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩).val))\nlet avoidCount (N k : ℕ) (blocks : Finset (Finset ℕ)) : ℤ :=\n  ∑ S ∈ blocks.powerset,\n    let linked (e f : ℕ) : Prop := ∃ B ∈ S, e ∈ B ∧ f ∈ B\n    let roots := (edges N).filter (fun e =>\n      ∀ f ∈ edges N, Relation.EqvGen linked e f → e ≤ f)\n    (-1 : ℤ) ^ S.card * (k : ℤ) ^ roots.card\nlet forces (N k : ℕ) (blocks : Finset (Finset ℕ)) : Prop :=\n  ∀ colour : ℕ → Fin k, ∃ B ∈ blocks, ∃ i : Fin k, ∀ e ∈ B, colour e = i\nlet R (k n : ℕ) : ℕ :=\n  ((Finset.range ((k+1)^(k*(2*n)+1)+1)).filter (fun N => 0 < avoidCount N k (cycles N n))).card\n(∀ k n : ℕ, 1 ≤ k → 2 ≤ n → IsLeast {N : ℕ | forces N k (cycles N n)} (R k n)) ∧\n  R 2 2 = 6 ∧ (∀ n : ℕ, 3 ≤ n → R 2 n = 3*n-1) ∧\n  Tendsto (fun k : ℕ => (R k 2 : ℝ) / (k : ℝ)^2) atTop (nhds 1)\n)",
+        "source": "https://mathweb.ucsd.edu/~ronspubs/75_05_multicolor.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P555.lean",
+        "module": "Conjectures.Erdos.P555",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p556",
         "plain_statement": {
           "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
@@ -38409,6 +38429,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P556.lean",
         "module": "Conjectures.Erdos.P556",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p558",
+        "plain_statement": {
+          "zh": "Erdős #558 · 完全二部图的多色拉姆齐数",
+          "en": "Erdős #558 · Multicolour Ramsey numbers for complete bipartite graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/558 。完全二部图的多色拉姆齐数。 完整表达式适用于任意两侧大小和正颜色数。另给出星形的奇偶闭式，以及范数图给出的增长阶和 K₃,₃ 的主项 k³。",
+          "en": "Let $R_k(G)$ denote the minimal $m$ such that if the edges of $K_m$ are $k$-coloured then there is a monochromatic copy of $G$. Determine\\[R_k(K_{s,t})\\]where $K_{s,t}$ is the complete bipartite graph with $s$ vertices in one component and $t$ in the other. Original question: https://www.erdosproblems.com/558 The general finite expression works for all part sizes and positive colour counts. Additional evaluations give the exact parity-dependent star value, the norm-graph order of growth when t>(s−1)!, and the leading term k³ for K₃,₃."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edge (N i j : ℕ) := N * min i j + max i j\nlet edges (N : ℕ) : Finset ℕ :=\n  (((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)).image\n    (fun (i,j) => edge N i j)\nlet copies (N s t : ℕ) : Finset (Finset ℕ) :=\n  ((((Finset.range N).powersetCard s).product ((Finset.range N).powersetCard t)).filter\n    (fun (A,B) => Disjoint A B)).image (fun (A,B) => (A.product B).image (fun (i,j) => edge N i j))\nlet avoidCount (N k : ℕ) (blocks : Finset (Finset ℕ)) : ℤ :=\n  ∑ S ∈ blocks.powerset,\n    let linked (e f : ℕ) : Prop := ∃ B ∈ S, e ∈ B ∧ f ∈ B\n    let roots := (edges N).filter (fun e =>\n      ∀ f ∈ edges N, Relation.EqvGen linked e f → e ≤ f)\n    (-1 : ℤ) ^ S.card * (k : ℤ) ^ roots.card\nlet forces (N k : ℕ) (blocks : Finset (Finset ℕ)) : Prop :=\n  ∀ colour : ℕ → Fin k, ∃ B ∈ blocks, ∃ i : Fin k, ∀ e ∈ B, colour e = i\nlet R (k s t : ℕ) : ℕ :=\n  ((Finset.range ((k+1)^(k*(s+t)+1)+1)).filter (fun N => 0 < avoidCount N k (copies N s t))).card\n(∀ k s t : ℕ, 1 ≤ k → IsLeast {N : ℕ | forces N k (copies N s t)} (R k s t)) ∧\n  (∀ k t : ℕ, 1 ≤ k → 1 ≤ t →\n    R k 1 t = k*(t-1) + (if Even k ∧ Even t then 1 else 2)) ∧\n  (∀ s t : ℕ, 2 ≤ s → (s-1).factorial < t →\n    ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ k : ℕ in atTop,\n      a*(k : ℝ)^s ≤ (R k s t : ℝ) ∧ (R k s t : ℝ) ≤ b*(k : ℝ)^s) ∧\n  Tendsto (fun k : ℕ => (R k 3 3 : ℝ) / (k : ℝ)^3) atTop (nhds 1)\n)",
+        "source": "https://doi.org/10.1006/jctb.1999.1906",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P558.lean",
+        "module": "Conjectures.Erdos.P558",
         "track": "problems",
         "route_source": "problems"
       },
@@ -43524,9 +43564,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p555",
+            "zh": "Erdős #555 · 偶圈的多色拉姆齐数",
+            "en": "Erdős #555 · Multicolour Ramsey numbers for even cycles",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p556",
             "zh": "Erdős #556 · 圈的三色 Ramsey 数上界",
             "en": "Erdős #556 · A three-color Ramsey bound for cycles",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p558",
+            "zh": "Erdős #558 · 完全二部图的多色拉姆齐数",
+            "en": "Erdős #558 · Multicolour Ramsey numbers for complete bipartite graphs",
             "route_source": "problems"
           },
           {
