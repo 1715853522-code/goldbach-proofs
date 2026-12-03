@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1122",
+  "plain_statement": {
+    "zh": "Erdős #1122 · 几乎处处非减的可加函数",
+    "en": "Erdős #1122 · Additive functions with density-zero descents"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1122 。几乎处处非减的可加函数。",
+    "en": "Let $f:\\mathbb{N}\\to \\mathbb{R}$ be an additive function (i.e. $f(ab)=f(a)+f(b)$ whenever $(a,b)=1$). Let\\[A=\\{ n \\geq 1: f(n+1)< f(n)\\}.\\]If $\\lvert A\\cap [1,X]\\rvert =o(X)$ then must $f(n)=c\\log n$ for some $c\\in \\mathbb{R}$? Original question: https://www.erdosproblems.com/1122"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Filter in\nopen scoped Topology in\n∀ f : ℕ → ℝ,\n    (∀ (a b : ℕ), 0 < a → 0 < b → a.Coprime b → f (a * b) = f a + f b) →\n    HasDensity {n | 1 ≤ n ∧ f (n + 1) < f n} 0 →\n    ∃ c : ℝ, ∀ n > 0, f n = c * Real.log n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1122.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

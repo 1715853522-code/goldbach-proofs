@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p640",
+  "plain_statement": {
+    "zh": "Erdős #640 · 高色数图中的奇圈",
+    "en": "Erdős #640 · Odd cycles inducing high chromatic number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/640 。高色数图中的奇圈。",
+    "en": "Let $k\\geq 3$. Does there exist some $f(k)$ such that if a graph $G$ has chromatic number $\\geq f(k)$ then $G$ must contain some odd cycle whose vertices span a graph of chromatic number $\\geq k$? Original question: https://www.erdosproblems.com/640"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph in\nlet HasHighChromaticOddCycle {V : Type} (G : SimpleGraph V) (k : ℕ) : Prop :=\n  ∃ v, ∃ p : G.Walk v v, p.IsCycle ∧ Odd p.length ∧\n    (k : ℕ∞) ≤ (G.induce {x | x ∈ p.support}).chromaticNumber;\n∀ k : ℕ, 3 ≤ k → ∃ N : ℕ, ∀ (V : Type) (G : SimpleGraph V),\n      (N : ℕ∞) ≤ G.chromaticNumber → HasHighChromaticOddCycle G k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/640.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

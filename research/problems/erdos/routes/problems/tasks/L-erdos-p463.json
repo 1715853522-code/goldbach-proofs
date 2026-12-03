@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p463",
+  "plain_statement": {
+    "zh": "Erdős #463 · 最小素因子给出的合数区间",
+    "en": "Erdős #463 · Intervals for composites determined by their least prime factor"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/463 。最小素因子给出的合数区间。",
+    "en": "Is there a function $f$ with $f(n)\\to \\infty$ as $n\\to \\infty$ such that, for all large $n$, there is a composite number $m$ such that\\[n+f(n)<m<n+p(m)?\\](Here $p(m)$ is the least prime factor of $m$.) Original question: https://www.erdosproblems.com/463"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nopen Filter in\n∃ (f : ℕ → ℕ) (_ : Tendsto f atTop atTop),\n    ∀ᶠ n in atTop,\n      ∃ m, Composite m ∧\n        n + f n < m ∧ m < n + m.minFac\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/463.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

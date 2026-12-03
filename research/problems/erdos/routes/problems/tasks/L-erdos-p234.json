@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p234",
+  "plain_statement": {
+    "zh": "Erdős #234 · 归一化素数间隔的分布",
+    "en": "Erdős #234 · Distribution of normalized prime gaps"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/234 。归一化素数间隔的分布。",
+    "en": "For every $c\\geq 0$ the density $f(c)$ of integers for which\\[\\frac{p_{n+1}-p_n}{\\log n}< c\\]exists and is a continuous function of $c$. Original question: https://www.erdosproblems.com/234"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Real Set in\nopen scoped NNReal in\nlet primeGap (n : ℕ) : ℕ := Nat.nth Nat.Prime (n + 1) - Nat.nth Nat.Prime n;\n∃ f : ℝ≥0 → ℝ, Continuous f ∧\n    ∀ c : ℝ≥0, HasDensity {n : ℕ | primeGap n / log n < c} (f c)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/234.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -33613,6 +33613,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1059",
+        "plain_statement": {
+          "zh": "Erdős #1059 · 素数减阶乘所得的合数",
+          "en": "Erdős #1059 · Composite differences between primes and factorials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1059 。素数减阶乘所得的合数。",
+          "en": "Are there infinitely many primes $p$ such that $p-k!$ is composite for each $k$ such that $1\\leq k!<p$? Original question: https://www.erdosproblems.com/1059"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsFactorial (d : ℕ) : Prop :=\n  d ∈ Set.range Nat.factorial;\nlet factorialsLessThanN (n : ℕ) : Set ℕ :=\n  { d | d < n ∧ IsFactorial d };\nlet AllFactorialSubtractionsComposite (n : ℕ) : Prop :=\n  ∀d ∈ factorialsLessThanN n, Composite (n - d);\nSet.Infinite {p | p.Prime ∧ AllFactorialSubtractionsComposite p}\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1059.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1059",
+        "file": "lean/Conjectures/Erdos/P1059.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1061",
         "statement": "open Filter Asymptotics in\nopen scoped ArithmeticFunction.sigma in\nlet S (x : ℝ) : ℝ :=\n  ((Finset.Icc 1 ⌊x⌋₊ ×ˢ Finset.Icc 1 ⌊x⌋₊).filter fun (a, b) ↦\n      a + b ≤ x ∧ σ 1 a + σ 1 b = σ 1 (a + b)).card;\n∃ c : ℝ, 0 < c ∧ S ~[atTop] (fun x : ℝ ↦ c * x)",
         "plain_statement": {
@@ -33647,8 +33667,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1068",
         "file": "lean/Conjectures/Erdos/P1068.lean",
+        "module": "Conjectures.Erdos.P1068",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1073",
+        "plain_statement": {
+          "zh": "Erdős #1073 · 整除阶乘加一的合数计数",
+          "en": "Erdős #1073 · Counting composite divisors of factorials plus one"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1073 。整除阶乘加一的合数计数。",
+          "en": "Let $A(x)$ count the number of composite $u<x$ such that $n!+1\\equiv 0\\pmod{u}$ for some $n$. Is it true that $A(x)\\leq x^{o(1)}$? Original question: https://www.erdosproblems.com/1073"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nopen Nat Filter in\nlet A (x : ℕ) : ℝ := {u | Composite u ∧ u < x ∧ ∃ n, Nat.factorial n + 1 ≡ 0 [MOD u]}.ncard;\n∃ (o : ℕ → ℝ), o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ᶠ x in atTop, A x ≤ x ^ (o x)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1073.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1073",
+        "file": "lean/Conjectures/Erdos/P1073.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33689,6 +33729,66 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P11.lean",
         "module": "Conjectures.Erdos.P11",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1107",
+        "plain_statement": {
+          "zh": "Erdős #1107 · 用至多 r 加一项幂满数表示大整数",
+          "en": "Erdős #1107 · Representing large integers by at most r plus one powerful summands"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1107 。用至多 r 加一项幂满数表示大整数。",
+          "en": "Let $r\\geq 2$. A number $n$ is $r$-powerful if for every prime $p$ which divides $n$ we have $p^r\\mid n$. Is every large integer the sum of at most $r+1$ many $r$-powerful numbers? Original question: https://www.erdosproblems.com/1107"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Nat Filter in\nlet Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^k ∣ n;\nlet SumOfRPowerful (r n : ℕ) : Prop :=\n  ∃ s : List ℕ, s.length ≤ r + 1 ∧ (∀ x ∈ s, Full r x) ∧ s.sum = n;\n∀ r ≥ 2, ∀ᶠ n in atTop, SumOfRPowerful r n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1107.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1107",
+        "file": "lean/Conjectures/Erdos/P1107.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1111",
+        "plain_statement": {
+          "zh": "Erdős #1111 · 无跨边的高色数顶点集",
+          "en": "Erdős #1111 · Anticomplete vertex sets of high chromatic number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1111 。无跨边的高色数顶点集。",
+          "en": "If $G$ is a finite graph and $A,B$ are disjoint sets of vertices then we call $A,B$ anticomplete if there are no edges between $A$ and $B$.If $t,c\\geq 1$ then there exists $d\\geq 1$ such that if $\\chi(G)\\geq d$ and $\\omega(G)<t$ then there are anticomplete sets $A,B$ with $\\chi(A)\\geq \\chi(B)\\geq c$. Original question: https://www.erdosproblems.com/1111"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Anticomplete {V : Type} (G : SimpleGraph V) (A B : Set V) : Prop :=\n  Disjoint A B ∧ ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b;\n∀ t c : ℕ, 1 ≤ t → 1 ≤ c → ∃ d : ℕ, 1 ≤ d ∧\n      ∀ (V : Type) [Finite V] (G : SimpleGraph V),\n        (d : ℕ∞) ≤ G.chromaticNumber → G.CliqueFree t →\n          ∃ A B : Set V, Anticomplete G A B ∧\n            (G.induce B).chromaticNumber ≤ (G.induce A).chromaticNumber ∧\n            (c : ℕ∞) ≤ (G.induce B).chromaticNumber\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1111.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1111",
+        "file": "lean/Conjectures/Erdos/P1111.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1122",
+        "plain_statement": {
+          "zh": "Erdős #1122 · 几乎处处非减的可加函数",
+          "en": "Erdős #1122 · Additive functions with density-zero descents"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1122 。几乎处处非减的可加函数。",
+          "en": "Let $f:\\mathbb{N}\\to \\mathbb{R}$ be an additive function (i.e. $f(ab)=f(a)+f(b)$ whenever $(a,b)=1$). Let\\[A=\\{ n \\geq 1: f(n+1)< f(n)\\}.\\]If $\\lvert A\\cap [1,X]\\rvert =o(X)$ then must $f(n)=c\\log n$ for some $c\\in \\mathbb{R}$? Original question: https://www.erdosproblems.com/1122"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Filter in\nopen scoped Topology in\n∀ f : ℕ → ℝ,\n    (∀ (a b : ℕ), 0 < a → 0 < b → a.Coprime b → f (a * b) = f a + f b) →\n    HasDensity {n | 1 ≤ n ∧ f (n + 1) < f n} 0 →\n    ∃ c : ℝ, ∀ n > 0, f n = c * Real.log n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1122.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1122",
+        "file": "lean/Conjectures/Erdos/P1122.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34013,6 +34113,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p137",
+        "plain_statement": {
+          "zh": "Erdős #137 · 连续正整数之积能否为强数",
+          "en": "Erdős #137 · Powerful products of consecutive positive integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/137 。连续正整数之积能否为强数。",
+          "en": "We say that $N$ is powerful if whenever $p\\mid N$ we also have $p^2\\mid N$. Let $k\\geq 3$. Can the product of any $k$ consecutive positive integers ever be powerful? Original question: https://www.erdosproblems.com/137"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Powerful (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^2 ∣ n;\n∃ k ≥ 3, ∃ n, Powerful (∏ x ∈ Finset.Ioc n (n + k), x)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/137.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P137",
+        "file": "lean/Conjectures/Erdos/P137.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p15",
         "statement": "letI := Classical.propDecidable;\nopen Filter Topology in\n∃ l : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N,\n      (-1 : ℝ) ^ (k + 1) * (k + 1) / (k.nth Nat.Prime)) atTop (𝓝 l)",
         "plain_statement": {
@@ -34047,8 +34167,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P156",
         "file": "lean/Conjectures/Erdos/P156.lean",
+        "module": "Conjectures.Erdos.P156",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34147,8 +34267,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P173",
         "file": "lean/Conjectures/Erdos/P173.lean",
+        "module": "Conjectures.Erdos.P173",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34233,6 +34353,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p234",
+        "plain_statement": {
+          "zh": "Erdős #234 · 归一化素数间隔的分布",
+          "en": "Erdős #234 · Distribution of normalized prime gaps"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/234 。归一化素数间隔的分布。",
+          "en": "For every $c\\geq 0$ the density $f(c)$ of integers for which\\[\\frac{p_{n+1}-p_n}{\\log n}< c\\]exists and is a continuous function of $c$. Original question: https://www.erdosproblems.com/234"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Real Set in\nopen scoped NNReal in\nlet primeGap (n : ℕ) : ℕ := Nat.nth Nat.Prime (n + 1) - Nat.nth Nat.Prime n;\n∃ f : ℝ≥0 → ℝ, Continuous f ∧\n    ∀ c : ℝ≥0, HasDensity {n : ℕ | primeGap n / log n < c} (f c)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/234.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P234",
+        "file": "lean/Conjectures/Erdos/P234.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p236",
         "statement": "open Filter Asymptotics in\nlet f (n : ℕ) : ℕ :=\n  ((List.range (Nat.log2 n + 1)).filter (fun k => Nat.Prime (n - 2^k))).length;\n(fun n => (f n : ℝ)) =o[atTop] (fun n => Real.log (n : ℝ))",
         "plain_statement": {
@@ -34287,8 +34427,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P242",
         "file": "lean/Conjectures/Erdos/P242.lean",
+        "module": "Conjectures.Erdos.P242",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34307,8 +34447,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P243",
         "file": "lean/Conjectures/Erdos/P243.lean",
+        "module": "Conjectures.Erdos.P243",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34409,6 +34549,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P257.lean",
         "module": "Conjectures.Erdos.P257",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p276",
+        "plain_statement": {
+          "zh": "Erdős #276 · 全由合数组成的卢卡斯型序列",
+          "en": "Erdős #276 · Lucas sequences consisting entirely of composites"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/276 。全由合数组成的卢卡斯型序列。",
+          "en": "Is there an infinite Lucas sequence $a_0,a_1,\\ldots$ where $a_{n+2}=a_{n+1}+a_n$ for $n\\geq 0$ such that all $a_k$ are composite, and yet no integer has a common factor with every term of the sequence? Original question: https://www.erdosproblems.com/276"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsLucasSequence (L : ℕ → ℕ) : Prop := ∀ n, L (n + 2) = L (n + 1) + L n;\n∃ (a : ℕ → ℕ),\n    IsLucasSequence a ∧ (∀ k, Composite (a k)) ∧ (∀ n > 1, ∃ k, Nat.gcd n (a k) = 1)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/276.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P276",
+        "file": "lean/Conjectures/Erdos/P276.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34709,6 +34869,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P364.lean",
         "module": "Conjectures.Erdos.P364",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p366",
+        "plain_statement": {
+          "zh": "Erdős #366 · 相邻的二重幂满数与三重幂满数",
+          "en": "Erdős #366 · Consecutive squarefull and cubefull numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/366 。相邻的二重幂满数与三重幂满数。",
+          "en": "Are there any $2$-full $n$ such that $n+1$ is $3$-full? That is, if $p\\mid n$ then $p^2\\mid n$ and if $p\\mid n+1$ then $p^3\\mid n+1$. Original question: https://www.erdosproblems.com/366"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^k ∣ n;\n∃ n > 0, Full 2 n ∧ Full 3 (n + 1)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/366.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P366",
+        "file": "lean/Conjectures/Erdos/P366.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35233,6 +35413,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p463",
+        "plain_statement": {
+          "zh": "Erdős #463 · 最小素因子给出的合数区间",
+          "en": "Erdős #463 · Intervals for composites determined by their least prime factor"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/463 。最小素因子给出的合数区间。",
+          "en": "Is there a function $f$ with $f(n)\\to \\infty$ as $n\\to \\infty$ such that, for all large $n$, there is a composite number $m$ such that\\[n+f(n)<m<n+p(m)?\\](Here $p(m)$ is the least prime factor of $m$.) Original question: https://www.erdosproblems.com/463"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nopen Filter in\n∃ (f : ℕ → ℕ) (_ : Tendsto f atTop atTop),\n    ∀ᶠ n in atTop,\n      ∃ m, Composite m ∧\n        n + f n < m ∧ m < n + m.minFac\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/463.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P463",
+        "file": "lean/Conjectures/Erdos/P463.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p467",
         "statement": "open Filter in\nlet primesUpTo (x : ℕ) : Finset ℕ :=\n  (Finset.Icc 2 x).filter Nat.Prime;\nlet PrimePartitionUpTo (x : ℕ) (A B : Finset ℕ) : Prop :=\n  A.Nonempty ∧\n    B.Nonempty ∧\n      A ∪ B = primesUpTo x ∧\n        A ∩ B = ∅;\nlet CongruenceCover (x : ℕ) (residue : ℕ → ℕ) (A B : Finset ℕ) : Prop :=\n  ∀ n : ℕ,\n    n < x →\n      (∃ p : ℕ, p ∈ A ∧ n % p = residue p % p) ∧\n        ∃ q : ℕ, q ∈ B ∧ n % q = residue q % q;\n∀ᶠ x in atTop, ∃ residue : ℕ → ℕ, ∃ A B : Finset ℕ,\n      PrimePartitionUpTo x A B ∧ CongruenceCover x residue A B",
         "plain_statement": {
@@ -35313,6 +35513,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p495",
+        "plain_statement": {
+          "zh": "Erdős #495 · 利特尔伍德猜想中的同时逼近",
+          "en": "Erdős #495 · Simultaneous approximation in Littlewood’s conjecture"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/495 。利特尔伍德猜想中的同时逼近。",
+          "en": "Let $\\alpha,\\beta \\in \\mathbb{R}$. Is it true that\\[\\liminf_{n\\to \\infty} n \\| n\\alpha \\| \\| n\\beta\\| =0\\]where $\\|x\\|$ is the distance from $x$ to the nearest integer? Original question: https://www.erdosproblems.com/495"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet distToNearestInt (x : ℝ) : ℝ := |x - round x|;\nopen Filter in\n∀ α β : ℝ, liminf (fun n : ℕ ↦ (n : ℝ) * distToNearestInt (n * α)\n  * distToNearestInt (n * β)) atTop = 0\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/495.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P495",
+        "file": "lean/Conjectures/Erdos/P495.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p5",
         "statement": "open Filter MeasureTheory Real Set in\nopen scoped Topology in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\nlet normalizedGap (n : ℕ) : ℝ := primeGap n / log n;\n∀ C : ℝ, 0 ≤ C →\n    ∃ n : ℕ → ℕ, StrictMono n ∧ Tendsto (fun i => normalizedGap (n i)) atTop (𝓝 C)",
         "plain_statement": {
@@ -35329,6 +35549,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P5.lean",
         "module": "Conjectures.Erdos.P5",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p50",
+        "plain_statement": {
+          "zh": "Erdős #50 · 欧拉函数比值分布的正导数",
+          "en": "Erdős #50 · Positive derivatives of the totient ratio distribution"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/50 。欧拉函数比值分布的正导数。",
+          "en": "Schoenberg proved that for every $c\\in [0,1]$ the density of\\[\\{ n\\in \\mathbb{N} : \\phi(n)<cn\\}\\]exists. Let this density be denoted by $f(c)$. Is it true that there are no $x$ such that $f'(x)$ exists and is positive? Original question: https://www.erdosproblems.com/50"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Filter Set MeasureTheory Topology in\nopen scoped Nat Topology in\nlet IsDistributionOfPhiRatio (f : ℝ → ℝ) : Prop :=\n  ∀ c ∈ Icc (0 : ℝ) 1, HasDensity {n : ℕ | (φ n : ℝ) < c * n} (f c);\n∀ f : ℝ → ℝ, IsDistributionOfPhiRatio f →\n    ¬∃ x ∈ Icc (0 : ℝ) 1, ∃ y > 0, HasDerivWithinAt f y (Icc 0 1) x\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/50.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P50",
+        "file": "lean/Conjectures/Erdos/P50.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35447,8 +35687,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P563",
         "file": "lean/Conjectures/Erdos/P563.lean",
+        "module": "Conjectures.Erdos.P563",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35467,8 +35707,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P569",
         "file": "lean/Conjectures/Erdos/P569.lean",
+        "module": "Conjectures.Erdos.P569",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35487,8 +35727,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P572",
         "file": "lean/Conjectures/Erdos/P572.lean",
+        "module": "Conjectures.Erdos.P572",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35507,8 +35747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P573",
         "file": "lean/Conjectures/Erdos/P573.lean",
+        "module": "Conjectures.Erdos.P573",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35567,8 +35807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P595",
         "file": "lean/Conjectures/Erdos/P595.lean",
+        "module": "Conjectures.Erdos.P595",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35587,8 +35827,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P597",
         "file": "lean/Conjectures/Erdos/P597.lean",
+        "module": "Conjectures.Erdos.P597",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35607,8 +35847,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P598",
         "file": "lean/Conjectures/Erdos/P598.lean",
+        "module": "Conjectures.Erdos.P598",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35647,8 +35887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P602",
         "file": "lean/Conjectures/Erdos/P602.lean",
+        "module": "Conjectures.Erdos.P602",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35687,8 +35927,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P617",
         "file": "lean/Conjectures/Erdos/P617.lean",
+        "module": "Conjectures.Erdos.P617",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35733,6 +35973,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p628",
+        "plain_statement": {
+          "zh": "Erdős #628 · 无最大团图的色数分拆",
+          "en": "Erdős #628 · Splitting the chromatic number of a clique-free graph"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/628 。无最大团图的色数分拆。",
+          "en": "Let $G$ be a graph with chromatic number $k$ containing no $K_k$. If $a,b\\geq 2$ and $a+b=k+1$ then must there exist two disjoint subgraphs of $G$ with chromatic numbers $\\geq a$ and $\\geq b$ respectively? Original question: https://www.erdosproblems.com/628"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph in\n∀ (V : Type) (G : SimpleGraph V) (k : ℕ)\n    (hG_chrom : G.chromaticNumber = (k : ℕ∞))\n    (hG_clique : G.CliqueFree k)\n    (a b : ℕ) (ha : a ≥ 2) (hb : b ≥ 2) (hab : a + b = k + 1),\n∃ (s : Set V),\n      (G.induce s).chromaticNumber ≥ (a : ℕ∞) ∧\n      (G.induce sᶜ).chromaticNumber ≥ (b : ℕ∞)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/628.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P628",
+        "file": "lean/Conjectures/Erdos/P628.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p64",
         "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.minDegree ≥ 3 →\n  ∃ (k : ℕ) (v : Fin n) (c : G.Walk v v), 2 ≤ k ∧ c.IsCycle ∧ c.length = 2^k\n)",
         "plain_statement": {
@@ -35753,6 +36013,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p640",
+        "plain_statement": {
+          "zh": "Erdős #640 · 高色数图中的奇圈",
+          "en": "Erdős #640 · Odd cycles inducing high chromatic number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/640 。高色数图中的奇圈。",
+          "en": "Let $k\\geq 3$. Does there exist some $f(k)$ such that if a graph $G$ has chromatic number $\\geq f(k)$ then $G$ must contain some odd cycle whose vertices span a graph of chromatic number $\\geq k$? Original question: https://www.erdosproblems.com/640"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph in\nlet HasHighChromaticOddCycle {V : Type} (G : SimpleGraph V) (k : ℕ) : Prop :=\n  ∃ v, ∃ p : G.Walk v v, p.IsCycle ∧ Odd p.length ∧\n    (k : ℕ∞) ≤ (G.induce {x | x ∈ p.support}).chromaticNumber;\n∀ k : ℕ, 3 ≤ k → ∃ N : ℕ, ∀ (V : Type) (G : SimpleGraph V),\n      (N : ℕ∞) ≤ G.chromaticNumber → HasHighChromaticOddCycle G k\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/640.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P640",
+        "file": "lean/Conjectures/Erdos/P640.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p642",
         "plain_statement": {
           "zh": "Erdős #642 · 所有圈的弦数少于长度的图",
@@ -35767,8 +36047,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P642",
         "file": "lean/Conjectures/Erdos/P642.lean",
+        "module": "Conjectures.Erdos.P642",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35813,6 +36093,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p660",
+        "plain_statement": {
+          "zh": "Erdős #660 · 凸多面体顶点间的距离",
+          "en": "Erdős #660 · Distinct distances among vertices of convex polyhedra"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/660 。凸多面体顶点间的距离。",
+          "en": "Let $x_1,\\ldots,x_n\\in \\mathbb{R}^3$ be the vertices of a convex polyhedron. Are there at least\\[(1-o(1))\\frac{n}{2}\\]many distinct distances between the $x_i$? Original question: https://www.erdosproblems.com/660"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped EuclideanGeometry in\nlet distanceSet {X : Type} [MetricSpace X] (points : Finset X) : Finset ℝ := points.offDiag.image (fun (pair : X × X) => dist pair.1 pair.2);\nlet distinctDistances {X : Type} [MetricSpace X] (points : Finset X) : ℕ := (distanceSet points).card;\nlet IsPolyhedronVertices (P : Finset (EuclideanSpace ℝ (Fin 3))) : Prop :=\n  ConvexIndependent ℝ ((↑) : ↥(P : Set (EuclideanSpace ℝ (Fin 3))) → (EuclideanSpace ℝ (Fin 3))) ∧ affineSpan ℝ (P : Set (EuclideanSpace ℝ (Fin 3))) = ⊤;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, ∀ P : Finset (EuclideanSpace ℝ (Fin 3)),\n      P.card = n → IsPolyhedronVertices P →\n      (1 - ε) * ((n : ℝ) / 2) ≤ (distinctDistances P : ℝ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/660.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P660",
+        "file": "lean/Conjectures/Erdos/P660.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p663",
         "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics in\nopen scoped BigOperators in\n∀ k ≥ 2, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop,\n      let P : ℕ := ∏ i ∈ Finset.Icc 1 k, (n + i)\n      ∃ q : ℕ, q.Prime ∧ ¬ q ∣ P ∧ (∀ p : ℕ, p.Prime → ¬ p ∣ P → q ≤ p) ∧\n        (q : ℝ) < (1 + error n) * Real.log n",
         "plain_statement": {
@@ -35829,6 +36129,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P663.lean",
         "module": "Conjectures.Erdos.P663",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p667",
+        "plain_statement": {
+          "zh": "Erdős #667 · 局部边数条件下的团增长指数",
+          "en": "Erdős #667 · Clique growth exponents under local edge constraints"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/667 。局部边数条件下的团增长指数。",
+          "en": "Let $p,q\\geq 1$ be fixed integers. We define $H(n)=H(N;p,q)$ to be the largest $m$ such that any graph on $n$ vertices where every set of $p$ vertices spans at least $q$ edges must contain a complete graph on $m$ vertices.Is\\[c(p,q)=\\liminf \\frac{\\log H(n)}{\\log n}\\]a strictly increasing function of $q$ for $1\\leq q\\leq \\binom{p-1}{2}+1$? Original question: https://www.erdosproblems.com/667"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph Filter in\nlet LocallyDense (p q : ℕ) {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∀ s : Finset (Fin n), s.card = p → q ≤ (G.induce s).edgeSet.ncard;\nlet H (p q n : ℕ) : ℕ :=\n  Nat.findGreatest\n    (fun m => ∀ G : SimpleGraph (Fin n), LocallyDense p q G → ¬ G.CliqueFree m) n;\nlet c (p q : ℕ) : ℝ :=\n  liminf (fun n : ℕ => Real.log (H p q n) / Real.log n) atTop;\n∀ p : ℕ, 1 ≤ p → StrictMonoOn (c p) (Set.Icc 1 (Nat.choose (p - 1) 2 + 1))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/667.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P667",
+        "file": "lean/Conjectures/Erdos/P667.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35889,6 +36209,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P68.lean",
         "module": "Conjectures.Erdos.P68",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p681",
+        "plain_statement": {
+          "zh": "Erdős #681 · 合数平移的最小素因子",
+          "en": "Erdős #681 · Least prime factors of composite shifts"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/681 。合数平移的最小素因子。",
+          "en": "Is it true that for all large $n$ there exists $k$ such that $n+k$ is composite and\\[p(n+k)>k^2,\\]where $p(m)$ is the least prime factor of $m$? Original question: https://www.erdosproblems.com/681"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsLPF (p m : ℕ) : Prop := p.Prime ∧ p ∣ m ∧ ∀ q, q.Prime ∧ q ∣ m → p ≤ q;\n∀ᶠ n in .atTop, ∃ k > 0, Composite (n + k) ∧ ∀ p, IsLPF p (n + k) → p > k ^ 2\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/681.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P681",
+        "file": "lean/Conjectures/Erdos/P681.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36113,6 +36453,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p779",
+        "plain_statement": {
+          "zh": "Erdős #779 · 素数连乘积加素数",
+          "en": "Erdős #779 · Prime sums with a primorial"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/779 。素数连乘积加素数。",
+          "en": "Let $n> 1$ and $p_1<\\cdots<p_n$ denote the first $n$ primes. Let $P=\\prod_{1\\leq i\\leq n}p_i$. Does there always exist some prime $p$ with $p_n<p<P$ such that $P+p$ is prime? Original question: https://www.erdosproblems.com/779"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Finset Nat in\n∀ (n : ℕ) (hn : n ≥ 1),\nlet P := ∏ i ∈ range (n + 1), nth Nat.Prime i\n    ∃ p, p.Prime ∧ (P + p).Prime ∧ nth Nat.Prime n < p ∧ p < P\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/779.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P779",
+        "file": "lean/Conjectures/Erdos/P779.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p802",
         "plain_statement": {
           "zh": "Erdős #802 · 禁团图的平均度与独立数",
@@ -36127,8 +36487,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P802",
         "file": "lean/Conjectures/Erdos/P802.lean",
+        "module": "Conjectures.Erdos.P802",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36229,6 +36589,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P826.lean",
         "module": "Conjectures.Erdos.P826",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p829",
+        "plain_statement": {
+          "zh": "Erdős #829 · 两个立方数的加法表示数",
+          "en": "Erdős #829 · The number of representations as a sum of two cubes"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/829 。两个立方数的加法表示数。",
+          "en": "Let $A\\subset\\mathbb{N}$ be the set of cubes. Is it true that\\[1_A\\ast 1_A(n) \\ll (\\log n)^{O(1)}?\\] Original question: https://www.erdosproblems.com/829"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet sumRep (A : Set ℕ) (n : ℕ) := ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card;\nopen Asymptotics Filter in\nlet cubes : Set ℕ := {n | ∃ k, k ^ 3 = n};\n∃ C : ℕ, (fun n : ℕ => (sumRep cubes n : ℝ)) =O[atTop]\n      (fun n : ℕ => (Real.log n) ^ C)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/829.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P829",
+        "file": "lean/Conjectures/Erdos/P829.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36349,6 +36729,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P855.lean",
         "module": "Conjectures.Erdos.P855",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p859",
+        "plain_statement": {
+          "zh": "Erdős #859 · 由不同约数之和表示给定整数的密度",
+          "en": "Erdős #859 · Density of representations as sums of distinct divisors"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/859 。由不同约数之和表示给定整数的密度。",
+          "en": "Let $t\\geq 1$ and let $d_t$ be the density of the set of integers $n\\in\\mathbb{N}$ for which $t$ can be represented as the sum of distinct divisors of $n$.Do there exist constants $c_1,c_2>0$ such that\\[d_t \\sim \\frac{c_1}{(\\log t)^{c_2}}\\]as $t\\to \\infty$? Original question: https://www.erdosproblems.com/859"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Asymptotics Filter in\nlet DivisorSumSet (t : ℕ) := { n : ℕ | ∃ s ⊆ Nat.divisors n, t = ∑ i ∈ s, i };\n∃ c₁ > 0, ∃ c₂ > (0 : ℝ), ∃ d : ℕ → ℝ, (∀ t > 0, HasDensity (DivisorSumSet t) (d t)) ∧\n      (fun (t : ℕ) ↦ d t) ~[atTop] (fun t ↦ c₁ / Real.log t ^ c₂)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/859.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P859",
+        "file": "lean/Conjectures/Erdos/P859.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36613,6 +37013,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p940",
+        "plain_statement": {
+          "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
+          "en": "Erdős #940 · Density and exceptions for short sums of powerful numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/940 。幂满数短和的密度及不可表示数。",
+          "en": "Let $r\\geq 3$.  A number $n$ is $r$-powerful if for every prime $p$ which divides $n$ we have $p^r\\mid n$.Are there infinitely many integers which are not the sum of at most $r$ many $r$-powerful numbers? Does the set of integers which are the sum of at most $r$ $r$-powerful numbers have density $0$? Original question: https://www.erdosproblems.com/940"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nlet Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p ^ k ∣ n;\nlet sums (r : ℕ) : Set ℕ := {n | ∃ S : Multiset ℕ, S.card ≤ r ∧ (∀ s ∈ S, Full r s) ∧ S.sum = n};\n∀ r : ℕ, 3 ≤ r → (sums r)ᶜ.Infinite ∧ HasDensity (sums r) 0\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/940.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P940",
+        "file": "lean/Conjectures/Erdos/P940.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p945",
         "statement": "letI := Classical.propDecidable;\nopen Filter Real in\nlet τ  := fun (n : ℕ) => n.divisors.card;\nlet F (x : ℝ) : ℕ :=\n  sSup {k | ∃ (n : ℕ), n + k ≤ x ∧ (Set.Ioc n (n + k)).InjOn τ};\nlet Erdos945Prop : Prop := ∃ O : ℝ → ℝ, O =O[atTop] (1 : ℝ → ℝ) ∧ ∀ᶠ x in atTop, F x ≤ log x ^ O x;\nErdos945Prop",
         "plain_statement": {
@@ -36649,6 +37069,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P949.lean",
         "module": "Conjectures.Erdos.P949",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p955",
+        "plain_statement": {
+          "zh": "Erdős #955 · 真约数和映射下零密度集的原像",
+          "en": "Erdős #955 · Preimages of density-zero sets under the proper divisor sum"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/955 。真约数和映射下零密度集的原像。",
+          "en": "Let\\[s(n)=\\sigma(n)-n=\\sum_{\\substack{d\\mid n\\\\ d<n}}d\\]be the sum of proper divisors function.If $A\\subset \\mathbb{N}$ has density $0$ then $s^{-1}(A)$ must also have density $0$. Original question: https://www.erdosproblems.com/955"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\nlet HasDensity (A : Set ℕ) (d : ℝ) : Prop :=\n  Filter.Tendsto (fun x : ℕ => (((Finset.range x).filter (· ∈ A)).card : ℝ) / x) Filter.atTop (𝓝 d);\nopen Nat Filter in\nopen scoped ArithmeticFunction ArithmeticFunction.sigma Topology in\nlet s (n : ℕ) : ℕ := σ 1 n - n;\n∀ A : Set ℕ, HasDensity A 0 → HasDensity { x | s x ∈ A } 0\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/955.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P955",
+        "file": "lean/Conjectures/Erdos/P955.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36890,6 +37330,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1059",
+            "zh": "Erdős #1059 · 素数减阶乘所得的合数",
+            "en": "Erdős #1059 · Composite differences between primes and factorials",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1061",
             "zh": "Erdős #1061 · 约数和满足加法等式的解数",
             "en": "Erdős #1061 · How many (ordered) solutions are there to `σ(a) + σ(b) = σ(a + b)` with `a + b ≤ x`? Is it true that this number is asymptotic to `c * x` for some constant `c > 0`?",
@@ -36902,6 +37348,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1073",
+            "zh": "Erdős #1073 · 整除阶乘加一的合数计数",
+            "en": "Erdős #1073 · Counting composite divisors of factorials plus one",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1094",
             "zh": "Erdős #1094 · 二项式系数的最小素因子",
             "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions.",
@@ -36911,6 +37363,24 @@
             "id": "L-erdos-p11",
             "zh": "Erdős #11 · 平方自由数与二的幂",
             "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1107",
+            "zh": "Erdős #1107 · 用至多 r 加一项幂满数表示大整数",
+            "en": "Erdős #1107 · Representing large integers by at most r plus one powerful summands",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1111",
+            "zh": "Erdős #1111 · 无跨边的高色数顶点集",
+            "en": "Erdős #1111 · Anticomplete vertex sets of high chromatic number",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1122",
+            "zh": "Erdős #1122 · 几乎处处非减的可加函数",
+            "en": "Erdős #1122 · Additive functions with density-zero descents",
             "route_source": "problems"
           },
           {
@@ -37010,6 +37480,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p137",
+            "zh": "Erdős #137 · 连续正整数之积能否为强数",
+            "en": "Erdős #137 · Powerful products of consecutive positive integers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p15",
             "zh": "Erdős #15 · 素数构成的交错级数",
             "en": "Erdős #15 · Is it true that $\\sum_{n=1}^\\infty(-1)^n\\frac{n}{p_n}$ converges, where $p_n$ is the sequence of primes?",
@@ -37076,6 +37552,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p234",
+            "zh": "Erdős #234 · 归一化素数间隔的分布",
+            "en": "Erdős #234 · Distribution of normalized prime gaps",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p236",
             "zh": "Erdős #236 · 素数加二的幂的表示数",
             "en": "Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$.",
@@ -37127,6 +37609,12 @@
             "id": "L-erdos-p257",
             "zh": "Erdős #257 · 梅森数倒数的无穷子级数",
             "en": "Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p276",
+            "zh": "Erdős #276 · 全由合数组成的卢卡斯型序列",
+            "en": "Erdős #276 · Lucas sequences consisting entirely of composites",
             "route_source": "problems"
           },
           {
@@ -37217,6 +37705,12 @@
             "id": "L-erdos-p364",
             "zh": "Erdős #364 · 三个连续强幂数",
             "en": "Erdős #364 · There is no consecutive triple of powerful numbers.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p366",
+            "zh": "Erdős #366 · 相邻的二重幂满数与三重幂满数",
+            "en": "Erdős #366 · Consecutive squarefull and cubefull numbers",
             "route_source": "problems"
           },
           {
@@ -37376,6 +37870,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p463",
+            "zh": "Erdős #463 · 最小素因子给出的合数区间",
+            "en": "Erdős #463 · Intervals for composites determined by their least prime factor",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p467",
             "zh": "Erdős #467 · 素模数覆盖的划分",
             "en": "Erdős #467 · Main statement (erdos_467)",
@@ -37400,9 +37900,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p495",
+            "zh": "Erdős #495 · 利特尔伍德猜想中的同时逼近",
+            "en": "Erdős #495 · Simultaneous approximation in Littlewood’s conjecture",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p5",
             "zh": "Erdős #5 · 归一化素数间隔的极限点",
             "en": "Erdős #5 · Main statement erdos_5",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p50",
+            "zh": "Erdős #50 · 欧拉函数比值分布的正导数",
+            "en": "Erdős #50 · Positive derivatives of the totient ratio distribution",
             "route_source": "problems"
           },
           {
@@ -37526,9 +38038,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p628",
+            "zh": "Erdős #628 · 无最大团图的色数分拆",
+            "en": "Erdős #628 · Splitting the chromatic number of a clique-free graph",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p64",
             "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
             "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p640",
+            "zh": "Erdős #640 · 高色数图中的奇圈",
+            "en": "Erdős #640 · Odd cycles inducing high chromatic number",
             "route_source": "problems"
           },
           {
@@ -37550,9 +38074,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p660",
+            "zh": "Erdős #660 · 凸多面体顶点间的距离",
+            "en": "Erdős #660 · Distinct distances among vertices of convex polyhedra",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p663",
             "zh": "Erdős #663 · 不整除给定乘积的最小素数",
             "en": "Erdős #663 · Let $k \\geq 2$, and let $q(n,k)$ denote the least prime which does not divide $\\prod_{1 \\leq i \\leq k}(n+i)$. Is it true that, if $k$ is fixed and $n$ is sufficiently large, then $q(n,k) < (1+o(1))\\log n$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p667",
+            "zh": "Erdős #667 · 局部边数条件下的团增长指数",
+            "en": "Erdős #667 · Clique growth exponents under local edge constraints",
             "route_source": "problems"
           },
           {
@@ -37571,6 +38107,12 @@
             "id": "L-erdos-p68",
             "zh": "Erdős #68 · 阶乘减一的倒数和",
             "en": "Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p681",
+            "zh": "Erdős #681 · 合数平移的最小素因子",
+            "en": "Erdős #681 · Least prime factors of composite shifts",
             "route_source": "problems"
           },
           {
@@ -37640,6 +38182,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p779",
+            "zh": "Erdős #779 · 素数连乘积加素数",
+            "en": "Erdős #779 · Prime sums with a primorial",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p802",
             "zh": "Erdős #802 · 禁团图的平均度与独立数",
             "en": "Erdős #802 · Average degree and independent sets in clique-free graphs",
@@ -37676,6 +38224,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p829",
+            "zh": "Erdős #829 · 两个立方数的加法表示数",
+            "en": "Erdős #829 · The number of representations as a sum of two cubes",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p835",
             "zh": "Erdős #835 · 等大子集的着色",
             "en": "Erdős #835 · Main statement (erdos_835)",
@@ -37709,6 +38263,12 @@
             "id": "L-erdos-p855",
             "zh": "Erdős #855 · 素数计数函数的次可加性",
             "en": "Erdős #855 · Erdős Problem 855 (Segal's conjecture): $\\pi(x + y) \\le \\pi(x) + \\pi(y)$ for all sufficiently large $x, y$, i.e. for all $x, y \\ge N$ for some $N$.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p859",
+            "zh": "Erdős #859 · 由不同约数之和表示给定整数的密度",
+            "en": "Erdős #859 · Density of representations as sums of distinct divisors",
             "route_source": "problems"
           },
           {
@@ -37790,6 +38350,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p940",
+            "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
+            "en": "Erdős #940 · Density and exceptions for short sums of powerful numbers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p945",
             "zh": "Erdős #945 · 约数个数互异的连续区间",
             "en": "Erdős #945 · Is it true that $F(x) \\leq (\\log x)^{O(1)}$?",
@@ -37799,6 +38365,12 @@
             "id": "L-erdos-p949",
             "zh": "Erdős #949 · 无和集与实数子集",
             "en": "Erdős #949 · Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p955",
+            "zh": "Erdős #955 · 真约数和映射下零密度集的原像",
+            "en": "Erdős #955 · Preimages of density-zero sets under the proper divisor sum",
             "route_source": "problems"
           },
           {

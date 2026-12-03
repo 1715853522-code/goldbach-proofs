@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p276",
+  "plain_statement": {
+    "zh": "Erdős #276 · 全由合数组成的卢卡斯型序列",
+    "en": "Erdős #276 · Lucas sequences consisting entirely of composites"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/276 。全由合数组成的卢卡斯型序列。",
+    "en": "Is there an infinite Lucas sequence $a_0,a_1,\\ldots$ where $a_{n+2}=a_{n+1}+a_n$ for $n\\geq 0$ such that all $a_k$ are composite, and yet no integer has a common factor with every term of the sequence? Original question: https://www.erdosproblems.com/276"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet Composite (m : ℕ) : Prop := 1 < m ∧ ¬ m.Prime;\nlet IsLucasSequence (L : ℕ → ℕ) : Prop := ∀ n, L (n + 2) = L (n + 1) + L n;\n∃ (a : ℕ → ℕ),\n    IsLucasSequence a ∧ (∀ k, Composite (a k)) ∧ (∀ n > 1, ∃ k, Nat.gcd n (a k) = 1)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/276.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

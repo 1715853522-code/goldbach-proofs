@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p667",
+  "plain_statement": {
+    "zh": "Erdős #667 · 局部边数条件下的团增长指数",
+    "en": "Erdős #667 · Clique growth exponents under local edge constraints"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/667 。局部边数条件下的团增长指数。",
+    "en": "Let $p,q\\geq 1$ be fixed integers. We define $H(n)=H(N;p,q)$ to be the largest $m$ such that any graph on $n$ vertices where every set of $p$ vertices spans at least $q$ edges must contain a complete graph on $m$ vertices.Is\\[c(p,q)=\\liminf \\frac{\\log H(n)}{\\log n}\\]a strictly increasing function of $q$ for $1\\leq q\\leq \\binom{p-1}{2}+1$? Original question: https://www.erdosproblems.com/667"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph Filter in\nlet LocallyDense (p q : ℕ) {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∀ s : Finset (Fin n), s.card = p → q ≤ (G.induce s).edgeSet.ncard;\nlet H (p q n : ℕ) : ℕ :=\n  Nat.findGreatest\n    (fun m => ∀ G : SimpleGraph (Fin n), LocallyDense p q G → ¬ G.CliqueFree m) n;\nlet c (p q : ℕ) : ℝ :=\n  liminf (fun n : ℕ => Real.log (H p q n) / Real.log n) atTop;\n∀ p : ℕ, 1 ≤ p → StrictMonoOn (c p) (Set.Icc 1 (Nat.choose (p - 1) 2 + 1))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/667.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
