@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p508",
+  "plain_statement": {
+    "zh": "Erdős #508 · 平面单位距离图的色数",
+    "en": "Erdős #508 · Chromatic number of the unit-distance graph of the plane"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/508 。平面单位距离图的色数。 候选精确值为 7。着色允许平面上的任意函数，覆盖每一对单位距离点。已知的 7 色构造与排除 5 色的工作均未排除 6 色；排除 6 色是此候选需要证明的部分。",
+    "en": "What is the chromatic number of the plane? That is, what is the smallest number of colours required to colour $\\mathbb{R}^2$ such that no two points of the same colour are distance $1$ apart? Original question: https://www.erdosproblems.com/508 The proposed exact value is seven, as conjectured in Almost-Monochromatic Sets and the Chromatic Number of the Plane. Colours are arbitrary functions on the full Euclidean plane, with no measurability assumption. The published 5-colour obstruction and the 7-colour upper construction leave the 6-colour case to establish. See https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Geometry/PlaneColoring ."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet plane := EuclideanSpace ℝ (Fin 2);\nlet proper (k : ℕ) := ∃ c : plane → Fin k, ∀ x y : plane, dist x y = 1 → c x ≠ c y;\nIsLeast {k : ℕ | proper k} 7\n)",
+  "source": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol164-socg2020/LIPIcs.SoCG.2020.47/LIPIcs.SoCG.2020.47.pdf",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
