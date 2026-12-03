@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p64",
+  "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.minDegree ≥ 3 →\n  ∃ (k : ℕ) (v : Fin n) (c : G.Walk v v), 2 ≤ k ∧ c.IsCycle ∧ c.length = 2^k\n)",
+  "plain_statement": {
+    "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
+    "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three"
+  },
+  "brief": {
+    "zh": "对每个最小度至少为 3 的有限简单图，要求存在一个长度为 2ᵏ 的简单圈，其中 k 至少为 2。",
+    "en": "Does every finite graph with minimum degree at least 3 contain a cycle of length $2^k$ for some $k\\geq 2$?"
+  },
+  "source": "https://www.erdosproblems.com/64",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

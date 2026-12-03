@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p44",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ (N : ℕ) (A : Finset ℕ), 1 ≤ N → A ⊆ Finset.Icc 1 N → sidon (A : Set ℕ) →\n ∀ ε : ℝ, 0 < ε → ∃ (M : ℕ) (B : Finset ℕ), B ⊆ Finset.Icc (N+1) M ∧\n A ∪ B ⊆ Finset.Icc 1 M ∧ sidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧\n (1-ε)*Real.sqrt M ≤ ((A ∪ B).card : ℝ)\n)",
+  "plain_statement": {
+    "zh": "Erdős #44 · 近极值 Sidon 集的延拓",
+    "en": "Erdős #44 · Extending a finite Sidon set to near-extremal size"
+  },
+  "brief": {
+    "zh": "近极值 Sidon 集的延拓。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Let $N\\geq 1$ and $A\\subset \\{1,\\ldots,N\\}$ be a Sidon set. Is it true that, for any $\\epsilon>0$, there exist $M$ and $B\\subset \\{N+1,\\ldots,M\\}$ (which may depend on $N,A,\\epsilon$) such that $A\\cup B\\subset \\{1,\\ldots,M\\}$ is a Sidon set of size at least $(1-\\epsilon)M^{1/2}$?"
+  },
+  "source": "https://www.erdosproblems.com/44",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

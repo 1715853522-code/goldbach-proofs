@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p66",
+  "statement": "(\nopen scoped Topology Classical in\n∃ (A : Set ℕ) (c : ℝ), c ≠ 0 ∧ Filter.Tendsto\n  (fun n : ℕ => (((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card : ℝ) / Real.log n)\n  Filter.atTop (𝓝 c)\n)",
+  "plain_statement": {
+    "zh": "Erdős #66 · 有序二元和表示数与对数之比的非零极限",
+    "en": "Erdős #66 · Nonzero logarithmic limit of the ordered sum representation count"
+  },
+  "brief": {
+    "zh": "用第一个加数 a 枚举 n 的有序表示。问能否选取自然数集 A，使两个加数都属于 A 的表示数除以 log n 后趋于一个非零实数。",
+    "en": "Is there  $A\\subseteq \\mathbb{N}$ such that\\[\\lim_{n\\to \\infty}\\frac{1_A\\ast 1_A(n)}{\\log n}\\]exists and is $\\neq 0$?"
+  },
+  "source": "https://www.erdosproblems.com/66",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

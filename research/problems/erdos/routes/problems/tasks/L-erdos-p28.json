@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p28",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, (∃ N : ℕ, ∀ n ≥ N, ∃ a ∈ A, ∃ b ∈ A, a+b=n) →\n  ∀ K N : ℕ, ∃ n ≥ N, K < ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card\n)",
+  "plain_statement": {
+    "zh": "Erdős #28 · 二阶渐近加法基的表示数是否无界",
+    "en": "Erdős #28 · Unbounded representation counts in an asymptotic basis of order two"
+  },
+  "brief": {
+    "zh": "二阶渐近加法基的表示数是否无界。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "If $A\\subseteq \\mathbb{N}$ is such that $A+A$ contains all but finitely many integers then $\\limsup 1_A\\ast 1_A(n)=\\infty$."
+  },
+  "source": "https://www.erdosproblems.com/28",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

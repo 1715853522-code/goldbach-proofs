@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p82",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ C : ℝ, 0 < C → ∃ N : ℕ, ∀ n ≥ N, ∀ G : SimpleGraph (Fin n),\n ∃ (S : Finset (Fin n)) (d : ℕ), C * Real.log n ≤ (S.card : ℝ) ∧\n ∀ i ∈ S, (S.filter (fun j => G.Adj i j)).card = d\n)",
+  "plain_statement": {
+    "zh": "Erdős #82 · 每个图是否都含有超对数规模的正则诱导子图",
+    "en": "Erdős #82 · Regular induced subgraphs of superlogarithmic size"
+  },
+  "brief": {
+    "zh": "每个图是否都含有超对数规模的正则诱导子图。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Let $F(n)$ be maximal such that every graph on $n$ vertices contains a regular induced subgraph on at least $F(n)$ vertices. Prove that $F(n)/\\log n\\to \\infty$."
+  },
+  "source": "https://www.erdosproblems.com/82",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

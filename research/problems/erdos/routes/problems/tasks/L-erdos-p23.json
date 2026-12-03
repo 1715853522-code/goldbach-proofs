@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p23",
+  "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin (5*n))), G.CliqueFree 3 →\n  ∃ color : Fin (5*n) → Bool,\n    (G.edgeFinset.filter (Sym2.lift ⟨fun i j => color i = color j, fun _ _ => propext eq_comm⟩)).card ≤ n^2\n)",
+  "plain_statement": {
+    "zh": "Erdős #23 · 无三角形图二部化的删边上界",
+    "en": "Erdős #23 · Edge deletions making a triangle-free graph bipartite"
+  },
+  "brief": {
+    "zh": "给 5n 个顶点染两色。对固定染色，必须删除的边恰好是两端同色的边。问每个无三角形图是否都有一种染色使这样的边至多有 n² 条。",
+    "en": "Can every triangle-free graph on $5n$ vertices be made bipartite by deleting at most $n^2$ edges?"
+  },
+  "source": "https://www.erdosproblems.com/23",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p104",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n ∀ centers : Finset (EuclideanSpace ℝ (Fin 2)),\n (∀ o ∈ centers, 3 ≤ (P.filter (fun x => dist o x = 1)).card) →\n (centers.card : ℝ) ≤ ε * (P.card : ℝ)^2\n)",
+  "plain_statement": {
+    "zh": "Erdős #104 · 至少过三点的单位圆数",
+    "en": "Erdős #104 · Unit circles incident to at least three points"
+  },
+  "brief": {
+    "zh": "至少过三点的单位圆数。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Given $n$ points in $\\mathbb{R}^2$ the number of distinct unit circles containing at least three points is $o(n^2)$."
+  },
+  "source": "https://www.erdosproblems.com/104",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

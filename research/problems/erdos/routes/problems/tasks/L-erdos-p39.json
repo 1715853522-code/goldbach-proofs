@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p39",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∃ A : Set ℕ, A.Infinite ∧ sidon A ∧ ∀ ε : ℝ, 0 < ε →\n ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ n ≥ N,\n C * (n : ℝ)^((1 : ℝ)/2-ε) ≤ (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ)\n)",
+  "plain_statement": {
+    "zh": "Erdős #39 · 稠密的无穷 Sidon 集",
+    "en": "Erdős #39 · An infinite Sidon set with near-square-root growth"
+  },
+  "brief": {
+    "zh": "稠密的无穷 Sidon 集。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Is there an infinite Sidon set $A\\subset \\mathbb{N}$ such that\\[\\lvert A\\cap \\{1\\ldots,N\\}\\rvert \\gg_\\epsilon N^{1/2-\\epsilon}\\]for all $\\epsilon>0$?"
+  },
+  "source": "https://www.erdosproblems.com/39",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

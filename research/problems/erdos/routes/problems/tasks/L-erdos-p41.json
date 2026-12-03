@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p41",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, A.Infinite →\n (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, ∀ e ∈ A, ∀ f ∈ A,\n a ≤ b → b ≤ c → d ≤ e → e ≤ f → a+b+c = d+e+f → a=d ∧ b=e ∧ c=f) →\n ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n > N,\n (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ) < ε * (n : ℝ)^((1 : ℝ)/3)\n)",
+  "plain_statement": {
+    "zh": "Erdős #41 · 三项和表示唯一的集合的下极限",
+    "en": "Erdős #41 · Lower growth of sets with unique triple sums"
+  },
+  "brief": {
+    "zh": "三项和表示唯一的集合的下极限。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Let $A\\subset\\mathbb{N}$ be an infinite set such that the triple sums $a+b+c$ are all distinct for $a,b,c\\in A$ (aside from the trivial coincidences). Is it true that\\[\\liminf \\frac{\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert}{N^{1/3}}=0?\\]"
+  },
+  "source": "https://www.erdosproblems.com/41",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
