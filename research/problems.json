@@ -38293,6 +38293,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p538",
+        "plain_statement": {
+          "zh": "Erdős #538 · 素数乘积表示次数受限时的最大倒数和",
+          "en": "Erdős #538 · Sharp reciprocal mass under bounded prime-product multiplicity"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/538 。素数乘积表示次数受限时的最大倒数和。 当 m 有两个不同的表示 m=pa=qb 时，m 就是 a、b 的最小公倍数。因此可在有限个乘积上记录剩余容量，用整数权重 L/a（L 为 1 到 N 的最小公倍数）求出可取到的精确最大倒数和。另给出固定 r 的匹配增长阶。",
+          "en": "Let $r\\geq 2$ and suppose that $A\\subseteq\\{1,\\ldots,N\\}$ is such that, for any $m$, there are at most $r$ solutions to $m=pa$ where $p$ is prime and $a\\in A$. Give the best possible upper bound for\\[\\sum_{n\\in A}\\frac{1}{n}.\\] Original question: https://www.erdosproblems.com/538 Any product with two different representations is the lcm of their two distinct selected integers. Track the unused capacities at these finitely many products and use integer weights L/a to return the exact rational maximum. The matching order is stated separately for fixed r."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet answer (r N : ℕ) : ℚ :=\n  let U := Finset.Icc 1 N\n  let L := U.lcm id\n  let overlaps := (U.product U).image (fun (a,b) => a.lcm b)\n  let search := Nat.rec (motive := fun _ => (ℕ → ℕ) → ℕ) (fun _ => 0)\n    (fun j prev room =>\n      let a := j + 1\n      let affected := overlaps.filter (fun m => a ∣ m ∧ (m/a).Prime)\n      let skip := prev room\n      if ∀ m ∈ affected, 0 < room m then\n        max skip (L/a + prev (fun m => if m ∈ affected then room m - 1 else room m))\n      else skip) N\n  (search (fun _ => r) : ℚ) / L\nlet admissible (r N : ℕ) (A : Finset ℕ) : Prop :=\n  A ⊆ Finset.Icc 1 N ∧ ∀ m : ℕ, (A.filter (fun a => a ∣ m ∧ (m/a).Prime)).card ≤ r\n(∀ r N : ℕ, 2 ≤ r → IsGreatest {s : ℚ | ∃ A : Finset ℕ, admissible r N A ∧\n      s = ∑ a ∈ A, (1 : ℚ)/a} (answer r N)) ∧\n  ∀ r : ℕ, 2 ≤ r → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ N : ℕ in atTop,\n    let scale := Real.log N / Real.log (Real.log N)\n    c * scale ≤ (answer r N : ℝ) ∧ (answer r N : ℝ) ≤ C * scale\n)",
+        "source": "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-538/Research/FinalMatchingOrder.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P538.lean",
+        "module": "Conjectures.Erdos.P538",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p539",
         "plain_statement": {
           "zh": "Erdős #539 · 除以成对最大公因数的不同商数",
@@ -43491,6 +43511,12 @@
             "id": "L-erdos-p536",
             "zh": "Erdős #536 · 三对最小公倍数不全相等的集合",
             "en": "Erdős #536 · Sets avoiding triples with equal pairwise least common multiples",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p538",
+            "zh": "Erdős #538 · 素数乘积表示次数受限时的最大倒数和",
+            "en": "Erdős #538 · Sharp reciprocal mass under bounded prime-product multiplicity",
             "route_source": "problems"
           },
           {
