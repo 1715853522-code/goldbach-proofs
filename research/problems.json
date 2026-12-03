@@ -34073,6 +34073,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p23",
+        "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin (5*n))), G.CliqueFree 3 →\n  ∃ color : Fin (5*n) → Bool,\n    (G.edgeFinset.filter (Sym2.lift ⟨fun i j => color i = color j, fun _ _ => propext eq_comm⟩)).card ≤ n^2\n)",
+        "plain_statement": {
+          "zh": "Erdős #23 · 无三角形图二部化的删边上界",
+          "en": "Erdős #23 · Edge deletions making a triangle-free graph bipartite"
+        },
+        "brief": {
+          "zh": "给 5n 个顶点染两色。对固定染色，必须删除的边恰好是两端同色的边。问每个无三角形图是否都有一种染色使这样的边至多有 n² 条。",
+          "en": "Can every triangle-free graph on $5n$ vertices be made bipartite by deleting at most $n^2$ edges?"
+        },
+        "source": "https://www.erdosproblems.com/23",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P23.lean",
+        "module": "Conjectures.Erdos.P23",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p233",
         "statement": "open Filter Real in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\n(fun N => ((∑ n ∈ Finset.range N, (primeGap n) ^ 2) : ℝ)) =O[atTop] fun N => N * (log N)^2",
         "plain_statement": {
@@ -35273,6 +35293,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p64",
+        "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.minDegree ≥ 3 →\n  ∃ (k : ℕ) (v : Fin n) (c : G.Walk v v), 2 ≤ k ∧ c.IsCycle ∧ c.length = 2^k\n)",
+        "plain_statement": {
+          "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
+          "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three"
+        },
+        "brief": {
+          "zh": "对每个最小度至少为 3 的有限简单图，要求存在一个长度为 2ᵏ 的简单圈，其中 k 至少为 2。",
+          "en": "Does every finite graph with minimum degree at least 3 contain a cycle of length $2^k$ for some $k\\geq 2$?"
+        },
+        "source": "https://www.erdosproblems.com/64",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P64.lean",
+        "module": "Conjectures.Erdos.P64",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p647",
         "statement": "letI := Classical.propDecidable;\nopen Filter ArithmeticFunction.sigma in\n∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2",
         "plain_statement": {
@@ -35289,6 +35329,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P647.lean",
         "module": "Conjectures.Erdos.P647",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p66",
+        "statement": "(\nopen scoped Topology Classical in\n∃ (A : Set ℕ) (c : ℝ), c ≠ 0 ∧ Filter.Tendsto\n  (fun n : ℕ => ((((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card : ℝ) / Real.log n)\n  Filter.atTop (𝓝 c)\n)",
+        "plain_statement": {
+          "zh": "Erdős #66 · 有序二元和表示数与对数之比的非零极限",
+          "en": "Erdős #66 · Nonzero logarithmic limit of the ordered sum representation count"
+        },
+        "brief": {
+          "zh": "用第一个加数 a 枚举 n 的有序表示。问能否选取自然数集 A，使两个加数都属于 A 的表示数除以 log n 后趋于一个非零实数。",
+          "en": "Is there  $A\\subseteq \\mathbb{N}$ such that\\[\\lim_{n\\to \\infty}\\frac{1_A\\ast 1_A(n)}{\\log n}\\]exists and is $\\neq 0$?"
+        },
+        "source": "https://www.erdosproblems.com/66",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P66.lean",
+        "module": "Conjectures.Erdos.P66",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35449,6 +35509,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P699.lean",
         "module": "Conjectures.Erdos.P699",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p7",
+        "statement": "(\n∃ (k : ℕ) (m : Fin k → ℕ) (a : Fin k → ℤ), Function.Injective m ∧\n  (∀ i, 1 < m i ∧ Odd (m i)) ∧ ∀ z : ℤ, ∃ i, Int.ModEq (m i : ℤ) z (a i)\n)",
+        "plain_statement": {
+          "zh": "Erdős #7 · 奇数模的互异覆盖系",
+          "en": "Erdős #7 · Distinct covering systems with odd moduli"
+        },
+        "brief": {
+          "zh": "选取有限个两两不同且大于 1 的奇数模数，各取一个剩余类，问这些剩余类能否覆盖全部整数。",
+          "en": "Is there a distinct covering system all of whose moduli are odd?"
+        },
+        "source": "https://www.erdosproblems.com/7",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P7.lean",
+        "module": "Conjectures.Erdos.P7",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35869,6 +35949,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P893.lean",
         "module": "Conjectures.Erdos.P893",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p9",
+        "statement": "(\nletI := Classical.propDecidable;\nlet exceptional := fun m : ℕ => Odd m ∧ ¬ ∃ p k l : ℕ, Nat.Prime p ∧ m = p + 2^k + 2^l;\n∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ n : ℕ, N < n ∧\n  δ * (n : ℝ) ≤ (((Finset.Icc 1 n).filter exceptional).card : ℝ)\n)",
+        "plain_statement": {
+          "zh": "Erdős #9 · 不能表示为素数加两个二次幂的奇数的上密度",
+          "en": "Erdős #9 · Upper density of odd exceptions to a prime plus two powers of two"
+        },
+        "brief": {
+          "zh": "问是否存在固定的正比例，使任意大的初始区间中都有达到该比例的例外数。例外数是不能写成一个素数与两个二次幂之和的正奇数。",
+          "en": "Let $A$ be the set of all odd integers $\\geq 1$ not of the form $p+2^{k}+2^l$ (where $k,l\\geq 0$ and $p$ is prime). Is the upper density of $A$ positive?"
+        },
+        "source": "https://www.erdosproblems.com/9",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P9.lean",
+        "module": "Conjectures.Erdos.P9",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36388,6 +36488,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p23",
+            "zh": "Erdős #23 · 无三角形图二部化的删边上界",
+            "en": "Erdős #23 · Edge deletions making a triangle-free graph bipartite",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p233",
             "zh": "Erdős #233 · 素数间隔平方和",
             "en": "Erdős #233 · A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$.",
@@ -36748,9 +36854,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p64",
+            "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
+            "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p647",
             "zh": "Erdős #647 · 整数加约数个数的最大值",
             "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p66",
+            "zh": "Erdős #66 · 有序二元和表示数与对数之比的非零极限",
+            "en": "Erdős #66 · Nonzero logarithmic limit of the ordered sum representation count",
             "route_source": "problems"
           },
           {
@@ -36799,6 +36917,12 @@
             "id": "L-erdos-p699",
             "zh": "Erdős #699 · 同一行两个二项式系数的公共大素因子",
             "en": "Erdős #699 · **Erdős Problem 699.** Is it true that for every $1 \\le i < j \\le n / 2$ there exists a prime $p \\ge i$ with $p \\mid \\gcd\\big(\\binom{n}{i}, \\binom{n}{j}\\big)$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p7",
+            "zh": "Erdős #7 · 奇数模的互异覆盖系",
+            "en": "Erdős #7 · Distinct covering systems with odd moduli",
             "route_source": "problems"
           },
           {
@@ -36925,6 +37049,12 @@
             "id": "L-erdos-p893",
             "zh": "Erdős #893 · 计数函数在倍增自变量时的增长",
             "en": "Erdős #893 · Does the limit $\\lim_{n\\to\\infty} \\frac{f(2n)}{f(n)}$ tend to infinity? (Other finite limits have been ruled out by [KoLu25], see below)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p9",
+            "zh": "Erdős #9 · 不能表示为素数加两个二次幂的奇数的上密度",
+            "en": "Erdős #9 · Upper density of odd exceptions to a prime plus two powers of two",
             "route_source": "problems"
           },
           {

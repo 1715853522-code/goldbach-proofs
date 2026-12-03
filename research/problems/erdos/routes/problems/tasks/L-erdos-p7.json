@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p7",
+  "statement": "(\n∃ (k : ℕ) (m : Fin k → ℕ) (a : Fin k → ℤ), Function.Injective m ∧\n  (∀ i, 1 < m i ∧ Odd (m i)) ∧ ∀ z : ℤ, ∃ i, Int.ModEq (m i : ℤ) z (a i)\n)",
+  "plain_statement": {
+    "zh": "Erdős #7 · 奇数模的互异覆盖系",
+    "en": "Erdős #7 · Distinct covering systems with odd moduli"
+  },
+  "brief": {
+    "zh": "选取有限个两两不同且大于 1 的奇数模数，各取一个剩余类，问这些剩余类能否覆盖全部整数。",
+    "en": "Is there a distinct covering system all of whose moduli are odd?"
+  },
+  "source": "https://www.erdosproblems.com/7",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
