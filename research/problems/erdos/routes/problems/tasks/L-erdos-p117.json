@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p117",
+  "plain_statement": {
+    "zh": "Erdős #117 · 由可交换对条件控制的阿贝尔子群覆盖数",
+    "en": "Erdős #117 · Exponential bounds for covers by abelian subgroups"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/117 。由可交换对条件控制的阿贝尔子群覆盖数。",
+    "en": "Let $h(n)$ be minimal such that any group $G$ with the property that any subset of $>n$ elements contains some $x\\neq y$ such that $xy=yx$ can be covered by at most $h(n)$ many Abelian subgroups.Estimate $h(n)$ as well as possible. Original question: https://www.erdosproblems.com/117"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet covers (n m : ℕ) := ∀ (G : Type) [Group G],\n  (∀ S : Finset G, n < S.card → ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ x*y=y*x) →\n  ∃ H : Fin m → Subgroup G, (∀ i, ∀ x ∈ H i, ∀ y ∈ H i, x*y=y*x) ∧ ∀ x : G, ∃ i, x ∈ H i;\n∃ a b : ℝ, 1 < a ∧ a < b ∧ ∀ᶠ n : ℕ in atTop,\n  ∃ m : ℕ, IsLeast {k : ℕ | covers n k} m ∧ a^n < m ∧ (m : ℝ) < b^n\n)",
+  "source": "https://www.erdosproblems.com/117",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

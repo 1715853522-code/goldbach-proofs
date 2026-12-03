@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p786",
+  "plain_statement": {
+    "zh": "Erdős #786 · 乘积相等时因子个数的有限与无限密度问题",
+    "en": "Erdős #786 · Finite and infinite densities of equal-product length sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/786 。乘积相等时因子个数的有限与无限密度问题。",
+    "en": "Let $\\epsilon>0$. Is there some set $A\\subset \\mathbb{N}$ of density $>1-\\epsilon$ such that $a_1\\cdots a_r=b_1\\cdots b_s$ with $a_i,b_j\\in A$ can only hold when $r=s$?Similarly, can one always find a set $A\\subset\\{1,\\ldots,N\\}$ with this property of size $\\geq (1-o(1))N$? Original question: https://www.erdosproblems.com/786"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet repeated (A : Set ℕ) := ∀ u v : List ℕ, (∀ a ∈ u, a ∈ A) → (∀ a ∈ v, a ∈ A) →\n  u.prod = v.prod → u.length = v.length;\nlet distinct (A : Set ℕ) := ∀ u v : Finset ℕ, (u : Set ℕ) ⊆ A → (v : Set ℕ) ⊆ A →\n  u.prod id = v.prod id → u.card = v.card;\nlet density (A : Set ℕ) (δ : ℝ) := Tendsto\n  (fun n : ℕ => (((Finset.Icc 1 n).filter (· ∈ A)).card : ℝ)/n) atTop (𝓝 δ);\nlet infiniteQuestion (P : Set ℕ → Prop) := ∀ ε > (0 : ℝ), ∃ (A : Set ℕ) (δ : ℝ),\n  0 ∉ A ∧ 1-ε < δ ∧ density A δ ∧ P A;\nlet finiteQuestion (P : Set ℕ → Prop) := ∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop,\n  ∃ A ⊆ Finset.Icc 1 N, P (A : Set ℕ) ∧ (1-ε)*N ≤ A.card;\n(¬ infiniteQuestion repeated) ∧ (¬ finiteQuestion repeated) ∧ infiniteQuestion distinct ∧ finiteQuestion distinct\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/786.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

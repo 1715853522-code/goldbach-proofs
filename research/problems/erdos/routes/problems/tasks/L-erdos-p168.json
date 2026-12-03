@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p168",
+  "plain_statement": {
+    "zh": "Erdős #168 · 避开乘法三元组的极值密度及其无理性",
+    "en": "Erdős #168 · Extremal density avoiding multiplicative triples and its irrationality"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/168 。避开乘法三元组的极值密度及其无理性。",
+    "en": "Let $F(N)$ be the size of the largest subset of $\\{1,\\ldots,N\\}$ which does not contain any set of the form $\\{n,2n,3n\\}$. What is\\[ \\lim_{N\\to \\infty}\\frac{F(N)}{N}?\\]Is this limit irrational? Original question: https://www.erdosproblems.com/168"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet best (S : Finset ℕ) := (S.powerset.filter (fun A => ∀ m ∈ A, ¬ (2*m ∈ A ∧ 3*m ∈ A))).sup Finset.card;\nlet smooth (d : ℕ) := 0 < d ∧ ∀ p : ℕ, p.Prime → p ∣ d → p ≤ 3;\nlet g (d : ℕ) := best ((Finset.Icc 1 d).filter smooth);\nlet L : ℝ := (1/3 : ℝ) * ∑' d : ℕ, if smooth d ∧ g (d-1) < g d then (1 : ℝ)/d else 0;\nTendsto (fun n : ℕ => (best (Finset.Icc 1 n) : ℝ)/n) atTop (𝓝 L) ∧ Irrational L\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/168.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

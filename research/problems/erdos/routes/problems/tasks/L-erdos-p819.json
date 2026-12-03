@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p819",
+  "plain_statement": {
+    "zh": "Erdős #819 · 给定大小的集合在初始区间内的不同和数",
+    "en": "Erdős #819 · Distinct pair sums in the initial interval for prescribed set size"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/819 。给定大小的集合在初始区间内的不同和数。",
+    "en": "Let $f(N)$ be maximal such that there exists $A\\subseteq \\{1,\\ldots,N\\}$ with $\\lvert A\\rvert=\\lfloor N^{1/2}\\rfloor$ such that $\\lvert (A+A)\\cap [1,N]\\rvert=f(N)$. Estimate $f(N)$. Original question: https://www.erdosproblems.com/819"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (N : ℕ) := (((Finset.Icc 1 N).powerset.filter (fun A => A.card = Nat.sqrt N)).image\n  (fun A => (((A ×ˢ A).image (fun p => p.1+p.2)) ∩ Finset.Icc 1 N).card)).sup id;\n∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (3/8-ε)*(N : ℝ) ≤ f N ∧ (f N : ℝ) ≤ (1/2+ε)*N\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/819.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

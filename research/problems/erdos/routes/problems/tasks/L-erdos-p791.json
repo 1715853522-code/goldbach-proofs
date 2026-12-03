@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p791",
+  "plain_statement": {
+    "zh": "Erdős #791 · 有限二阶加法基的最小大小",
+    "en": "Erdős #791 · Minimum size of a finite additive two-basis"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/791 。有限二阶加法基的最小大小。",
+    "en": "Let $g(n)$ be minimal such that there exists $A\\subseteq \\{0,\\ldots,n\\}$ of size $g(n)$ with $\\{0,\\ldots,n\\}\\subseteq A+A$. Estimate $g(n)$. In particular is it true that $g(n)\\sim 2n^{1/2}$? Original question: https://www.erdosproblems.com/791"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet g (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 0 n ∧ A.card = k ∧\n  ∀ m ∈ Finset.Icc 0 n, ∃ a ∈ A, ∃ b ∈ A, a+b=m};\n(∀ᶠ n : ℕ in atTop, (218/100 : ℝ)*n ≤ (g n : ℝ)^2 ∧ (g n : ℝ)^2 ≤ (346/100 : ℝ)*n) ∧\n  ¬ Tendsto (fun n : ℕ => (g n : ℝ)/Real.sqrt n) atTop (𝓝 2)\n)",
+  "source": "https://www.erdosproblems.com/791",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

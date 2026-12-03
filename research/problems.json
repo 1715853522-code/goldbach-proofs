@@ -34453,6 +34453,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p117",
+        "plain_statement": {
+          "zh": "Erdős #117 · 由可交换对条件控制的阿贝尔子群覆盖数",
+          "en": "Erdős #117 · Exponential bounds for covers by abelian subgroups"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/117 。由可交换对条件控制的阿贝尔子群覆盖数。",
+          "en": "Let $h(n)$ be minimal such that any group $G$ with the property that any subset of $>n$ elements contains some $x\\neq y$ such that $xy=yx$ can be covered by at most $h(n)$ many Abelian subgroups.Estimate $h(n)$ as well as possible. Original question: https://www.erdosproblems.com/117"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet covers (n m : ℕ) := ∀ (G : Type) [Group G],\n  (∀ S : Finset G, n < S.card → ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ x*y=y*x) →\n  ∃ H : Fin m → Subgroup G, (∀ i, ∀ x ∈ H i, ∀ y ∈ H i, x*y=y*x) ∧ ∀ x : G, ∃ i, x ∈ H i;\n∃ a b : ℝ, 1 < a ∧ a < b ∧ ∀ᶠ n : ℕ in atTop,\n  ∃ m : ℕ, IsLeast {k : ℕ | covers n k} m ∧ a^n < m ∧ (m : ℝ) < b^n\n)",
+        "source": "https://www.erdosproblems.com/117",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P117",
+        "file": "lean/Conjectures/Erdos/P117.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1171",
         "plain_statement": {
           "zh": "Erdős #1171 · 有限多色下的序数平方划分",
@@ -34993,6 +35013,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p148",
+        "plain_statement": {
+          "zh": "Erdős #148 · 互异单位分数分拆的双指数增长",
+          "en": "Erdős #148 · Double exponential growth of distinct Egyptian fraction representations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/148 。互异单位分数分拆的双指数增长。",
+          "en": "Let $F(k)$ be the number of solutions to\\[ 1= \\frac{1}{n_1}+\\cdots+\\frac{1}{n_k},\\]where $1\\leq n_1<\\cdots<n_k$ are distinct integers. Find good estimates for $F(k)$. Original question: https://www.erdosproblems.com/148"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet F (k : ℕ) := {a : Fin k → ℕ | StrictMono a ∧ (∀ i, 0 < a i) ∧\n  (∑ i, (1 : ℚ)/a i) = 1}.ncard;\n∃ c > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ k : ℕ in atTop,\n  c*k ≤ Real.log (Real.log (F k)) ∧ Real.log (Real.log (F k)) ≤ C*k\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/148.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P148",
+        "file": "lean/Conjectures/Erdos/P148.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p149",
         "plain_statement": {
           "zh": "Erdős #149 · 图的强边色数与最大度",
@@ -35153,6 +35193,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p160",
+        "plain_statement": {
+          "zh": "Erdős #160 · 四项等差数列至少三色的染色数",
+          "en": "Erdős #160 · Colorings with at least three colors on every four-term progression"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/160 。四项等差数列至少三色的染色数。",
+          "en": "Let $h(N)$ be the smallest $k$ such that $\\{1,\\ldots,N\\}$ can be coloured with $k$ colours so that every four-term arithmetic progression must contain at least three distinct colours. Estimate $h(N)$. Original question: https://www.erdosproblems.com/160"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ok (n k : ℕ) := ∃ color : ℕ → Fin k, ∀ a d : ℕ,\n  0 < a → 0 < d → a+3*d ≤ n →\n    3 ≤ ((Finset.range 4).image (fun i => color (a+i*d))).card;\nlet h (n : ℕ) := sInf {k : ℕ | ok n k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, Real.exp (c * (Real.log n)^((1 : ℝ)/9)) ≤ h n) ∧\n  ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (h n : ℝ) ≤ (n : ℝ)^(Real.log 3 / Real.log 22 + ε)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/160.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P160",
+        "file": "lean/Conjectures/Erdos/P160.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p167",
         "statement": "letI := Classical.propDecidable;\n∀ (n k : ℕ) (G : SimpleGraph (Fin n)),\nlet triangle := fun t : Finset (Fin n) => t.card = 3 ∧ ∀ a ∈ t, ∀ b ∈ t, a ≠ b → G.Adj a b;\n(∀ F : Finset (Finset (Fin n)), (∀ t ∈ F, triangle t) → (∀ t ∈ F, ∀ u ∈ F, t ≠ u → (t ∩ u).card ≤ 1) → F.card ≤ k) →\n∃ D : Finset (Finset (Fin n)), D.card ≤ 2*k ∧ (∀ e ∈ D, e.card = 2 ∧ ∀ a ∈ e, ∀ b ∈ e, a ≠ b → G.Adj a b) ∧ ∀ t : Finset (Fin n), triangle t → ∃ e ∈ D, e ⊆ t",
         "plain_statement": {
@@ -35169,6 +35229,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P167.lean",
         "module": "Conjectures.Erdos.P167",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p168",
+        "plain_statement": {
+          "zh": "Erdős #168 · 避开乘法三元组的极值密度及其无理性",
+          "en": "Erdős #168 · Extremal density avoiding multiplicative triples and its irrationality"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/168 。避开乘法三元组的极值密度及其无理性。",
+          "en": "Let $F(N)$ be the size of the largest subset of $\\{1,\\ldots,N\\}$ which does not contain any set of the form $\\{n,2n,3n\\}$. What is\\[ \\lim_{N\\to \\infty}\\frac{F(N)}{N}?\\]Is this limit irrational? Original question: https://www.erdosproblems.com/168"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet best (S : Finset ℕ) := (S.powerset.filter (fun A => ∀ m ∈ A, ¬ (2*m ∈ A ∧ 3*m ∈ A))).sup Finset.card;\nlet smooth (d : ℕ) := 0 < d ∧ ∀ p : ℕ, p.Prime → p ∣ d → p ≤ 3;\nlet g (d : ℕ) := best ((Finset.Icc 1 d).filter smooth);\nlet L : ℝ := (1/3 : ℝ) * ∑' d : ℕ, if smooth d ∧ g (d-1) < g d then (1 : ℝ)/d else 0;\nTendsto (fun n : ℕ => (best (Finset.Icc 1 n) : ℝ)/n) atTop (𝓝 L) ∧ Irrational L\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/168.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P168",
+        "file": "lean/Conjectures/Erdos/P168.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37627,8 +37707,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P530",
         "file": "lean/Conjectures/Erdos/P530.lean",
+        "module": "Conjectures.Erdos.P530",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37667,8 +37747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P536",
         "file": "lean/Conjectures/Erdos/P536.lean",
+        "module": "Conjectures.Erdos.P536",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37687,8 +37767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P539",
         "file": "lean/Conjectures/Erdos/P539.lean",
+        "module": "Conjectures.Erdos.P539",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38347,8 +38427,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P635",
         "file": "lean/Conjectures/Erdos/P635.lean",
+        "module": "Conjectures.Erdos.P635",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38467,8 +38547,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P644",
         "file": "lean/Conjectures/Erdos/P644.lean",
+        "module": "Conjectures.Erdos.P644",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38547,8 +38627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P654",
         "file": "lean/Conjectures/Erdos/P654.lean",
+        "module": "Conjectures.Erdos.P654",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38747,8 +38827,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P675",
         "file": "lean/Conjectures/Erdos/P675.lean",
+        "module": "Conjectures.Erdos.P675",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38967,8 +39047,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P687",
         "file": "lean/Conjectures/Erdos/P687.lean",
+        "module": "Conjectures.Erdos.P687",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38987,8 +39067,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P688",
         "file": "lean/Conjectures/Erdos/P688.lean",
+        "module": "Conjectures.Erdos.P688",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39107,8 +39187,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P704",
         "file": "lean/Conjectures/Erdos/P704.lean",
+        "module": "Conjectures.Erdos.P704",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39127,8 +39207,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P706",
         "file": "lean/Conjectures/Erdos/P706.lean",
+        "module": "Conjectures.Erdos.P706",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39467,8 +39547,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P773",
         "file": "lean/Conjectures/Erdos/P773.lean",
+        "module": "Conjectures.Erdos.P773",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39553,6 +39633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p786",
+        "plain_statement": {
+          "zh": "Erdős #786 · 乘积相等时因子个数的有限与无限密度问题",
+          "en": "Erdős #786 · Finite and infinite densities of equal-product length sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/786 。乘积相等时因子个数的有限与无限密度问题。",
+          "en": "Let $\\epsilon>0$. Is there some set $A\\subset \\mathbb{N}$ of density $>1-\\epsilon$ such that $a_1\\cdots a_r=b_1\\cdots b_s$ with $a_i,b_j\\in A$ can only hold when $r=s$?Similarly, can one always find a set $A\\subset\\{1,\\ldots,N\\}$ with this property of size $\\geq (1-o(1))N$? Original question: https://www.erdosproblems.com/786"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet repeated (A : Set ℕ) := ∀ u v : List ℕ, (∀ a ∈ u, a ∈ A) → (∀ a ∈ v, a ∈ A) →\n  u.prod = v.prod → u.length = v.length;\nlet distinct (A : Set ℕ) := ∀ u v : Finset ℕ, (u : Set ℕ) ⊆ A → (v : Set ℕ) ⊆ A →\n  u.prod id = v.prod id → u.card = v.card;\nlet density (A : Set ℕ) (δ : ℝ) := Tendsto\n  (fun n : ℕ => (((Finset.Icc 1 n).filter (· ∈ A)).card : ℝ)/n) atTop (𝓝 δ);\nlet infiniteQuestion (P : Set ℕ → Prop) := ∀ ε > (0 : ℝ), ∃ (A : Set ℕ) (δ : ℝ),\n  0 ∉ A ∧ 1-ε < δ ∧ density A δ ∧ P A;\nlet finiteQuestion (P : Set ℕ → Prop) := ∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop,\n  ∃ A ⊆ Finset.Icc 1 N, P (A : Set ℕ) ∧ (1-ε)*N ≤ A.card;\n(¬ infiniteQuestion repeated) ∧ (¬ finiteQuestion repeated) ∧ infiniteQuestion distinct ∧ finiteQuestion distinct\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/786.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P786",
+        "file": "lean/Conjectures/Erdos/P786.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p790",
         "plain_statement": {
           "zh": "Erdős #790 · 整数集中的大无和子集",
@@ -39569,6 +39669,46 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P790.lean",
         "module": "Conjectures.Erdos.P790",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p791",
+        "plain_statement": {
+          "zh": "Erdős #791 · 有限二阶加法基的最小大小",
+          "en": "Erdős #791 · Minimum size of a finite additive two-basis"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/791 。有限二阶加法基的最小大小。",
+          "en": "Let $g(n)$ be minimal such that there exists $A\\subseteq \\{0,\\ldots,n\\}$ of size $g(n)$ with $\\{0,\\ldots,n\\}\\subseteq A+A$. Estimate $g(n)$. In particular is it true that $g(n)\\sim 2n^{1/2}$? Original question: https://www.erdosproblems.com/791"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet g (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 0 n ∧ A.card = k ∧\n  ∀ m ∈ Finset.Icc 0 n, ∃ a ∈ A, ∃ b ∈ A, a+b=m};\n(∀ᶠ n : ℕ in atTop, (218/100 : ℝ)*n ≤ (g n : ℝ)^2 ∧ (g n : ℝ)^2 ≤ (346/100 : ℝ)*n) ∧\n  ¬ Tendsto (fun n : ℕ => (g n : ℝ)/Real.sqrt n) atTop (𝓝 2)\n)",
+        "source": "https://www.erdosproblems.com/791",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P791",
+        "file": "lean/Conjectures/Erdos/P791.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p792",
+        "plain_statement": {
+          "zh": "Erdős #792 · 整数集内无和子集的保证大小",
+          "en": "Erdős #792 · Guaranteed sizes of sum-free subsets of integer sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/792 。整数集内无和子集的保证大小。",
+          "en": "Let $f(n)$ be maximal such that in any $A\\subset \\mathbb{Z}$ with $\\lvert A\\rvert=n$ there exists some sum-free subset $B\\subseteq A$ with $\\lvert B\\rvert \\geq f(n)$, so that there are no solutions to\\[a+b=c\\]with $a,b,c\\in B$. Estimate $f(n)$. Original question: https://www.erdosproblems.com/792"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℤ, A.card = n ∧\n  (A.powerset.filter (fun B => ∀ a ∈ B, ∀ b ∈ B, a+b ∉ B)).sup Finset.card = k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (n : ℝ)/3 + c*Real.log (Real.log n) ≤ (f n : ℝ)) ∧\n  Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 ((1 : ℝ)/3))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/792.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P792",
+        "file": "lean/Conjectures/Erdos/P792.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39669,6 +39809,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P813.lean",
         "module": "Conjectures.Erdos.P813",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p819",
+        "plain_statement": {
+          "zh": "Erdős #819 · 给定大小的集合在初始区间内的不同和数",
+          "en": "Erdős #819 · Distinct pair sums in the initial interval for prescribed set size"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/819 。给定大小的集合在初始区间内的不同和数。",
+          "en": "Let $f(N)$ be maximal such that there exists $A\\subseteq \\{1,\\ldots,N\\}$ with $\\lvert A\\rvert=\\lfloor N^{1/2}\\rfloor$ such that $\\lvert (A+A)\\cap [1,N]\\rvert=f(N)$. Estimate $f(N)$. Original question: https://www.erdosproblems.com/819"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (N : ℕ) := (((Finset.Icc 1 N).powerset.filter (fun A => A.card = Nat.sqrt N)).image\n  (fun A => (((A ×ˢ A).image (fun p => p.1+p.2)) ∩ Finset.Icc 1 N).card)).sup id;\n∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (3/8-ε)*(N : ℝ) ≤ f N ∧ (f N : ℝ) ≤ (1/2+ε)*N\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/819.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P819",
+        "file": "lean/Conjectures/Erdos/P819.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39929,6 +40089,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P850.lean",
         "module": "Conjectures.Erdos.P850",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p852",
+        "plain_statement": {
+          "zh": "Erdős #852 · 连续互异素数间隙的最长段",
+          "en": "Erdős #852 · Longest runs of distinct consecutive prime gaps"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/852 。连续互异素数间隙的最长段。",
+          "en": "Let $d_n=p_{n+1}-p_n$, where $p_n$ is the $n$th prime. Let $h(x)$ be maximal such that for some $n<x$ the numbers $d_n,d_{n+1},\\ldots,d_{n+h(x)-1}$ are all distinct. Estimate $h(x)$. In particular, is it true that\\[h(x) >(\\log x)^c\\]for some constant $c>0$, and\\[h(x)=o(\\log x)?\\] Original question: https://www.erdosproblems.com/852"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet gap (j : ℕ) := Nat.nth Nat.Prime (j+1) - Nat.nth Nat.Prime j;\nlet run (n h : ℕ) := Function.Injective (fun i : Fin h => gap (n+i));\n(∃ c > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∃ n : ℕ, (n+1 : ℝ) < x ∧\n  ∃ h : ℕ, run n h ∧ (Real.log x)^c < h) ∧\n(∀ ε > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∀ n : ℕ, (n+1 : ℝ) < x →\n  ∀ h : ℕ, run n h → (h : ℝ) ≤ ε*Real.log x)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/852.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P852",
+        "file": "lean/Conjectures/Erdos/P852.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40413,6 +40593,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p929",
+        "plain_statement": {
+          "zh": "Erdős #929 · 由小素因子覆盖整段整数的阈值",
+          "en": "Erdős #929 · Small prime divisor threshold for blocks of consecutive integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/929 。由小素因子覆盖整段整数的阈值。",
+          "en": "Let $k\\geq 2$ be large and let $S(k)$ be the minimal $x$ such that there is a positive density set of $n$ where\\[n+1,n+2,\\ldots,n+k\\]are all divisible by primes $\\leq x$.Estimate $S(k)$ - in particular, is it true that $S(k)\\geq k^{1-o(1)}$? Original question: https://www.erdosproblems.com/929"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good (k x n : ℕ) := ∀ i ∈ Finset.Icc 1 k, ∃ p : ℕ, p.Prime ∧ p ≤ x ∧ p ∣ n+i;\nlet S (k : ℕ) := sInf {x : ℕ | ∃ δ > (0 : ℝ), Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (good k x)).card : ℝ)/N) atTop (𝓝 δ)};\n(∀ ε > (0 : ℝ), ∀ᶠ k : ℕ in atTop, (k : ℝ)^(1-ε) ≤ S k) ∧\n  (∀ k : ℕ, S k ≤ k+1)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/929.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P929",
+        "file": "lean/Conjectures/Erdos/P929.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p930",
         "statement": "letI := Classical.propDecidable;\nopen Finset in\nlet IsPower (n : ℕ) : Prop :=\n  ∃ m l, 1 < l ∧ m^l = n;\n∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,\n      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →\n        (∀ i j : Fin r, i < j → I₂ i < I₁ j) →\n          ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m)",
         "plain_statement": {
@@ -40569,6 +40769,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P940.lean",
         "module": "Conjectures.Erdos.P940",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p942",
+        "plain_statement": {
+          "zh": "Erdős #942 · 相邻平方数之间强幂数个数的极大增长",
+          "en": "Erdős #942 · Maximal growth of powerful number counts between squares"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/942 。相邻平方数之间强幂数个数的极大增长。",
+          "en": "Let $h(n)$ count the number of powerful (if $p\\mid m$ then $p^2\\mid m$) integers in $[n^2,(n+1)^2)$. Estimate $h(n)$. In particular is there some constant $c>0$ such that\\[h(n) < (\\log n)^{c+o(1)}\\]and, for infinitely many $n$,\\[h(n) >(\\log n)^{c-o(1)}?\\] Original question: https://www.erdosproblems.com/942"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet powerful (m : ℕ) := 0 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → p^2 ∣ m;\nlet h (n : ℕ) := ((Finset.Ico (n^2) ((n+1)^2)).filter powerful).card;\n∃ c > (0 : ℝ), ∀ ε > (0 : ℝ),\n  (∀ᶠ n : ℕ in atTop, (h n : ℝ) < (Real.log n)^(c+ε)) ∧\n  (∃ᶠ n : ℕ in atTop, (Real.log n)^(c-ε) < h n)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/942.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P942",
+        "file": "lean/Conjectures/Erdos/P942.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41282,6 +41502,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p117",
+            "zh": "Erdős #117 · 由可交换对条件控制的阿贝尔子群覆盖数",
+            "en": "Erdős #117 · Exponential bounds for covers by abelian subgroups",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1171",
             "zh": "Erdős #1171 · 有限多色下的序数平方划分",
             "en": "Erdős #1171 · Finite-color partitions of the square of the first uncountable ordinal",
@@ -41444,6 +41670,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p148",
+            "zh": "Erdős #148 · 互异单位分数分拆的双指数增长",
+            "en": "Erdős #148 · Double exponential growth of distinct Egyptian fraction representations",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p149",
             "zh": "Erdős #149 · 图的强边色数与最大度",
             "en": "Erdős #149 · Strong edge coloring and maximum degree",
@@ -41492,9 +41724,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p160",
+            "zh": "Erdős #160 · 四项等差数列至少三色的染色数",
+            "en": "Erdős #160 · Colorings with at least three colors on every four-term progression",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p167",
             "zh": "Erdős #167 · 三角形的边打包与边覆盖",
             "en": "Erdős #167 · Triangle packing and covering",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p168",
+            "zh": "Erdős #168 · 避开乘法三元组的极值密度及其无理性",
+            "en": "Erdős #168 · Extremal density avoiding multiplicative triples and its irrationality",
             "route_source": "problems"
           },
           {
@@ -42812,9 +43056,27 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p786",
+            "zh": "Erdős #786 · 乘积相等时因子个数的有限与无限密度问题",
+            "en": "Erdős #786 · Finite and infinite densities of equal-product length sets",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p790",
             "zh": "Erdős #790 · 整数集中的大无和子集",
             "en": "Erdős #790 · Large subsets avoiding distinct subset sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p791",
+            "zh": "Erdős #791 · 有限二阶加法基的最小大小",
+            "en": "Erdős #791 · Minimum size of a finite additive two-basis",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p792",
+            "zh": "Erdős #792 · 整数集内无和子集的保证大小",
+            "en": "Erdős #792 · Guaranteed sizes of sum-free subsets of integer sets",
             "route_source": "problems"
           },
           {
@@ -42845,6 +43107,12 @@
             "id": "L-erdos-p813",
             "zh": "Erdős #813 · 局部三角形条件下的团数",
             "en": "Erdős #813 · Main statement erdos_813",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p819",
+            "zh": "Erdős #819 · 给定大小的集合在初始区间内的不同和数",
+            "en": "Erdős #819 · Distinct pair sums in the initial interval for prescribed set size",
             "route_source": "problems"
           },
           {
@@ -42923,6 +43191,12 @@
             "id": "L-erdos-p850",
             "zh": "Erdős #850 · 连续整数的素因子集合",
             "en": "Erdős #850 · Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p852",
+            "zh": "Erdős #852 · 连续互异素数间隙的最长段",
+            "en": "Erdős #852 · Longest runs of distinct consecutive prime gaps",
             "route_source": "problems"
           },
           {
@@ -43070,6 +43344,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p929",
+            "zh": "Erdős #929 · 由小素因子覆盖整段整数的阈值",
+            "en": "Erdős #929 · Small prime divisor threshold for blocks of consecutive integers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p930",
             "zh": "Erdős #930 · 不相交整数区间的乘积",
             "en": "Erdős #930 · Main statement (erdos_930)",
@@ -43115,6 +43395,12 @@
             "id": "L-erdos-p940",
             "zh": "Erdős #940 · 幂满数短和的密度及不可表示数",
             "en": "Erdős #940 · Density and exceptions for short sums of powerful numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p942",
+            "zh": "Erdős #942 · 相邻平方数之间强幂数个数的极大增长",
+            "en": "Erdős #942 · Maximal growth of powerful number counts between squares",
             "route_source": "problems"
           },
           {

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p852",
+  "plain_statement": {
+    "zh": "Erdős #852 · 连续互异素数间隙的最长段",
+    "en": "Erdős #852 · Longest runs of distinct consecutive prime gaps"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/852 。连续互异素数间隙的最长段。",
+    "en": "Let $d_n=p_{n+1}-p_n$, where $p_n$ is the $n$th prime. Let $h(x)$ be maximal such that for some $n<x$ the numbers $d_n,d_{n+1},\\ldots,d_{n+h(x)-1}$ are all distinct. Estimate $h(x)$. In particular, is it true that\\[h(x) >(\\log x)^c\\]for some constant $c>0$, and\\[h(x)=o(\\log x)?\\] Original question: https://www.erdosproblems.com/852"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet gap (j : ℕ) := Nat.nth Nat.Prime (j+1) - Nat.nth Nat.Prime j;\nlet run (n h : ℕ) := Function.Injective (fun i : Fin h => gap (n+i));\n(∃ c > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∃ n : ℕ, (n+1 : ℝ) < x ∧\n  ∃ h : ℕ, run n h ∧ (Real.log x)^c < h) ∧\n(∀ ε > (0 : ℝ), ∀ᶠ x : ℝ in atTop, ∀ n : ℕ, (n+1 : ℝ) < x →\n  ∀ h : ℕ, run n h → (h : ℝ) ≤ ε*Real.log x)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/852.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

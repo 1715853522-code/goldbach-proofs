@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p929",
+  "plain_statement": {
+    "zh": "Erdős #929 · 由小素因子覆盖整段整数的阈值",
+    "en": "Erdős #929 · Small prime divisor threshold for blocks of consecutive integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/929 。由小素因子覆盖整段整数的阈值。",
+    "en": "Let $k\\geq 2$ be large and let $S(k)$ be the minimal $x$ such that there is a positive density set of $n$ where\\[n+1,n+2,\\ldots,n+k\\]are all divisible by primes $\\leq x$.Estimate $S(k)$ - in particular, is it true that $S(k)\\geq k^{1-o(1)}$? Original question: https://www.erdosproblems.com/929"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good (k x n : ℕ) := ∀ i ∈ Finset.Icc 1 k, ∃ p : ℕ, p.Prime ∧ p ≤ x ∧ p ∣ n+i;\nlet S (k : ℕ) := sInf {x : ℕ | ∃ δ > (0 : ℝ), Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (good k x)).card : ℝ)/N) atTop (𝓝 δ)};\n(∀ ε > (0 : ℝ), ∀ᶠ k : ℕ in atTop, (k : ℝ)^(1-ε) ≤ S k) ∧\n  (∀ k : ℕ, S k ≤ k+1)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/929.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
