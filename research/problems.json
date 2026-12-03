@@ -34653,6 +34653,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1157",
+        "plain_statement": {
+          "zh": "Erdős #1157 · 具有给定顶点数和边数的超图族的 Turán 数",
+          "en": "Erdős #1157 · Turán numbers for hypergraphs of prescribed order and size"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1157 。具有给定顶点数和边数的超图族的 Turán 数。 按上游定义取 s 为禁用边数。候选公式以整数计算任意 n,r,k,s 的极值，并给出极值密度趋于零的充要条件：s 不超过 k 个顶点的平衡完全 r 部 r 图的边数。另包含零密度时的幂次上界、正密度时的构造和概率下界。",
+          "en": "Let $t,k,r\\geq 2$. Let $\\mathcal{F}$ be the family of all $r$-uniform hypergraphs with $k$ vertices and $s$ edges. Determine\\[\\mathrm{ex}_r(n,\\mathcal{F}).\\] Original question: https://www.erdosproblems.com/1157 Here s counts forbidden edges as in the pinned statement. The integer formula covers every order and parameter choice. The density tends to zero precisely when the balanced complete r-partite r-graph on k vertices has at least s edges. The other clauses give a power saving in the zero-density case, a construction otherwise, and a probabilistic lower estimate."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible {n : ℕ} (k s : ℕ) (H : Finset (Finset (Fin n))) : Prop :=\n  ∀ W ∈ (Finset.univ : Finset (Fin n)).powersetCard k,\n    (H.filter (fun e => e ⊆ W)).card < s\nlet extremal (n r k s : ℕ) :=\n  let V : Finset (Fin n) := Finset.univ\n  let F := (V.powersetCard k).biUnion (fun W => (W.powersetCard r).powersetCard s)\n  let M := n.choose r\n  let base : ℕ := 2^M+1\n  let total : ℤ := ∑ J ∈ F.powerset,\n    let h := (J.biUnion id).card\n    (-1 : ℤ)^J.card * (base : ℤ)^h * ((base : ℤ)+1)^(M-h)\n  Nat.log base total.toNat\nlet balanced (k r : ℕ) := ∏ i ∈ Finset.range r, ((k+i)/r)\n∀ r k s : ℕ, 2 ≤ r → 2 ≤ k → 2 ≤ s →\n  (∀ n : ℕ, IsGreatest {m : ℕ | ∃ H : Finset (Finset (Fin n)),\n    (∀ e ∈ H, e.card = r) ∧ admissible k s H ∧ H.card = m} (extremal n r k s)) ∧\n  (Tendsto (fun n : ℕ => (extremal n r k s : ℝ) / (n.choose r : ℝ))\n    atTop (nhds 0) ↔ s ≤ balanced k r) ∧\n  (s ≤ balanced k r → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop,\n    (extremal n r k s : ℝ) ≤ (n : ℝ)^((r : ℝ)-δ)) ∧\n  (balanced k r < s → ∀ n : ℕ, balanced n r ≤ extremal n r k s) ∧\n  (r < k → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n    c * (n : ℝ)^(((r : ℝ)*s-k)/((s : ℝ)-1)) ≤ extremal n r k s)\n)",
+        "source": "https://www.erdosproblems.com/1157",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1157.lean",
+        "module": "Conjectures.Erdos.P1157",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1158",
         "plain_statement": {
           "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
@@ -38369,6 +38389,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P551.lean",
         "module": "Conjectures.Erdos.P551",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p552",
+        "plain_statement": {
+          "zh": "Erdős #552 · 四边形与星图的 Ramsey 数及其偏差",
+          "en": "Erdős #552 · Ramsey numbers of a quadrilateral versus a star and their deficits"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/552 。四边形与星图的 Ramsey 数及其偏差。 候选声明用容斥计算所有 n 的精确 Ramsey 数，同时保留 q 为素数幂时 n=q² 和 n=q²+1 两个已知公式。关于任意大的加性偏差，采用上游题面提出的肯定方向作为待证猜想；另有相反的文献推测。",
+          "en": "Determine the Ramsey number\\[R(C_4,S_n),\\]where $S_n=K_{1,n}$ is the star on $n+1$ vertices.In particular, is it true that, for any $c>0$, there are infinitely many $n$ such that\\[R(C_4,S_n)\\leq n+\\sqrt{n}-c?\\] Original question: https://www.erdosproblems.com/552 The finite formula counts colourings avoiding both patterns. It covers all n and recovers the two exact prime-power families. The unbounded-deficit clause follows the affirmative question in the pinned formalization; the literature also discusses a competing bounded-deficit prediction."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet curves (N : ℕ) : Finset (Finset (Finset (Fin N))) :=\n  ((Finset.univ : Finset (Fin 4 → Fin N)).filter Function.Injective).image\n    (fun v => (Finset.univ : Finset (Fin 4)).image (fun i => {v i, v (i+1)}))\nlet stars (N n : ℕ) : Finset (Finset (Finset (Fin N))) :=\n  (Finset.univ : Finset (Fin N)).biUnion (fun v =>\n    ((Finset.univ.erase v).powersetCard n).image (fun S => S.image (fun w => {v,w})))\nlet count (N n : ℕ) : ℤ :=\n  ∑ J ∈ (curves N).powerset, ∑ K ∈ (stars N n).powerset,\n    let red := J.biUnion id\n    let blue := K.biUnion id\n    if Disjoint red blue then (-1 : ℤ)^(J.card+K.card) * 2^(N.choose 2-red.card-blue.card)\n    else 0\nlet ramsey (n : ℕ) :=\n  ((Finset.range ((n+3).choose 3 + 1)).filter (fun N => 0 < count N n)).card\n(∀ n : ℕ, IsLeast {N : ℕ | ∀ R : Finset (Finset (Fin N)),\n  (∃ v : Fin 4 → Fin N, Function.Injective v ∧ ∀ i, {v i, v (i+1)} ∈ R) ∨\n  ∃ v : Fin N, ∃ S : Finset (Fin N), S.card = n ∧ v ∉ S ∧ ∀ w ∈ S, {v,w} ∉ R} (ramsey n)) ∧\n  (∀ p a : ℕ, Nat.Prime p → 1 ≤ a → let q := p^a\n    ramsey (q^2) = q^2+q+1 ∧ ramsey (q^2+1) = q^2+q+2) ∧\n  (∀ c : ℝ, 0 < c → Set.Infinite {n : ℕ | (ramsey n : ℝ) ≤ n + Real.sqrt n - c})\n)",
+        "source": "https://www.erdosproblems.com/552",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P552.lean",
+        "module": "Conjectures.Erdos.P552",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42402,6 +42442,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1157",
+            "zh": "Erdős #1157 · 具有给定顶点数和边数的超图族的 Turán 数",
+            "en": "Erdős #1157 · Turán numbers for hypergraphs of prescribed order and size",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1158",
             "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
             "en": "Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs",
@@ -43515,6 +43561,12 @@
             "id": "L-erdos-p551",
             "zh": "Erdős #551 · 圈与完全图的 Ramsey 数",
             "en": "Erdős #551 · erdos_551",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p552",
+            "zh": "Erdős #552 · 四边形与星图的 Ramsey 数及其偏差",
+            "en": "Erdős #552 · Ramsey numbers of a quadrilateral versus a star and their deficits",
             "route_source": "problems"
           },
           {

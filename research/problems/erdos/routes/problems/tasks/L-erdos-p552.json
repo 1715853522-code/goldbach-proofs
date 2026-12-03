@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p552",
+  "plain_statement": {
+    "zh": "Erdős #552 · 四边形与星图的 Ramsey 数及其偏差",
+    "en": "Erdős #552 · Ramsey numbers of a quadrilateral versus a star and their deficits"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/552 。四边形与星图的 Ramsey 数及其偏差。 候选声明用容斥计算所有 n 的精确 Ramsey 数，同时保留 q 为素数幂时 n=q² 和 n=q²+1 两个已知公式。关于任意大的加性偏差，采用上游题面提出的肯定方向作为待证猜想；另有相反的文献推测。",
+    "en": "Determine the Ramsey number\\[R(C_4,S_n),\\]where $S_n=K_{1,n}$ is the star on $n+1$ vertices.In particular, is it true that, for any $c>0$, there are infinitely many $n$ such that\\[R(C_4,S_n)\\leq n+\\sqrt{n}-c?\\] Original question: https://www.erdosproblems.com/552 The finite formula counts colourings avoiding both patterns. It covers all n and recovers the two exact prime-power families. The unbounded-deficit clause follows the affirmative question in the pinned formalization; the literature also discusses a competing bounded-deficit prediction."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet curves (N : ℕ) : Finset (Finset (Finset (Fin N))) :=\n  ((Finset.univ : Finset (Fin 4 → Fin N)).filter Function.Injective).image\n    (fun v => (Finset.univ : Finset (Fin 4)).image (fun i => {v i, v (i+1)}))\nlet stars (N n : ℕ) : Finset (Finset (Finset (Fin N))) :=\n  (Finset.univ : Finset (Fin N)).biUnion (fun v =>\n    ((Finset.univ.erase v).powersetCard n).image (fun S => S.image (fun w => {v,w})))\nlet count (N n : ℕ) : ℤ :=\n  ∑ J ∈ (curves N).powerset, ∑ K ∈ (stars N n).powerset,\n    let red := J.biUnion id\n    let blue := K.biUnion id\n    if Disjoint red blue then (-1 : ℤ)^(J.card+K.card) * 2^(N.choose 2-red.card-blue.card)\n    else 0\nlet ramsey (n : ℕ) :=\n  ((Finset.range ((n+3).choose 3 + 1)).filter (fun N => 0 < count N n)).card\n(∀ n : ℕ, IsLeast {N : ℕ | ∀ R : Finset (Finset (Fin N)),\n  (∃ v : Fin 4 → Fin N, Function.Injective v ∧ ∀ i, {v i, v (i+1)} ∈ R) ∨\n  ∃ v : Fin N, ∃ S : Finset (Fin N), S.card = n ∧ v ∉ S ∧ ∀ w ∈ S, {v,w} ∉ R} (ramsey n)) ∧\n  (∀ p a : ℕ, Nat.Prime p → 1 ≤ a → let q := p^a\n    ramsey (q^2) = q^2+q+1 ∧ ramsey (q^2+1) = q^2+q+2) ∧\n  (∀ c : ℝ, 0 < c → Set.Infinite {n : ℕ | (ramsey n : ℝ) ≤ n + Real.sqrt n - c})\n)",
+  "source": "https://www.erdosproblems.com/552",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
