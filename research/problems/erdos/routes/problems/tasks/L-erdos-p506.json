@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p506",
+  "plain_statement": {
+    "zh": "Erdős #506 · 平面点集确定的最少圆数",
+    "en": "Erdős #506 · Minimum number of circles determined by planar points"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/506 。平面点集确定的最少圆数。 按原文字面，至少三个共线点可以使圆数为零。按 Elliott 的约定，要求点集既非全体共线也非全体共圆，允许其中三个点共线。此时 n=6、7、8 的最小值分别为 8、11、17；其余 n≥4 的最小值是 C(n−1,2)+1−⌊(n−1)/2⌋。每个通过至少三个给定点的圆只计一次。",
+    "en": "What is the minimum number of circles determined by any $n$ points in $\\mathbb{R}^2$, not all on a circle? Original question: https://www.erdosproblems.com/506 The literal question allows an entirely collinear set and has minimum zero for n ≥ 3. Elliott's convention excludes entirely collinear and entirely concyclic sets. It permits collinear triples. Count each circle containing at least three selected points once. Equation (2) in Cambie–Paliy–Wrona combines their results with the cited finite cases to give the full piecewise answer."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen EuclideanGeometry in\nlet Point := EuclideanSpace ℝ (Fin 2)\nlet countCircles (P : Finset Point) : ℕ :=\n  Set.ncard {s : Sphere Point | 3 ≤ (P.filter (fun p => p ∈ s)).card}\nlet counts (n : ℕ) (requireNoncollinear : Bool) : Set ℕ :=\n  {k | ∃ P : Finset Point, P.card = n ∧ ¬ Cospherical (P : Set Point) ∧\n    (requireNoncollinear = true → ¬ Collinear ℝ (P : Set Point)) ∧ countCircles P = k}\nlet answer (n : ℕ) : ℕ :=\n  match n with\n  | 6 => 8\n  | 7 => 11\n  | 8 => 17\n  | _ => (n - 1).choose 2 + 1 - (n - 1) / 2\n(∀ n : ℕ, 3 ≤ n → IsLeast (counts n false) 0) ∧\n  ∀ n : ℕ, 4 ≤ n → IsLeast (counts n true) (answer n)\n)",
+  "source": "https://arxiv.org/abs/2610.18918v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
