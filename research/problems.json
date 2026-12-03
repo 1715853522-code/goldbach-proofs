@@ -33653,6 +33653,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1038",
+        "plain_statement": {
+          "zh": "Erdős #1038 · 实根首一多项式的单位次水平集长度的上下确界",
+          "en": "Erdős #1038 · Sharp lower and upper extrema of polynomial sublevel lengths"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1038 。实根首一多项式的单位次水平集长度的上下确界。 候选下确界由 Wang 手稿中的单变量最小值精确给出，两支根分别落在 q⁻¹ 两侧；在端点取 v=1。下确界约为 1.8344304757626617，每个有限多项式均严格超过它。Tao 的上确界为 2√2，且能达到。",
+          "en": "Determine the infimum and supremum of\\[\\lvert \\{ x\\in \\mathbb{R} : \\lvert f(x)\\rvert < 1\\}\\rvert\\]as $f\\in \\mathbb{R}[x]$ ranges over all non-constant monic polynomials, all of whose roots are real and in the interval $[-1,1]$. Original question: https://www.erdosproblems.com/1038 The proposed infimum uses the scalar minimum in Wang's main theorem, with the two specified root branches and the separate endpoint convention. The numerical enclosure supplements the exact definition. The claimed nonattainment and Tao's attained upper extremum are both included. See https://terrytao.wordpress.com/wp-content/uploads/2025/12/erdos-1038-1.pdf ."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\nlet h (q : ℝ) := 2*q/(1+q)^2;\nlet A (q : ℝ) := Real.log (h q) / Real.log q;\nlet root (q u : ℝ) := A q * Real.log ((u-q)/|1-q*u|) = Real.log u;\nlet value (q u v : ℝ) := h q * (u+u⁻¹-v-v⁻¹);\nlet lengths : Set ENNReal := {m | ∃ f : Polynomial ℝ, f.Monic ∧ 0 < f.natDegree ∧\n  (f.roots.filter (fun x => x ∈ Set.Icc (-1 : ℝ) 1)).card = f.natDegree ∧\n  m = volume {x : ℝ | |f.eval x| < 1}};\n∃ qs L : ℝ, qs ∈ Set.Ioo 0 (3-2*Real.sqrt 2) ∧ A qs = (1-qs)/(1+qs) ∧\n  (∀ s ∈ Set.Ioo 0 (3-2*Real.sqrt 2), A s = (1-s)/(1+s) → s=qs) ∧\n  IsLeast {l : ℝ | ∃ q u v : ℝ, q ∈ Set.Ioc 0 qs ∧ q⁻¹ < u ∧ root q u ∧\n    ((q = qs ∧ v = 1) ∨ (q < qs ∧ v ∈ Set.Ioo 1 q⁻¹ ∧ root q v)) ∧ l = value q u v} L ∧\n  1.834430475762661 < L ∧ L < 1.834430475762662 ∧\n  IsGLB lengths (ENNReal.ofReal L) ∧ ENNReal.ofReal L ∉ lengths ∧\n  IsGreatest lengths (ENNReal.ofReal (2 * Real.sqrt 2))\n)",
+        "source": "https://github.com/ShouqiaoW/erdos/blob/1b1acc32a856fa94a598b5c1bb0ae29c8086714d/1038/paper.tex",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1038.lean",
+        "module": "Conjectures.Erdos.P1038",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1039",
         "plain_statement": {
           "zh": "Erdős #1039 · 单位圆盘根多项式的次水平集内接圆盘",
@@ -38213,6 +38233,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p524",
+        "plain_statement": {
+          "zh": "Erdős #524 · 随机符号多项式在实区间上最大值的上下包络",
+          "en": "Erdős #524 · Almost-sure upper and lower envelopes of random sign polynomials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/524 。随机符号多项式在实区间上最大值的上下包络。 按原题用二进制数字生成正负号，最大值取在整个实区间 [−1,1] 上。Letwin 与 Sawhney 的定理 1.1 给出由布朗运动定义的精确下包络尺度，定理 1.2 给出其对数尺度常数；上包络来自 Salem 与 Zygmund。",
+          "en": "For any $t\\in (0,1)$ let $t=\\sum_{k=1}^\\infty \\epsilon_k(t)2^{-k}$ (where $\\epsilon_k(t)\\in \\{0,1\\}$). What is the correct order of magnitude (for almost all $t\\in(0,1)$) for\\[M_n(t)=\\max_{x\\in [-1,1]}\\left\\lvert \\sum_{k\\leq n}(-1)^{\\epsilon_k(t)}x^k\\right\\rvert?\\] Original question: https://www.erdosproblems.com/524 Binary digits generate the Rademacher signs on the original real interval. The lower envelope uses the inverse Brownian small-ball function from Letwin and Sawhney, Theorems 1.1–1.2. Integration by parts expresses the deterministic-kernel Brownian integral as an ordinary path integral. The upper envelope is Salem–Zygmund's law (1.1) in the same paper. Omitting the constant coefficient changes the supremum norm by at most one."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory ProbabilityTheory in\nlet sign (t : ℝ) (k : ℕ) : ℝ := if Even ⌊(2:ℝ)^k * t⌋ then 1 else -1;\nlet M (t : ℝ) (n : ℕ) := sSup {v : ℝ | ∃ x ∈ Set.Icc (-1 : ℝ) 1,\n  v = |∑ k ∈ Finset.Icc 1 n, sign t k * x^k|};\nlet laplace (w : C(NNReal, ℝ)) (u : ℝ) :=\n  Real.exp (-u) * w 1 - w 0 +\n    u * ∫ s in (0 : ℝ)..1, Real.exp (-u*s) * w s.toNNReal;\nlet lower (v : ℕ → ℝ) (c : ℝ) := ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ n : ℕ in atTop, c-ε < v n) ∧ (∃ᶠ n : ℕ in atTop, v n < c+ε);\nlet upper (v : ℕ → ℝ) (c : ℝ) := ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ n : ℕ in atTop, v n < c+ε) ∧ (∃ᶠ n : ℕ in atTop, c-ε < v n);\n∃ P : Measure C(NNReal, ℝ), IsProbabilityMeasure P ∧\n  IsBrownianReal (fun s (w : C(NNReal, ℝ)) => w s) P ∧\n  let small := fun δ : ℝ => (P {w | ∀ u : ℝ, 0 ≤ u → |laplace w u| ≤ δ}).toReal;\n  let inverse := fun y : ℝ => sInf {δ : ℝ | 0 < δ ∧ y ≤ small δ};\n  ∀ᵐ t : ℝ ∂volume.restrict (Set.Ioo 0 1),\n    lower (fun n => M t n / (Real.sqrt n * inverse ((Real.sqrt (Real.log n))⁻¹))) 1 ∧\n    lower (fun n => Real.log (M t n / Real.sqrt n) / (Real.log (Real.log n)) ^ (1/3 : ℝ))\n      (-((3 * Real.pi^2 / 4) ^ (1/3 : ℝ))) ∧\n    upper (fun n => M t n / Real.sqrt ((n : ℝ) * Real.log (Real.log n))) (Real.sqrt 2)\n)",
+        "source": "https://arxiv.org/abs/2604.19294",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P524.lean",
+        "module": "Conjectures.Erdos.P524",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p529",
         "plain_statement": {
           "zh": "Erdős #529 · 自避格路的平均末端距离",
@@ -42102,6 +42142,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1038",
+            "zh": "Erdős #1038 · 实根首一多项式的单位次水平集长度的上下确界",
+            "en": "Erdős #1038 · Sharp lower and upper extrema of polynomial sublevel lengths",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1039",
             "zh": "Erdős #1039 · 单位圆盘根多项式的次水平集内接圆盘",
             "en": "Erdős #1039 · Inscribed discs in polynomial lemniscates with roots in the unit disc",
@@ -43467,6 +43513,12 @@
             "id": "L-erdos-p52",
             "zh": "Erdős #52 · 整数集的和积问题",
             "en": "Erdős #52 · Let $A$ be a finite set of integers. Is it true that for every $\\epsilon>0$ $\\max( \\lvert A+A\\rvert,\\lvert AA\\rvert)\\gg_\\epsilon \\lvert A\\rvert^{2-\\epsilon}?$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p524",
+            "zh": "Erdős #524 · 随机符号多项式在实区间上最大值的上下包络",
+            "en": "Erdős #524 · Almost-sure upper and lower envelopes of random sign polynomials",
             "route_source": "problems"
           },
           {

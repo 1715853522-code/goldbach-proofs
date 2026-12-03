@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1038",
+  "plain_statement": {
+    "zh": "Erdős #1038 · 实根首一多项式的单位次水平集长度的上下确界",
+    "en": "Erdős #1038 · Sharp lower and upper extrema of polynomial sublevel lengths"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1038 。实根首一多项式的单位次水平集长度的上下确界。 候选下确界由 Wang 手稿中的单变量最小值精确给出，两支根分别落在 q⁻¹ 两侧；在端点取 v=1。下确界约为 1.8344304757626617，每个有限多项式均严格超过它。Tao 的上确界为 2√2，且能达到。",
+    "en": "Determine the infimum and supremum of\\[\\lvert \\{ x\\in \\mathbb{R} : \\lvert f(x)\\rvert < 1\\}\\rvert\\]as $f\\in \\mathbb{R}[x]$ ranges over all non-constant monic polynomials, all of whose roots are real and in the interval $[-1,1]$. Original question: https://www.erdosproblems.com/1038 The proposed infimum uses the scalar minimum in Wang's main theorem, with the two specified root branches and the separate endpoint convention. The numerical enclosure supplements the exact definition. The claimed nonattainment and Tao's attained upper extremum are both included. See https://terrytao.wordpress.com/wp-content/uploads/2025/12/erdos-1038-1.pdf ."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory in\nlet h (q : ℝ) := 2*q/(1+q)^2;\nlet A (q : ℝ) := Real.log (h q) / Real.log q;\nlet root (q u : ℝ) := A q * Real.log ((u-q)/|1-q*u|) = Real.log u;\nlet value (q u v : ℝ) := h q * (u+u⁻¹-v-v⁻¹);\nlet lengths : Set ENNReal := {m | ∃ f : Polynomial ℝ, f.Monic ∧ 0 < f.natDegree ∧\n  (f.roots.filter (fun x => x ∈ Set.Icc (-1 : ℝ) 1)).card = f.natDegree ∧\n  m = volume {x : ℝ | |f.eval x| < 1}};\n∃ qs L : ℝ, qs ∈ Set.Ioo 0 (3-2*Real.sqrt 2) ∧ A qs = (1-qs)/(1+qs) ∧\n  (∀ s ∈ Set.Ioo 0 (3-2*Real.sqrt 2), A s = (1-s)/(1+s) → s=qs) ∧\n  IsLeast {l : ℝ | ∃ q u v : ℝ, q ∈ Set.Ioc 0 qs ∧ q⁻¹ < u ∧ root q u ∧\n    ((q = qs ∧ v = 1) ∨ (q < qs ∧ v ∈ Set.Ioo 1 q⁻¹ ∧ root q v)) ∧ l = value q u v} L ∧\n  1.834430475762661 < L ∧ L < 1.834430475762662 ∧\n  IsGLB lengths (ENNReal.ofReal L) ∧ ENNReal.ofReal L ∉ lengths ∧\n  IsGreatest lengths (ENNReal.ofReal (2 * Real.sqrt 2))\n)",
+  "source": "https://github.com/ShouqiaoW/erdos/blob/1b1acc32a856fa94a598b5c1bb0ae29c8086714d/1038/paper.tex",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

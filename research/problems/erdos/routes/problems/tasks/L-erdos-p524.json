@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p524",
+  "plain_statement": {
+    "zh": "Erdős #524 · 随机符号多项式在实区间上最大值的上下包络",
+    "en": "Erdős #524 · Almost-sure upper and lower envelopes of random sign polynomials"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/524 。随机符号多项式在实区间上最大值的上下包络。 按原题用二进制数字生成正负号，最大值取在整个实区间 [−1,1] 上。Letwin 与 Sawhney 的定理 1.1 给出由布朗运动定义的精确下包络尺度，定理 1.2 给出其对数尺度常数；上包络来自 Salem 与 Zygmund。",
+    "en": "For any $t\\in (0,1)$ let $t=\\sum_{k=1}^\\infty \\epsilon_k(t)2^{-k}$ (where $\\epsilon_k(t)\\in \\{0,1\\}$). What is the correct order of magnitude (for almost all $t\\in(0,1)$) for\\[M_n(t)=\\max_{x\\in [-1,1]}\\left\\lvert \\sum_{k\\leq n}(-1)^{\\epsilon_k(t)}x^k\\right\\rvert?\\] Original question: https://www.erdosproblems.com/524 Binary digits generate the Rademacher signs on the original real interval. The lower envelope uses the inverse Brownian small-ball function from Letwin and Sawhney, Theorems 1.1–1.2. Integration by parts expresses the deterministic-kernel Brownian integral as an ordinary path integral. The upper envelope is Salem–Zygmund's law (1.1) in the same paper. Omitting the constant coefficient changes the supremum norm by at most one."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen MeasureTheory ProbabilityTheory in\nlet sign (t : ℝ) (k : ℕ) : ℝ := if Even ⌊(2:ℝ)^k * t⌋ then 1 else -1;\nlet M (t : ℝ) (n : ℕ) := sSup {v : ℝ | ∃ x ∈ Set.Icc (-1 : ℝ) 1,\n  v = |∑ k ∈ Finset.Icc 1 n, sign t k * x^k|};\nlet laplace (w : C(NNReal, ℝ)) (u : ℝ) :=\n  Real.exp (-u) * w 1 - w 0 +\n    u * ∫ s in (0 : ℝ)..1, Real.exp (-u*s) * w s.toNNReal;\nlet lower (v : ℕ → ℝ) (c : ℝ) := ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ n : ℕ in atTop, c-ε < v n) ∧ (∃ᶠ n : ℕ in atTop, v n < c+ε);\nlet upper (v : ℕ → ℝ) (c : ℝ) := ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ n : ℕ in atTop, v n < c+ε) ∧ (∃ᶠ n : ℕ in atTop, c-ε < v n);\n∃ P : Measure C(NNReal, ℝ), IsProbabilityMeasure P ∧\n  IsBrownianReal (fun s (w : C(NNReal, ℝ)) => w s) P ∧\n  let small := fun δ : ℝ => (P {w | ∀ u : ℝ, 0 ≤ u → |laplace w u| ≤ δ}).toReal;\n  let inverse := fun y : ℝ => sInf {δ : ℝ | 0 < δ ∧ y ≤ small δ};\n  ∀ᵐ t : ℝ ∂volume.restrict (Set.Ioo 0 1),\n    lower (fun n => M t n / (Real.sqrt n * inverse ((Real.sqrt (Real.log n))⁻¹))) 1 ∧\n    lower (fun n => Real.log (M t n / Real.sqrt n) / (Real.log (Real.log n)) ^ (1/3 : ℝ))\n      (-((3 * Real.pi^2 / 4) ^ (1/3 : ℝ))) ∧\n    upper (fun n => M t n / Real.sqrt ((n : ℝ) * Real.log (Real.log n))) (Real.sqrt 2)\n)",
+  "source": "https://arxiv.org/abs/2604.19294",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
