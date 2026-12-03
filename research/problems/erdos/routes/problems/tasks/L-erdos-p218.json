@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p218",
+  "plain_statement": {
+    "zh": "Erdős #218 · 连续素数间隔的比较与相等",
+    "en": "Erdős #218 · Comparisons and coincidences of consecutive prime gaps"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/218 。连续素数间隔的比较与相等。",
+    "en": "Let $d_n=p_{n+1}-p_n$. The set of $n$ such that $d_{n+1}\\geq d_n$ has density $1/2$, and similarly for $d_{n+1}\\leq d_n$. Furthermore, there are infinitely many $n$ such that $d_{n+1}=d_n$. Original question: https://www.erdosproblems.com/218"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet p := Nat.nth Nat.Prime;\nlet gap (n : ℕ) := p (n+1) - p n;\nlet half (P : ℕ → Prop) := Tendsto (fun N : ℕ => (((Finset.range N).filter P).card : ℝ) / N) atTop (𝓝 (1/2 : ℝ));\nhalf (fun n => gap n ≤ gap (n+1)) ∧ half (fun n => gap (n+1) ≤ gap n) ∧\n  {n : ℕ | gap n = gap (n+1)}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/218.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

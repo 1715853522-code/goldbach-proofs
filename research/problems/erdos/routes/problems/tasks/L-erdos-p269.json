@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p269",
+  "plain_statement": {
+    "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
+    "en": "Erdős #269 · Reciprocals of successive least common multiples of smooth numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/269 。光滑数前缀最小公倍数的倒数和。",
+    "en": "Let $P$ be a finite set of primes with $\\lvert P\\rvert \\geq 2$ and let $\\{a_1<a_2<\\cdots\\}=\\{ n\\in \\mathbb{N} : \\textrm{if }p\\mid n\\textrm{ then }p\\in P\\}$. Is the sum\\[\\sum_{n=1}^\\infty \\frac{1}{[a_1,\\ldots,a_n]},\\]where $[a_1,\\ldots,a_n]$ is the lowest common multiple of $a_1,\\ldots,a_n$, irrational? Original question: https://www.erdosproblems.com/269"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ P : Finset ℕ, (∀ p ∈ P, p.Prime) → 2 ≤ P.card →\n  let a := Nat.nth (fun m : ℕ => 0 < m ∧ ∀ p ∈ m.primeFactors, p ∈ P)\n  Irrational (∑' n : ℕ, (1 : ℝ) / (Finset.range (n+1)).lcm a)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/269.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

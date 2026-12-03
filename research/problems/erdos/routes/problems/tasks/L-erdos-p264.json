@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p264",
+  "plain_statement": {
+    "zh": "Erdős #264 · 有界整数扰动后的倒数和",
+    "en": "Erdős #264 · Reciprocal sums after bounded integer perturbations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/264 。有界整数扰动后的倒数和。",
+    "en": "Let $a_n$ be a sequence of positive integers such that for every bounded sequence of integers $b_n$ (with $a_n+b_n\\neq 0$ and $b_n\\neq 0$ for all $n$) the sum\\[\\sum \\frac{1}{a_n+b_n}\\]is irrational. Are $a_n=2^n$ or $a_n=n!$ examples of such a sequence? Original question: https://www.erdosproblems.com/264"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsIrrationalitySequence (a : ℕ → ℕ) : Prop := ∀ b : ℕ → ℤ,\n  BddAbove (Set.range b) → BddBelow (Set.range b) →\n  0 ∉ Set.range (fun n ↦ (a n : ℤ) + b n) → 0 ∉ Set.range b →\n  Irrational (∑' n, (1 : ℝ) / ((a n : ℤ) + b n));\n(¬IsIrrationalitySequence (2 ^ ·)) ∧\n(IsIrrationalitySequence Nat.factorial)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/264.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p244",
+  "plain_statement": {
+    "zh": "Erdős #244 · 素数与指数序列之和的下密度",
+    "en": "Erdős #244 · Lower density of sums of primes and exponential sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/244 。素数与指数序列之和的下密度。",
+    "en": "Let $C>1$. Does the set of integers of the form $p+\\lfloor C^k\\rfloor$, for some prime $p$ and $k\\geq 0$, have density $>0$? Original question: https://www.erdosproblems.com/244"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ C : ℝ, 1 < C →\n  let A (m : ℕ) := ∃ p k : ℕ, p.Prime ∧ m = p + ⌊C^k⌋₊\n  0 < liminf (fun N : ℕ => (((Finset.range N).filter A).card : ℝ) / N) atTop\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/244.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

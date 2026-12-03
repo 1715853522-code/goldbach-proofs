@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p129",
+  "plain_statement": {
+    "zh": "Erdős #129 · 多色图中避开一种单色三角形的阈值",
+    "en": "Erdős #129 · A counterexample to the proposed multicolor triangle bound"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/129 。多色图中避开一种单色三角形的阈值。",
+    "en": "Let $R(n;k,r)$ be the smallest $N$ such that if the edges of $K_N$ are $r$-coloured then there is a set of $n$ vertices which does not contain a copy of $K_k$ in at least one of the $r$ colours. Prove that there is a constant $C=C(r)>1$ such that\\[R(n;3,r) < C^{\\sqrt{n}}.\\] Original question: https://www.erdosproblems.com/129"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet avoids {m : ℕ} (c : Sym2 (Fin m) → Fin 2) (S : Finset (Fin m)) :=\n  ∃ i : Fin 2, ∀ a ∈ S, ∀ b ∈ S, ∀ d ∈ S, a ≠ b → a ≠ d → b ≠ d →\n    ¬ (c s(a,b) = i ∧ c s(a,d) = i ∧ c s(b,d) = i);\nlet R (n : ℕ) := sInf {m : ℕ | ∀ c : Sym2 (Fin m) → Fin 2,\n  ∃ S : Finset (Fin m), S.card = n ∧ avoids c S};\n¬ ∃ C : ℝ, 1 < C ∧ ∀ᶠ n : ℕ in atTop, (R n : ℝ) < C ^ Real.sqrt n\n)",
+  "source": "https://www.erdosproblems.com/129",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

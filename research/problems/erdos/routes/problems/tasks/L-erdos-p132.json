@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p132",
+  "plain_statement": {
+    "zh": "Erdős #132 · 出现至多 n 次的平面距离",
+    "en": "Erdős #132 · Planar distances of multiplicity at most n"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/132 。出现至多 n 次的平面距离。",
+    "en": "Let $A\\subset \\mathbb{R}^2$ be a set of $n$ points. Must there be two distances which occur at least once but between at most $n$ pairs of points? Must the number of such distances $\\to \\infty$ as $n\\to \\infty$? Original question: https://www.erdosproblems.com/132"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet low (A : Finset Plane) := (A.offDiag.image (fun p => dist p.1 p.2)).filter (fun d =>\n  (A.offDiag.filter (fun p => dist p.1 p.2 = d)).card ≤ 2*A.card);\n(∃ A : Finset Plane, A.card = 4 ∧ (low A).card < 2) ∧\n(∀ A : Finset Plane, 5 ≤ A.card → 2 ≤ (low A).card) ∧\n(∀ K : ℕ, ∀ᶠ n : ℕ in atTop, ∀ A : Finset Plane, A.card = n → K ≤ (low A).card)\n)",
+  "source": "https://www.erdosproblems.com/132",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
