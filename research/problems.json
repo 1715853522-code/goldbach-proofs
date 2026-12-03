@@ -34373,6 +34373,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p112",
+        "plain_statement": {
+          "zh": "Erdős #112 · 独立集与传递竞赛图的有向拉姆齐数",
+          "en": "Erdős #112 · Directed Ramsey thresholds for independent sets and transitive tournaments"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/112 。独立集与传递竞赛图的有向拉姆齐数。 传递竞赛图要求某一顶点次序中所有向前的弧都存在。公式对每对顶点记录无边或两个单向选择，并用容斥统计避开两种目标的有向图。允许双向弧时阈值相同：从每对双向弧保留一条即可保留底图，并且不会产生新的传递竞赛图。",
+          "en": "Let $k=k(n,m)$ be minimal such that any directed graph on $k$ vertices must contain either an independent set of size $n$ or a transitive tournament of size $m$. Determine $k(n,m)$. Original question: https://www.erdosproblems.com/112 A transitive tournament requires every forward arc in some ordering. The finite count uses the three states absent, forward, backward. Removing one of two opposite arcs preserves independence and cannot introduce a transitive tournament, so the threshold also covers digraphs allowing opposite arcs."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet key (N i j : ℕ) := N * min i j + max i j\nlet pairs (N : ℕ) := ((Finset.range N).product (Finset.range N)).filter (fun (i,j) => i < j)\nlet avoid (N n m : ℕ) : ℤ :=\n  let independent := ((Finset.range N).powersetCard n).image (fun V =>\n    ((pairs N).filter (fun (i,j) => i ∈ V ∧ j ∈ V)).image (fun (i,j) => (key N i j, (0 : ℕ))))\n  let tournaments := (Finset.univ : Finset (Fin m ↪ Fin N)).image (fun f =>\n    (((Finset.univ : Finset (Fin m × Fin m)).filter (fun (i,j) => i < j)).image\n      (fun (i,j) => (key N (f i).val (f j).val, if f i < f j then 1 else 2))))\n  ∑ S ∈ (independent ∪ tournaments).powerset,\n    let constraints := S.biUnion id\n    let used := constraints.image Prod.fst\n    if used.card = constraints.card then (-1 : ℤ)^S.card * 3^(N.choose 2 - used.card) else 0\nlet threshold (n m : ℕ) := ((Finset.range (4^(3*(max n m)+1)+1)).filter (fun N => 0 < avoid N n m)).card\nlet forced (N n m : ℕ) : Prop :=\n  ∀ D : Fin N → Fin N → Prop,\n    (∃ f : Fin n ↪ Fin N, ∀ i j, i ≠ j → ¬ D (f i) (f j)) ∨\n    (∃ f : Fin m ↪ Fin N, ∀ i j, i < j → D (f i) (f j))\n(∀ n m : ℕ, IsLeast {N : ℕ | forced N n m} (threshold n m)) ∧\n  (∀ n : ℕ, 1 ≤ n → threshold n 2 = n) ∧ threshold 2 3 = 4 ∧\n  ∀ n m : ℕ, 2 ≤ n → 3 ≤ m → threshold n m ≤ n^(m-1)\n)",
+        "source": "https://doi.org/10.1007/BF02558478",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P112.lean",
+        "module": "Conjectures.Erdos.P112",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1122",
         "plain_statement": {
           "zh": "Erdős #1122 · 几乎处处非减的可加函数",
@@ -42315,6 +42335,12 @@
             "id": "L-erdos-p1113",
             "zh": "Erdős #1113 · 无有限素数覆盖的谢尔宾斯基数",
             "en": "Erdős #1113 · Sierpiński numbers without a finite prime cover",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p112",
+            "zh": "Erdős #112 · 独立集与传递竞赛图的有向拉姆齐数",
+            "en": "Erdős #112 · Directed Ramsey thresholds for independent sets and transitive tournaments",
             "route_source": "problems"
           },
           {
