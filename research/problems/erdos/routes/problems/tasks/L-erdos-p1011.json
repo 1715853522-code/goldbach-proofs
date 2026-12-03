@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1011",
+  "plain_statement": {
+    "zh": "Erdős #1011 · 按色数强制出现三角形的最小边数",
+    "en": "Erdős #1011 · Least edge threshold forcing a triangle at a prescribed chromatic number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1011 。按色数强制出现三角形的最小边数。 候选答案用容斥逐边数计算无三角形且色数至少为 r 的图数，从而给出所有 n、r 的精确阈值。若没有符合条件的反例，阈值为零。另列出色数 2、3、4 的闭式，分别适用于 n≥2、5、90。最后一项采用 Ren 等人论文第二版定理 1.4。",
+    "en": "Let $f_r(n)$ be minimal such that every graph on $n$ vertices with $\\geq f_r(n)$ edges and chromatic number $\\geq r$ contains a triangle. Determine $f_r(n)$. Original question: https://www.erdosproblems.com/1011 The candidate finite formula counts triangle-free graphs of chromatic number at least r at each edge size by inclusion–exclusion. A threshold of zero handles the case with no counterexamples. Closed forms are included for r=2,3,4 starting at n=2,5,90 respectively. The last range uses Theorem 1.4 in the second version of Ren–Wang–Wang–Yang."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet threshold (n r : ℕ) : ℕ :=\n  let V := (Finset.univ : Finset (Fin n))\n  let E := V.powersetCard 2\n  let T := V.powersetCard 3\n  let colours : Finset (Fin n → Fin (r - 1)) := if r = 0 then ∅ else Finset.univ\n  let disagreements (c : Fin n → Fin (r - 1)) := E.filter (fun e => (e.image c).card = 2)\n  let count (m : ℕ) : ℤ :=\n    ∑ A ∈ T.powerset, ∑ B ∈ colours.powerset,\n      let forced := A.biUnion (fun t => t.powersetCard 2)\n      let allowed := E.filter (fun e => ∀ c ∈ B, e ∈ disagreements c)\n      if forced ⊆ allowed ∧ forced.card ≤ m then\n        (-1 : ℤ) ^ (A.card + B.card) *\n          ((allowed.card - forced.card).choose (m - forced.card) : ℕ)\n      else 0\n  ((Finset.range (E.card + 1)).filter (fun m =>\n    ∃ j ∈ Finset.Icc m E.card, 0 < count j)).card\nlet forcesTriangle (n r m : ℕ) : Prop :=\n  ∀ G : SimpleGraph (Fin n), m ≤ G.edgeFinset.card →\n    (r = 0 ∨ ∀ c : Fin n → Fin (r - 1), ∃ u v, G.Adj u v ∧ c u = c v) →\n    ∃ u v w, G.Adj u v ∧ G.Adj v w ∧ G.Adj w u\n(∀ n r : ℕ, IsLeast {m : ℕ | forcesTriangle n r m} (threshold n r)) ∧\n  (∀ n : ℕ, 2 ≤ n → threshold n 2 = n ^ 2 / 4 + 1) ∧\n  (∀ n : ℕ, 5 ≤ n → threshold n 3 = (n - 1) ^ 2 / 4 + 2) ∧\n  ∀ n : ℕ, 90 ≤ n → threshold n 4 = (n - 3) ^ 2 / 4 + 6\n)",
+  "source": "https://arxiv.org/abs/2404.07486v2",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
