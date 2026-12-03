@@ -34973,6 +34973,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1183",
+        "plain_statement": {
+          "zh": "Erdős #1183 · 布尔格中单色并闭族和单色子格的大小",
+          "en": "Erdős #1183 · Monochromatic union-closed families and sublattices of the Boolean lattice"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1183 。布尔格中单色并闭族和单色子格的大小。 同时记录两种闭性，并对大小至少为 m 的每个闭族计入单色事件。子格参数满足链下界与 O(n log n) 上界，并闭参数同时满足超多项式下界、次指数上界以及显式二项和上界。",
+          "en": "Let $f(n)$ be maximal such that in any $2$-colouring of the subsets of $\\{1,\\ldots,n\\}$ there is always a monochromatic family of at least $f(n)$ sets which is closed under taking unions and intersections. Estimate $f(n)$.Let $F(n)$ be defined similarly, except that we only require the family be closed under taking unions. Estimate $F(n)$. In particular, is it true that $F(n)\\geq n^{\\omega(n)}$ for some $\\omega(n)\\to \\infty$ as $n\\to \\infty$, and $F(n)<(1+o(1))^n$? Original question: https://www.erdosproblems.com/1183 The two parameters distinguish union-closure alone from closure under both operations. The statement gives finite inclusion–exclusion values, the chain and logarithmic-factor bounds for the sublattice parameter, and the superpolynomial and subexponential bounds for the union-only parameter. The lattice upper estimate is from Chojecki (March 2026)."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ground (n : ℕ) := (Finset.range n).powerset\nlet closed (meet : Bool) (F : Finset (Finset ℕ)) : Prop :=\n  ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F ∧ (meet = true → A ∩ B ∈ F)\nlet code (A : Finset ℕ) : ℕ := ∑ i ∈ A, 2^i\nlet avoid (n m : ℕ) (meet : Bool) : ℤ :=\n  let events := (ground n).powerset.filter (fun F => m ≤ F.card ∧ closed meet F)\n  ∑ S ∈ events.powerset,\n    let linked (A B : Finset ℕ) : Prop := ∃ F ∈ S, A ∈ F ∧ B ∈ F\n    let roots := (ground n).filter (fun A => ∀ B ∈ ground n,\n      Relation.EqvGen linked A B → code A ≤ code B)\n    (-1 : ℤ)^S.card * 2^roots.card\nlet value (n : ℕ) (meet : Bool) :=\n  ((Finset.Icc 1 (2^n)).filter (fun m => avoid n m meet = 0)).card\nlet guaranteed (n m : ℕ) (meet : Bool) : Prop :=\n  ∀ c : Finset ℕ → Bool, ∃ F ∈ (ground n).powerset, m ≤ F.card ∧ closed meet F ∧\n    ∃ b : Bool, ∀ A ∈ F, c A = b\n(∀ n : ℕ, ∀ meet : Bool, IsGreatest {m : ℕ | guaranteed n m meet} (value n meet)) ∧\n  (∀ n : ℕ, (n+2)/2 ≤ value n true ∧ value n true ≤ value n false) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n    (value n true : ℝ) ≤ (3+ε)*n*(Real.log n / Real.log 2)) ∧\n  (∀ n d : ℕ, 2^d > n*d+2 → value n false ≤ ∑ j ∈ Finset.range d, n.choose j) ∧\n  (∀ a : ℝ, ∀ᶠ n : ℕ in atTop, (n : ℝ)^a < (value n false : ℝ)) ∧\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (value n false : ℝ) < (1+ε)^n\n)",
+        "source": "https://arxiv.org/abs/2610.02833v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1183.lean",
+        "module": "Conjectures.Erdos.P1183",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1184",
         "statement": "open Filter in\nopen scoped Topology in\nlet f (n k : ℕ) : ℕ :=\n  ((Finset.Icc 1 k).filter fun i => k < (n + i).maxPrimeFac).card;\nlet IsDickman (ρ : ℝ → ℝ) : Prop :=\n  ContinuousOn ρ (Set.Ici 0) ∧ (∀ u ∈ Set.Icc (0 : ℝ) 1, ρ u = 1) ∧\n    ∀ u : ℝ, 1 ≤ u → u * ρ u = ∫ t in (u - 1)..u, ρ t;\n∀ ρ : ℝ → ℝ, IsDickman ρ → ∀ α : ℝ, 1 < α → ∀ n : ℕ → ℕ,\n      Tendsto (fun k : ℕ => Real.log (n k) / Real.log k) atTop (𝓝 α) →\n        Tendsto (fun k : ℕ => (f (n k) k : ℝ) / k) atTop (𝓝 (1 - ρ α))",
         "plain_statement": {
@@ -42495,6 +42515,12 @@
             "id": "L-erdos-p1181",
             "zh": "Erdős #1181 · 连续整数乘积的最小缺失素因子",
             "en": "Erdős #1181 · Least prime missing from a product of consecutive integers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1183",
+            "zh": "Erdős #1183 · 布尔格中单色并闭族和单色子格的大小",
+            "en": "Erdős #1183 · Monochromatic union-closed families and sublattices of the Boolean lattice",
             "route_source": "problems"
           },
           {
