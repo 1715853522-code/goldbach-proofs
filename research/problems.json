@@ -36373,6 +36373,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p271",
+        "plain_statement": {
+          "zh": "Erdős #271 · 双种子 Stanley 序列的通项与增长",
+          "en": "Erdős #271 · Terms and growth of two-seed Stanley sequences"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/271 。双种子 Stanley 序列的通项与增长。 从 {0,n} 出发每步严格递增。第 k 项可在显式有限区间内取按小整数优先的最大二进制字后读出；n=1 时也可直接把 k 的二进制数码读成三进制。增长部分提请审核 Odlyzko–Stanley 的两种增长阶猜测，以及 n=4 属于第二类的候选判断。",
+          "en": "Let $A(n)=\\{a_0<a_1<\\cdots\\}$ be the sequence defined by $a_0=0$ and $a_1=n$, and for $k\\geq 1$ define $a_{k+1}$ as the least positive integer such that there is no three-term arithmetic progression in $\\{a_0,\\ldots,a_{k+1}\\}$.Can the $a_k$ be explicitly determined? How fast do they grow? Original question: https://www.erdosproblems.com/271 Successive terms must increase. Compute the kth term from a bounded binary word prioritising smaller admissible values. Seed 1 also has the binary-to-ternary digit formula. The growth dichotomy is conjectural; the extra assignment of seed 4 to the second class is suggested by computations and is submitted for review."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet apFree (S : Finset ℕ) : Prop :=\n  ∀ x ∈ S, ∀ y ∈ S, x < y → 2*y-x ∉ S\nlet term (n k : ℕ) : ℕ :=\n  let B := n + k*(k+1)/2\n  let allowed := ((Finset.Icc (n+1) B).powerset).filter\n    (fun T => apFree (insert 0 (insert n T)))\n  let word := allowed.sup (fun T => ∑ x ∈ T, 2^(B-x))\n  let selected := insert 0 (insert n ((Finset.Icc (n+1) B).filter (fun x => word.testBit (B-x))))\n  ((Finset.range (B+1)).filter (fun x => ((selected.filter (fun y => y ≤ x)).card ≤ k))).card\nlet order (n : ℕ) (g : ℕ → ℝ) : Prop :=\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,\n    c*g k ≤ (term n k : ℝ) ∧ (term n k : ℝ) ≤ C*g k\nlet regular (k : ℕ) := (k : ℝ) ^ (Real.log 3 / Real.log 2)\nlet irregular (k : ℕ) := (k : ℝ)^2 / Real.log k\n(∀ n : ℕ, 1 ≤ n → term n 0 = 0 ∧ term n 1 = n ∧\n  ∀ k : ℕ, 1 ≤ k → IsLeast {z : ℕ | term n k < z ∧\n    ∀ i j : ℕ, i < j → j ≤ k → term n i + z ≠ 2*term n j} (term n (k+1))) ∧\n  (∀ k : ℕ, term 1 k = Nat.ofDigits 3 (Nat.digits 2 k)) ∧\n  (∀ n : ℕ, 1 ≤ n → order n regular ∨ order n irregular) ∧\n  (∀ m : ℕ, order (3^m) regular ∧ order (2*3^m) regular) ∧ order 4 irregular\n)",
+        "source": "https://math.mit.edu/~rstan/papers/od.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P271.lean",
+        "module": "Conjectures.Erdos.P271",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p273",
         "plain_statement": {
           "zh": "Erdős #273 · 模数为素数减一的覆盖系",
@@ -42915,6 +42935,12 @@
             "id": "L-erdos-p269",
             "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
             "en": "Erdős #269 · Reciprocals of successive least common multiples of smooth numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p271",
+            "zh": "Erdős #271 · 双种子 Stanley 序列的通项与增长",
+            "en": "Erdős #271 · Terms and growth of two-seed Stanley sequences",
             "route_source": "problems"
           },
           {
