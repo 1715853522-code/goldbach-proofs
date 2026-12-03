@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1063",
+  "plain_statement": {
+    "zh": "Erdős #1063 · 连续分子中恰有一项不整除二项式系数的最小位置",
+    "en": "Erdős #1063 · First binomial coefficient with exactly one exceptional numerator factor"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1063 。连续分子中恰有一项不整除二项式系数的最小位置。 对每个被删去的因子 n−i，余下 k−1 项的乘积是否被 k! 整除，只取决于 n 模 k!。据此找出全部合格剩余类，取从 2k 起的最小偏移便得到 nₖ。增长估计采用所引形式化中的次指数上界，并明确与最小公倍数旧界作小 o 比较。",
+    "en": "Let $k\\geq 2$ and define $n_k\\geq 2k$ to be the least value of $n$ such that $n-i$ divides $\\binom{n}{k}$ for all but one $0\\leq i<k$. Estimate $n_k$. Original question: https://www.erdosproblems.com/1063 Removing n−i from the numerator leaves a product whose divisibility by k! depends only on n modulo k!. The first valid offset from 2k gives the exact value. The size estimate uses the cited subexponential function and compares it directly with the earlier lcm bound."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Asymptotics in\nlet goodResidues (k : ℕ) :=\n  let period := k.factorial\n  (Finset.range period).filter (fun a =>\n    ((Finset.range k).filter (fun i =>\n      ¬ period ∣ ∏ j ∈ (Finset.range k).erase i, ((a+period-j) % period))).card = 1)\nlet value (k : ℕ) : ℕ :=\n  let period := k.factorial\n  let offsets := (goodResidues k).image (fun a => (a+period-(2*k)%period) % period)\n  2*k + sInf (offsets : Set ℕ)\nlet bound (k : ℕ) : ℝ := Real.exp ((k : ℝ) / Real.log k *\n  (Real.log (Real.log k) + Real.log (Real.log (Real.log k)) + Real.log 2))\n(∀ k : ℕ, 2 ≤ k →\n  (∀ n : ℕ, 2*k ≤ n → (n % k.factorial ∈ goodResidues k ↔\n    ((Finset.range k).filter (fun i => ¬ (n-i) ∣ n.choose k)).card = 1)) ∧\n  IsLeast {n : ℕ | 2*k ≤ n ∧ ((Finset.range k).filter (fun i => ¬ (n-i) ∣ n.choose k)).card = 1}\n    (value k)) ∧\n  (fun k => (value k : ℝ)) =O[atTop] bound ∧\n  bound =o[atTop] (fun k : ℕ => (k : ℝ) * (((Finset.Icc 1 (k-1)).lcm id : ℕ) : ℝ))\n)",
+  "source": "https://github.com/lfsong-google/formal-conjectures/blob/ff33e501bb78a90ae4703e22e052f8bb38e10146/FormalConjectures/ErdosProblems/1063.lean#L5524",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
