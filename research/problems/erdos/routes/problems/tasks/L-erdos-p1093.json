@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1093",
+  "plain_statement": {
+    "zh": "Erdős #1093 · 二项式系数亏度的两个有限性问题",
+    "en": "Erdős #1093 · Finiteness questions for binomial deficiencies"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1093 。二项式系数亏度的两个有限性问题。",
+    "en": "For $n\\geq 2k$ we define the deficiency of $\\binom{n}{k}$ as follows. If $\\binom{n}{k}$ is divisible by a prime $p\\leq k$ then the deficiency is undefined. Otherwise, the deficiency is the number of $0\\leq i<k$ such that $n-i$ is $k$-smooth, that is, divisible only by primes $\\leq k$. Are there infinitely many binomial coefficients with deficiency $1$? Are there only finitely many with deficiency $>1$? Original question: https://www.erdosproblems.com/1093"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet definedAt (n k : ℕ) := 2 * k ≤ n ∧ ∀ p : ℕ, p.Prime → p ∣ n.choose k → k < p;\nlet deficiency (n k : ℕ) := ((Finset.range k).filter (fun i => n - i ∈ Nat.smoothNumbers (k+1))).card;\n{x : ℕ × ℕ | definedAt x.1 x.2 ∧ deficiency x.1 x.2 = 1}.Infinite ∧\n  {x : ℕ × ℕ | definedAt x.1 x.2 ∧ 1 < deficiency x.1 x.2}.Finite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1093.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

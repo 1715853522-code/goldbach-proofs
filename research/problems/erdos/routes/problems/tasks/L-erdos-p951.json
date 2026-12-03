@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p951",
+  "plain_statement": {
+    "zh": "Erdős #951 · 广义素数计数的有限反例与最终上界",
+    "en": "Erdős #951 · A finite-scale counterexample and eventual bound for Beurling prime counts"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/951 。广义素数计数的有限反例与最终上界。",
+    "en": "Let $1<a_1<\\cdots$ be a sequence of real numbers such that\\[\\left\\lvert \\prod_i a_i^{k_i}-\\prod_j a_j^{\\ell_j}\\right\\rvert \\geq 1\\]for every distinct pair of non-negative finitely supported integer tuples $k_i,\\ell_j\\geq 0$. Is it true that\\[\\#\\{ a_i \\leq x\\} \\leq \\pi(x)?\\] Original question: https://www.erdosproblems.com/951"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible (a : ℕ → ℝ) := 1 < a 0 ∧ StrictMono a ∧\n  ∀ k l : ℕ →₀ ℕ, k ≠ l →\n    1 ≤ |k.prod (fun i e => a i ^ e) - l.prod (fun i e => a i ^ e)|;\nlet bound (a : ℕ → ℝ) (x : ℝ) := {i : ℕ | a i ≤ x}.ncard ≤ Nat.primeCounting ⌊x⌋₊;\n(∃ a : ℕ → ℝ, admissible a ∧ ¬ bound a 10) ∧\n  ∀ a : ℕ → ℝ, admissible a → ∀ᶠ x : ℝ in atTop, bound a x\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/951.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

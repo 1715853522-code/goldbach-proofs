@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1220",
+  "plain_statement": {
+    "zh": "Erdős #1220 · 双重可数幂条件下奇异基数的二元划分关系",
+    "en": "Erdős #1220 · A pair partition relation at singular cardinals under countable-power conditions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1220 。双重可数幂条件下奇异基数的二元划分关系。",
+    "en": "For every singular cardinal $\\lambda$ such that $\\lambda$ and its cofinality are both $\\aleph_0$-inaccessible, does $\\lambda\\to(\\lambda,\\aleph_1)^2$ hold? Original question: https://www.erdosproblems.com/1220"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet inaccessible (κ : Cardinal.{0}) := ∀ μ : Cardinal.{0}, μ < κ → μ ^ Cardinal.aleph0 < κ;\n∀ lam : Cardinal.{0}, lam.IsSingular → inaccessible lam → inaccessible lam.ord.cof →\n  ∀ color : Sym2 lam.out → Bool,\n    (∃ S : Set lam.out, Cardinal.mk S = lam ∧\n      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → color s(x, y) = false) ∨\n    (∃ S : Set lam.out, Cardinal.mk S = Cardinal.aleph 1 ∧\n      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → color s(x, y) = true)\n)",
+  "source": "https://www.erdosproblems.com/1220",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

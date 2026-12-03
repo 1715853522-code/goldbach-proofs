@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1209",
+  "plain_statement": {
+    "zh": "Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
+    "en": "Erdős #1209 · Prime and squarefree shifts of fast growing sequences and double powers of two"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1209 。快速增长数列的素数和平移无平方因子问题。",
+    "en": "Let $A=\\{a_1<a_2<\\cdots\\}$ be a sequence of integers which tends to infinity sufficiently fast. If there is an $n$ such that all $n+a_k$ are primes then must there exist infinitely many such $n$?What if we ask for $n+a_k$ to be squarefree instead of prime?Are there $n$ such that $n+2^{2^k}$ is always a prime (or always squarefree, or infinitely often a prime, or infinitely often squarefree)? Original question: https://www.erdosproblems.com/1209"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet shift (P : ℕ → Prop) := ∃ f : ℕ → ℕ, ∀ a : ℕ → ℕ,\n  StrictMono a → (∀ k, f k ≤ a k) → (∃ n, ∀ k, P (n + a k)) →\n    {n : ℕ | ∀ k, P (n + a k)}.Infinite;\nlet term (n k : ℕ) := n + 2 ^ (2 ^ k);\n¬ shift Nat.Prime ∧ ¬ shift Squarefree ∧\n  (¬ ∃ n, ∀ k, (term n k).Prime) ∧ (∃ n, ∀ k, Squarefree (term n k)) ∧\n  (∃ n, {k : ℕ | (term n k).Prime}.Infinite) ∧ (∃ n, {k : ℕ | Squarefree (term n k)}.Infinite)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1209.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
