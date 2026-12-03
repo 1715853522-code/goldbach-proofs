@@ -34173,6 +34173,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1097",
+        "plain_statement": {
+          "zh": "Erdős #1097 · 三项等差数列公差的最大数目",
+          "en": "Erdős #1097 · Maximum number of common differences of three-term progressions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1097 。三项等差数列公差的最大数目。 计入正、负两种非零公差。有限整数区间上的公式给出每个 n 的最大数目，受限制的和差投影给出其对数增长指数。声明同时保留原题关于 O(n^(3/2)) 的追问，并取已知的否定答案。",
+          "en": "Let $A$ be a set of $n$ integers. How many distinct $d$ can occur as the common difference of a three-term arithmetic progression in $A$?In particular, are there always $O(n^{3/2})$ many such $d$? Original question: https://www.erdosproblems.com/1097 Both signs of a nonzero common difference count. The finite interval formula evaluates the maximum for each n. A projection formula determines its growth exponent up to a subpolynomial factor, with bounds from Lemm and Katz–Tao; the proposed n^(3/2) upper estimate is false."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet signed (A : Finset ℤ) : Finset ℤ :=\n  ((A.product A).filter (fun z => z.1 ≠ z.2 ∧ 2*z.2-z.1 ∈ A)).image (fun z => z.2-z.1)\nlet bound (n : ℕ) := ((Finset.Icc (0 : ℤ) ((3 : ℤ)^n)).powersetCard n).sup\n  (fun A => (signed A).card)\nlet scale (E : Finset (ℤ × ℤ)) :=\n  max (E.image Prod.fst).card (max (E.image Prod.snd).card\n    (E.image (fun z => z.1+z.2)).card)\nlet exponent := sSup {b : ℝ | ∃ E : Finset (ℤ × ℤ), 2 ≤ scale E ∧\n  b = Real.log ((E.image (fun z => z.1-z.2)).card : ℝ) / Real.log (scale E)}\n(∀ n : ℕ, IsGreatest {m : ℕ | ∃ A : Finset ℤ, A.card = n ∧ (signed A).card = m}\n  (bound n)) ∧ (1.7789 : ℝ) < exponent ∧ exponent ≤ 11/6 ∧\n  Tendsto (fun n : ℕ => Real.log (bound n + 1 : ℝ) / Real.log n) atTop (nhds exponent) ∧\n  ¬ ∃ C : ℝ, 0 < C ∧ ∀ A : Finset ℤ, ((signed A).card : ℝ) ≤ C * (A.card : ℝ)^((3 : ℝ)/2)\n)",
+        "source": "https://www.erdosproblems.com/1097",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1097.lean",
+        "module": "Conjectures.Erdos.P1097",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p11",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\n∀ᶠ n : ℕ in atTop, Odd n → ∃ k l : ℕ, Squarefree k ∧ n = k + 2 ^ l",
         "plain_statement": {
@@ -35869,6 +35889,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P200.lean",
         "module": "Conjectures.Erdos.P200",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p201",
+        "plain_statement": {
+          "zh": "Erdős #201 · 整数集内无等差数列子集的保证大小",
+          "en": "Erdős #201 · Guaranteed sizes of progression-free subsets of integer sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/201 。整数集内无等差数列子集的保证大小。 候选答案以有限整数区间 [0,3^N] 计算 G_k(N)，并陈述它与 R_k(N) 的双向常数倍关系。五点时 G₃(5)=3，R₃(5)=4。最后一问采用原题提出的极限值 1 作为待证目标；有限情形的严格不等式和已知常数倍界均不足以证明它。",
+          "en": "Let $G_k(N)$ be such that any set of $N$ integers contains a subset of size at least $G_k(N)$ which does not contain a $k$-term arithmetic progression. Determine the size of $G_k(N)$. How does it relate to $R_k(N)$, the size of the largest subset of $\\{1,\\ldots,N\\}$ without a $k$-term arithmetic progression? Is it true that\\[\\lim_{N\\to \\infty}\\frac{R_3(N)}{G_3(N)}=1?\\] Original question: https://www.erdosproblems.com/201 The value of G_k(N) is computed on the finite interval [0,3^N] by preserving pair-sum order. The comparison with R_k(N) includes the known constant-factor equivalence and G₃(5)=3 versus R₃(5)=4. The limit-one clause is the open target asked in the original."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet avoid (k : ℕ) (A : Finset ℤ) := ¬ ∃ a d : ℤ, 0 < d ∧\n  ∀ i : Fin k, a + (i.val : ℤ) * d ∈ A\nlet best (k : ℕ) (A : Finset ℤ) :=\n  (A.powerset.filter (avoid k)).sup Finset.card\nlet g (k n : ℕ) :=\n  let sizes := (((Finset.Icc (0 : ℤ) ((3 : ℤ)^n)).powersetCard n).image (best k))\n  (insert n sizes).min' (Finset.insert_nonempty _ _)\nlet r (k n : ℕ) := best k (Finset.Icc (1 : ℤ) (n : ℤ))\n(∀ k n : ℕ, 1 ≤ k →\n  IsLeast {m : ℕ | ∃ A : Finset ℤ, A.card = n ∧ best k A = m} (g k n)) ∧\n  (∀ k : ℕ, 2 ≤ k → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,\n    g k n ≤ r k n ∧ (r k n : ℝ) ≤ C * (g k n : ℝ)) ∧\n  g 3 5 = 3 ∧ r 3 5 = 4 ∧\n  Tendsto (fun n : ℕ => (r 3 n : ℝ) / (g 3 n : ℝ)) atTop (nhds 1)\n)",
+        "source": "https://www.erdosproblems.com/201",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P201.lean",
+        "module": "Conjectures.Erdos.P201",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42258,6 +42298,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1097",
+            "zh": "Erdős #1097 · 三项等差数列公差的最大数目",
+            "en": "Erdős #1097 · Maximum number of common differences of three-term progressions",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p11",
             "zh": "Erdős #11 · 平方自由数与二的幂",
             "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?",
@@ -42765,6 +42811,12 @@
             "id": "L-erdos-p200",
             "zh": "Erdős #200 · 素数等差数列的最大长度",
             "en": "Erdős #200 · Maximum length of a prime arithmetic progression",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p201",
+            "zh": "Erdős #201 · 整数集内无等差数列子集的保证大小",
+            "en": "Erdős #201 · Guaranteed sizes of progression-free subsets of integer sets",
             "route_source": "problems"
           },
           {

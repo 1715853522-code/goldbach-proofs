@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1097",
+  "plain_statement": {
+    "zh": "Erdős #1097 · 三项等差数列公差的最大数目",
+    "en": "Erdős #1097 · Maximum number of common differences of three-term progressions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1097 。三项等差数列公差的最大数目。 计入正、负两种非零公差。有限整数区间上的公式给出每个 n 的最大数目，受限制的和差投影给出其对数增长指数。声明同时保留原题关于 O(n^(3/2)) 的追问，并取已知的否定答案。",
+    "en": "Let $A$ be a set of $n$ integers. How many distinct $d$ can occur as the common difference of a three-term arithmetic progression in $A$?In particular, are there always $O(n^{3/2})$ many such $d$? Original question: https://www.erdosproblems.com/1097 Both signs of a nonzero common difference count. The finite interval formula evaluates the maximum for each n. A projection formula determines its growth exponent up to a subpolynomial factor, with bounds from Lemm and Katz–Tao; the proposed n^(3/2) upper estimate is false."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet signed (A : Finset ℤ) : Finset ℤ :=\n  ((A.product A).filter (fun z => z.1 ≠ z.2 ∧ 2*z.2-z.1 ∈ A)).image (fun z => z.2-z.1)\nlet bound (n : ℕ) := ((Finset.Icc (0 : ℤ) ((3 : ℤ)^n)).powersetCard n).sup\n  (fun A => (signed A).card)\nlet scale (E : Finset (ℤ × ℤ)) :=\n  max (E.image Prod.fst).card (max (E.image Prod.snd).card\n    (E.image (fun z => z.1+z.2)).card)\nlet exponent := sSup {b : ℝ | ∃ E : Finset (ℤ × ℤ), 2 ≤ scale E ∧\n  b = Real.log ((E.image (fun z => z.1-z.2)).card : ℝ) / Real.log (scale E)}\n(∀ n : ℕ, IsGreatest {m : ℕ | ∃ A : Finset ℤ, A.card = n ∧ (signed A).card = m}\n  (bound n)) ∧ (1.7789 : ℝ) < exponent ∧ exponent ≤ 11/6 ∧\n  Tendsto (fun n : ℕ => Real.log (bound n + 1 : ℝ) / Real.log n) atTop (nhds exponent) ∧\n  ¬ ∃ C : ℝ, 0 < C ∧ ∀ A : Finset ℤ, ((signed A).card : ℝ) ≤ C * (A.card : ℝ)^((3 : ℝ)/2)\n)",
+  "source": "https://www.erdosproblems.com/1097",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
