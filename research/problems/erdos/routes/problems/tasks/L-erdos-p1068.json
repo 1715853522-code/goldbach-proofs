@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1068",
+  "plain_statement": {
+    "zh": "Erdős #1068 · 不可数色数与无穷点连通的可数子图",
+    "en": "Erdős #1068 · Infinitely connected countable subgraphs at uncountable chromatic number"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1068 。不可数色数与无穷点连通的可数子图。",
+    "en": "Does every graph with chromatic number $\\aleph_1$ contain a countable subgraph which is infinitely vertex-connected? Original question: https://www.erdosproblems.com/1068"
+  },
+  "statement": "(\nopen scoped Classical in\nopen Cardinal SimpleGraph in\nlet chromaticCardinal {V : Type} (G : SimpleGraph V) : Cardinal :=\n  sInf {κ : Cardinal | ∃ (C : Type) (_ : Cardinal.mk C = κ), Nonempty (G.Coloring C)};\nlet InternallyDisjoint {V : Type} {G : SimpleGraph V} {u v x y : V}\n    (p : G.Walk u v) (q : G.Walk x y) : Prop :=\n  List.Disjoint p.support.tail.dropLast q.support.tail.dropLast;\nlet InfinitelyConnected {V : Type} (G : SimpleGraph V) : Prop := Nontrivial V ∧\n  Pairwise fun u v ↦ ∃ P : Set (G.Walk u v),\n    P.Infinite ∧ (∀ p ∈ P, p.IsPath) ∧ P.Pairwise InternallyDisjoint;\n∀ (V : Type) (G : SimpleGraph V), chromaticCardinal G = ℵ_ 1 →\n  ∃ s : Set V, s.Countable ∧ InfinitelyConnected (G.induce s)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7534",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

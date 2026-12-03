@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p595",
+  "plain_statement": {
+    "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
+    "en": "Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/595 。无四团图的可数无三角形覆盖。",
+    "en": "Is there an infinite graph $G$ which contains no $K_4$ and is not the union of countably many triangle-free graphs? Original question: https://www.erdosproblems.com/595"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph Set in\nlet IsCountableUnionOfTriangleFree {V : Type} (G : SimpleGraph V) : Prop :=\n  ∃ H : ℕ → SimpleGraph V, (∀ i, (H i).CliqueFree 3) ∧ G = ⨆ i, H i;\n∃ (V : Type) (_ : Infinite V) (G : SimpleGraph V),\n      G.CliqueFree 4 ∧ ¬IsCountableUnionOfTriangleFree G\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/595.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

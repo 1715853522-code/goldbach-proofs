@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p802",
+  "plain_statement": {
+    "zh": "Erdős #802 · 禁团图的平均度与独立数",
+    "en": "Erdős #802 · Average degree and independent sets in clique-free graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/802 。禁团图的平均度与独立数。",
+    "en": "Is it true that any $K_r$-free graph on $n$ vertices with average degree $t$ contains an independent set on\\[\\gg_r \\frac{\\log t}{t}n\\]many vertices? Original question: https://www.erdosproblems.com/802"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet averageDegree {α : Type} [Fintype α] (G : SimpleGraph α) [DecidableRel G.Adj] : ℚ :=\n  (∑ v, (G.degree v : ℚ)) / (Fintype.card α : ℚ);\n∀ r : ℕ, ∃ c > (0 : ℝ), ∀ n : ℕ, ∀ G : SimpleGraph (Fin n),\n  G.CliqueFree r →\n    c * (Real.log (averageDegree G : ℝ) / (averageDegree G : ℝ)) * (n : ℝ) ≤ (G.indepNum : ℝ)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7570",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

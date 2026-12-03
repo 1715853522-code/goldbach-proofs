@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p642",
+  "plain_statement": {
+    "zh": "Erdős #642 · 所有圈的弦数少于长度的图",
+    "en": "Erdős #642 · Graphs with fewer chords than vertices on every cycle"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/642 。所有圈的弦数少于长度的图。",
+    "en": "Let $f(n)$ be the maximal number of edges in a graph on $n$ vertices such that all cycles have more vertices than chords. Is it true that $f(n)\\ll n$? Original question: https://www.erdosproblems.com/642"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet CyclesHaveMoreVerticesThanChords {V : Type} (G : SimpleGraph V) : Prop :=\n  ∀ (v : V) (c : G.Walk v v), c.IsCycle → {e : Sym2 V | c.IsChord e}.ncard < c.length;\nlet maxEdges (n : ℕ) : ℕ :=\n  (Finset.univ.filter fun G : SimpleGraph (Fin n) => CyclesHaveMoreVerticesThanChords G).sup\n    fun G => G.edgeSet.ncard;\n(fun n : ℕ => (maxEdges n : ℝ)) =O[atTop] (fun n : ℕ => (n : ℝ))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/642.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

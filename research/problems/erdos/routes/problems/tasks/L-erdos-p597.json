@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p597",
+  "plain_statement": {
+    "zh": "Erdős #597 · 无限序数图的二色划分关系",
+    "en": "Erdős #597 · An ordinal Ramsey relation for graphs avoiding two forbidden subgraphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/597 。无限序数图的二色划分关系。",
+    "en": "Let $G$ be a graph on at most $\\aleph_1$ vertices which contains no $K_4$ and no $K_{\\aleph_0,\\aleph_0}$ (the complete bipartite graph with $\\aleph_0$ vertices in each class). Is it true that\\[\\omega_1^2 \\to (\\omega_1\\omega, G)^2?\\]What about finite $G$? Original question: https://www.erdosproblems.com/597"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalGraphRamsey {W : Type} (α β : Ordinal.{0}) (G : SimpleGraph W) : Prop :=\n  ∀ red blue : SimpleGraph α.ToType, IsCompl red blue →\n    (∃ s, red.IsClique s ∧ typeLT s = β) ∨\n    (∃ f : W → α.ToType, Function.Injective f ∧\n      ∀ a b, G.Adj a b → blue.Adj (f a) (f b));\n∀ (W : Type) (G : SimpleGraph W), #W ≤ ℵ_ 1 → G.CliqueFree 4 →\n      (¬ ∃ A B : Set W, Disjoint A B ∧ A.Infinite ∧ B.Infinite ∧\n        ∀ a ∈ A, ∀ b ∈ B, G.Adj a b) →\n      OrdinalGraphRamsey ((ω_ 1) ^ (2 : ℕ)) ((ω_ 1) * ω) G\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/597.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

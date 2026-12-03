@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p602",
+  "plain_statement": {
+    "zh": "Erdős #602 · 可数集族的非单色二染色",
+    "en": "Erdős #602 · Two-colourings of families of countably infinite sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/602 。可数集族的非单色二染色。",
+    "en": "Let $(A_i)$ be a family of sets with $\\lvert A_i\\rvert=\\aleph_0$ for all $i$, such that for any $i\\neq j$ we have $\\lvert A_i\\cap A_j\\rvert$ finite and $\\neq 1$. Is there a $2$-colouring of $\\cup A_i$ such that no $A_i$ is monochromatic? Original question: https://www.erdosproblems.com/602"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Set in\nlet IsMonochromatic {α : Type} (f : α → Fin 2) (A : Set α) : Prop :=\n  ∀ x ∈ A, ∀ y ∈ A, f x = f y;\nlet HasPropertyB {α : Type} (I : Type) (A : I → Set α) : Prop :=\n  ∃ f : α → Fin 2, ∀ i, ¬IsMonochromatic f (A i);\n∀ {α : Type} {I : Type} (A : I → Set α),\n      (∀ i, (A i).Countable ∧ (A i).Infinite) →\n      (∀ i j, i ≠ j → (A i ∩ A j).Finite) →\n      (∀ i j, i ≠ j → Set.ncard (A i ∩ A j) ≠ 1) →\n      HasPropertyB I A\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/602.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

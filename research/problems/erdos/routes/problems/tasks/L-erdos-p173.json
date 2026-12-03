@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p173",
+  "plain_statement": {
+    "zh": "Erdős #173 · 平面二染色中没有单色副本的三角形",
+    "en": "Erdős #173 · Triangles without monochromatic congruent copies"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/173 。平面二染色中没有单色副本的三角形。",
+    "en": "In any $2$-colouring of $\\mathbb{R}^2$, for all but at most one triangle $T$, there is a monochromatic congruent copy of $T$. Original question: https://www.erdosproblems.com/173"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Affine in\nopen scoped Congruent EuclideanGeometry in\nlet HasMonochromaticCopy (c : (EuclideanSpace ℝ (Fin 2)) → Fin 2) (T : Triangle ℝ (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  ∃ T' : Triangle ℝ (EuclideanSpace ℝ (Fin 2)), (T'.points ≅ T.points) ∧ ∃ i, ∀ j, c (T'.points j) = i;\n∀ (c : (EuclideanSpace ℝ (Fin 2)) → Fin 2) (T₁ T₂ : Triangle ℝ (EuclideanSpace ℝ (Fin 2))),\n    ¬ HasMonochromaticCopy c T₁ → ¬ HasMonochromaticCopy c T₂ →\n      ∃ σ : Equiv.Perm (Fin 3), T₁.points ∘ σ ≅ T₂.points\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7556",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
