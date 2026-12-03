@@ -39833,6 +39833,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p712",
+        "plain_statement": {
+          "zh": "Erdős #712 · 完全均匀超图的图兰数与极限密度",
+          "en": "Erdős #712 · Turán numbers and limiting densities of complete uniform hypergraphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/712 。完全均匀超图的图兰数与极限密度。 对全部 k>r>2，声明同时给出有限图兰数、以 C(n,r) 归一化的极限、可逐项计算的级数和误差界。均匀放大顶点类给出下界，随机抽取顶点给出上界。另列出 r=3、k=4 时的 5/9 猜测值，此等式尚待证明。",
+          "en": "Determine, for any $k>r>2$, the value of\\[\\frac{\\mathrm{ex}_r(n,K_k^r)}{\\binom{n}{r}},\\]where $\\mathrm{ex}_r(n,K_k^r)$ is the largest number of $r$-edges which can placed on $n$ vertices so that there exists no set of $k$ vertices which is covered by all $\\binom{k}{r}$ possible $r$-edges. Original question: https://www.erdosproblems.com/712 For every k>r>2, the proposed expression supplies the finite extremal number and a computable series for the limiting density with normalization by binomial(n,r). Balanced blow-ups bound the density below and induced samples bound it above. The tetrahedron specialization 5/9 is conjectural."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet finiteValue (n r k : ℕ) : ℕ :=\n  let vertices := Finset.range n\n  let M := n.choose r\n  let B : ℕ := 2^M + 1\n  let total : ℤ := ∑ S ∈ (vertices.powersetCard k).powerset,\n    let forced := (S.biUnion (fun K => K.powersetCard r)).card\n    (-1 : ℤ)^S.card * (B : ℤ)^forced * (1 + (B : ℤ))^(M-forced)\n  Nat.log B total.toNat\nlet scaled (n r k : ℕ) : ℝ := (r.factorial : ℝ) * finiteValue n r k / (n : ℝ)^r\nlet sample (r k j : ℕ) := scaled (r*2^j) r k\nlet density (r k : ℕ) := sample r k 0 + ∑' j : ℕ, (sample r k (j+1) - sample r k j)\n(∀ r k : ℕ, 2 < r → r < k →\n  (∀ n : ℕ, IsGreatest {m : ℕ | ∃ H ∈ ((Finset.range n).powersetCard r).powerset,\n    H.card = m ∧ ∀ K ∈ (Finset.range n).powersetCard k, ¬ K.powersetCard r ⊆ H} (finiteValue n r k)) ∧\n  (∀ j : ℕ, sample r k j ≤ sample r k (j+1)) ∧\n  Summable (fun j : ℕ => sample r k (j+1) - sample r k j) ∧\n  (∀ n : ℕ, r ≤ n →\n    scaled n r k ≤ density r k ∧ density r k ≤ (finiteValue n r k : ℝ) / n.choose r ∧\n    (finiteValue n r k : ℝ) / n.choose r - scaled n r k ≤ (r.choose 2 : ℝ) / n) ∧\n  Tendsto (fun n : ℕ => (finiteValue n r k : ℝ) / n.choose r) atTop (nhds (density r k))) ∧\n  density 3 4 = 5/9\n)",
+        "source": "https://www.erdosproblems.com/712",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P712.lean",
+        "module": "Conjectures.Erdos.P712",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p713",
         "plain_statement": {
           "zh": "Erdős #713 · 禁二分图的极值数及其有理指数",
@@ -43953,6 +43973,12 @@
             "id": "L-erdos-p711",
             "zh": "Erdős #711 · 容纳不同倍数的最短区间",
             "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p712",
+            "zh": "Erdős #712 · 完全均匀超图的图兰数与极限密度",
+            "en": "Erdős #712 · Turán numbers and limiting densities of complete uniform hypergraphs",
             "route_source": "problems"
           },
           {
