@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p598",
+  "plain_statement": {
+    "zh": "Erdős #598 · 可数子集染色覆盖所有颜色",
+    "en": "Erdős #598 · Colouring countable subsets with every colour on large sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/598 。可数子集染色覆盖所有颜色。",
+    "en": "Let $m$ be an infinite cardinal and $\\kappa$ be the successor cardinal of $2^{\\aleph_0}$. Can one colour the countable subsets of $m$ using $\\kappa$ many colours so that every $X\\subseteq m$ with $\\lvert X\\rvert=\\kappa$ contains subsets of all possible colours? Original question: https://www.erdosproblems.com/598"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Cardinal in\nlet κ : Cardinal := Order.succ (2 ^ ℵ₀);\n∀ (m : Type) [Infinite m],\n    ∃ c : { s : Set m // s.Countable } → κ.out,\n    ∀ X : Set m, #X = κ →\n    c '' { s : { sub : Set m // sub.Countable } | s.1 ⊆ X } = Set.univ\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/598.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

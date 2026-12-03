@@ -33427,8 +33427,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P100",
         "file": "lean/Conjectures/Erdos/P100.lean",
+        "module": "Conjectures.Erdos.P100",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33527,8 +33527,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P104",
         "file": "lean/Conjectures/Erdos/P104.lean",
+        "module": "Conjectures.Erdos.P104",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33629,6 +33629,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1061.lean",
         "module": "Conjectures.Erdos.P1061",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1068",
+        "plain_statement": {
+          "zh": "Erdős #1068 · 不可数色数与无穷点连通的可数子图",
+          "en": "Erdős #1068 · Infinitely connected countable subgraphs at uncountable chromatic number"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1068 。不可数色数与无穷点连通的可数子图。",
+          "en": "Does every graph with chromatic number $\\aleph_1$ contain a countable subgraph which is infinitely vertex-connected? Original question: https://www.erdosproblems.com/1068"
+        },
+        "statement": "(\nopen scoped Classical in\nopen Cardinal SimpleGraph in\nlet chromaticCardinal {V : Type} (G : SimpleGraph V) : Cardinal :=\n  sInf {κ : Cardinal | ∃ (C : Type) (_ : Cardinal.mk C = κ), Nonempty (G.Coloring C)};\nlet InternallyDisjoint {V : Type} {G : SimpleGraph V} {u v x y : V}\n    (p : G.Walk u v) (q : G.Walk x y) : Prop :=\n  List.Disjoint p.support.tail.dropLast q.support.tail.dropLast;\nlet InfinitelyConnected {V : Type} (G : SimpleGraph V) : Prop := Nontrivial V ∧\n  Pairwise fun u v ↦ ∃ P : Set (G.Walk u v),\n    P.Infinite ∧ (∀ p ∈ P, p.IsPath) ∧ P.Pairwise InternallyDisjoint;\n∀ (V : Type) (G : SimpleGraph V), chromaticCardinal G = ℵ_ 1 →\n  ∃ s : Set V, s.Countable ∧ InfinitelyConnected (G.induce s)\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7534",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1068",
+        "file": "lean/Conjectures/Erdos/P1068.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33827,8 +33847,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1181",
         "file": "lean/Conjectures/Erdos/P1181.lean",
+        "module": "Conjectures.Erdos.P1181",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34013,6 +34033,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p156",
+        "plain_statement": {
+          "zh": "Erdős #156 · 规模为立方根量级的极大 Sidon 集",
+          "en": "Erdős #156 · Small maximal Sidon sets in an interval"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/156 。规模为立方根量级的极大 Sidon 集。",
+          "en": "Does there exist a maximal Sidon set $A\\subset \\{1,\\ldots,N\\}$ of size $O(N^{1/3})$? Original question: https://www.erdosproblems.com/156"
+        },
+        "statement": "(\nopen scoped Classical in\nopen Filter Set in\nlet IsSidon (A : Set ℕ) : Prop := ∀ i₁ ∈ A, ∀ j₁ ∈ A, ∀ i₂ ∈ A, ∀ j₂ ∈ A,\n  i₁ + i₂ = j₁ + j₂ → (i₁ = j₁ ∧ i₂ = j₂) ∨ (i₁ = j₂ ∧ i₂ = j₁);\nlet IsMaximalSidonSetIn (A : Set ℕ) (N : ℕ) : Prop :=\n  A ⊆ Set.Icc 1 N ∧ IsSidon A ∧\n    ∀ ⦃x : ℕ⦄, x ∈ Set.Icc 1 N → x ∉ A → ¬ IsSidon (A ∪ {x});\n∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, ∃ A : Finset ℕ,\n  IsMaximalSidonSetIn (A : Set ℕ) N ∧ (A.card : ℝ) ≤ C * (N : ℝ) ^ (1 / 3 : ℝ)\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7530",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P156",
+        "file": "lean/Conjectures/Erdos/P156.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p158",
         "statement": "open Filter Real in\nlet B2 (g : ℕ) (A : Set ℕ) : Prop :=\n  ∀ n, {x : ℕ × ℕ | x.1 + x.2 = n ∧ x.1 ≤ x.2 ∧ x.1 ∈ A ∧ x.2 ∈ A}.encard ≤ g;\n∀ A : Set ℕ, A.Infinite → B2 2 A →\n    liminf (fun N : ℕ => (A ∩ .Iio N).ncard * (N : ℝ) ^ (- 1 / 2 : ℝ)) atTop = 0",
         "plain_statement": {
@@ -34089,6 +34129,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P17.lean",
         "module": "Conjectures.Erdos.P17",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p173",
+        "plain_statement": {
+          "zh": "Erdős #173 · 平面二染色中没有单色副本的三角形",
+          "en": "Erdős #173 · Triangles without monochromatic congruent copies"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/173 。平面二染色中没有单色副本的三角形。",
+          "en": "In any $2$-colouring of $\\mathbb{R}^2$, for all but at most one triangle $T$, there is a monochromatic congruent copy of $T$. Original question: https://www.erdosproblems.com/173"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Affine in\nopen scoped Congruent EuclideanGeometry in\nlet HasMonochromaticCopy (c : (EuclideanSpace ℝ (Fin 2)) → Fin 2) (T : Triangle ℝ (EuclideanSpace ℝ (Fin 2))) : Prop :=\n  ∃ T' : Triangle ℝ (EuclideanSpace ℝ (Fin 2)), (T'.points ≅ T.points) ∧ ∃ i, ∀ j, c (T'.points j) = i;\n∀ (c : (EuclideanSpace ℝ (Fin 2)) → Fin 2) (T₁ T₂ : Triangle ℝ (EuclideanSpace ℝ (Fin 2))),\n    ¬ HasMonochromaticCopy c T₁ → ¬ HasMonochromaticCopy c T₂ →\n      ∃ σ : Equiv.Perm (Fin 3), T₁.points ∘ σ ≅ T₂.points\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7556",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P173",
+        "file": "lean/Conjectures/Erdos/P173.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34209,6 +34269,46 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P241.lean",
         "module": "Conjectures.Erdos.P241",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p242",
+        "plain_statement": {
+          "zh": "Erdős #242 · 四除以 n 的三个互异单位分数展开",
+          "en": "Erdős #242 · Three distinct unit fractions representing four over n"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/242 。四除以 n 的三个互异单位分数展开。",
+          "en": "For every $n>2$ there exist distinct integers $1\\leq x<y<z$ such that\\[\\frac{4}{n} = \\frac{1}{x}+\\frac{1}{y}+\\frac{1}{z}.\\] Original question: https://www.erdosproblems.com/242"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\n∀ (n : ℕ) (hn : 2 < n),\n∃ x y z : ℕ, 1 ≤ x ∧ x < y ∧ y < z ∧\n      (4 / n : ℚ) = 1 / x + 1 / y + 1 / z\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/242.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P242",
+        "file": "lean/Conjectures/Erdos/P242.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p243",
+        "plain_statement": {
+          "zh": "Erdős #243 · 倒数和为有理数的序列的最终递推",
+          "en": "Erdős #243 · An eventual recurrence for sequences with rational reciprocal sum"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/243 。倒数和为有理数的序列的最终递推。",
+          "en": "Let $1\\leq a_1<a_2<\\cdots$ be a sequence of integers such that\\[\\lim_{n\\to \\infty}\\frac{a_n}{a_{n-1}^2}=1\\]and $\\sum\\frac{1}{a_n}\\in \\mathbb{Q}$. Then, for all sufficiently large $n\\geq 1$,\\[ a_n = a_{n-1}^2-a_{n-1}+1.\\] Original question: https://www.erdosproblems.com/243"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\n∀ (a : ℕ → ℕ) (ha₀ : StrictMono a) (ha_pos : 1 ≤ a 0)\n    (ha₁ : Tendsto (fun n ↦ (a n : ℝ) / a (n - 1) ^ 2) atTop (𝓝 1))\n    (ha₂ : Summable ((1 : ℚ) / a ·)),\n∀ᶠ n in atTop, a n = a (n - 1) ^ 2 - a (n - 1) + 1\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/243.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P243",
+        "file": "lean/Conjectures/Erdos/P243.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34347,8 +34447,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P28",
         "file": "lean/Conjectures/Erdos/P28.lean",
+        "module": "Conjectures.Erdos.P28",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34787,8 +34887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P39",
         "file": "lean/Conjectures/Erdos/P39.lean",
+        "module": "Conjectures.Erdos.P39",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34887,8 +34987,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P41",
         "file": "lean/Conjectures/Erdos/P41.lean",
+        "module": "Conjectures.Erdos.P41",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35007,8 +35107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P44",
         "file": "lean/Conjectures/Erdos/P44.lean",
+        "module": "Conjectures.Erdos.P44",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35333,6 +35433,86 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p563",
+        "plain_statement": {
+          "zh": "Erdős #563 · 诱导子图双色边均衡的对数阈值",
+          "en": "Erdős #563 · Logarithmic threshold for balanced induced subgraphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/563 。诱导子图双色边均衡的对数阈值。",
+          "en": "Let $F(n,\\alpha)$ denote the smallest $m$ such that there exists a $2$-colouring of the edges of $K_n$ so that every $X\\subseteq [n]$ with $\\lvert X\\rvert\\geq m$ contains more than $\\alpha \\binom{\\lvert X\\rvert}{2}$ many edges of each colour. Prove that, for every $0\\leq \\alpha< 1/2$,\\[F(n,\\alpha)\\sim c_\\alpha\\log n\\]for some constant $c_\\alpha$ depending only on $\\alpha$. Original question: https://www.erdosproblems.com/563"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet HasBalancedSubsets (n : ℕ) (m : ℕ) (α : ℝ) (G : SimpleGraph (Fin n)) : Prop :=\n  ∀ (X : Finset (Fin n)), m ≤ X.card →\n    α * (X.card.choose 2 : ℝ) < ((G.induce (X : Set (Fin n))).edgeFinset.card : ℝ) ∧\n    ((G.induce (X : Set (Fin n))).edgeFinset.card : ℝ) < (1 - α) * (X.card.choose 2 : ℝ);\nlet F (n : ℕ) (α : ℝ) : ℕ :=\n  sInf {m | ∃ (G : SimpleGraph (Fin n)), HasBalancedSubsets n m α G};\n∀ (α : ℝ), 0 ≤ α → α < 1 / 2 →\n      ∃ (c : ℝ), 0 < c ∧\n        Tendsto (fun n : ℕ => (F n α : ℝ) / Real.log n) atTop (nhds c)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/563.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P563",
+        "file": "lean/Conjectures/Erdos/P563.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p569",
+        "plain_statement": {
+          "zh": "Erdős #569 · 奇圈与无孤立点图的最优 Ramsey 系数：候选值 2k+1",
+          "en": "Erdős #569 · Optimal linear Ramsey coefficient for odd cycles (candidate 2k+1)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/569 。奇圈与无孤立点图的最优 Ramsey 系数：候选值 2k+1。",
+          "en": "Let $k\\geq 1$. What is the best possible $c_k$ such that\\[R(C_{2k+1},H)\\leq c_k m\\]for any graph $H$ on $m$ edges without isolated vertices? Original question: https://www.erdosproblems.com/569"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ :=\n  sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\n∀ k : ℕ, 1 ≤ k →\n  IsLeast\n    {c : ℝ | ∀ (n : ℕ) (H : SimpleGraph (Fin n)), (∀ v, ∃ w, H.Adj v w) →\n      (graphRamsey (SimpleGraph.cycleGraph (2 * k + 1)) H : ℝ) ≤ c * (H.edgeSet.ncard : ℝ)}\n    ((2 * k + 1 : ℕ) : ℝ)\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7504",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P569",
+        "file": "lean/Conjectures/Erdos/P569.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p572",
+        "plain_statement": {
+          "zh": "Erdős #572 · 禁偶圈图的极值边数下界",
+          "en": "Erdős #572 · Extremal lower bounds for even cycles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/572 。禁偶圈图的极值边数下界。",
+          "en": "Show that for $k\\geq 3$\\[\\mathrm{ex}(n;C_{2k})\\gg n^{1+\\frac{1}{k}}.\\] Original question: https://www.erdosproblems.com/572"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (k : ℕ) (hk : 3 ≤ k),\n∃ c > (0 : ℝ), ∀ᶠ (n : ℕ) in atTop,\n      c * (n : ℝ) ^ (1 + 1 / (k : ℝ)) ≤\n        (SimpleGraph.extremalNumber n (SimpleGraph.cycleGraph (2 * k)) : ℝ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/572.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P572",
+        "file": "lean/Conjectures/Erdos/P572.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p573",
+        "plain_statement": {
+          "zh": "Erdős #573 · 同时禁止三角形和四边形时的极值渐近（否定方向）",
+          "en": "Erdős #573 · Extremal asymptotic for graphs with no triangles or four-cycles (negative answer)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/573 。同时禁止三角形和四边形时的极值渐近（否定方向）。",
+          "en": "Is it true that\\[\\mathrm{ex}(n;\\{C_3,C_4\\})\\sim (n/2)^{3/2}?\\] Original question: https://www.erdosproblems.com/573"
+        },
+        "statement": "(\nopen scoped Classical in\nopen Filter Asymptotics SimpleGraph in\nopen scoped Classical in\nlet cycleExtremalNumber (L : Set ℕ) (n : ℕ) : ℕ :=\n  (Finset.univ.filter fun G : SimpleGraph (Fin n) => ∀ k ∈ L, (cycleGraph k).Free G).sup\n    fun G => G.edgeFinset.card;\n¬ ((fun n : ℕ ↦ (cycleExtremalNumber {3, 4} n : ℝ)) ~[atTop]\n    fun n : ℕ ↦ ((n : ℝ) / 2) ^ (3 / 2 : ℝ))\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7549",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P573",
+        "file": "lean/Conjectures/Erdos/P573.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p579",
         "statement": "(\nletI := Classical.propDecidable;\nopen Filter SimpleGraph in\nlet octahedron : SimpleGraph (Σ _ : Fin 3, Fin 2) :=\n  completeMultipartiteGraph (fun _ : Fin 3 => Fin 2);\n∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      ∀ G : SimpleGraph (Fin n), octahedron.Free G →\n        δ * (n : ℝ) ^ 2 ≤ G.edgeFinset.card →\n          c * n ≤ (G.indepNum : ℝ)\n)",
         "plain_statement": {
@@ -35373,6 +35553,66 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p595",
+        "plain_statement": {
+          "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
+          "en": "Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/595 。无四团图的可数无三角形覆盖。",
+          "en": "Is there an infinite graph $G$ which contains no $K_4$ and is not the union of countably many triangle-free graphs? Original question: https://www.erdosproblems.com/595"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen SimpleGraph Set in\nlet IsCountableUnionOfTriangleFree {V : Type} (G : SimpleGraph V) : Prop :=\n  ∃ H : ℕ → SimpleGraph V, (∀ i, (H i).CliqueFree 3) ∧ G = ⨆ i, H i;\n∃ (V : Type) (_ : Infinite V) (G : SimpleGraph V),\n      G.CliqueFree 4 ∧ ¬IsCountableUnionOfTriangleFree G\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/595.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P595",
+        "file": "lean/Conjectures/Erdos/P595.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p597",
+        "plain_statement": {
+          "zh": "Erdős #597 · 无限序数图的二色划分关系",
+          "en": "Erdős #597 · An ordinal Ramsey relation for graphs avoiding two forbidden subgraphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/597 。无限序数图的二色划分关系。",
+          "en": "Let $G$ be a graph on at most $\\aleph_1$ vertices which contains no $K_4$ and no $K_{\\aleph_0,\\aleph_0}$ (the complete bipartite graph with $\\aleph_0$ vertices in each class). Is it true that\\[\\omega_1^2 \\to (\\omega_1\\omega, G)^2?\\]What about finite $G$? Original question: https://www.erdosproblems.com/597"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Cardinal Ordinal in\nopen scoped Cardinal Ordinal in\nlet OrdinalGraphRamsey {W : Type} (α β : Ordinal.{0}) (G : SimpleGraph W) : Prop :=\n  ∀ red blue : SimpleGraph α.ToType, IsCompl red blue →\n    (∃ s, red.IsClique s ∧ typeLT s = β) ∨\n    (∃ f : W → α.ToType, Function.Injective f ∧\n      ∀ a b, G.Adj a b → blue.Adj (f a) (f b));\n∀ (W : Type) (G : SimpleGraph W), #W ≤ ℵ_ 1 → G.CliqueFree 4 →\n      (¬ ∃ A B : Set W, Disjoint A B ∧ A.Infinite ∧ B.Infinite ∧\n        ∀ a ∈ A, ∀ b ∈ B, G.Adj a b) →\n      OrdinalGraphRamsey ((ω_ 1) ^ (2 : ℕ)) ((ω_ 1) * ω) G\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/597.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P597",
+        "file": "lean/Conjectures/Erdos/P597.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p598",
+        "plain_statement": {
+          "zh": "Erdős #598 · 可数子集染色覆盖所有颜色",
+          "en": "Erdős #598 · Colouring countable subsets with every colour on large sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/598 。可数子集染色覆盖所有颜色。",
+          "en": "Let $m$ be an infinite cardinal and $\\kappa$ be the successor cardinal of $2^{\\aleph_0}$. Can one colour the countable subsets of $m$ using $\\kappa$ many colours so that every $X\\subseteq m$ with $\\lvert X\\rvert=\\kappa$ contains subsets of all possible colours? Original question: https://www.erdosproblems.com/598"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Cardinal in\nlet κ : Cardinal := Order.succ (2 ^ ℵ₀);\n∀ (m : Type) [Infinite m],\n    ∃ c : { s : Set m // s.Countable } → κ.out,\n    ∀ X : Set m, #X = κ →\n    c '' { s : { sub : Set m // sub.Countable } | s.1 ⊆ X } = Set.univ\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/598.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P598",
+        "file": "lean/Conjectures/Erdos/P598.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p60",
         "statement": "letI := Classical.propDecidable;\nopen SimpleGraph Filter in\nopen scoped Real in\n∃ c : ℝ, c > 0 ∧\n      ∀ᶠ n : ℕ in atTop,\n        ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],\n          (extremalNumber n (cycleGraph 4) < G.edgeFinset.card) →\n          (c * Real.sqrt (n : ℝ) ≤ ({ H' : G.Subgraph | Nonempty (H'.coe ≃g cycleGraph 4) }.ncard : ℝ))",
         "plain_statement": {
@@ -35393,6 +35633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p602",
+        "plain_statement": {
+          "zh": "Erdős #602 · 可数集族的非单色二染色",
+          "en": "Erdős #602 · Two-colourings of families of countably infinite sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/602 。可数集族的非单色二染色。",
+          "en": "Let $(A_i)$ be a family of sets with $\\lvert A_i\\rvert=\\aleph_0$ for all $i$, such that for any $i\\neq j$ we have $\\lvert A_i\\cap A_j\\rvert$ finite and $\\neq 1$. Is there a $2$-colouring of $\\cup A_i$ such that no $A_i$ is monochromatic? Original question: https://www.erdosproblems.com/602"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Set in\nlet IsMonochromatic {α : Type} (f : α → Fin 2) (A : Set α) : Prop :=\n  ∀ x ∈ A, ∀ y ∈ A, f x = f y;\nlet HasPropertyB {α : Type} (I : Type) (A : I → Set α) : Prop :=\n  ∃ f : α → Fin 2, ∀ i, ¬IsMonochromatic f (A i);\n∀ {α : Type} {I : Type} (A : I → Set α),\n      (∀ i, (A i).Countable ∧ (A i).Infinite) →\n      (∀ i j, i ≠ j → (A i ∩ A j).Finite) →\n      (∀ i j, i ≠ j → Set.ncard (A i ∩ A j) ≠ 1) →\n      HasPropertyB I A\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/602.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P602",
+        "file": "lean/Conjectures/Erdos/P602.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p61",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ (h : ℕ) (H : SimpleGraph (Fin h)), ∃ c : ℝ, 0 < c ∧\n ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (¬ Nonempty (H ↪g G)) →\n ∃ S : Finset (Fin n), (n : ℝ)^c ≤ (S.card : ℝ) ∧\n ((∀ i ∈ S, ∀ j ∈ S, i ≠ j → G.Adj i j) ∨ (∀ i ∈ S, ∀ j ∈ S, ¬ G.Adj i j))\n)",
         "plain_statement": {
@@ -35407,8 +35667,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P61",
         "file": "lean/Conjectures/Erdos/P61.lean",
+        "module": "Conjectures.Erdos.P61",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p617",
+        "plain_statement": {
+          "zh": "Erdős #617 · 完全图边染色中的缺色子集",
+          "en": "Erdős #617 · A missing colour on an induced complete subgraph"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/617 。完全图边染色中的缺色子集。",
+          "en": "Let $r\\geq 3$. If the edges of $K_{r^2+1}$ are $r$-coloured then there exist $r+1$ vertices with at least one colour missing on the edges of the induced $K_{r+1}$. Original question: https://www.erdosproblems.com/617"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (r : ℕ) (hr : r ≥ 3) {V : Type} [Fintype V] [DecidableEq V]\n    (hV : Fintype.card V = r^2 + 1) (coloring : Sym2 V → Fin r),\n∃ (S : Finset V) (k : Fin r),\n      S.card = r + 1 ∧\n      ∀ u ∈ S, ∀ v ∈ S, u ≠ v → coloring s(u, v) ≠ k\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/617.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P617",
+        "file": "lean/Conjectures/Erdos/P617.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35469,6 +35749,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P64.lean",
         "module": "Conjectures.Erdos.P64",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p642",
+        "plain_statement": {
+          "zh": "Erdős #642 · 所有圈的弦数少于长度的图",
+          "en": "Erdős #642 · Graphs with fewer chords than vertices on every cycle"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/642 。所有圈的弦数少于长度的图。",
+          "en": "Let $f(n)$ be the maximal number of edges in a graph on $n$ vertices such that all cycles have more vertices than chords. Is it true that $f(n)\\ll n$? Original question: https://www.erdosproblems.com/642"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet CyclesHaveMoreVerticesThanChords {V : Type} (G : SimpleGraph V) : Prop :=\n  ∀ (v : V) (c : G.Walk v v), c.IsCycle → {e : Sym2 V | c.IsChord e}.ncard < c.length;\nlet maxEdges (n : ℕ) : ℕ :=\n  (Finset.univ.filter fun G : SimpleGraph (Fin n) => CyclesHaveMoreVerticesThanChords G).sup\n    fun G => G.edgeSet.ncard;\n(fun n : ℕ => (maxEdges n : ℝ)) =O[atTop] (fun n : ℕ => (n : ℝ))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/642.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P642",
+        "file": "lean/Conjectures/Erdos/P642.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35813,6 +36113,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p802",
+        "plain_statement": {
+          "zh": "Erdős #802 · 禁团图的平均度与独立数",
+          "en": "Erdős #802 · Average degree and independent sets in clique-free graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/802 。禁团图的平均度与独立数。",
+          "en": "Is it true that any $K_r$-free graph on $n$ vertices with average degree $t$ contains an independent set on\\[\\gg_r \\frac{\\log t}{t}n\\]many vertices? Original question: https://www.erdosproblems.com/802"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet averageDegree {α : Type} [Fintype α] (G : SimpleGraph α) [DecidableRel G.Adj] : ℚ :=\n  (∑ v, (G.degree v : ℚ)) / (Fintype.card α : ℚ);\n∀ r : ℕ, ∃ c > (0 : ℝ), ∀ n : ℕ, ∀ G : SimpleGraph (Fin n),\n  G.CliqueFree r →\n    c * (Real.log (averageDegree G : ℝ) / (averageDegree G : ℝ)) * (n : ℝ) ≤ (G.indepNum : ℝ)\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7570",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P802",
+        "file": "lean/Conjectures/Erdos/P802.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p810",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet PairwiseDistinct4 {α : Type _} (a b c d : α) : Prop :=\n  a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d;\nlet IsC4 {n : ℕ} (G : SimpleGraph (Fin n)) (a b c d : Fin n) : Prop :=\n  PairwiseDistinct4 a b c d ∧\n    G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d a;\nlet C4RainbowColoring {n : ℕ} (G : SimpleGraph (Fin n))\n    (color : Fin n → Fin n → Fin n) : Prop :=\n  (∀ a b, G.Adj a b → color a b = color b a) ∧\n    ∀ a b c d, IsC4 G a b c d →\n      PairwiseDistinct4 (color a b) (color b c) (color c d) (color d a);\n∃ ε > 0, ∀ᶠ n in atTop,\n    ∃ G : SimpleGraph (Fin n), ∃ color : Fin n → Fin n → Fin n,\n      ε * (n : ℝ) ^ 2 ≤ (G.edgeSet.ncard : ℝ) ∧ C4RainbowColoring G color",
         "plain_statement": {
@@ -35867,8 +36187,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P82",
         "file": "lean/Conjectures/Erdos/P82.lean",
+        "module": "Conjectures.Erdos.P82",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35947,8 +36267,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P84",
         "file": "lean/Conjectures/Erdos/P84.lean",
+        "module": "Conjectures.Erdos.P84",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36127,8 +36447,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P89",
         "file": "lean/Conjectures/Erdos/P89.lean",
+        "module": "Conjectures.Erdos.P89",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36576,6 +36896,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1068",
+            "zh": "Erdős #1068 · 不可数色数与无穷点连通的可数子图",
+            "en": "Erdős #1068 · Infinitely connected countable subgraphs at uncountable chromatic number",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1094",
             "zh": "Erdős #1094 · 二项式系数的最小素因子",
             "en": "Erdős #1094 · For all $n\\ge 2k$ the least prime factor of $\\binom{n}{k}$ is $\\le\\max(n/k,k)$, with only finitely many exceptions.",
@@ -36690,6 +37016,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p156",
+            "zh": "Erdős #156 · 规模为立方根量级的极大 Sidon 集",
+            "en": "Erdős #156 · Small maximal Sidon sets in an interval",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p158",
             "zh": "Erdős #158 · 无限 B₂[2] 集的下密度",
             "en": "Erdős #158 · Let `A` be an infinite `B₂[2]` set. Must `liminf |A ∩ {1, ..., N}| * N ^ (- 1 / 2) = 0`?",
@@ -36711,6 +37043,12 @@
             "id": "L-erdos-p17",
             "zh": "Erdős #17 · 聚簇素数的无穷性",
             "en": "Erdős #17 · **Erdős Problem 17.** Are there infinitely many cluster primes?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p173",
+            "zh": "Erdős #173 · 平面二染色中没有单色副本的三角形",
+            "en": "Erdős #173 · Triangles without monochromatic congruent copies",
             "route_source": "problems"
           },
           {
@@ -36747,6 +37085,18 @@
             "id": "L-erdos-p241",
             "zh": "Erdős #241 · 三项和互异的整数集",
             "en": "Erdős #241 · Is it true that $f(N)\\sim N^{1/3}$? Originally asked to Erdős by Bose. This is discussed in problem C11 of Guy's collection [Gu04].",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p242",
+            "zh": "Erdős #242 · 四除以 n 的三个互异单位分数展开",
+            "en": "Erdős #242 · Three distinct unit fractions representing four over n",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p243",
+            "zh": "Erdős #243 · 倒数和为有理数的序列的最终递推",
+            "en": "Erdős #243 · An eventual recurrence for sequences with rational reciprocal sum",
             "route_source": "problems"
           },
           {
@@ -37086,6 +37436,30 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p563",
+            "zh": "Erdős #563 · 诱导子图双色边均衡的对数阈值",
+            "en": "Erdős #563 · Logarithmic threshold for balanced induced subgraphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p569",
+            "zh": "Erdős #569 · 奇圈与无孤立点图的最优 Ramsey 系数：候选值 2k+1",
+            "en": "Erdős #569 · Optimal linear Ramsey coefficient for odd cycles (candidate 2k+1)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p572",
+            "zh": "Erdős #572 · 禁偶圈图的极值边数下界",
+            "en": "Erdős #572 · Extremal lower bounds for even cycles",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p573",
+            "zh": "Erdős #573 · 同时禁止三角形和四边形时的极值渐近（否定方向）",
+            "en": "Erdős #573 · Extremal asymptotic for graphs with no triangles or four-cycles (negative answer)",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p579",
             "zh": "Erdős #579 · 无八面体的稠密图中是否有线性大的独立集",
             "en": "Erdős #579 · Linear independent sets in dense octahedron-free graphs",
@@ -37098,15 +37472,45 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p595",
+            "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
+            "en": "Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p597",
+            "zh": "Erdős #597 · 无限序数图的二色划分关系",
+            "en": "Erdős #597 · An ordinal Ramsey relation for graphs avoiding two forbidden subgraphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p598",
+            "zh": "Erdős #598 · 可数子集染色覆盖所有颜色",
+            "en": "Erdős #598 · Colouring countable subsets with every colour on large sets",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p60",
             "zh": "Erdős #60 · 超过极值阈值的四圈数",
             "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?",
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p602",
+            "zh": "Erdős #602 · 可数集族的非单色二染色",
+            "en": "Erdős #602 · Two-colourings of families of countably infinite sets",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p61",
             "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
             "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p617",
+            "zh": "Erdős #617 · 完全图边染色中的缺色子集",
+            "en": "Erdős #617 · A missing colour on an induced complete subgraph",
             "route_source": "problems"
           },
           {
@@ -37125,6 +37529,12 @@
             "id": "L-erdos-p64",
             "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
             "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p642",
+            "zh": "Erdős #642 · 所有圈的弦数少于长度的图",
+            "en": "Erdős #642 · Graphs with fewer chords than vertices on every cycle",
             "route_source": "problems"
           },
           {
@@ -37227,6 +37637,12 @@
             "id": "L-erdos-p768",
             "zh": "Erdős #768 · 带同余条件的除数",
             "en": "Erdős #768 · Main statement erdos_768",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p802",
+            "zh": "Erdős #802 · 禁团图的平均度与独立数",
+            "en": "Erdős #802 · Average degree and independent sets in clique-free graphs",
             "route_source": "problems"
           },
           {

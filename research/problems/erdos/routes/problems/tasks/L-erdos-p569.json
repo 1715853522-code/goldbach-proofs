@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p569",
+  "plain_statement": {
+    "zh": "Erdős #569 · 奇圈与无孤立点图的最优 Ramsey 系数：候选值 2k+1",
+    "en": "Erdős #569 · Optimal linear Ramsey coefficient for odd cycles (candidate 2k+1)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/569 。奇圈与无孤立点图的最优 Ramsey 系数：候选值 2k+1。",
+    "en": "Let $k\\geq 1$. What is the best possible $c_k$ such that\\[R(C_{2k+1},H)\\leq c_k m\\]for any graph $H$ on $m$ edges without isolated vertices? Original question: https://www.erdosproblems.com/569"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ :=\n  sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\n∀ k : ℕ, 1 ≤ k →\n  IsLeast\n    {c : ℝ | ∀ (n : ℕ) (H : SimpleGraph (Fin n)), (∀ v, ∃ w, H.Adj v w) →\n      (graphRamsey (SimpleGraph.cycleGraph (2 * k + 1)) H : ℝ) ≤ c * (H.edgeSet.ncard : ℝ)}\n    ((2 * k + 1 : ℕ) : ℝ)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7504",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

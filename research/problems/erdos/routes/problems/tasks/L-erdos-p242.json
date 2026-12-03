@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p242",
+  "plain_statement": {
+    "zh": "Erdős #242 · 四除以 n 的三个互异单位分数展开",
+    "en": "Erdős #242 · Three distinct unit fractions representing four over n"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/242 。四除以 n 的三个互异单位分数展开。",
+    "en": "For every $n>2$ there exist distinct integers $1\\leq x<y<z$ such that\\[\\frac{4}{n} = \\frac{1}{x}+\\frac{1}{y}+\\frac{1}{z}.\\] Original question: https://www.erdosproblems.com/242"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen scoped Topology in\n∀ (n : ℕ) (hn : 2 < n),\n∃ x y z : ℕ, 1 ≤ x ∧ x < y ∧ y < z ∧\n      (4 / n : ℚ) = 1 / x + 1 / y + 1 / z\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/242.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

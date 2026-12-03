@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p617",
+  "plain_statement": {
+    "zh": "Erdős #617 · 完全图边染色中的缺色子集",
+    "en": "Erdős #617 · A missing colour on an induced complete subgraph"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/617 。完全图边染色中的缺色子集。",
+    "en": "Let $r\\geq 3$. If the edges of $K_{r^2+1}$ are $r$-coloured then there exist $r+1$ vertices with at least one colour missing on the edges of the induced $K_{r+1}$. Original question: https://www.erdosproblems.com/617"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\n∀ (r : ℕ) (hr : r ≥ 3) {V : Type} [Fintype V] [DecidableEq V]\n    (hV : Fintype.card V = r^2 + 1) (coloring : Sym2 V → Fin r),\n∃ (S : Finset V) (k : Fin r),\n      S.card = r + 1 ∧\n      ∀ u ∈ S, ∀ v ∈ S, u ≠ v → coloring s(u, v) ≠ k\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/617.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
