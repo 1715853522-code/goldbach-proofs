@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1039",
+  "plain_statement": {
+    "zh": "Erdős #1039 · 单位圆盘根多项式的次水平集内接圆盘",
+    "en": "Erdős #1039 · Inscribed discs in polynomial lemniscates with roots in the unit disc"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1039 。单位圆盘根多项式的次水平集内接圆盘。",
+    "en": "Let $f(z)=\\prod_{i=1}^n(z-z_i)\\in \\mathbb{C}[z]$ with $\\lvert z_i\\rvert \\leq 1$ for all $i$. Let $\\rho(f)$ be the radius of the largest disc which is contained in $\\{z: \\lvert f(z)\\rvert< 1\\}$. Determine the behaviour of $\\rho(f)$. In particular, is it always true that $\\rho(f)\\gg 1/n$? Original question: https://www.erdosproblems.com/1039"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet radius {n : ℕ} (a : Fin n → ℂ) :=\n  sSup {r : ℝ | 0 ≤ r ∧ ∃ z : ℂ, Metric.ball z r ⊆ {w : ℂ | ‖∏ i, (w-a i)‖ < 1}};\n(∃ c > (0 : ℝ), ∀ n : ℕ, 0 < n → ∀ a : Fin n → ℂ,\n  (∀ i, ‖a i‖ ≤ 1) → c/n ≤ radius a) ∧\n  (∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∃ a : Fin n → ℂ, (∀ i, ‖a i‖ ≤ 1) ∧ radius a ≤ C/n)\n)",
+  "source": "https://www.erdosproblems.com/1039",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

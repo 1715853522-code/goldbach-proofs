@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1087",
+  "plain_statement": {
+    "zh": "Erdős #1087 · 平面点集内有重复距离的四元组",
+    "en": "Erdős #1087 · Four-point subsets with repeated distances in the plane"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1087 。平面点集内有重复距离的四元组。",
+    "en": "Let $f(n)$ be minimal such that every set of $n$ points in $\\mathbb{R}^2$ contains at most $f(n)$ many sets of four points which are 'degenerate' in the sense that some pair are the same distance apart. Estimate $f(n)$ - in particular, is it true that $f(n)\\leq n^{3+o(1)}$? Original question: https://www.erdosproblems.com/1087"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet V := EuclideanSpace ℝ (Fin 2);\nlet degenerate (T : Finset V) := ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, ∃ d ∈ T,\n  a ≠ b ∧ c ≠ d ∧ s(a,b) ≠ s(c,d) ∧ dist a b = dist c d;\nlet f (n : ℕ) := sSup {k : ℕ | ∃ A : Finset V, A.card=n ∧ ((A.powersetCard 4).filter degenerate).card=k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, c*(n : ℝ)^3*Real.log n ≤ f n) ∧\n  ∀ ε > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (f n : ℝ) ≤ C*(n : ℝ)^(3+ε)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1087.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

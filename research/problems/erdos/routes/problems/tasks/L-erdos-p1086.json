@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1086",
+  "plain_statement": {
+    "zh": "Erdős #1086 · 平面中等面积三角形的极值数",
+    "en": "Erdős #1086 · Extremal counts of equal-area triangles in the plane"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1086 。平面中等面积三角形的极值数。",
+    "en": "Let $g(n)$ be minimal such that any set of $n$ points in $\\mathbb{R}^2$ contains the vertices of at most $g(n)$ many triangles with the same area. Estimate $g(n)$. Original question: https://www.erdosproblems.com/1086"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet twice (a b c : ℝ × ℝ) := |(b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1)|;\nlet count (A : Finset (ℝ × ℝ)) :=\n  ((A.powersetCard 3).filter (fun T => ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, twice a b c = 2)).card;\nlet g (n : ℕ) := sSup {k : ℕ | ∃ A : Finset (ℝ × ℝ), A.card = n ∧ count A = k};\n∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  a*(n : ℝ)^2*Real.log (Real.log n) ≤ g n ∧ (g n : ℝ) ≤ b*(n : ℝ)^(20/9 : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1086.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

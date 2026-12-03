@@ -33653,6 +33653,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1039",
+        "plain_statement": {
+          "zh": "Erdős #1039 · 单位圆盘根多项式的次水平集内接圆盘",
+          "en": "Erdős #1039 · Inscribed discs in polynomial lemniscates with roots in the unit disc"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1039 。单位圆盘根多项式的次水平集内接圆盘。",
+          "en": "Let $f(z)=\\prod_{i=1}^n(z-z_i)\\in \\mathbb{C}[z]$ with $\\lvert z_i\\rvert \\leq 1$ for all $i$. Let $\\rho(f)$ be the radius of the largest disc which is contained in $\\{z: \\lvert f(z)\\rvert< 1\\}$. Determine the behaviour of $\\rho(f)$. In particular, is it always true that $\\rho(f)\\gg 1/n$? Original question: https://www.erdosproblems.com/1039"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet radius {n : ℕ} (a : Fin n → ℂ) :=\n  sSup {r : ℝ | 0 ≤ r ∧ ∃ z : ℂ, Metric.ball z r ⊆ {w : ℂ | ‖∏ i, (w-a i)‖ < 1}};\n(∃ c > (0 : ℝ), ∀ n : ℕ, 0 < n → ∀ a : Fin n → ℂ,\n  (∀ i, ‖a i‖ ≤ 1) → c/n ≤ radius a) ∧\n  (∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∃ a : Fin n → ℂ, (∀ i, ‖a i‖ ≤ 1) ∧ radius a ≤ C/n)\n)",
+        "source": "https://www.erdosproblems.com/1039",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1039",
+        "file": "lean/Conjectures/Erdos/P1039.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p104",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n ∀ centers : Finset (EuclideanSpace ℝ (Fin 2)),\n (∀ o ∈ centers, 3 ≤ (P.filter (fun x => dist o x = 1)).card) →\n (centers.card : ℝ) ≤ ε * (P.card : ℝ)^2\n)",
         "plain_statement": {
@@ -33833,6 +33853,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1062",
+        "plain_statement": {
+          "zh": "Erdős #1062 · 避开一元整除两个元素的集合及其密度",
+          "en": "Erdős #1062 · Extremal density of sets avoiding divisibility forks"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1062 。避开一元整除两个元素的集合及其密度。",
+          "en": "Let $f(n)$ be the size of the largest subset $A\\subseteq \\{1,\\ldots,n\\}$ such that there are no three distinct elements $a,b,c\\in A$ such that $a\\mid b$ and $a\\mid c$. How large can $f(n)$ be? Is $\\lim f(n)/n$ irrational? Original question: https://www.erdosproblems.com/1062"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := ((Finset.Icc 1 n).powerset.filter (fun A => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A,\n  a ≠ b → a ≠ c → b ≠ c → ¬ (a ∣ b ∧ a ∣ c))).sup Finset.card;\n(∀ᶠ n : ℕ in atTop, (6725/10000 : ℝ)*n ≤ f n ∧ (f n : ℝ) ≤ (6736/10000 : ℝ)*n) ∧\n  ∃ L : ℝ, Irrational L ∧ Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 L)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1062.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1062",
+        "file": "lean/Conjectures/Erdos/P1062.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1065",
         "plain_statement": {
           "zh": "Erdős #1065 · 两类移位素数的无穷性",
@@ -33969,6 +34009,106 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1082.lean",
         "module": "Conjectures.Erdos.P1082",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1083",
+        "plain_statement": {
+          "zh": "Erdős #1083 · 高维欧氏点集的不同距离数",
+          "en": "Erdős #1083 · Distinct distances of finite point sets in higher dimensions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1083 。高维欧氏点集的不同距离数。",
+          "en": "Let $d\\geq 3$, and let $f_d(n)$ be the minimal $m$ such that every set of $n$ points in $\\mathbb{R}^d$ determines at least $m$ distinct distances. Estimate $f_d(n)$ - in particular, is it true that\\[f_d(n)=n^{\\frac{2}{d}-o(1)}?\\] Original question: https://www.erdosproblems.com/1083"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\n∀ d : ℕ, 3 ≤ d →\n  let f (n : ℕ) := sInf {k : ℕ | ∃ A : Finset (EuclideanSpace ℝ (Fin d)), A.card=n ∧\n    (((A ×ˢ A).filter (fun p => p.1 ≠ p.2)).image (fun p => dist p.1 p.2)).card = k};\n  Tendsto (fun n : ℕ => Real.log (f n)/Real.log n) atTop (𝓝 ((2 : ℝ)/d))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1083.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1083",
+        "file": "lean/Conjectures/Erdos/P1083.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1084",
+        "plain_statement": {
+          "zh": "Erdős #1084 · 分离点集的单位距离接触数",
+          "en": "Erdős #1084 · Contact numbers of separated Euclidean point sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1084 。分离点集的单位距离接触数。",
+          "en": "Let $f_d(n)$ be minimal such that in any collection of $n$ points in $\\mathbb{R}^d$, all of distance at least $1$ apart, there are at most $f_d(n)$ many pairs of points which are distance $1$ apart. Estimate $f_d(n)$. Original question: https://www.erdosproblems.com/1084"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet contacts (d n : ℕ) := sSup {m : ℕ | ∃ A : Finset (EuclideanSpace ℝ (Fin d)),\n  A.card=n ∧ (∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y) ∧\n  ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card = 2*m};\n(∀ n : ℕ, contacts 1 n = n-1) ∧\n(∀ n : ℕ, 2 ≤ n → contacts 2 n = ⌊3*(n : ℝ) - Real.sqrt (12*n-3)⌋₊) ∧\n(∃ C > (0 : ℝ), ∀ d : ℕ, 1 ≤ d → ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ((d : ℝ)-ε)*n ≤ contacts d n ∧ (contacts d n : ℝ) ≤ 2^(C*d)*n)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1084.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1084",
+        "file": "lean/Conjectures/Erdos/P1084.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1086",
+        "plain_statement": {
+          "zh": "Erdős #1086 · 平面中等面积三角形的极值数",
+          "en": "Erdős #1086 · Extremal counts of equal-area triangles in the plane"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1086 。平面中等面积三角形的极值数。",
+          "en": "Let $g(n)$ be minimal such that any set of $n$ points in $\\mathbb{R}^2$ contains the vertices of at most $g(n)$ many triangles with the same area. Estimate $g(n)$. Original question: https://www.erdosproblems.com/1086"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet twice (a b c : ℝ × ℝ) := |(b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1)|;\nlet count (A : Finset (ℝ × ℝ)) :=\n  ((A.powersetCard 3).filter (fun T => ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, twice a b c = 2)).card;\nlet g (n : ℕ) := sSup {k : ℕ | ∃ A : Finset (ℝ × ℝ), A.card = n ∧ count A = k};\n∃ a > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  a*(n : ℝ)^2*Real.log (Real.log n) ≤ g n ∧ (g n : ℝ) ≤ b*(n : ℝ)^(20/9 : ℝ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1086.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1086",
+        "file": "lean/Conjectures/Erdos/P1086.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1087",
+        "plain_statement": {
+          "zh": "Erdős #1087 · 平面点集内有重复距离的四元组",
+          "en": "Erdős #1087 · Four-point subsets with repeated distances in the plane"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1087 。平面点集内有重复距离的四元组。",
+          "en": "Let $f(n)$ be minimal such that every set of $n$ points in $\\mathbb{R}^2$ contains at most $f(n)$ many sets of four points which are 'degenerate' in the sense that some pair are the same distance apart. Estimate $f(n)$ - in particular, is it true that $f(n)\\leq n^{3+o(1)}$? Original question: https://www.erdosproblems.com/1087"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet V := EuclideanSpace ℝ (Fin 2);\nlet degenerate (T : Finset V) := ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, ∃ d ∈ T,\n  a ≠ b ∧ c ≠ d ∧ s(a,b) ≠ s(c,d) ∧ dist a b = dist c d;\nlet f (n : ℕ) := sSup {k : ℕ | ∃ A : Finset V, A.card=n ∧ ((A.powersetCard 4).filter degenerate).card=k};\n(∃ c > (0 : ℝ), ∀ᶠ n : ℕ in atTop, c*(n : ℝ)^3*Real.log n ≤ f n) ∧\n  ∀ ε > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (f n : ℝ) ≤ C*(n : ℝ)^(3+ε)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1087.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1087",
+        "file": "lean/Conjectures/Erdos/P1087.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1088",
+        "plain_statement": {
+          "zh": "Erdős #1088 · 高维点集中所有距离互异的子集",
+          "en": "Erdős #1088 · Subsets with all distances distinct in higher dimensions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1088 。高维点集中所有距离互异的子集。",
+          "en": "Let $f_d(n)$ be the minimal $m$ such that any set of $m$ points in $\\mathbb{R}^d$ contains a set of $n$ points such that any two determined distances are distinct. Estimate $f_d(n)$. In particular, is it true that, for fixed $n\\geq 3$,\\[f_d(n)=2^{o(d)}?\\] Original question: https://www.erdosproblems.com/1088"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good {d : ℕ} (S : Finset (EuclideanSpace ℝ (Fin d))) :=\n  ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ e ∈ S, a ≠ b → c ≠ e → dist a b = dist c e → s(a,b) = s(c,e);\nlet threshold (d n : ℕ) := sInf {m : ℕ | ∀ A : Finset (EuclideanSpace ℝ (Fin d)),\n  A.card = m → ∃ S ⊆ A, S.card = n ∧ good S};\n(∀ d : ℕ, 0 < d → ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (threshold d n : ℝ) ≤ (n : ℝ)^C) ∧\n  ∀ n : ℕ, 3 ≤ n → Tendsto (fun d : ℕ => Real.log (threshold d n)/d) atTop (𝓝 0)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1088.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1088",
+        "file": "lean/Conjectures/Erdos/P1088.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34467,8 +34607,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P117",
         "file": "lean/Conjectures/Erdos/P117.lean",
+        "module": "Conjectures.Erdos.P117",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35027,8 +35167,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P148",
         "file": "lean/Conjectures/Erdos/P148.lean",
+        "module": "Conjectures.Erdos.P148",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35207,8 +35347,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P160",
         "file": "lean/Conjectures/Erdos/P160.lean",
+        "module": "Conjectures.Erdos.P160",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35247,8 +35387,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P168",
         "file": "lean/Conjectures/Erdos/P168.lean",
+        "module": "Conjectures.Erdos.P168",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39647,8 +39787,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P786",
         "file": "lean/Conjectures/Erdos/P786.lean",
+        "module": "Conjectures.Erdos.P786",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39687,8 +39827,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P791",
         "file": "lean/Conjectures/Erdos/P791.lean",
+        "module": "Conjectures.Erdos.P791",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39707,8 +39847,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P792",
         "file": "lean/Conjectures/Erdos/P792.lean",
+        "module": "Conjectures.Erdos.P792",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39827,8 +39967,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P819",
         "file": "lean/Conjectures/Erdos/P819.lean",
+        "module": "Conjectures.Erdos.P819",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40107,8 +40247,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P852",
         "file": "lean/Conjectures/Erdos/P852.lean",
+        "module": "Conjectures.Erdos.P852",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40607,8 +40747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P929",
         "file": "lean/Conjectures/Erdos/P929.lean",
+        "module": "Conjectures.Erdos.P929",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40787,8 +40927,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P942",
         "file": "lean/Conjectures/Erdos/P942.lean",
+        "module": "Conjectures.Erdos.P942",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40953,6 +41093,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p961",
+        "plain_statement": {
+          "zh": "Erdős #961 · 连续光滑整数段的长度阈值",
+          "en": "Erdős #961 · Lengths of runs of consecutive smooth integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/961 。连续光滑整数段的长度阈值。",
+          "en": "Let $f(k)$ be the minimal $n$ such that every set of $n$ consecutive integers $>k$ contains an integer divisible by a prime $>k$. Estimate $f(k)$. Original question: https://www.erdosproblems.com/961"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k : ℕ) := sInf {n : ℕ | ∀ m : ℕ, k < m → ∃ i < n, ∃ p : ℕ,\n  p.Prime ∧ k < p ∧ p ∣ m+i};\n(∃ d : ℕ, ∀ᶠ k : ℕ in atTop, (f k : ℝ) < (Real.log k)^d) ∧\n  ∃ C > (0 : ℝ), ∀ᶠ k : ℕ in atTop, (f k : ℝ) ≤\n  C * (Real.log (Real.log (Real.log k)) / Real.log (Real.log k)) * (k / Real.log k)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/961.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P961",
+        "file": "lean/Conjectures/Erdos/P961.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p962",
         "statement": "(\nletI := Classical.propDecidable;\nopen Filter Real in\nlet Erdos962Prop (n k : ℕ) : Prop :=\n  ∃ m ≤ n, ∀ i ∈ Set.Icc 1 k,\n    ∃ p : ℕ, Nat.Prime p ∧ k < p ∧ p ∣ (m + i);\nlet k (n : ℕ) : ℕ :=\n  open scoped Classical in\n  Nat.findGreatest (fun k => Erdos962Prop n k) n;\n∃ ε : ℕ → ℝ,\n      (∀ δ > 0, ∀ᶠ n in atTop, |ε n| < δ) ∧\n      ∀ᶠ n : ℕ in atTop,\n        log (k n : ℝ)\n          ≤ rpow (log n) ((1 : ℝ) / 2 + ε n)\n)",
         "plain_statement": {
@@ -40969,6 +41129,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P962.lean",
         "module": "Conjectures.Erdos.P962",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p963",
+        "plain_statement": {
+          "zh": "Erdős #963 · 实数集中子集和互异的子集",
+          "en": "Erdős #963 · Dissociated subsets of arbitrary finite real sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/963 。实数集中子集和互异的子集。",
+          "en": "Let $f(n)$ be the maximal $k$ such that in any set $A\\subset \\mathbb{R}$ of size $n$ there is a subset $B\\subseteq A$ of size $\\lvert B\\rvert\\geq k$ which is dissociated that is, the sums $\\sum_{b\\in S}b$ are distinct for all $S\\subseteq B$. Estimate $f(n)$ - in particular, is it true that\\[f(n)\\geq \\lfloor \\log_2 n\\rfloor?\\] Original question: https://www.erdosproblems.com/963"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet diss (S : Finset ℝ) := ∀ A ⊆ S, ∀ B ⊆ S, A.sum id = B.sum id → A = B;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ S : Finset ℝ, S.card = n ∧ (S.powerset.filter diss).sup Finset.card = k};\n(Tendsto (fun n : ℕ => (f n : ℝ)/Real.logb 2 n) atTop (𝓝 1)) ∧\n  ∀ n : ℕ, 1 ≤ n → Nat.log 2 n ≤ f n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/963.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P963",
+        "file": "lean/Conjectures/Erdos/P963.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41029,6 +41209,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P975.lean",
         "module": "Conjectures.Erdos.P975",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p976",
+        "plain_statement": {
+          "zh": "Erdős #976 · 不可约整系数多项式值的最大素因子",
+          "en": "Erdős #976 · Largest prime divisors of values of irreducible integer polynomials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/976 。不可约整系数多项式值的最大素因子。",
+          "en": "Let $f\\in \\mathbb{Z}[x]$ be an irreducible polynomial of degree $d\\geq 2$. Let $F_f(n)$ be maximal such that there exists $1\\leq m\\leq n$ with $f(m)$ is divisible by a prime $\\geq F_f(n)$. Equivalently, $F_f(n)$ is the greatest prime divisor of\\[\\prod_{1\\leq m\\leq n}f(m).\\]Estimate $F_f(n)$. In particular, is it true that $F_f(n)\\gg n^{1+c}$ for some constant $c>0$? Or even $\\gg n^d$? Original question: https://www.erdosproblems.com/976"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ f : Polynomial ℤ, Irreducible f → 2 ≤ f.natDegree →\n  let F (n : ℕ) := (Finset.Icc 1 n).sup (fun m => (f.eval (m : ℤ)).natAbs.primeFactors.sup id);\n  (∃ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop, b*(n : ℝ)^(1+c) ≤ F n) ∧\n  (∃ b > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n    b*(n : ℝ)^f.natDegree ≤ F n ∧ (F n : ℝ) ≤ C*(n : ℝ)^f.natDegree)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/976.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P976",
+        "file": "lean/Conjectures/Erdos/P976.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41262,6 +41462,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1039",
+            "zh": "Erdős #1039 · 单位圆盘根多项式的次水平集内接圆盘",
+            "en": "Erdős #1039 · Inscribed discs in polynomial lemniscates with roots in the unit disc",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p104",
             "zh": "Erdős #104 · 至少过三点的单位圆数",
             "en": "Erdős #104 · Unit circles incident to at least three points",
@@ -41316,6 +41522,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p1062",
+            "zh": "Erdős #1062 · 避开一元整除两个元素的集合及其密度",
+            "en": "Erdős #1062 · Extremal density of sets avoiding divisibility forks",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1065",
             "zh": "Erdős #1065 · 两类移位素数的无穷性",
             "en": "Erdős #1065 · Infinitude for two families of shifted primes",
@@ -41355,6 +41567,36 @@
             "id": "L-erdos-p1082",
             "zh": "Erdős #1082 · 平面一般位置点集的全局与逐点距离",
             "en": "Erdős #1082 · Global and pinned distances in planar general position",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1083",
+            "zh": "Erdős #1083 · 高维欧氏点集的不同距离数",
+            "en": "Erdős #1083 · Distinct distances of finite point sets in higher dimensions",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1084",
+            "zh": "Erdős #1084 · 分离点集的单位距离接触数",
+            "en": "Erdős #1084 · Contact numbers of separated Euclidean point sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1086",
+            "zh": "Erdős #1086 · 平面中等面积三角形的极值数",
+            "en": "Erdős #1086 · Extremal counts of equal-area triangles in the plane",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1087",
+            "zh": "Erdős #1087 · 平面点集内有重复距离的四元组",
+            "en": "Erdős #1087 · Four-point subsets with repeated distances in the plane",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1088",
+            "zh": "Erdős #1088 · 高维点集中所有距离互异的子集",
+            "en": "Erdős #1088 · Subsets with all distances distinct in higher dimensions",
             "route_source": "problems"
           },
           {
@@ -43452,9 +43694,21 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p961",
+            "zh": "Erdős #961 · 连续光滑整数段的长度阈值",
+            "en": "Erdős #961 · Lengths of runs of consecutive smooth integers",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p962",
             "zh": "Erdős #962 · 连续整数各有大素因子时的最长区间上界",
             "en": "Erdős #962 · An upper bound for runs of integers with large prime divisors",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p963",
+            "zh": "Erdős #963 · 实数集中子集和互异的子集",
+            "en": "Erdős #963 · Dissociated subsets of arbitrary finite real sets",
             "route_source": "problems"
           },
           {
@@ -43473,6 +43727,12 @@
             "id": "L-erdos-p975",
             "zh": "Erdős #975 · 不可约多项式值的约数和估计",
             "en": "Erdős #975 · Main statement (erdos_975)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p976",
+            "zh": "Erdős #976 · 不可约整系数多项式值的最大素因子",
+            "en": "Erdős #976 · Largest prime divisors of values of irreducible integer polynomials",
             "route_source": "problems"
           },
           {
