@@ -39753,6 +39753,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p700",
+        "plain_statement": {
+          "zh": "Erdős #700 · 二项式系数与 n 的最小公因数：两种等号判据及增长界",
+          "en": "Erdős #700 · Minimum gcd of n and its binomial coefficients: equality and growth"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/700 。二项式系数与 n 的最小公因数：两种等号判据及增长界。 第一个子问用素数进制的借位次数给出有限判据，分别覆盖题库的最大素因子和 1978 年原文的最大素数幂因子。两者在 n=12 时给出不同等号结果。后两个子问分别采用严格平方根界有无穷多解，以及每个正实数 A 的对数幂上界，作为待审核的肯定命题。",
+          "en": "Let\\[f(n)=\\min_{1<k\\leq n/2}\\textrm{gcd}\\left(n,\\binom{n}{k}\\right).\\]\nCharacterise those composite $n$ such that $f(n)=n/P(n)$, where $P(n)$ is the largest prime dividing $n$.\nAre there infinitely many composite $n$ such that $f(n)>n^{1/2}$?\n Is it true that, for every composite $n$,\\[f(n) \\ll_A \\frac{n}{(\\log n)^A}\\]for every $A>0$? Original question: https://www.erdosproblems.com/700 For part (a) test multiples of divisors of n by counting borrows in each relevant prime base. The bank uses the largest prime factor and the 1978 paper uses the largest prime-power divisor. The equality sets differ already at n=12. Parts (b) and (c) propose the strict square-root infinitude and the uniform bound for every positive real logarithmic exponent."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) : ℕ := sInf {m : ℕ | ∃ k ∈ Finset.Icc 2 (n / 2), m = n.gcd (n.choose k)}\nlet borrows (n k p : ℕ) : ℕ :=\n  ((Finset.Icc 1 (Nat.log p n)).filter (fun i => n % p ^ i < k % p ^ i)).card\nlet feasible (n d : ℕ) : Prop :=\n  ∃ j ∈ Finset.Icc 1 (n / (2 * d)), ∀ p ∈ d.primeFactors,\n    borrows n (d * j) p + d.factorization p ≤ n.factorization p\nlet maximalDivisor (n d : ℕ) : Prop :=\n  feasible n d ∧ ∀ e ∈ n.divisors, d < e → ¬ feasible n e\n(∀ n : ℕ, 1 < n → ¬ n.Prime →\n  let P := n.primeFactors.sup id\n  let Q := n.primeFactors.sup (fun p => p ^ n.factorization p)\n  (f n = n / P ↔ maximalDivisor n P) ∧ (f n = n / Q ↔ maximalDivisor n Q)) ∧\n  {n : ℕ | 1 < n ∧ ¬ n.Prime ∧ n < (f n) ^ 2}.Infinite ∧\n  ∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 < n → ¬ n.Prime →\n    (f n : ℝ) ≤ C * (n : ℝ) / (Real.log n) ^ A\n)",
+        "source": "https://www.renyi.hu/~p_erdos/1978-46.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P700.lean",
+        "module": "Conjectures.Erdos.P700",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p704",
         "plain_statement": {
           "zh": "Erdős #704 · 欧氏单位距离图色数的指数增长率",
@@ -43929,6 +43949,12 @@
             "id": "L-erdos-p70",
             "zh": "Erdős #70 · 实数序的三元划分关系",
             "en": "Erdős #70 · A triple partition relation on the real order",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p700",
+            "zh": "Erdős #700 · 二项式系数与 n 的最小公因数：两种等号判据及增长界",
+            "en": "Erdős #700 · Minimum gcd of n and its binomial coefficients: equality and growth",
             "route_source": "problems"
           },
           {
