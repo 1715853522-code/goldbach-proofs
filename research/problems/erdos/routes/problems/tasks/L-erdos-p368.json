@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p368",
+  "plain_statement": {
+    "zh": "Erdős #368 · 相邻整数乘积的最大素因子及其上下极端",
+    "en": "Erdős #368 · Extreme sizes of the largest prime factor of n(n+1)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/368 。相邻整数乘积的最大素因子及其上下极端。 统一的对数平方下界及无限多次达到的对数二次加任意小量上界均取自原题所述猜想。逐点上界 n+1 在 n+1 为素数时取到。",
+    "en": "How large is the largest prime factor of $n(n+1)$? Original question: https://www.erdosproblems.com/368 The uniform log-squared lower bound and the infinitely-often upper bound with exponent 2+ε are conjectural. The elementary upper envelope n+1 is attained whenever n+1 is prime."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet P (n : ℕ) := (n * (n+1)).maxPrimeFac;\n(∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n → c * (Real.log n)^2 ≤ (P n : ℝ)) ∧\n(∀ ε : ℝ, 0 < ε → ∃ᶠ n : ℕ in atTop, (P n : ℝ) < (Real.log n) ^ (2 + ε)) ∧\n(∀ n : ℕ, 1 ≤ n → P n ≤ n+1) ∧ (∃ᶠ n : ℕ in atTop, P n = n+1)\n)",
+  "source": "https://www.erdosproblems.com/368",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

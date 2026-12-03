@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p620",
+  "plain_statement": {
+    "zh": "Erdős #620 · 无四团图中最大无三角形诱导子图的保证规模",
+    "en": "Erdős #620 · Guaranteed order of a triangle-free induced subgraph in a K₄-free graph"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/620 。无四团图中最大无三角形诱导子图的保证规模。 在所有 n 个顶点的无四团图中，取最大无三角形诱导子图的顶点数，再对图取最小值。上下界使用相同的 √(n log n) 量级，见 Morris、Sahasrabudhe 与 Verstraëte 的定理 1.1。",
+    "en": "If $G$ is a graph on $n$ vertices without a $K_4$ then how large a triangle-free induced subgraph must $G$ contain? Original question: https://www.erdosproblems.com/620 Take the minimum over all K₄-free graphs of the maximum order of an induced triangle-free subgraph. The matching order √(n log n) is Theorem 1.1 of Morris, Sahasrabudhe and Verstraëte (2026)."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet maxTriangleFree {n : ℕ} (G : SimpleGraph (Fin n)) :=\n  (Finset.univ.powerset.filter (fun S : Finset (Fin n) => G.CliqueFreeOn (S : Set (Fin n)) 3)).sup Finset.card;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ G : SimpleGraph (Fin n), G.CliqueFree 4 ∧ maxTriangleFree G = k};\n∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n  c * Real.sqrt ((n : ℝ) * Real.log n) ≤ f n ∧ (f n : ℝ) ≤ C * Real.sqrt ((n : ℝ) * Real.log n)\n)",
+  "source": "https://arxiv.org/abs/2607.16118",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

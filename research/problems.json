@@ -35973,6 +35973,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p222",
+        "plain_statement": {
+          "zh": "Erdős #222 · 连续两平方和之间的间隔与各阶矩",
+          "en": "Erdős #222 · Consecutive sums of two squares and moments of their gaps"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/222 。连续两平方和之间的间隔与各阶矩。 以连续两个可写成两平方和的整数之差定义间隔。候选目标采用 Matomäki–Radziwiłł 在 ICM 2018 年报告第 6.3 节式 (27) 讨论的矩量级，并保留逐点次幂上界、任意晚出现的对数大间隔以及无限多个单位间隔。对数下界取自 Dietmann 等人的定理 1。",
+          "en": "Let $n_1<n_2<\\cdots$ be the sequence of integers which are the sum of two squares. Explore the behaviour of (i.e. find good upper and lower bounds for) the consecutive differences $n_{k+1}-n_k$. Original question: https://www.erdosproblems.com/222 The moment order is the proposed scale in Matomäki–Radziwiłł, ICM 2018, §6.3, (27). The pointwise subpower upper bound is a target. The infinitely-often logarithmic lower bound comes from Dietmann et al., Theorem 1, https://www.math.tugraz.at/~elsholtz/WWW/papers/papers77large54.pdf . Unit gaps occur at squares and their successors."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet twoSq (n : ℕ) := ∃ a b : ℕ, n = a^2 + b^2;\nlet gap (n : ℕ) := sInf {d : ℕ | 0 < d ∧ twoSq (n + d)};\nlet mass (γ : ℝ) (X : ℕ) := ∑ n ∈ (Finset.Icc 1 X).filter twoSq, (gap n : ℝ) ^ γ;\n(∀ γ : ℝ, 1 ≤ γ → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ X : ℕ in atTop,\n   let scale := (X : ℝ) * (Real.log X) ^ ((γ - 1) / 2);\n   c * scale ≤ mass γ X ∧ mass γ X ≤ C * scale) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, twoSq n → (gap n : ℝ) ≤ (n : ℝ) ^ ε) ∧\n(∀ ε : ℝ, 0 < ε → ∃ᶠ n : ℕ in atTop,\n   twoSq n ∧ (390 / 449 - ε) * Real.log n ≤ (gap n : ℝ)) ∧\n  ∃ᶠ n : ℕ in atTop, twoSq n ∧ gap n = 1\n)",
+        "source": "https://www.mathunion.org/fileadmin/ICM/Proceedings/uploads/ICM-2018-vol2-ver1-eb.pdf#page=389",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P222.lean",
+        "module": "Conjectures.Erdos.P222",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p23",
         "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin (5*n))), G.CliqueFree 3 →\n  ∃ color : Fin (5*n) → Bool,\n    (G.edgeFinset.filter (Sym2.lift ⟨fun i j => color i = color j, fun _ _ => propext eq_comm⟩)).card ≤ n^2\n)",
         "plain_statement": {
@@ -37069,6 +37089,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P367.lean",
         "module": "Conjectures.Erdos.P367",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p368",
+        "plain_statement": {
+          "zh": "Erdős #368 · 相邻整数乘积的最大素因子及其上下极端",
+          "en": "Erdős #368 · Extreme sizes of the largest prime factor of n(n+1)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/368 。相邻整数乘积的最大素因子及其上下极端。 统一的对数平方下界及无限多次达到的对数二次加任意小量上界均取自原题所述猜想。逐点上界 n+1 在 n+1 为素数时取到。",
+          "en": "How large is the largest prime factor of $n(n+1)$? Original question: https://www.erdosproblems.com/368 The uniform log-squared lower bound and the infinitely-often upper bound with exponent 2+ε are conjectural. The elementary upper envelope n+1 is attained whenever n+1 is prime."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet P (n : ℕ) := (n * (n+1)).maxPrimeFac;\n(∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, 1 ≤ n → c * (Real.log n)^2 ≤ (P n : ℝ)) ∧\n(∀ ε : ℝ, 0 < ε → ∃ᶠ n : ℕ in atTop, (P n : ℝ) < (Real.log n) ^ (2 + ε)) ∧\n(∀ n : ℕ, 1 ≤ n → P n ≤ n+1) ∧ (∃ᶠ n : ℕ in atTop, P n = n+1)\n)",
+        "source": "https://www.erdosproblems.com/368",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P368.lean",
+        "module": "Conjectures.Erdos.P368",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38909,6 +38949,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P62.lean",
         "module": "Conjectures.Erdos.P62",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p620",
+        "plain_statement": {
+          "zh": "Erdős #620 · 无四团图中最大无三角形诱导子图的保证规模",
+          "en": "Erdős #620 · Guaranteed order of a triangle-free induced subgraph in a K₄-free graph"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/620 。无四团图中最大无三角形诱导子图的保证规模。 在所有 n 个顶点的无四团图中，取最大无三角形诱导子图的顶点数，再对图取最小值。上下界使用相同的 √(n log n) 量级，见 Morris、Sahasrabudhe 与 Verstraëte 的定理 1.1。",
+          "en": "If $G$ is a graph on $n$ vertices without a $K_4$ then how large a triangle-free induced subgraph must $G$ contain? Original question: https://www.erdosproblems.com/620 Take the minimum over all K₄-free graphs of the maximum order of an induced triangle-free subgraph. The matching order √(n log n) is Theorem 1.1 of Morris, Sahasrabudhe and Verstraëte (2026)."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet maxTriangleFree {n : ℕ} (G : SimpleGraph (Fin n)) :=\n  (Finset.univ.powerset.filter (fun S : Finset (Fin n) => G.CliqueFreeOn (S : Set (Fin n)) 3)).sup Finset.card;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ G : SimpleGraph (Fin n), G.CliqueFree 4 ∧ maxTriangleFree G = k};\n∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n  c * Real.sqrt ((n : ℝ) * Real.log n) ≤ f n ∧ (f n : ℝ) ≤ C * Real.sqrt ((n : ℝ) * Real.log n)\n)",
+        "source": "https://arxiv.org/abs/2607.16118",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P620.lean",
+        "module": "Conjectures.Erdos.P620",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40973,6 +41033,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p878",
+        "plain_statement": {
+          "zh": "Erdős #878 · 两个素因子函数的通常值、极大值、相等次数与均值",
+          "en": "Erdős #878 · Typical values, running maxima, equality counts and means of two prime-factor functions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/878 。两个素因子函数的通常值、极大值、相等次数与均值。 涵盖原题六问；第三问分别处理所有 x 与充分大 x。F 的各加数至少为 2，与原文的素数例及上游定义一致。相等次数及均值的候选渐近式分别给出余因子积分和、截断素数和，最后一问保留四重对数上界。",
+          "en": "If $n=\\prod_{1\\leq i\\leq t} p_i^{k_i}$ is the factorisation of $n$ into distinct primes then let\\[f(n)=\\sum p_i^{\\ell_i},\\]where $\\ell_i$ is chosen such that $n\\in [p_i^{\\ell_i},p_i^{\\ell_i+1})$. Furthermore, let\\[F(n)=\\max \\sum_{i} a_i\\]where the maximum is taken over all distinct $a_1,\\ldots,a_k\\leq n$ such that $(a_i,a_j)=1$ for $i\\neq j$ and all prime factors of each $a_i$ are prime factors of $n$.Is it true that, for almost all $n$,\\[f(n)=o(n\\log\\log n)\\]and\\[F(n) \\gg n\\log\\log n?\\]Is it true that\\[\\max_{n\\leq x}f(n)\\sim \\frac{x\\log x}{\\log\\log x}?\\]Is it true that (for all $x$, or perhaps just for all large $x$)\\[\\max_{n\\leq x}f(n)=\\max_{n\\leq x}F(n)?\\]Find an asymptotic formula for the number of $n<x$ such that $f(n)=F(n)$. Find an asymptotic formula for\\[H(x)=\\sum_{n<x}\\frac{f(n)}{n}.\\]Is it true that\\[H(x) \\ll x\\log\\log\\log\\log x?\\] Original question: https://www.erdosproblems.com/878 Includes all six parts. The third covers both universal and eventual equality. Summands in F are at least 2, consistent with Erdős’s prime example. Parts (iv) and (v) use the explicit cofactor integrals and prime sum from https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/878.lean . The four-iterated-log bound in part (vi) remains a conjectural target."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n/- Cofactor and prime-sum expressions adapted from FormalConjectures/ErdosProblems/878.lean,\n   Copyright 2026 The Formal Conjectures Authors, Apache-2.0. -/\nopen MeasureTheory Asymptotics in\nlet f (n : ℕ) := ∑ p ∈ n.primeFactors, p ^ Nat.log p n;\nlet F (n : ℕ) : ℕ := ((Finset.Icc 2 n).powerset.filter fun (S : Finset ℕ) =>\n  (S : Set ℕ).Pairwise Nat.Coprime ∧ ∀ a ∈ S, ∀ p, p.Prime → p ∣ a → p ∣ n).sup (fun (S : Finset ℕ) => S.sum id);\nlet maximum (g : ℕ → ℕ) (x : ℕ) := (Finset.range (x + 1)).sup g;\nlet H (x : ℕ) := ∑ n ∈ Finset.Ico 1 x, (f n : ℝ) / n;\nlet Y (x : ℕ) := Real.exp ((Real.log x) ^ (2 / 3 : ℝ));\nlet K (x : ℕ) := ⌊(Real.log x) ^ (1 / 20 : ℝ)⌋₊;\nlet Index (m : ℕ) := Option {p : ℕ // p ∈ m.primeFactors};\nlet base (m : ℕ) (u : ℝ) : Index m → ℝ\n  | none => u\n  | some p => p.val;\nlet exponent (x : ℕ) (b N : ℝ) := ((Finset.range (Nat.log 2 x + 1)).filter fun k => b ^ k ≤ N).sup id;\nlet good (x m : ℕ) (u : ℝ) := ∀ a : Index m → Fin (Nat.log 2 x + 1),\n  let v := ∏ i, base m u i ^ (a i).val;\n  2 ≤ v → v ≤ (m : ℝ) * u →\n    v ≤ ∑ i, if (a i).val = 0 then 0 else base m u i ^ exponent x (base m u i) ((m : ℝ) * u);\nlet countFormula (x : ℕ) :=\n  ∑ m ∈ (Finset.Ico 1 x).filter (fun (m : ℕ) => m.primeFactors.card ≤ K x ∧ Y x < (x : ℝ) / (m : ℕ)),\n    let lower := max (Y x) ((m.primeFactors.sup id : ℕ) : ℝ);\n    ∫ u in {u : ℝ | u ∈ Set.Ioo lower ((x : ℝ) / m) ∧ good x m u}, (Real.log u)⁻¹;\nlet HFormula (x : ℕ) := (x : ℝ) * ∑ p ∈ (Finset.range (⌊(Real.log x)^2⌋₊ + 1)).filter Nat.Prime,\n  let r := Real.log x - (Nat.log p x : ℝ) * Real.log p;\n  Real.exp (-r) / p * (r + Real.log p / ((p : ℝ) - 1));\n(∃ A : Set ℕ,\n  Tendsto (fun N : ℕ => (((Finset.Icc 1 N).filter (fun n => n ∈ A)).card : ℝ) / N) atTop (nhds 1) ∧\n  (fun n : A => (f n : ℝ)) =o[atTop] (fun n : A => (n.val : ℝ) * Real.log (Real.log n.val)) ∧\n  (fun n : A => (n.val : ℝ) * Real.log (Real.log n.val)) =O[atTop] (fun n : A => (F n : ℝ))) ∧\n(Tendsto (fun x : ℕ => (maximum f x : ℝ) / ((x : ℝ) * Real.log x / Real.log (Real.log x)))\n  atTop (nhds 1)) ∧\n(maximum f 210 ≠ maximum F 210) ∧ (∃ᶠ x : ℕ in atTop, maximum f x ≠ maximum F x) ∧\n((fun x : ℕ => (((Finset.Ico 1 x).filter (fun n => f n = F n)).card : ℝ)) ~[atTop] countFormula) ∧\n(H ~[atTop] HFormula) ∧ (H =O[atTop] fun x : ℕ => (x : ℝ) * Real.log (Real.log (Real.log (Real.log x))))\n)",
+        "source": "https://www.renyi.hu/~p_erdos/1984-16.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P878.lean",
+        "module": "Conjectures.Erdos.P878",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p879",
         "plain_statement": {
           "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
@@ -41789,6 +41869,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P963.lean",
         "module": "Conjectures.Erdos.P963",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p969",
+        "plain_statement": {
+          "zh": "Erdős #969 · 无平方因子整数计数误差的正负极端",
+          "en": "Erdős #969 · Positive and negative extremes of the squarefree counting error"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/969 。无平方因子整数计数误差的正负极端。 按 Meng 猜想 (1.8) 的 k=2 情形给出误差的归一化尺度，并分别指定正向上极限与负向下极限。这两个极端是候选答案，仍须数学审核。",
+          "en": "Let $Q(x)$ count the number of squarefree integers in $[1,x]$. Determine the order of magnitude in the error term in the asymptotic\\[Q(x)=\\frac{6}{\\pi^2}x+E(x).\\] Original question: https://www.erdosproblems.com/969 The proposed normalization and opposite limiting extremes specialize Meng's Conjecture (1.8) to k=2. The statement specifies the signed limsup and liminf with eventual bounds and arbitrarily late near-extremizers."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet err (x : ℝ) := (((Finset.Icc 1 ⌊x⌋₊).filter Squarefree).card : ℝ) - 6 * x / Real.pi ^ 2;\nlet scale (x : ℝ) := x ^ (1 / 4 : ℝ) * (Real.log (Real.log x)) ^ (1 / 4 : ℝ) *\n  (Real.log (Real.log (Real.log x))) ^ (1 / 8 : ℝ);\nlet r (x : ℝ) := err x / scale x;\n∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ x : ℝ in atTop, -C - ε ≤ r x ∧ r x ≤ C + ε) ∧\n  (∃ᶠ x : ℝ in atTop, C - ε < r x) ∧ (∃ᶠ x : ℝ in atTop, r x < -C + ε)\n)",
+        "source": "https://arxiv.org/abs/1408.0429",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P969.lean",
+        "module": "Conjectures.Erdos.P969",
         "track": "problems",
         "route_source": "problems"
       },
@@ -42798,6 +42898,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p222",
+            "zh": "Erdős #222 · 连续两平方和之间的间隔与各阶矩",
+            "en": "Erdős #222 · Consecutive sums of two squares and moments of their gaps",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p23",
             "zh": "Erdős #23 · 无三角形图二部化的删边上界",
             "en": "Erdős #23 · Edge deletions making a triangle-free graph bipartite",
@@ -43125,6 +43231,12 @@
             "id": "L-erdos-p367",
             "zh": "Erdős #367 · 连续整数二重幂满部分的乘积",
             "en": "Erdős #367 · Products of squarefull parts in short intervals",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p368",
+            "zh": "Erdős #368 · 相邻整数乘积的最大素因子及其上下极端",
+            "en": "Erdős #368 · Extreme sizes of the largest prime factor of n(n+1)",
             "route_source": "problems"
           },
           {
@@ -43677,6 +43789,12 @@
             "id": "L-erdos-p62",
             "zh": "Erdős #62 · 不可数色数图的公共子图",
             "en": "Erdős #62 · Common subgraphs of graphs of uncountable chromatic number",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p620",
+            "zh": "Erdős #620 · 无四团图中最大无三角形诱导子图的保证规模",
+            "en": "Erdős #620 · Guaranteed order of a triangle-free induced subgraph in a K₄-free graph",
             "route_source": "problems"
           },
           {
@@ -44298,6 +44416,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p878",
+            "zh": "Erdős #878 · 两个素因子函数的通常值、极大值、相等次数与均值",
+            "en": "Erdős #878 · Typical values, running maxima, equality counts and means of two prime-factor functions",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p879",
             "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
             "en": "Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements",
@@ -44541,6 +44665,12 @@
             "id": "L-erdos-p963",
             "zh": "Erdős #963 · 实数集中子集和互异的子集",
             "en": "Erdős #963 · Dissociated subsets of arbitrary finite real sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p969",
+            "zh": "Erdős #969 · 无平方因子整数计数误差的正负极端",
+            "en": "Erdős #969 · Positive and negative extremes of the squarefree counting error",
             "route_source": "problems"
           },
           {

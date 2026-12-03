@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p969",
+  "plain_statement": {
+    "zh": "Erdős #969 · 无平方因子整数计数误差的正负极端",
+    "en": "Erdős #969 · Positive and negative extremes of the squarefree counting error"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/969 。无平方因子整数计数误差的正负极端。 按 Meng 猜想 (1.8) 的 k=2 情形给出误差的归一化尺度，并分别指定正向上极限与负向下极限。这两个极端是候选答案，仍须数学审核。",
+    "en": "Let $Q(x)$ count the number of squarefree integers in $[1,x]$. Determine the order of magnitude in the error term in the asymptotic\\[Q(x)=\\frac{6}{\\pi^2}x+E(x).\\] Original question: https://www.erdosproblems.com/969 The proposed normalization and opposite limiting extremes specialize Meng's Conjecture (1.8) to k=2. The statement specifies the signed limsup and liminf with eventual bounds and arbitrarily late near-extremizers."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet err (x : ℝ) := (((Finset.Icc 1 ⌊x⌋₊).filter Squarefree).card : ℝ) - 6 * x / Real.pi ^ 2;\nlet scale (x : ℝ) := x ^ (1 / 4 : ℝ) * (Real.log (Real.log x)) ^ (1 / 4 : ℝ) *\n  (Real.log (Real.log (Real.log x))) ^ (1 / 8 : ℝ);\nlet r (x : ℝ) := err x / scale x;\n∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε →\n  (∀ᶠ x : ℝ in atTop, -C - ε ≤ r x ∧ r x ≤ C + ε) ∧\n  (∃ᶠ x : ℝ in atTop, C - ε < r x) ∧ (∃ᶠ x : ℝ in atTop, r x < -C + ε)\n)",
+  "source": "https://arxiv.org/abs/1408.0429",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

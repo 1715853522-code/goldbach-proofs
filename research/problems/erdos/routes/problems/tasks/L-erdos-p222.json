@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p222",
+  "plain_statement": {
+    "zh": "Erdős #222 · 连续两平方和之间的间隔与各阶矩",
+    "en": "Erdős #222 · Consecutive sums of two squares and moments of their gaps"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/222 。连续两平方和之间的间隔与各阶矩。 以连续两个可写成两平方和的整数之差定义间隔。候选目标采用 Matomäki–Radziwiłł 在 ICM 2018 年报告第 6.3 节式 (27) 讨论的矩量级，并保留逐点次幂上界、任意晚出现的对数大间隔以及无限多个单位间隔。对数下界取自 Dietmann 等人的定理 1。",
+    "en": "Let $n_1<n_2<\\cdots$ be the sequence of integers which are the sum of two squares. Explore the behaviour of (i.e. find good upper and lower bounds for) the consecutive differences $n_{k+1}-n_k$. Original question: https://www.erdosproblems.com/222 The moment order is the proposed scale in Matomäki–Radziwiłł, ICM 2018, §6.3, (27). The pointwise subpower upper bound is a target. The infinitely-often logarithmic lower bound comes from Dietmann et al., Theorem 1, https://www.math.tugraz.at/~elsholtz/WWW/papers/papers77large54.pdf . Unit gaps occur at squares and their successors."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet twoSq (n : ℕ) := ∃ a b : ℕ, n = a^2 + b^2;\nlet gap (n : ℕ) := sInf {d : ℕ | 0 < d ∧ twoSq (n + d)};\nlet mass (γ : ℝ) (X : ℕ) := ∑ n ∈ (Finset.Icc 1 X).filter twoSq, (gap n : ℝ) ^ γ;\n(∀ γ : ℝ, 1 ≤ γ → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ X : ℕ in atTop,\n   let scale := (X : ℝ) * (Real.log X) ^ ((γ - 1) / 2);\n   c * scale ≤ mass γ X ∧ mass γ X ≤ C * scale) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, twoSq n → (gap n : ℝ) ≤ (n : ℝ) ^ ε) ∧\n(∀ ε : ℝ, 0 < ε → ∃ᶠ n : ℕ in atTop,\n   twoSq n ∧ (390 / 449 - ε) * Real.log n ≤ (gap n : ℝ)) ∧\n  ∃ᶠ n : ℕ in atTop, twoSq n ∧ gap n = 1\n)",
+  "source": "https://www.mathunion.org/fileadmin/ICM/Proceedings/uploads/ICM-2018-vol2-ver1-eb.pdf#page=389",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
