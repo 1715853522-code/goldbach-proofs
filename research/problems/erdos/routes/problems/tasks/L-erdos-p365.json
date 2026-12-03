@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p365",
+  "plain_statement": {
+    "zh": "Erdős #365 · 相邻强数的结构与计数",
+    "en": "Erdős #365 · Structure and frequency of consecutive powerful numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/365 。相邻强数的结构与计数。",
+    "en": "Do all pairs of consecutive powerful numbers $n$ and $n+1$ come from solutions to Pell equations? In other words, must either $n$ or $n+1$ be a square?Is the number of such $n\\leq x$ bounded by $(\\log x)^{O(1)}$? Original question: https://www.erdosproblems.com/365"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Powerful (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p ^ 2 ∣ n;\n(¬ ∀ n : ℕ, 0 < n → Powerful n → Powerful (n + 1) →\n      IsSquare n ∨ IsSquare (n + 1)) ∧\n(∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∀ᶠ x : ℕ in Filter.atTop,\n      ({n : ℕ | 0 < n ∧ n ≤ x ∧ Powerful n ∧ Powerful (n + 1)}.ncard : ℝ) ≤\n        C * (Real.log x) ^ k)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/365.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

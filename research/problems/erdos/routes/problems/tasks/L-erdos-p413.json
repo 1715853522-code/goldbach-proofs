@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p413",
+  "plain_statement": {
+    "zh": "Erdős #413 · 由不同素因子个数决定的整数屏障",
+    "en": "Erdős #413 · Barrier integers for the number of distinct prime factors"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/413 。由不同素因子个数决定的整数屏障。",
+    "en": "Let $\\omega(n)$ count the number of distinct primes dividing $n$. Are there infinitely many $n$ such that, for all $m<n$, we have $m+\\omega(m) \\leq n$?Can one show that there exists an $\\epsilon>0$ such that there are infinitely many $n$ where $m+\\epsilon \\omega(m)\\leq n$ for all $m<n$? Original question: https://www.erdosproblems.com/413"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsBarrier (f : ℕ → ℝ) (n : ℕ) : Prop := ∀ m < n, (m : ℝ) + f m ≤ n;\n({ n | IsBarrier (fun m => m.primeFactors.card) n }.Infinite) ∧\n((∃ ε > (0 : ℝ), { n | IsBarrier (fun n => ε * n.primeFactors.card) n }.Infinite))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/413.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

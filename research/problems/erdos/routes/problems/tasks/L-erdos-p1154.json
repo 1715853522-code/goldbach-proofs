@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1154",
+  "plain_statement": {
+    "zh": "Erdős #1154 · 指定豪斯多夫维数的实数子环与子域",
+    "en": "Erdős #1154 · Real subrings and subfields of prescribed Hausdorff dimension"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1154 。指定豪斯多夫维数的实数子环与子域。",
+    "en": "Does there exist, for every $\\alpha \\in [0,1]$, a ring or field in $\\mathbb{R}$ with Hausdorff dimension $\\alpha$? Original question: https://www.erdosproblems.com/1154"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Set MeasureTheory in\nopen scoped ENNReal in\n(∀ a ∈ Icc (0 : ℝ≥0∞) 1, ∃ R : Subring ℝ, dimH (R : Set ℝ) = a) ∧\n(∀ a ∈ Icc (0 : ℝ≥0∞) 1, ∃ R : Subfield ℝ, dimH (R : Set ℝ) = a)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1154.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

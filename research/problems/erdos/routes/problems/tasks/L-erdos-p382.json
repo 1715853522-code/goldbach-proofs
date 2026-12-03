@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p382",
+  "plain_statement": {
+    "zh": "Erdős #382 · 区间乘积中最大素因子重复出现",
+    "en": "Erdős #382 · Repeated largest prime factors in interval products"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/382 。区间乘积中最大素因子重复出现。",
+    "en": "Let $u\\leq v$ be such that the largest prime dividing $\\prod_{u\\leq m\\leq v}m$ appears with exponent at least $2$. Is it true that $v-u=v^{o(1)}$? Can $v-u$ be arbitrarily large? Original question: https://www.erdosproblems.com/382"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet LargestPrimeRepeated (u v : ℕ) : Prop :=\n  let N := ∏ m ∈ Finset.Icc u v, m\n  1 ≤ u ∧ u ≤ v ∧ ∃ p ∈ N.primeFactors, (∀ q ∈ N.primeFactors, q ≤ p) ∧ p ^ 2 ∣ N;\n(∀ ε > (0 : ℝ), ∀ᶠ v : ℕ in atTop, ∀ u : ℕ, LargestPrimeRepeated u v →\n      ((v - u : ℕ) : ℝ) ≤ (v : ℝ) ^ ε) ∧\n(∀ k : ℕ, ∃ u v : ℕ, LargestPrimeRepeated u v ∧ k ≤ v - u)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/382.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p812",
+  "plain_statement": {
+    "zh": "Erdős #812 · 对角 Ramsey 数的相邻比值与差",
+    "en": "Erdős #812 · Ratios and differences of diagonal Ramsey numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/812 。对角 Ramsey 数的相邻比值与差。",
+    "en": "Is it true that\\[\\frac{R(n+1)}{R(n)}\\geq 1+c\\]for some constant $c>0$, for all large $n$? Is it true that\\[R(n+1)-R(n) \\gg n^2?\\] Original question: https://www.erdosproblems.com/812"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet R (s t : ℕ) := sInf {n : ℕ | ∀ G : SimpleGraph (Fin n), ¬ G.CliqueFree s ∨ ¬ Gᶜ.CliqueFree t};\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, 1 + c ≤ (R (n+1) (n+1) : ℝ) / R n n) ∧\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, c * (n : ℝ)^2 ≤ (R (n+1) (n+1) : ℝ) - R n n)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/812.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

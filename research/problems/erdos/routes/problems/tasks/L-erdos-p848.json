@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p848",
+  "plain_statement": {
+    "zh": "Erdős #848 · 乘积加一含平方因子的极值集合",
+    "en": "Erdős #848 · Extremal sets whose pairwise products plus one contain a square factor"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/848 。乘积加一含平方因子的极值集合。",
+    "en": "Is the maximum size of a set $A\\subseteq \\{1,\\ldots,N\\}$ such that $ab+1$ is never squarefree (for all $a,b\\in A$) achieved by taking those $n\\equiv 7\\pmod{25}$? Original question: https://www.erdosproblems.com/848"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ N : ℕ,\n  let R := (Finset.Icc 1 N).filter (fun n => Nat.mod n 25 = 7)\n  (∀ a ∈ R, ∀ b ∈ R, ¬ Squarefree (a*b+1)) ∧\n    ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 N →\n      (∀ a ∈ A, ∀ b ∈ A, ¬ Squarefree (a*b+1)) → A.card ≤ R.card\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7497",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
