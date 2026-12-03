@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p176",
+  "plain_statement": {
+    "zh": "Erdős #176 · 二着色中等差数列差异的三个指数上界",
+    "en": "Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/176 。二着色中等差数列差异的三个指数上界。 偏差目标 ck 在 c>1 时无法达到；声明还包括 0<c≤1、常数 2 和 √k 的指数界。",
+    "en": "Let $N(k,\\ell)$ be the minimal $N$ such that for any $f:\\{1,\\ldots,N\\}\\to\\{-1,1\\}$ there must exist a $k$-term arithmetic progression $P$ such that\\[ \\left\\lvert \\sum_{n\\in P}f(n)\\right\\rvert\\geq \\ell.\\]Find good upper bounds for $N(k,\\ell)$. Is it true that for any $c>0$ there exists some $C>1$ such that\\[N(k,ck)\\leq C^k?\\]What about\\[N(k,2)\\leq C^k\\]or\\[N(k,\\sqrt{k})\\leq C^k?\\] Original question: https://www.erdosproblems.com/176 Discrepancy ck is impossible for c>1. The target also includes the exponential bounds for 0<c≤1, 2 and √k."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forces (N k : ℕ) (l : ℝ) := ∀ f : ℕ → ℤ, (∀ x ∈ Finset.Icc 1 N, f x=1 ∨ f x= -1) →\n  ∃ a d : ℕ, 1 ≤ a ∧ 1 ≤ d ∧ a+(k-1)*d ≤ N ∧\n    l ≤ (|∑ i ∈ Finset.range k, f (a+i*d)| : ℤ);\nlet exponential (l : ℕ → ℝ) := ∃ C > (1 : ℝ), ∀ᶠ k : ℕ in atTop, ∃ N : ℕ,\n  (N : ℝ) ≤ C^k ∧ forces N k (l k);\n(∀ c > (1 : ℝ), ¬exponential (fun k => c*k)) ∧\n  (∀ c > (0 : ℝ), c ≤ 1 → exponential (fun k => c*k)) ∧\n  exponential (fun _ => 2) ∧ exponential (fun k => Real.sqrt k)\n)",
+  "source": "https://www.erdosproblems.com/176",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

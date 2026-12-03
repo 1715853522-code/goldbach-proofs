@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p770",
+  "plain_statement": {
+    "zh": "Erdős #770 · 幂差公因数首次消失的密度和增长",
+    "en": "Erdős #770 · Density and growth of the first jointly coprime shifted powers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/770 。幂差公因数首次消失的密度和增长。 取所有幂差的最大公约数。第二问冻结为下极限并非无穷大这一猜测，与原作者预期 h(n)=3 无穷多次一致。",
+    "en": "Let $h(n)$ be minimal such that $2^n-1,3^n-1,\\ldots,h(n)^n-1$ are mutually coprime. Does, for every prime $p$, the density $\\delta_p$ of integers with $h(n)=p$ exist? Does $\\liminf h(n)=\\infty$? Is it true that if $p$ is the greatest prime such that $p-1\\mid n$ and $p>n^\\epsilon$ then $h(n)=p$? Original question: https://www.erdosproblems.com/770 The shifted powers are collectively coprime. The second question is posed in the negative direction, consistent with the stated expectation that h(n)=3 infinitely often."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet h (n : ℕ) : ℕ∞ := sInf {m : ℕ∞ | ∃ b : ℕ, m=b ∧ 3 ≤ b ∧\n  (Finset.Icc 2 b).gcd (fun i => i^n-1) = 1};\n(∀ p : ℕ, p.Prime → ∃ a : ℝ, Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (fun n => h n=p)).card : ℝ)/N) atTop (nhds a)) ∧\n  (¬ ∀ t : ℕ, ∀ᶠ n : ℕ in atTop, (t : ℕ∞) ≤ h n) ∧\n  ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ p : ℕ, p.Prime → p-1 ∣ n →\n    (∀ q : ℕ, q.Prime → q-1 ∣ n → q ≤ p) → (n : ℝ)^ε < p → h n=p\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/770.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

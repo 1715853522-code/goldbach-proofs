@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p939",
+  "plain_statement": {
+    "zh": "Erdős #939 · 互素强幂数之和及三强幂数三元组",
+    "en": "Erdős #939 · Coprime sums of powerful numbers and triples of 3-powerful numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/939 。互素强幂数之和及三强幂数三元组。 多个加数互素指整体最大公约数为 1；加数取互异正整数。第二问包含 r≥6 时有无穷多解，给出普遍有限性的否定。",
+    "en": "Let $r\\geq 2$. An $r$-powerful number $n$ is one such that if $p\\mid n$ then $p^r\\mid n$.If $r\\geq 4$ then can the sum of $r-2$ coprime $r$-powerful numbers ever be itself $r$-powerful? Are there at most finitely many such solutions?Are there infinitely many triples of coprime $3$-powerful numbers $a,b,c$ such that $a+b=c$? Original question: https://www.erdosproblems.com/939 For more than two summands, coprimality means collective gcd one, with distinct positive summands as in the pinned source. Infinitude for r≥6 refutes universal finiteness."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet powerful (r n : ℕ) := 0<n ∧ ∀ p : ℕ, p.Prime → p ∣ n → p^r ∣ n;\nlet sums (r : ℕ) := {S : Finset ℕ | S.card=r-2 ∧ S.gcd id=1 ∧\n  (∀ a ∈ S, powerful r a) ∧ powerful r (∑ a ∈ S, a)};\n(∀ r : ℕ, 4 ≤ r → (sums r).Nonempty) ∧\n  (∀ r : ℕ, 6 ≤ r → (sums r).Infinite) ∧\n  {t : ℕ × ℕ × ℕ | t.1.Coprime t.2.1 ∧ t.1+t.2.1=t.2.2 ∧\n    powerful 3 t.1 ∧ powerful 3 t.2.1 ∧ powerful 3 t.2.2}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/939.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
