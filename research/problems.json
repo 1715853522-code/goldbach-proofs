@@ -38113,6 +38113,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p507",
+        "plain_statement": {
+          "zh": "Erdős #507 · 单位圆盘内最小三角形面积的 Heilbronn 问题",
+          "en": "Erdős #507 · Heilbronn’s least triangle area in the unit disk"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/507 。单位圆盘内最小三角形面积的 Heilbronn 问题。 用整数格点上行列式的容斥计数给出任意精度的面积估计，误差至多 8/Q。取 Q=n³ 得到渐近等价值。上游另问能否进一步突破 n^(−7/6)；声明中的严格小 o 上界是待审的开放目标。下界使用 2026 年预印本对所有充分大 n 的结论。",
+          "en": "Let $\\alpha(n)$ be such that every set of $n$ points in the unit disk contains three points which determine a triangle of area at most $\\alpha(n)$. Estimate $\\alpha(n)$. Original question: https://www.erdosproblems.com/507 The finite estimator counts integer determinants by inclusion–exclusion and has additive error at most 8/Q. Setting Q=n³ yields an asymptotic equivalent. The final little-o clause is the additional open upper target in the pinned problem; it goes beyond the proven incidence estimate. The all-large-n lower bound is the claim of a 2026 preprint."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet det (a b c : ℤ × ℤ) : ℤ :=\n  (b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1)\nlet grid (Q : ℕ) : Finset (ℤ × ℤ) :=\n  let axis := Finset.Icc (-(Q : ℤ)) (Q : ℤ)\n  (axis.product axis).filter (fun a => a.1^2 + a.2^2 ≤ (Q : ℤ)^2)\nlet ways (n Q s : ℕ) : ℤ :=\n  let V := grid Q\n  let edges := (V.powersetCard 3).filter (fun T =>\n    ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ (det a b c).natAbs < s)\n  ∑ J ∈ edges.powerset,\n    let m := (J.biUnion id).card\n    if m ≤ n then (-1 : ℤ)^J.card * ((V.card-m).choose (n-m) : ℤ) else 0\nlet approx (n Q : ℕ) : ℝ :=\n  (((Finset.Icc 1 (4*Q^2)).filter (fun s => 0 < ways n Q s)).card : ℝ) / (2*Q^2)\nlet area (a b c : ℝ × ℝ) : ℝ :=\n  |(b.1-a.1)*(c.2-a.2) - (b.2-a.2)*(c.1-a.1)| / 2\nlet leastArea {n : ℕ} (p : Fin n → ℝ × ℝ) : ℝ :=\n  sInf {v : ℝ | ∃ i j k : Fin n, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ v = area (p i) (p j) (p k)}\nlet α (n : ℕ) : ℝ := sSup {v : ℝ | ∃ p : Fin n → ℝ × ℝ, Function.Injective p ∧\n  (∀ i, (p i).1^2 + (p i).2^2 ≤ 1) ∧ leastArea p = v}\nlet estimate (n : ℕ) := approx n (n^3)\n(∀ n Q : ℕ, 3 ≤ n → 1 ≤ Q → approx n Q ≤ α n ∧ α n ≤ approx n Q + 8 / Q) ∧\n  Tendsto (fun n : ℕ => α n / estimate n) atTop (nhds 1) ∧\n  (∃ η : ℝ, 0 < η ∧ ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n    c * (n : ℝ)^(-2+η) ≤ α n) ∧\n  Tendsto (fun n : ℕ => (estimate n + 8 / (n : ℝ)^3) * (n : ℝ)^((7 : ℝ)/6))\n    atTop (nhds 0)\n)",
+        "source": "https://www.erdosproblems.com/507",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P507.lean",
+        "module": "Conjectures.Erdos.P507",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p509",
         "plain_statement": {
           "zh": "Erdős #509 · 首一多项式单位次水平集的圆盘覆盖",
@@ -40309,6 +40329,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P786.lean",
         "module": "Conjectures.Erdos.P786",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p787",
+        "plain_statement": {
+          "zh": "Erdős #787 · 整数与实数集上的 Erdős–Moser 避和子集",
+          "en": "Erdős #787 · The Erdős–Moser sum-avoiding subset problem"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/787 。整数与实数集上的 Erdős–Moser 避和子集。 以有限个有理向量的张成空间检验哪些两数之和等于原集中的元素，得到适用于任意实数集的精确有限公式。仅考察不同的两个加数，和值是否仍在原集按原题定义。另给出 Beker 的对数下界和 Ruzsa 的上界。",
+          "en": "Let $g(n)$ be maximal such that given any set $A\\subset \\mathbb{R}$ with $\\lvert A\\rvert=n$ there exists some $B\\subseteq A$ of size $\\lvert B\\rvert\\geq g(n)$ such that $b_1+b_2\\not\\in A$ for all $b_1\\neq b_2\\in B$.Estimate $g(n)$. Original question: https://www.erdosproblems.com/787 The finite expression tests dependencies of rational relation vectors and computes the extremal value over arbitrary sets of reals. The two summands must be distinct; their sum is tested against the original ambient set. The analytic bounds are Beker's logarithmic lower bound and Ruzsa's upper bound."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet e {n : ℕ} (i : Fin n) (s : Fin n) : ℚ := if s = i then 1 else 0\nlet rows (n : ℕ) : Finset (Fin n → ℚ) :=\n  (Finset.univ : Finset (Fin n × Fin n × Fin n)).image\n    (fun z => e z.1 + e z.2.1 - e z.2.2)\nlet spanRows {n : ℕ} (T : Finset (Fin n → ℚ)) :=\n  Submodule.span ℚ (T : Set (Fin n → ℚ))\nlet distinctCoords {n : ℕ} (T : Finset (Fin n → ℚ)) : Prop :=\n  ∀ i j : Fin n, i ≠ j → e i - e j ∉ spanRows T\nlet indep {n : ℕ} (T : Finset (Fin n → ℚ)) :=\n  ((Finset.univ : Finset (Fin n)).powerset.filter (fun S =>\n    ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ∀ l : Fin n, e i + e j - e l ∉ spanRows T)).sup Finset.card\nlet value (n : ℕ) :=\n  let sizes := ((rows n).powerset.filter distinctCoords).image indep\n  (insert n sizes).min' (Finset.insert_nonempty _ _)\n(∀ n : ℕ, IsGreatest {m : ℕ | ∀ A : Finset ℝ, A.card = n →\n  ∃ B ⊆ A, m ≤ B.card ∧ ∀ x ∈ B, ∀ y ∈ B, x ≠ y → x+y ∉ A} (value n)) ∧\n  (∀ c : ℝ, 0 < c → c < 1/68 → ∀ᶠ n : ℕ in atTop, (Real.log n)^(1+c) ≤ value n) ∧\n  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, (value n : ℝ) ≤ Real.exp (C * Real.sqrt (Real.log n))\n)",
+        "source": "https://arxiv.org/abs/2501.10203",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P787.lean",
+        "module": "Conjectures.Erdos.P787",
         "track": "problems",
         "route_source": "problems"
       },
@@ -43440,6 +43480,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p507",
+            "zh": "Erdős #507 · 单位圆盘内最小三角形面积的 Heilbronn 问题",
+            "en": "Erdős #507 · Heilbronn’s least triangle area in the unit disk",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p509",
             "zh": "Erdős #509 · 首一多项式单位次水平集的圆盘覆盖",
             "en": "Erdős #509 · Disc covers of unit sublevel sets of monic polynomials",
@@ -44097,6 +44143,12 @@
             "id": "L-erdos-p786",
             "zh": "Erdős #786 · 乘积相等时因子个数的有限与无限密度问题",
             "en": "Erdős #786 · Finite and infinite densities of equal-product length sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p787",
+            "zh": "Erdős #787 · 整数与实数集上的 Erdős–Moser 避和子集",
+            "en": "Erdős #787 · The Erdős–Moser sum-avoiding subset problem",
             "route_source": "problems"
           },
           {

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p787",
+  "plain_statement": {
+    "zh": "Erdős #787 · 整数与实数集上的 Erdős–Moser 避和子集",
+    "en": "Erdős #787 · The Erdős–Moser sum-avoiding subset problem"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/787 。整数与实数集上的 Erdős–Moser 避和子集。 以有限个有理向量的张成空间检验哪些两数之和等于原集中的元素，得到适用于任意实数集的精确有限公式。仅考察不同的两个加数，和值是否仍在原集按原题定义。另给出 Beker 的对数下界和 Ruzsa 的上界。",
+    "en": "Let $g(n)$ be maximal such that given any set $A\\subset \\mathbb{R}$ with $\\lvert A\\rvert=n$ there exists some $B\\subseteq A$ of size $\\lvert B\\rvert\\geq g(n)$ such that $b_1+b_2\\not\\in A$ for all $b_1\\neq b_2\\in B$.Estimate $g(n)$. Original question: https://www.erdosproblems.com/787 The finite expression tests dependencies of rational relation vectors and computes the extremal value over arbitrary sets of reals. The two summands must be distinct; their sum is tested against the original ambient set. The analytic bounds are Beker's logarithmic lower bound and Ruzsa's upper bound."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet e {n : ℕ} (i : Fin n) (s : Fin n) : ℚ := if s = i then 1 else 0\nlet rows (n : ℕ) : Finset (Fin n → ℚ) :=\n  (Finset.univ : Finset (Fin n × Fin n × Fin n)).image\n    (fun z => e z.1 + e z.2.1 - e z.2.2)\nlet spanRows {n : ℕ} (T : Finset (Fin n → ℚ)) :=\n  Submodule.span ℚ (T : Set (Fin n → ℚ))\nlet distinctCoords {n : ℕ} (T : Finset (Fin n → ℚ)) : Prop :=\n  ∀ i j : Fin n, i ≠ j → e i - e j ∉ spanRows T\nlet indep {n : ℕ} (T : Finset (Fin n → ℚ)) :=\n  ((Finset.univ : Finset (Fin n)).powerset.filter (fun S =>\n    ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ∀ l : Fin n, e i + e j - e l ∉ spanRows T)).sup Finset.card\nlet value (n : ℕ) :=\n  let sizes := ((rows n).powerset.filter distinctCoords).image indep\n  (insert n sizes).min' (Finset.insert_nonempty _ _)\n(∀ n : ℕ, IsGreatest {m : ℕ | ∀ A : Finset ℝ, A.card = n →\n  ∃ B ⊆ A, m ≤ B.card ∧ ∀ x ∈ B, ∀ y ∈ B, x ≠ y → x+y ∉ A} (value n)) ∧\n  (∀ c : ℝ, 0 < c → c < 1/68 → ∀ᶠ n : ℕ in atTop, (Real.log n)^(1+c) ≤ value n) ∧\n  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, (value n : ℝ) ≤ Real.exp (C * Real.sqrt (Real.log n))\n)",
+  "source": "https://arxiv.org/abs/2501.10203",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
