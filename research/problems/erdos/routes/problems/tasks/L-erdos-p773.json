@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p773",
+  "plain_statement": {
+    "zh": "Erdős #773 · 平方数中西顿子集的增长指数",
+    "en": "Erdős #773 · Growth exponent of Sidon subsets of the squares"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/773 。平方数中西顿子集的增长指数。",
+    "en": "What is the size of the largest Sidon subset $A\\subseteq\\{1,2^2,\\ldots,N^2\\}$? Is it $N^{1-o(1)}$? Original question: https://www.erdosproblems.com/773"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sidon (S : Finset ℕ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S, a+b=c+d →\n  (a=c ∧ b=d) ∨ (a=d ∧ b=c);\nlet f (N : ℕ) := ((((Finset.Icc 1 N).image (fun x => x^2)).powerset).filter sidon).sup Finset.card;\n(∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (N : ℝ)^(1-ε) ≤ f N) ∧\n  ∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (f N : ℝ) ≤ (N : ℝ)^(1-c/Real.log (Real.log N))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/773.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

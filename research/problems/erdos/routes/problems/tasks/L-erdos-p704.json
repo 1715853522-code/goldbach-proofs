@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p704",
+  "plain_statement": {
+    "zh": "Erdős #704 · 欧氏单位距离图色数的指数增长率",
+    "en": "Erdős #704 · Exponential growth of Euclidean unit-distance chromatic numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/704 。欧氏单位距离图色数的指数增长率。",
+    "en": "Let $G_n$ be the unit distance graph in $\\mathbb{R}^n$, with two vertices joined by an edge if and only if the distance between them is $1$.Estimate the chromatic number $\\chi(G_n)$. Does it grow exponentially in $n$? Does\\[\\lim_{n\\to \\infty}\\chi(G_n)^{1/n}\\]exist? Original question: https://www.erdosproblems.com/704"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet χ (n : ℕ) := sInf {k : ℕ | ∃ col : EuclideanSpace ℝ (Fin n) → Fin k,\n  ∀ x y, dist x y = 1 → col x ≠ col y};\n(∀ ε ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n : ℕ in atTop,\n  ((6/5 : ℝ)-ε)^n ≤ χ n ∧ (χ n : ℝ) ≤ (3+ε)^n) ∧\n  ∃ L : ℝ, Tendsto (fun n : ℕ => (χ n : ℝ)^((1 : ℝ)/n)) atTop (𝓝 L)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/704.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

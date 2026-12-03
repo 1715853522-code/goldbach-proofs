@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p644",
+  "plain_statement": {
+    "zh": "Erdős #644 · 局部二点横截条件的全局横截数",
+    "en": "Erdős #644 · Global transversal size under local two-point transversal conditions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/644 。局部二点横截条件的全局横截数。",
+    "en": "Let $f(k,r)$ be minimal such that if $A_1,A_2,\\ldots$ is a family of sets, all of size $k$, such that for every collection of $r$ of the $A_is$ there is some pair $\\{x,y\\}$ which intersects all of the $A_j$, then there is some set of size $f(k,r)$ which intersects all of the sets $A_i$. Is it true that\\[f(k,7)=(1+o(1))\\frac{3}{4}k?\\]Is it true that for any $r\\geq 3$ there exists some constant $c_r$ such that\\[f(k,r)=(1+o(1))c_rk?\\] Original question: https://www.erdosproblems.com/644"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet bound (k r m : ℕ) := ∀ (V : Type) (F : Set (Finset V)), (∀ E ∈ F, E.card = k) →\n  (∀ H : Finset (Finset V), (H : Set (Finset V)) ⊆ F → H.card = r →\n    ∃ S : Finset V, S.card ≤ 2 ∧ ∀ E ∈ H, ¬ Disjoint S E) →\n  ∃ S : Finset V, S.card ≤ m ∧ ∀ E ∈ F, ¬ Disjoint S E;\nlet f (k r : ℕ) := sInf {m : ℕ | bound k r m};\n(Tendsto (fun k : ℕ => (f k 7 : ℝ)/k) atTop (𝓝 (3/4 : ℝ))) ∧\n  ∀ r : ℕ, 3 ≤ r → ∃ c > (0 : ℝ), Tendsto (fun k : ℕ => (f k r : ℝ)/k) atTop (𝓝 c)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/644.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
