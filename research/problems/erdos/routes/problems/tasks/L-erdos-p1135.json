@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1135",
+  "plain_statement": {
+    "zh": "Erdős #1135 · 加速考拉兹迭代到达一",
+    "en": "Erdős #1135 · Reaching one under the accelerated Collatz map"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1135 。加速考拉兹迭代到达一。",
+    "en": "Define $f:\\mathbb{N}\\to \\mathbb{N}$ by $f(n)=n/2$ if $n$ is even and $f(n)=\\frac{3n+1}{2}$ if $n$ is odd.Given any integer $m\\geq 1$ does there exist $k\\geq 1$ such that $f^{(k)}(m)=1$? Original question: https://www.erdosproblems.com/1135"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n : ℕ) := if Even n then n / 2 else (3*n + 1) / 2;\n∀ m : ℕ, 1 ≤ m → ∃ k : ℕ, 1 ≤ k ∧ f^[k] m = 1\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1135.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

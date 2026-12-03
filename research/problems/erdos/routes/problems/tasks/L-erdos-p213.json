@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p213",
+  "plain_statement": {
+    "zh": "Erdős #213 · 一般位置整距离点集",
+    "en": "Erdős #213 · Integral distances among points in general position"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/213 。一般位置整距离点集。",
+    "en": "Let $n\\geq 4$. Are there $n$ points in $\\mathbb{R}^2$, no three on a line and no four on a circle, such that all pairwise distances are integers? Original question: https://www.erdosproblems.com/213"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet noThree (S : Finset Plane) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,\n  a ≠ b → a ≠ c → b ≠ c → ¬ Collinear ℝ ({a,b,c} : Set Plane);\nlet noFour (S : Finset Plane) := ∀ Q : Finset Plane, Q ⊆ S → Q.card = 4 →\n  ¬ EuclideanGeometry.Cospherical (Q : Set Plane);\n∀ n : ℕ, 4 ≤ n → ∃ S : Finset Plane, S.card = n ∧ noThree S ∧ noFour S ∧\n  ∀ a ∈ S, ∀ b ∈ S, a ≠ b → ∃ m : ℕ, dist a b = (m : ℝ)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/213.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

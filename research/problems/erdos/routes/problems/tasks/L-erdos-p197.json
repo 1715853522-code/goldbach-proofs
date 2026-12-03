@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p197",
+  "plain_statement": {
+    "zh": "Erdős #197 · 避开单调等差三元组的自然数划分",
+    "en": "Erdős #197 · Partitioning the naturals into orderings avoiding monotone progressions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/197 。避开单调等差三元组的自然数划分。",
+    "en": "Can $\\mathbb{N}$ be partitioned into two sets, each of which can be permuted to avoid monotone 3-term arithmetic progressions? Original question: https://www.erdosproblems.com/197"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet avoids (f : ℕ → ℕ) := ∀ i j k : ℕ, i < j → j < k → f i + f k ≠ 2 * f j;\n∃ A B : Set ℕ, IsCompl A B ∧\n  (∃ f : ℕ ≃ A, avoids (Subtype.val ∘ f)) ∧ (∃ g : ℕ ≃ B, avoids (Subtype.val ∘ g))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/197.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p661",
+  "plain_statement": {
+    "zh": "Erdős #661 · 两个等大平面点集之间的不同距离数",
+    "en": "Erdős #661 · Distinct cross-distances between equally large planar sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/661 。两个等大平面点集之间的不同距离数。",
+    "en": "Are there, for all large $n$, some points $x_1,\\ldots,x_n,y_1,\\ldots,y_n\\in \\mathbb{R}^2$ such that the number of distinct distances $d(x_i,y_j)$ is\\[o\\left(\\frac{n}{\\sqrt{\\log n}}\\right)?\\] Original question: https://www.erdosproblems.com/661"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet m (n : ℕ) := sInf {k : ℕ | ∃ A B : Finset Plane, A.card = n ∧ B.card = n ∧ Disjoint A B ∧\n  ((A.product B).image (fun p => dist p.1 p.2)).card = k};\n(fun n : ℕ => (m n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ) / Real.sqrt (Real.log n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/661.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

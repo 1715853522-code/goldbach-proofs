@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p352",
+  "plain_statement": {
+    "zh": "Erdős #352 · 正测度平面集中的单位面积三角形",
+    "en": "Erdős #352 · Unit-area triangles in plane sets of large measure"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/352 。正测度平面集中的单位面积三角形。",
+    "en": "Is there some $c>0$ such that every measurable $A\\subseteq \\mathbb{R}^2$ of measure $\\geq c$ contains the vertices of a triangle of area 1? Original question: https://www.erdosproblems.com/352"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\n∃ c : ℝ, 0 < c ∧ ∀ A : Set Plane, MeasurableSet A → ENNReal.ofReal c ≤ MeasureTheory.volume A →\n  ∃ p ∈ A, ∃ q ∈ A, ∃ r ∈ A,\n    |(q 0 - p 0) * (r 1 - p 1) - (q 1 - p 1) * (r 0 - p 0)| = 2\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/352.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

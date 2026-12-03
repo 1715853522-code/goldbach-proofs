@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p517",
+  "plain_statement": {
+    "zh": "Erdős #517 · 法布里间隙整函数的取值",
+    "en": "Erdős #517 · Value distribution of entire functions with Fabry gaps"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/517 。法布里间隙整函数的取值。",
+    "en": "Let $f(z)=\\sum_{k=1}^\\infty a_kz^{n_k}$ be an entire function (with $a_k\\neq 0$ for all $k\\geq 1$). Is it true that if $n_k/k\\to \\infty$ then $f(z)$ assumes every value infinitely often? Original question: https://www.erdosproblems.com/517"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Set Filter Topology in\n∀ {f : ℂ → ℂ} {n : ℕ → ℕ} (hn : StrictMono n ∧ Tendsto (fun k : ℕ => (n k : ℝ) / (k + 1)) atTop atTop)\n    {a : ℕ → ℂ} (ha : ∀ k, a k ≠ 0) (hf : ∀ z, HasSum (fun k => a k * z ^ n k) (f z)) (z : ℂ),\n    {x : ℂ | f x = z}.Infinite\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/517.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

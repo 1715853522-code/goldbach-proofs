@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1072",
+  "plain_statement": {
+    "zh": "Erdős #1072 · 使阶乘余负一的最小指标",
+    "en": "Erdős #1072 · First factorial congruent to minus one modulo a prime"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1072 。使阶乘余负一的最小指标。",
+    "en": "For any prime $p$, let $f(p)$ be the least integer such that $f(p)!+1\\equiv 0\\pmod{p}$.Is it true that there are infinitely many $p$ for which $f(p)=p-1$?Is it true that $f(p)/p\\to 0$ for almost all $p$? Original question: https://www.erdosproblems.com/1072"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (p : ℕ) := sInf {n : ℕ | p ∣ n.factorial + 1};\nlet primes (x : ℕ) := (Finset.range x).filter Nat.Prime;\n({p : ℕ | p.Prime ∧ f p = p - 1}.Infinite) ∧\n(∃ P : Set ℕ, P ⊆ {p | p.Prime} ∧\n  Tendsto (fun x : ℕ => (((primes x).filter (· ∈ P)).card : ℝ) / (primes x).card) atTop (𝓝 1) ∧\n  Tendsto (fun p : ℕ => (f p : ℝ) / p) (atTop ⊓ principal P) (𝓝 0))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1072.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

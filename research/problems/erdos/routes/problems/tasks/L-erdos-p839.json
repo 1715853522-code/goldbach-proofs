@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p839",
+  "plain_statement": {
+    "zh": "Erdős #839 · 避开连续子段和的数列",
+    "en": "Erdős #839 · Sequences avoiding sums of consecutive earlier terms"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/839 。避开连续子段和的数列。",
+    "en": "Let $1\\leq a_1<a_2<\\cdots$ be a sequence of integers such that no $a_i$ is the sum of consecutive $a_j$ for $j<i$. Is it true that\\[\\limsup \\frac{a_n}{n}=\\infty?\\]Or even\\[\\lim \\frac{1}{\\log x}\\sum_{a_n<x}\\frac{1}{a_n}=0?\\] Original question: https://www.erdosproblems.com/839"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped ENNReal Topology in\n∀ a : ℕ → ℕ, (∀ n, 0 < a n) → StrictMono a →\n  (∀ i j k : ℕ, j ≤ k → k < i → a i ≠ ∑ l ∈ Finset.Icc j k, a l) →\n  (limsup (fun n : ℕ => (a n : ℝ≥0∞) / (n + 1)) atTop = ⊤ ∧\n    Tendsto (fun x : ℕ => (∑ m ∈ (Finset.range x).filter (· ∈ Set.range a), 1 / (m : ℝ)) / Real.log x) atTop (𝓝 0))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/839.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

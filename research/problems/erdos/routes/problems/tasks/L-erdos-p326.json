@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p326",
+  "plain_statement": {
+    "zh": "Erdős #326 · 二阶极小加法基的二次增长",
+    "en": "Erdős #326 · Quadratic growth of a minimal additive basis of order two"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/326 。二阶极小加法基的二次增长。",
+    "en": "Does there exist $A=\\{a_1<a_2<\\cdots\\}\\subset \\mathbb{N}$ which is a minimal basis of order $2$ (i.e. every large integer is the sum of $2$ elements from $A$, and no proper subset of $A$ has this property), such that\\[\\lim_{k\\to \\infty}\\frac{a_k}{k^2}=c\\]for some $c\\neq 0$? Original question: https://www.erdosproblems.com/326"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet basis (A : Set ℕ) := ∀ᶠ n : ℕ in atTop, ∃ a ∈ A, ∃ b ∈ A, a + b = n;\n∃ a : ℕ → ℕ, (∀ n, 0 < a n) ∧ StrictMono a ∧ basis (Set.range a) ∧\n  (∀ B : Set ℕ, B ⊂ Set.range a → ¬ basis B) ∧\n  ∃ c : ℝ, c ≠ 0 ∧ Tendsto (fun n : ℕ => (a n : ℝ) / (n+1)^2) atTop (𝓝 c)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/326.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

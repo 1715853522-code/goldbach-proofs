@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1053",
+  "plain_statement": {
+    "zh": "Erdős #1053 · 多重完全数的丰度增长",
+    "en": "Erdős #1053 · Growth of the abundancy of multiply perfect numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1053 。多重完全数的丰度增长。",
+    "en": "Call a number $k$-perfect if $\\sigma(n)=kn$, where $\\sigma(n)$ is the sum of the divisors of $n$. Must $k=o(\\log\\log n)$? Original question: https://www.erdosproblems.com/1053"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sigma (n : ℕ) := n.divisors.sum id;\n(fun n : ℕ => (sigma n : ℝ) / n) =o[atTop ⊓ principal {n : ℕ | 0 < n ∧ ∃ k : ℕ, sigma n = k*n}]\n  (fun n : ℕ => Real.log (Real.log n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1053.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

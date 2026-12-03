@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p583",
+  "plain_statement": {
+    "zh": "Erdős #583 · 连通图的边不交路径分解",
+    "en": "Erdős #583 · Decomposition of connected graphs into edge-disjoint paths"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/583 。连通图的边不交路径分解。",
+    "en": "Every connected graph on $n$ vertices can be partitioned into at most $\\lceil n/2\\rceil$ edge-disjoint paths. Original question: https://www.erdosproblems.com/583"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen SimpleGraph in\nlet IsPathSubgraph {V : Type} {G : SimpleGraph V} (H : G.Subgraph) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.IsPath ∧ H = p.toSubgraph;\n∀ {V : Type} [Fintype V] (G : SimpleGraph V) (hG : G.Connected),\n∃ D : Finset G.Subgraph,\n      (∀ H ∈ D, IsPathSubgraph H) ∧\n      (Set.PairwiseDisjoint (D : Set G.Subgraph) (fun H => H.edgeSet) ∧ (⋃ H ∈ D, H.edgeSet) = G.edgeSet) ∧\n      D.card ≤ ⌈(Fintype.card V : ℚ) / 2⌉₊\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/583.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

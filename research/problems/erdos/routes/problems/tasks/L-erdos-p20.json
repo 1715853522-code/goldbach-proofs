@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p20",
+  "plain_statement": {
+    "zh": "Erdős #20 · 向日葵引理的指数阈值",
+    "en": "Erdős #20 · An exponential sunflower threshold"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/20 。向日葵引理的指数阈值。",
+    "en": "Let $f(n,k)$ be minimal such that every family  $\\mathcal{F}$  of $n$-uniform sets with $\\lvert  \\mathcal{F}\\rvert \\geq f(n,k)$ contains a $k$-sunflower. Is it true that\\[f(n,k) < c_k^n\\]for some constant $c_k>0$? Original question: https://www.erdosproblems.com/20"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (n k : ℕ) := sInf {m : ℕ | ∀ (V : Type) (F : Finset (Finset V)),\n  (∀ S ∈ F, S.card = n) → m ≤ F.card → ∃ B ⊆ F, B.card = k ∧\n    ∃ core : Finset V, ∀ S ∈ B, ∀ T ∈ B, S ≠ T → S ∩ T = core};\n∀ k : ℕ, 1 ≤ k → ∃ c : ℕ, 0 < c ∧ ∀ n : ℕ, 0 < n → f n k < c ^ n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/20.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p782",
+  "plain_statement": {
+    "zh": "Erdős #782 · 平方数中的拟等差数列与希尔伯特立方体",
+    "en": "Erdős #782 · Quasi-progressions and Hilbert cubes among squares"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/782 。平方数中的拟等差数列与希尔伯特立方体。",
+    "en": "Do the squares contain arbitrarily long quasi-progressions? That is, does there exist some constant $C>0$ such that, for any $k$, the squares contain a sequence $x_1,\\ldots,x_k$ where, for some $d$ and all $1\\leq i<k$,\\[x_i+d\\leq x_{i+1}\\leq x_i+d+C.\\]Do the squares contain arbitrarily large cubes\\[a+\\left\\{ \\sum_i \\epsilon_ib_i : \\epsilon_i\\in \\{0,1\\}\\right\\}?\\] Original question: https://www.erdosproblems.com/782"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ContainsQuasiProgression (S : Set ℕ) (C k : ℕ) : Prop :=\n  ∃ (x : ℕ → ℕ) (d : ℕ), 0 < d ∧ (∀ i < k, x i ∈ S) ∧\n    ∀ i, i + 1 < k → x i + d ≤ x (i + 1) ∧ x (i + 1) ≤ x i + d + C;\nlet hilbertCube {d : ℕ} (a : ℤ) (b : Fin d → ℤ) : Set ℤ :=\n  {x | ∃ S : Finset (Fin d), x = a + ∑ i ∈ S, b i};\n(∃ C : ℕ, 0 < C ∧ ∀ k : ℕ, ContainsQuasiProgression {n : ℕ | IsSquare n} C k) ∧\n(∀ d : ℕ, ∃ (a : ℤ) (b : Fin d → ℤ),\n      (∀ i, b i ≠ 0) ∧ hilbertCube a b ⊆ {n : ℤ | IsSquare n})\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/782.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

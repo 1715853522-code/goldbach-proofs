@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p274",
+  "plain_statement": {
+    "zh": "Erdős #274 · 以不同大小的陪集完全覆盖群",
+    "en": "Erdős #274 · Exact covers of groups by cosets of distinct sizes"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/274 。以不同大小的陪集完全覆盖群。",
+    "en": "If $G$ is a group then can there exist an exact covering of $G$ by more than one cosets of different sizes? (i.e. each element is contained in exactly one of the cosets) Original question: https://www.erdosproblems.com/274"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Cardinal in\n∃ (G : Type) (_ : Group G) (n : ℕ) (H : Fin n → Subgroup G) (a : Fin n → G),\n  1 < n ∧ (∀ g : G, ∃! i, (a i)⁻¹ * g ∈ H i) ∧ ∀ i j, i ≠ j → Cardinal.mk (H i) ≠ Cardinal.mk (H j)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/274.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

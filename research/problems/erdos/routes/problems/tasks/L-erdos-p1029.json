@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1029",
+  "plain_statement": {
+    "zh": "Erdős #1029 · 对角 Ramsey 数的指数下界",
+    "en": "Erdős #1029 · Exponential lower growth of diagonal Ramsey numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1029 。对角 Ramsey 数的指数下界。",
+    "en": "If $R(k)$ is the Ramsey number for $K_k$, the minimal $n$ such that every $2$-colouring of the edges of $K_n$ contains a monochromatic copy of $K_k$, then\\[\\frac{R(k)}{k2^{k/2}}\\to \\infty.\\] Original question: https://www.erdosproblems.com/1029"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet R (k : ℕ) := sInf {n : ℕ | ∀ G : SimpleGraph (Fin n), ¬ G.CliqueFree k ∨ ¬ Gᶜ.CliqueFree k};\nTendsto (fun k : ℕ => (R k : ℝ) / ((k : ℝ) * (2 : ℝ)^((k : ℝ)/2))) atTop atTop\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1029.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

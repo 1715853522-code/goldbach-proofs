@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1082",
+  "plain_statement": {
+    "zh": "Erdős #1082 · 平面一般位置点集的全局与逐点距离",
+    "en": "Erdős #1082 · Global and pinned distances in planar general position"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1082 。平面一般位置点集的全局与逐点距离。",
+    "en": "Let $A\\subset \\mathbb{R}^2$ be a set of $n$ points with no three on a line. Does $A$ determine at least $\\lfloor n/2\\rfloor$ distinct distances? In fact, must there exist a single point from which there are at least $\\lfloor n/2\\rfloor$ distinct distances? Original question: https://www.erdosproblems.com/1082"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet Plane := EuclideanSpace ℝ (Fin 2);\nlet general (A : Finset Plane) := ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A,\n  a ≠ b → a ≠ c → b ≠ c → ¬ Collinear ℝ ({a,b,c} : Set Plane);\n(∀ A : Finset Plane, general A → A.card / 2 ≤ (A.offDiag.image (fun p => dist p.1 p.2)).card) ∧\n(∃ A : Finset Plane, A.Nonempty ∧ general A ∧\n  ∀ a ∈ A, ((A.erase a).image (dist a)).card < A.card / 2)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1082.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

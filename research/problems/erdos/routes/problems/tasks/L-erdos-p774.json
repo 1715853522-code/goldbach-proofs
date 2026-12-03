@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p774",
+  "plain_statement": {
+    "zh": "Erdős #774 · 按比例含解离子集的整数集",
+    "en": "Erdős #774 · Proportionately dissociated sets of integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/774 。按比例含解离子集的整数集。",
+    "en": "We call $A\\subset \\mathbb{N}$ dissociated if $\\sum_{n\\in X}n\\neq \\sum_{m\\in Y}m$ for all finite $X,Y\\subset A$ with $X\\neq Y$. Let $A\\subset \\mathbb{N}$ be an infinite set. We call $A$ proportionately dissociated if every finite $B\\subset A$ contains a dissociated set of size $\\gg \\lvert B\\rvert$.Is every proportionately dissociated set the union of a finite number of dissociated sets? Original question: https://www.erdosproblems.com/774"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet dissociated (A : Set ℕ) := ∀ X Y : Finset ℕ, (X : Set ℕ) ⊆ A → (Y : Set ℕ) ⊆ A →\n  X.sum id = Y.sum id → X = Y;\n∀ A : Set ℕ, A.Infinite →\n  (∃ c : ℝ, 0 < c ∧ ∀ B : Finset ℕ, (B : Set ℕ) ⊆ A →\n    ∃ S ⊆ B, c * B.card ≤ (S.card : ℝ) ∧ dissociated (S : Set ℕ)) →\n  ∃ T : Finset (Set ℕ), (∀ B ∈ T, dissociated B) ∧ A = ⋃₀ (T : Set (Set ℕ))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/774.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
