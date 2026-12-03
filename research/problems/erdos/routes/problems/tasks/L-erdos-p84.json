@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p84",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nopen Filter in\nlet count := fun n : ℕ => (Finset.univ.filter (fun S : Finset (Fin (n+1)) =>\n ∃ G : SimpleGraph (Fin n), ∀ k : Fin (n+1), k ∈ S ↔\n ∃ (v : Fin n) (w : G.Walk v v), w.IsCycle ∧ w.length = k.val)).card;\n (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (count n : ℝ) ≤ ε * (2 : ℝ)^n) ∧\n (∀ C : ℝ, ∀ᶠ n : ℕ in atTop, C * (2 : ℝ)^((n : ℝ)/2) ≤ (count n : ℝ))\n)",
+  "plain_statement": {
+    "zh": "Erdős #84 · 图的圈长集合计数的两个渐近界",
+    "en": "Erdős #84 · Two asymptotic bounds for the number of cycle-length sets"
+  },
+  "brief": {
+    "zh": "图的圈长集合计数的两个渐近界。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "The cycle set of a graph $G$ on $n$ vertices is a set $A\\subseteq \\{3,\\ldots,n\\}$ such that there is a cycle in $G$ of length $\\ell$ if and only if $\\ell \\in A$. Let $f(n)$ count the number of possible such $A$. Prove that $f(n)=o(2^n)$.Prove that $f(n)/2^{n/2}\\to \\infty$."
+  },
+  "source": "https://www.erdosproblems.com/84",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

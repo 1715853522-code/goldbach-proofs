@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1181",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∃ p : ℕ, Nat.Prime p ∧\n (p : ℝ) < (1-c) * (Real.log n)^2 ∧\n ∀ i ∈ Finset.Icc 1 (Nat.floor (Real.log n)), ¬ p ∣ n+i\n)",
+  "plain_statement": {
+    "zh": "Erdős #1181 · 连续整数乘积的最小缺失素因子",
+    "en": "Erdős #1181 · Least prime missing from a product of consecutive integers"
+  },
+  "brief": {
+    "zh": "连续整数乘积的最小缺失素因子。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Let $q(n,k)$ denote the least prime which does not divide $\\prod_{1\\leq i\\leq k}(n+i)$. Is it true that there exists some $c>0$ such that, for all large $n$,\\[q(n,\\log n)<(1-c)(\\log n)^2?\\]"
+  },
+  "source": "https://www.erdosproblems.com/1181",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

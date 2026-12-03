@@ -33413,6 +33413,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p100",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n (∀ x ∈ P, ∀ y ∈ P, x ≠ y → 1 ≤ dist x y) →\n (∀ x ∈ P, ∀ y ∈ P, ∀ z ∈ P, ∀ w ∈ P, dist x y ≠ dist z w → 1 ≤ |dist x y - dist z w|) →\n ∃ x ∈ P, ∃ y ∈ P, c * (P.card : ℝ) ≤ dist x y\n)",
+        "plain_statement": {
+          "zh": "Erdős #100 · 距离值彼此分离时平面点集的直径",
+          "en": "Erdős #100 · Diameter of planar sets with separated distance values"
+        },
+        "brief": {
+          "zh": "距离值彼此分离时平面点集的直径。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Let $A$ be a set of $n$ points in $\\mathbb{R}^2$ such that all pairwise distances are at least $1$ and if two distinct distances differ then they differ by at least $1$. Is the diameter of $A$ $\\gg n$?"
+        },
+        "source": "https://www.erdosproblems.com/100",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P100",
+        "file": "lean/Conjectures/Erdos/P100.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1002",
         "statement": "letI := Classical.propDecidable;\nopen Real Set Filter Finset MeasureTheory Topology in\n∃ g : ℝ → ℝ, Monotone g ∧\n    Tendsto g atBot (𝓝 0) ∧\n    Tendsto g atTop (𝓝 1) ∧\n    letI f :=  fun (α : ℝ) (n : ℕ) ↦\n      (1 / log n) * ∑ k ∈ Icc (1 : ℕ) n, (1 / 2 - Int.fract (α * k))\n    ∀ c : ℝ, Tendsto (fun (n : ℕ) ↦ (volume { α | α ∈ Ioo (0 : ℝ) 1 ∧ f α n ≤ c }).toReal)\n      atTop (𝓝 (g c))",
         "plain_statement": {
@@ -33489,6 +33509,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1030.lean",
         "module": "Conjectures.Erdos.P1030",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p104",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n ∀ centers : Finset (EuclideanSpace ℝ (Fin 2)),\n (∀ o ∈ centers, 3 ≤ (P.filter (fun x => dist o x = 1)).card) →\n (centers.card : ℝ) ≤ ε * (P.card : ℝ)^2\n)",
+        "plain_statement": {
+          "zh": "Erdős #104 · 至少过三点的单位圆数",
+          "en": "Erdős #104 · Unit circles incident to at least three points"
+        },
+        "brief": {
+          "zh": "至少过三点的单位圆数。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Given $n$ points in $\\mathbb{R}^2$ the number of distinct unit circles containing at least three points is $o(n^2)$."
+        },
+        "source": "https://www.erdosproblems.com/104",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P104",
+        "file": "lean/Conjectures/Erdos/P104.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33769,6 +33809,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P1160.lean",
         "module": "Conjectures.Erdos.P1160",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p1181",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ n ≥ N, ∃ p : ℕ, Nat.Prime p ∧\n (p : ℝ) < (1-c) * (Real.log n)^2 ∧\n ∀ i ∈ Finset.Icc 1 (Nat.floor (Real.log n)), ¬ p ∣ n+i\n)",
+        "plain_statement": {
+          "zh": "Erdős #1181 · 连续整数乘积的最小缺失素因子",
+          "en": "Erdős #1181 · Least prime missing from a product of consecutive integers"
+        },
+        "brief": {
+          "zh": "连续整数乘积的最小缺失素因子。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Let $q(n,k)$ denote the least prime which does not divide $\\prod_{1\\leq i\\leq k}(n+i)$. Is it true that there exists some $c>0$ such that, for all large $n$,\\[q(n,\\log n)<(1-c)(\\log n)^2?\\]"
+        },
+        "source": "https://www.erdosproblems.com/1181",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P1181",
+        "file": "lean/Conjectures/Erdos/P1181.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34273,6 +34333,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p28",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, (∃ N : ℕ, ∀ n ≥ N, ∃ a ∈ A, ∃ b ∈ A, a+b=n) →\n  ∀ K N : ℕ, ∃ n ≥ N, K < ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card\n)",
+        "plain_statement": {
+          "zh": "Erdős #28 · 二阶渐近加法基的表示数是否无界",
+          "en": "Erdős #28 · Unbounded representation counts in an asymptotic basis of order two"
+        },
+        "brief": {
+          "zh": "二阶渐近加法基的表示数是否无界。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "If $A\\subseteq \\mathbb{N}$ is such that $A+A$ contains all but finitely many integers then $\\limsup 1_A\\ast 1_A(n)=\\infty$."
+        },
+        "source": "https://www.erdosproblems.com/28",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P28",
+        "file": "lean/Conjectures/Erdos/P28.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p287",
         "statement": "let max_gap (k : ℕ) (s : Fin k → ℕ ) : ℕ  := Finset.sup Finset.univ (fun i : Fin (k - 1) =>\n      s  ⟨i.val + 1, by omega⟩ - s ⟨i.val, by omega⟩);\n∀ (k : ℕ) (hk : 2 ≤ k) (s : Fin k → ℕ),\n    StrictMono s → 1 < s ⟨0, by omega⟩ →\n    ∑ i : Fin k, 1/ (s i : ℝ) = 1 →\n    3 ≤ max_gap k s",
         "plain_statement": {
@@ -34693,6 +34773,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p39",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∃ A : Set ℕ, A.Infinite ∧ sidon A ∧ ∀ ε : ℝ, 0 < ε →\n ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ n ≥ N,\n C * (n : ℝ)^((1 : ℝ)/2-ε) ≤ (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ)\n)",
+        "plain_statement": {
+          "zh": "Erdős #39 · 稠密的无穷 Sidon 集",
+          "en": "Erdős #39 · An infinite Sidon set with near-square-root growth"
+        },
+        "brief": {
+          "zh": "稠密的无穷 Sidon 集。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Is there an infinite Sidon set $A\\subset \\mathbb{N}$ such that\\[\\lvert A\\cap \\{1\\ldots,N\\}\\rvert \\gg_\\epsilon N^{1/2-\\epsilon}\\]for all $\\epsilon>0$?"
+        },
+        "source": "https://www.erdosproblems.com/39",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P39",
+        "file": "lean/Conjectures/Erdos/P39.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p393",
         "statement": "open Filter Asymptotics in\nopen scoped Nat in\nlet f (n : ℕ) : ℕ :=\n  sInf {m : ℕ | 1 ≤ m ∧ ∃ a : ℕ, ∃ s ⊆ Finset.Icc a (a + m), a ∈ s ∧ a + m ∈ s ∧\n    ∏ i ∈ s, i = n !};\nTendsto f atTop atTop",
         "plain_statement": {
@@ -34769,6 +34869,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P406.lean",
         "module": "Conjectures.Erdos.P406",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p41",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, A.Infinite →\n (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, ∀ e ∈ A, ∀ f ∈ A,\n a ≤ b → b ≤ c → d ≤ e → e ≤ f → a+b+c = d+e+f → a=d ∧ b=e ∧ c=f) →\n ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n > N,\n (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ) < ε * (n : ℝ)^((1 : ℝ)/3)\n)",
+        "plain_statement": {
+          "zh": "Erdős #41 · 三项和表示唯一的集合的下极限",
+          "en": "Erdős #41 · Lower growth of sets with unique triple sums"
+        },
+        "brief": {
+          "zh": "三项和表示唯一的集合的下极限。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Let $A\\subset\\mathbb{N}$ be an infinite set such that the triple sums $a+b+c$ are all distinct for $a,b,c\\in A$ (aside from the trivial coincidences). Is it true that\\[\\liminf \\frac{\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert}{N^{1/3}}=0?\\]"
+        },
+        "source": "https://www.erdosproblems.com/41",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P41",
+        "file": "lean/Conjectures/Erdos/P41.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34869,6 +34989,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P430.lean",
         "module": "Conjectures.Erdos.P430",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p44",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ (N : ℕ) (A : Finset ℕ), 1 ≤ N → A ⊆ Finset.Icc 1 N → sidon (A : Set ℕ) →\n ∀ ε : ℝ, 0 < ε → ∃ (M : ℕ) (B : Finset ℕ), B ⊆ Finset.Icc (N+1) M ∧\n A ∪ B ⊆ Finset.Icc 1 M ∧ sidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧\n (1-ε)*Real.sqrt M ≤ ((A ∪ B).card : ℝ)\n)",
+        "plain_statement": {
+          "zh": "Erdős #44 · 近极值 Sidon 集的延拓",
+          "en": "Erdős #44 · Extending a finite Sidon set to near-extremal size"
+        },
+        "brief": {
+          "zh": "近极值 Sidon 集的延拓。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Let $N\\geq 1$ and $A\\subset \\{1,\\ldots,N\\}$ be a Sidon set. Is it true that, for any $\\epsilon>0$, there exist $M$ and $B\\subset \\{N+1,\\ldots,M\\}$ (which may depend on $N,A,\\epsilon$) such that $A\\cup B\\subset \\{1,\\ldots,M\\}$ is a Sidon set of size at least $(1-\\epsilon)M^{1/2}$?"
+        },
+        "source": "https://www.erdosproblems.com/44",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P44",
+        "file": "lean/Conjectures/Erdos/P44.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35253,6 +35393,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p61",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ (h : ℕ) (H : SimpleGraph (Fin h)), ∃ c : ℝ, 0 < c ∧\n ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (¬ Nonempty (H ↪g G)) →\n ∃ S : Finset (Fin n), (n : ℝ)^c ≤ (S.card : ℝ) ∧\n ((∀ i ∈ S, ∀ j ∈ S, i ≠ j → G.Adj i j) ∨ (∀ i ∈ S, ∀ j ∈ S, ¬ G.Adj i j))\n)",
+        "plain_statement": {
+          "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
+          "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph"
+        },
+        "brief": {
+          "zh": "禁诱导子图与多项式规模的齐次集。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "For any graph $H$ is there some $c=c(H)>0$ such that every graph $G$ on $n$ vertices that does not contain $H$ as an induced subgraph contains either a complete graph or independent set on $\\geq n^c$ vertices?"
+        },
+        "source": "https://www.erdosproblems.com/61",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P61",
+        "file": "lean/Conjectures/Erdos/P61.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p624",
         "statement": "open Filter Finset in\nlet ExistsEventuallySurjective (n m : ℕ) : Prop :=\n  ∃ (f : Finset (Fin n) → Fin n),\n    ∀ (Y : Finset (Fin n)), #Y ≥ m →\n      Y.powerset.image f = Finset.univ;\nlet H (n : ℕ) : ℕ :=\n  if 0 < n then\n    sInf {m : ℕ | ExistsEventuallySurjective n m}\n  else 0;\natTop.Tendsto (fun n : ℕ => H n - Real.logb 2 (n : ℝ)) atTop",
         "plain_statement": {
@@ -35334,7 +35494,7 @@
       },
       {
         "id": "L-erdos-p66",
-        "statement": "(\nopen scoped Topology Classical in\n∃ (A : Set ℕ) (c : ℝ), c ≠ 0 ∧ Filter.Tendsto\n  (fun n : ℕ => ((((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card : ℝ) / Real.log n)\n  Filter.atTop (𝓝 c)\n)",
+        "statement": "(\nopen scoped Topology Classical in\n∃ (A : Set ℕ) (c : ℝ), c ≠ 0 ∧ Filter.Tendsto\n  (fun n : ℕ => (((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n-a ∈ A)).card : ℝ) / Real.log n)\n  Filter.atTop (𝓝 c)\n)",
         "plain_statement": {
           "zh": "Erdős #66 · 有序二元和表示数与对数之比的非零极限",
           "en": "Erdős #66 · Nonzero logarithmic limit of the ordered sum representation count"
@@ -35693,6 +35853,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p82",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ C : ℝ, 0 < C → ∃ N : ℕ, ∀ n ≥ N, ∀ G : SimpleGraph (Fin n),\n ∃ (S : Finset (Fin n)) (d : ℕ), C * Real.log n ≤ (S.card : ℝ) ∧\n ∀ i ∈ S, (S.filter (fun j => G.Adj i j)).card = d\n)",
+        "plain_statement": {
+          "zh": "Erdős #82 · 每个图是否都含有超对数规模的正则诱导子图",
+          "en": "Erdős #82 · Regular induced subgraphs of superlogarithmic size"
+        },
+        "brief": {
+          "zh": "每个图是否都含有超对数规模的正则诱导子图。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Let $F(n)$ be maximal such that every graph on $n$ vertices contains a regular induced subgraph on at least $F(n)$ vertices. Prove that $F(n)/\\log n\\to \\infty$."
+        },
+        "source": "https://www.erdosproblems.com/82",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P82",
+        "file": "lean/Conjectures/Erdos/P82.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p820",
         "statement": "open Filter in\nlet H (n : ℕ) : ℕ :=\n  sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k < l ∧ Nat.Coprime (k ^ n - 1) (l ^ n - 1)};\n{n : ℕ | H n = 3}.Infinite",
         "plain_statement": {
@@ -35749,6 +35929,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P835.lean",
         "module": "Conjectures.Erdos.P835",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p84",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nopen Filter in\nlet count := fun n : ℕ => (Finset.univ.filter (fun S : Finset (Fin (n+1)) =>\n ∃ G : SimpleGraph (Fin n), ∀ k : Fin (n+1), k ∈ S ↔\n ∃ (v : Fin n) (w : G.Walk v v), w.IsCycle ∧ w.length = k.val)).card;\n (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (count n : ℝ) ≤ ε * (2 : ℝ)^n) ∧\n (∀ C : ℝ, ∀ᶠ n : ℕ in atTop, C * (2 : ℝ)^((n : ℝ)/2) ≤ (count n : ℝ))\n)",
+        "plain_statement": {
+          "zh": "Erdős #84 · 图的圈长集合计数的两个渐近界",
+          "en": "Erdős #84 · Two asymptotic bounds for the number of cycle-length sets"
+        },
+        "brief": {
+          "zh": "图的圈长集合计数的两个渐近界。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "The cycle set of a graph $G$ on $n$ vertices is a set $A\\subseteq \\{3,\\ldots,n\\}$ such that there is a cycle in $G$ of length $\\ell$ if and only if $\\ell \\in A$. Let $f(n)$ count the number of possible such $A$. Prove that $f(n)=o(2^n)$.Prove that $f(n)/2^{n/2}\\to \\infty$."
+        },
+        "source": "https://www.erdosproblems.com/84",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P84",
+        "file": "lean/Conjectures/Erdos/P84.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35909,6 +36109,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P889.lean",
         "module": "Conjectures.Erdos.P889",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p89",
+        "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n c * (P.card : ℝ) / Real.sqrt (Real.log P.card) ≤\n ((P.offDiag.image (fun xy => dist xy.1 xy.2)).card : ℝ)\n)",
+        "plain_statement": {
+          "zh": "Erdős #89 · 平面不同距离数的下界",
+          "en": "Erdős #89 · A lower bound on the number of distinct planar distances"
+        },
+        "brief": {
+          "zh": "平面不同距离数的下界。完整题意见所列原题，量词和假设见冻结声明。",
+          "en": "Does every set of $n$ distinct points in $\\mathbb{R}^2$ determine $\\gg n/\\sqrt{\\log n}$ many distinct distances?"
+        },
+        "source": "https://www.erdosproblems.com/89",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P89",
+        "file": "lean/Conjectures/Erdos/P89.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36290,6 +36510,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p100",
+            "zh": "Erdős #100 · 距离值彼此分离时平面点集的直径",
+            "en": "Erdős #100 · Diameter of planar sets with separated distance values",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p1002",
             "zh": "Erdős #1002 · 无理旋转的小数部分加权和",
             "en": "Erdős #1002 · Main statement (erdos_1002)",
@@ -36311,6 +36537,12 @@
             "id": "L-erdos-p1030",
             "zh": "Erdős #1030 · 双色 Ramsey 数",
             "en": "Erdős #1030 · erdos_1030",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p104",
+            "zh": "Erdős #104 · 至少过三点的单位圆数",
+            "en": "Erdős #104 · Unit circles incident to at least three points",
             "route_source": "problems"
           },
           {
@@ -36395,6 +36627,12 @@
             "id": "L-erdos-p1160",
             "zh": "Erdős #1160 · 给定阶数的有限群计数",
             "en": "Erdős #1160 · Main statement erdos_1160",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1181",
+            "zh": "Erdős #1181 · 连续整数乘积的最小缺失素因子",
+            "en": "Erdős #1181 · Least prime missing from a product of consecutive integers",
             "route_source": "problems"
           },
           {
@@ -36548,6 +36786,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p28",
+            "zh": "Erdős #28 · 二阶渐近加法基的表示数是否无界",
+            "en": "Erdős #28 · Unbounded representation counts in an asymptotic basis of order two",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p287",
             "zh": "Erdős #287 · 互异整数的倒数和",
             "en": "Erdős #287 · Let $k\\geq2$. Is it true that, for any distinct integers $1 < n_1 < \\cdots < n_k$ such that $\\sum_{i=1}^k \\frac{1}{n_i} = 1$, we must have $\\max(n_{i+1} - n_i) \\geq 3$?",
@@ -36674,6 +36918,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p39",
+            "zh": "Erdős #39 · 稠密的无穷 Sidon 集",
+            "en": "Erdős #39 · An infinite Sidon set with near-square-root growth",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p393",
             "zh": "Erdős #393 · 阶乘分解中因子的跨度",
             "en": "Erdős #393 · Main statement erdos_393",
@@ -36695,6 +36945,12 @@
             "id": "L-erdos-p406",
             "zh": "Erdős #406 · 二的幂的三进制数位",
             "en": "Erdős #406 · Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p41",
+            "zh": "Erdős #41 · 三项和表示唯一的集合的下极限",
+            "en": "Erdős #41 · Lower growth of sets with unique triple sums",
             "route_source": "problems"
           },
           {
@@ -36725,6 +36981,12 @@
             "id": "L-erdos-p430",
             "zh": "Erdős #430 · 贪心构造的递减整数列",
             "en": "Erdős #430 · Main statement erdos_430",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p44",
+            "zh": "Erdős #44 · 近极值 Sidon 集的延拓",
+            "en": "Erdős #44 · Extending a finite Sidon set to near-extremal size",
             "route_source": "problems"
           },
           {
@@ -36839,6 +37101,12 @@
             "id": "L-erdos-p60",
             "zh": "Erdős #60 · 超过极值阈值的四圈数",
             "en": "Erdős #60 · Does every graph on $n$ vertices with $>\\mathrm{ex}(n;C_4)$ edges contain $\\gg n^{1/2}$ many copies of $C_4$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p61",
+            "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
+            "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph",
             "route_source": "problems"
           },
           {
@@ -36974,6 +37242,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p82",
+            "zh": "Erdős #82 · 每个图是否都含有超对数规模的正则诱导子图",
+            "en": "Erdős #82 · Regular induced subgraphs of superlogarithmic size",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p820",
             "zh": "Erdős #820 · 两个幂减一互素的最小底数",
             "en": "Erdős #820 · Main statement erdos_820",
@@ -36989,6 +37263,12 @@
             "id": "L-erdos-p835",
             "zh": "Erdős #835 · 等大子集的着色",
             "en": "Erdős #835 · Main statement (erdos_835)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p84",
+            "zh": "Erdős #84 · 图的圈长集合计数的两个渐近界",
+            "en": "Erdős #84 · Two asymptotic bounds for the number of cycle-length sets",
             "route_source": "problems"
           },
           {
@@ -37037,6 +37317,12 @@
             "id": "L-erdos-p889",
             "zh": "Erdős #889 · 连续整数中新出现的素因子",
             "en": "Erdős #889 · Let $v(n,k)$ count the prime factors of $n+k$ which do not divide $n+i$ for $0\\leq i < k$. Is it true that $v_0(n)=\\max_{k\\geq 0}v(n,k)\\to \\infty$ as $n\\to \\infty$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p89",
+            "zh": "Erdős #89 · 平面不同距离数的下界",
+            "en": "Erdős #89 · A lower bound on the number of distinct planar distances",
             "route_source": "problems"
           },
           {

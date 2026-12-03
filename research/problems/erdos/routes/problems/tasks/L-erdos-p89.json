@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p89",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ P : Finset (EuclideanSpace ℝ (Fin 2)), N ≤ P.card →\n c * (P.card : ℝ) / Real.sqrt (Real.log P.card) ≤\n ((P.offDiag.image (fun xy => dist xy.1 xy.2)).card : ℝ)\n)",
+  "plain_statement": {
+    "zh": "Erdős #89 · 平面不同距离数的下界",
+    "en": "Erdős #89 · A lower bound on the number of distinct planar distances"
+  },
+  "brief": {
+    "zh": "平面不同距离数的下界。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "Does every set of $n$ distinct points in $\\mathbb{R}^2$ determine $\\gg n/\\sqrt{\\log n}$ many distinct distances?"
+  },
+  "source": "https://www.erdosproblems.com/89",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

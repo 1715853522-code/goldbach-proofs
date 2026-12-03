@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p61",
+  "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ (h : ℕ) (H : SimpleGraph (Fin h)), ∃ c : ℝ, 0 < c ∧\n ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (¬ Nonempty (H ↪g G)) →\n ∃ S : Finset (Fin n), (n : ℝ)^c ≤ (S.card : ℝ) ∧\n ((∀ i ∈ S, ∀ j ∈ S, i ≠ j → G.Adj i j) ∨ (∀ i ∈ S, ∀ j ∈ S, ¬ G.Adj i j))\n)",
+  "plain_statement": {
+    "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
+    "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph"
+  },
+  "brief": {
+    "zh": "禁诱导子图与多项式规模的齐次集。完整题意见所列原题，量词和假设见冻结声明。",
+    "en": "For any graph $H$ is there some $c=c(H)>0$ such that every graph $G$ on $n$ vertices that does not contain $H$ as an induced subgraph contains either a complete graph or independent set on $\\geq n^c$ vertices?"
+  },
+  "source": "https://www.erdosproblems.com/61",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
