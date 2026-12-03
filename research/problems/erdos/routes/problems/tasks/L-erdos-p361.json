@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p361",
+  "plain_statement": {
+    "zh": "Erdős #361 · 避开指定子集和的最大集合及其算术波动",
+    "en": "Erdős #361 · Largest sets avoiding a prescribed subset sum and their arithmetic fluctuations"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/361 。避开指定子集和的最大集合及其算术波动。 通过记录仍需避开的子集和给出逐个参数的精确递推。当 M=⌊cn⌋≥n 时最大值为 M−⌈n/2⌉。归一化后的最大值在 c≥1 时趋于 c−1/2，在 0<c<1 时有不同的子列极限。声明保留文中最小不整除数同余类的参数限制。",
+    "en": "Let $c>0$ and $n$ be some large integer. What is the size of the largest $A\\subseteq \\{1,\\ldots,\\lfloor cn\\rfloor\\}$ such that $n$ is not a sum of a subset of $A$? Does this depend on $n$ in an irregular way? Original question: https://www.erdosproblems.com/361 The finite recurrence records which sums are forbidden after each inclusion. For M≥n the answer simplifies to M−ceil(n/2). The normalized extremum converges exactly when c≥1. In the irregular range the specified least-nondivisor classes have distinct subsequential limits."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet solve (M : ℕ) : Finset ℕ → ℕ :=\n  Nat.rec (motive := fun _ => Finset ℕ → ℕ) (fun _ => 0)\n    (fun j prev banned =>\n      let x := j + 1\n      if x ∈ banned then prev banned else\n        let shifted := (banned.filter (fun s => x ≤ s)).image (fun s => s - x)\n        max (prev banned) (1 + prev (banned ∪ shifted))) M\nlet value (M n : ℕ) := if n ≤ M then M - (n+1)/2 else solve M {n}\nlet ratio (c : ℝ) (n : ℕ) : ℝ := (value ⌊c * n⌋₊ n : ℝ) / n\nlet classLimit (c : ℝ) (q : ℕ) := max (c/q) (c - 1/2 + (1-c)/q)\n(∀ M n : ℕ, 0 < n → IsGreatest {m : ℕ | ∃ A ∈ (Finset.Icc 1 M).powerset,\n    A.card = m ∧ ∀ S ∈ A.powerset, S.sum id ≠ n} (value M n)) ∧\n  (∀ c : ℝ, 1 ≤ c → Tendsto (ratio c) atTop (nhds (c - 1/2))) ∧\n  (∀ c : ℝ, 0 < c → c < 1 → ¬ ∃ L : ℝ, Tendsto (ratio c) atTop (nhds L)) ∧\n  (∀ c : ℝ, 0 < c → c < 1 → ∀ q : ℕ, IsPrimePow q →\n    min c (1-c) * (2 : ℝ) ^ (q-2) ≤ 1 → ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n      (¬ q ∣ n) → (∀ j ∈ Finset.Ico 1 q, j ∣ n) → |ratio c n - classLimit c q| < ε) ∧\n  Tendsto (fun k : ℕ => ratio (1/2) (2*k)) atTop (nhds (1/6))\n)",
+  "source": "https://arxiv.org/abs/2611.17205v1",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
