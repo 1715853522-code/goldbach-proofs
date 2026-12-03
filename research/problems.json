@@ -38873,6 +38873,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p614",
+        "plain_statement": {
+          "zh": "Erdős #614 · 每个给定大小的诱导子图都含高度数顶点时的最少边数",
+          "en": "Erdős #614 · Fewest edges forcing a high-degree vertex in every induced set of prescribed size"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/614 。每个给定大小的诱导子图都含高度数顶点时的最少边数。 候选答案在补图中对 k+2 个顶点上的禁用边集做容斥。用整数对数读取可行补图的最大边数，得到对全部 n、k 有效的整数公式。k=1 时等于二项式系数 C(n,2) 减去 ⌊n²/4⌋；k=2 时补图恰好无四圈，缺少的边数渐近于 n^(3/2)/2。每个固定 k≥2 的主项为 n²/2。",
+          "en": "Let $f(n,k)$ be minimal such that there is a graph with $n$ vertices and $f(n,k)$ edges where every set of $k+2$ vertices induces a subgraph with maximum degree at least $k$. Determine $f(n,k)$. Original question: https://www.erdosproblems.com/614 The proposed integer formula uses weighted inclusion–exclusion on forbidden edge sets in the complement, extracting the largest possible complement size by an integer logarithm. It includes all n and k, the exact Mantel case k=1, the second-order asymptotic for k=2, and the leading term n²/2 for every fixed k≥2."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forbidden (n k : ℕ) : Finset (Finset (Finset (Fin n))) :=\n  ((Finset.univ : Finset (Fin n)).powersetCard (k+2)).biUnion (fun W =>\n    (W.powersetCard 2).powerset.filter (fun S =>\n      ∀ v ∈ W, 2 ≤ (S.filter (fun edge => v ∈ edge)).card))\nlet answer (n k : ℕ) : ℕ :=\n  let m := n.choose 2\n  let base : ℕ := 2^m + 1\n  let weighted : ℤ := ∑ J ∈ (forbidden n k).powerset,\n    let e := (J.biUnion id).card\n    (-1 : ℤ)^J.card * (base : ℤ)^e * ((base : ℤ) + 1)^(m-e)\n  m - Nat.log base weighted.toNat\n(∀ n k : ℕ,\n  IsLeast {m : ℕ | ∃ G : SimpleGraph (Fin n), G.edgeFinset.card = m ∧\n    ∀ S : Finset (Fin n), S.card = k+2 →\n      ∃ v : S, k ≤ (G.induce (S : Set (Fin n))).degree v} (answer n k)) ∧\n(∀ n : ℕ, answer n 0 = 0 ∧ answer n 1 = n.choose 2 - n^2 / 4) ∧\nTendsto (fun n : ℕ => ((n.choose 2 : ℝ) - answer n 2) / (n : ℝ)^((3 : ℝ)/2))\n  atTop (nhds (1/2)) ∧\n  ∀ k : ℕ, 2 ≤ k →\n    (∀ n : ℕ, 1 ≤ n → (n.choose 2 : ℝ) - answer n k ≤\n      n * (1 + Real.sqrt (1 + 4 * ((k : ℝ)-1) * ((n : ℝ)-1))) / 4) ∧\n    Tendsto (fun n : ℕ => (answer n k : ℝ) / (n : ℝ)^2) atTop (nhds (1/2))\n)",
+        "source": "https://www.erdosproblems.com/614",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P614.lean",
+        "module": "Conjectures.Erdos.P614",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p617",
         "plain_statement": {
           "zh": "Erdős #617 · 完全图边染色中的缺色子集",
@@ -43665,6 +43685,12 @@
             "id": "L-erdos-p61",
             "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
             "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p614",
+            "zh": "Erdős #614 · 每个给定大小的诱导子图都含高度数顶点时的最少边数",
+            "en": "Erdős #614 · Fewest edges forcing a high-degree vertex in every induced set of prescribed size",
             "route_source": "problems"
           },
           {
