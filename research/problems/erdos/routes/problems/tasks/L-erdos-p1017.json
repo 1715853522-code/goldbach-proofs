@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1017",
+  "plain_statement": {
+    "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
+    "en": "Erdős #1017 · Asymptotics for clique partitions of dense graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1017 。稠密图的团边划分渐近式。",
+    "en": "Let $f(n,k)$ be such that every graph on $n$ vertices and $k$ edges can be partitioned into at most $f(n,k)$ edge-disjoint complete graphs. Estimate $f(n,k)$ for $k>n^2/4$. Original question: https://www.erdosproblems.com/1017"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet partition {V : Type} (G : SimpleGraph V) (P : Finset (Finset V)) :=\n  (∀ S ∈ P, 2 ≤ S.card ∧ G.IsClique (S : Set V)) ∧\n  ∀ u v : V, G.Adj u v → ∃! S, S ∈ P ∧ u ∈ S ∧ v ∈ S;\nlet f (n k : ℕ) := sInf {m : ℕ | ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard = k →\n  ∃ P : Finset (Finset (Fin n)), partition G P ∧ P.card ≤ m};\nlet splitIndex (r : ℝ) : ℕ := max 1 ⌈(1 - r) / r⌉₊;\nlet splitValue (r : ℝ) : ℝ :=\n  if r = 0 then 0 else\n    let j : ℝ := splitIndex r\n    (-(2 * j + 1) * r ^ 2 + 2 * (j + 1) * r - 1) / (j * (j + 1));\nlet sigmaZero : ℝ := (3 + Real.sqrt 21) / 6;\nlet epsilonStar : ℝ := (51 - 9 * Real.sqrt 21) / 100;\nlet mixedDenominator (s : ℝ) : ℝ := s ^ 2 + 8 * s + 2;\nlet mixedDensity (s : ℝ) : ℝ :=\n  (2 + 16 * s + 33 * s ^ 2 - 15 * s ^ 4) / (2 * mixedDenominator s ^ 2);\nlet mixedValue (s : ℝ) : ℝ :=\n  (6 + 46 * s + 85 * s ^ 2 - 16 * s ^ 3 - 16 * s ^ 4) /\n    (6 * mixedDenominator s ^ 2);\nlet mixedRootPolynomial (s : ℝ) : ℝ := 29 * s ^ 3 - 16 * s ^ 2 - 14 * s - 2;\nlet sigmaD : ℝ :=\n  sInf {s : ℝ | s ∈ Set.Icc 1 (11 / 10) ∧ mixedRootPolynomial s = 0};\nlet epsilonD : ℝ := mixedDensity sigmaD;\nlet mixedInverse (e : ℝ) : ℝ :=\n  sInf {s : ℝ | s ∈ Set.Icc sigmaD sigmaZero ∧ mixedDensity s = e};\nlet mixedCurve (e : ℝ) : ℝ :=\n  if e ≤ epsilonStar then splitValue (Real.sqrt (2 * e))\n  else if e ≤ epsilonD then mixedValue (mixedInverse e)\n  else e;\nlet twoHeadDenominator (z : ℝ) : ℝ := z ^ 2 + z - 1;\nlet twoHeadDensity (z : ℝ) : ℝ :=\n  z ^ 2 * (13 * z ^ 2 - 16 * z + 5) / (16 * twoHeadDenominator z ^ 2);\nlet twoHeadValue (z : ℝ) : ℝ :=\n  twoHeadDensity z + (3 * z - 2) ^ 2 * (1 - z) * (3 * z - 1) /\n    (24 * twoHeadDenominator z ^ 2);\nlet twoHeadRootPolynomial (z : ℝ) : ℝ :=\n  -95 * z ^ 4 + 18 * z ^ 3 + 193 * z ^ 2 - 168 * z + 40;\nlet zC : ℝ :=\n  sInf {z : ℝ | z ∈ Set.Icc (3 / 4) (4 / 5) ∧ twoHeadRootPolynomial z = 0};\nlet epsilonC : ℝ := twoHeadDensity zC;\nlet twoHeadInverse (e : ℝ) : ℝ :=\n  sInf {z : ℝ | z ∈ Set.Icc (2 / 3) zC ∧ twoHeadDensity z = e};\nlet twoHeadCurve (e : ℝ) : ℝ :=\n  if e = 0 then 0\n  else if e ≤ epsilonC then splitValue (Real.sqrt (2 * e))\n  else twoHeadValue (twoHeadInverse e);\nlet benchmark (d : ℝ) : ℝ :=\n  if d ≤ 1 / 4 then d\n  else if d < 1 / 2 then\n    max (mixedCurve (1 / 2 - d)) (twoHeadCurve (1 / 2 - d))\n  else 0;\n∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ k : ℕ, n^2 < 4*k → k ≤ n.choose 2 →\n  |(f n k : ℝ) / (n : ℝ)^2 - benchmark ((k : ℝ) / (n : ℝ)^2)| < ε\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7577",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

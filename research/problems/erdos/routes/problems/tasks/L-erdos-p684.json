@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p684",
+  "statement": "open Filter Real in\nlet smallPrimePart (n k : ℕ) : ℕ :=\n  ∏ p ∈ Nat.primesLE k, p ^ ((n.choose k).factorization p);\n(∀ᶠ n : ℕ in atTop, ∃ k ≤ n,\n  (k : ℝ) ≤ 514 * (log (n : ℝ)) ^ 2 ∧ n ^ 2 < smallPrimePart n k) ∧\n(∃ᶠ n : ℕ in atTop, 1 < n ∧\n  ∀ k : ℕ, (k : ℝ) ≤ log (n : ℝ) / 8 → smallPrimePart n k = 1)",
+  "plain_statement": {
+    "zh": "Erdős #684 · 二项式系数小素因子的初等上下界",
+    "en": "Erdős #684 · Elementary upper and lower bounds for small prime parts of binomial coefficients"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/684 。固定来源中的 erdos_684.upper_bound 与 erdos_684.lower_bound 给出了本任务的合取上下界目标。按回执中的完整命题提交证明。",
+    "en": "For $0\\leq k\\leq n$ write $\\binom{n}{k} = uv$ where the only primes dividing $u$ are in $[2,k]$ and the only primes dividing $v$ are in $(k,n]$. Let $f(n)$ be the smallest $k$ such that $u > n^2$. Prove the elementary upper and lower bounds $f(n) \\leq 514 (\\log n)^2$ eventually and $u = 1$ for all $k \\leq (\\log n)/8$ for infinitely many $n > 1$. Original question: https://www.erdosproblems.com/684"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/684.lean#L52",
+  "imports": []
+}

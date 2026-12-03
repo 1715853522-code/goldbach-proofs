@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p174",
+  "statement": "open scoped TensorProduct in\nlet IsRamsey {n : ℕ} (A : Set (EuclideanSpace ℝ (Fin n))) : Prop :=\n  A.Finite ∧ ∀ k : ℕ, 1 ≤ k → ∃ d : ℕ, ∀ c : EuclideanSpace ℝ (Fin d) → Fin k,\n    ∃ p : A → EuclideanSpace ℝ (Fin d),\n      Congruent (fun a : A ↦ (a : EuclideanSpace ℝ (Fin n))) p ∧ ∃ i, ∀ a, c (p a) = i;\nlet FieldCriterion {s d : ℕ} (b : Fin s → EuclideanSpace ℝ (Fin d)) : Prop :=\n  let K : IntermediateField ℚ ℝ :=\n    IntermediateField.adjoin ℚ (Set.range (fun ij : Fin s × Fin d => b ij.1 ij.2));\n  let aug (i : Fin s) (o : Option (Fin d)) : K :=\n    match o with\n    | none => 1\n    | some j => ⟨b i j, IntermediateField.subset_adjoin ℚ _ (Set.mem_range_self (i, j))⟩;\n  ∃ P : Matrix (Option (Fin d)) (Option (Fin d)) (K ⊗[ℚ] K),\n    (∀ i : Fin s, ∑ α, ∑ β,\n      ((aug i α) ⊗ₜ[ℚ] (1 : K)) * P α β * ((1 : K) ⊗ₜ[ℚ] (aug i β)) = 0) ∧\n    (∀ α β : Fin d,\n      (Algebra.TensorProduct.lmul' ℚ : (K ⊗[ℚ] K) →ₐ[ℚ] K) (P (some α) (some β)) =\n        if α = β then 1 else 0);\n∀ n : ℕ,\n  {A : Set (EuclideanSpace ℝ (Fin n)) | IsRamsey A} =\n    {A : Set (EuclideanSpace ℝ (Fin n)) |\n      A.Subsingleton ∨\n      ∃ (s d : ℕ), 2 ≤ s ∧ 1 ≤ d ∧\n        ∃ (a : Fin s → EuclideanSpace ℝ (Fin n)) (b : Fin s → EuclideanSpace ℝ (Fin d)),\n          Function.Injective a ∧ Set.range a = A ∧ Function.Injective b ∧\n          Congruent a b ∧ affineSpan ℝ (Set.range b) = ⊤ ∧ FieldCriterion b}",
+  "plain_statement": {
+    "zh": "Erdős #174 · 欧几里得 Ramsey 集的完整刻画",
+    "en": "Erdős #174 · Characterisation of Euclidean Ramsey sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/174 。将有限集 A ⊆ ℝⁿ 为欧几里得 Ramsey 集刻画为：要么 |A| ≤ 1，要么其全维仿射等距代表满足坐标域张量积上的 FieldCriterion。",
+    "en": "A finite set $A\\subset \\mathbb{R}^n$ is called Ramsey if, for any $k\\geq 1$, there exists some $d=d(A,k)$ such that in any $k$-colouring of $\\mathbb{R}^d$ there exists a monochromatic copy of $A$. Characterise the Ramsey sets in $\\mathbb{R}^n$. Original question: https://www.erdosproblems.com/174"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/ffa21f03faa54d609b58e4d8826ce9fcc78fe1ab/FormalConjectures/ErdosProblems/174.lean#L80",
+  "imports": []
+}

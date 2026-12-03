@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p18",
+  "plain_statement": {
+    "zh": "Erdős #18 · 实践数的约数表示长度",
+    "en": "Erdős #18 · Lengths of divisor-sum representations for practical numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/18 。实践数的约数表示长度。",
+    "en": "We call $m$ practical if every integer $1\\leq n<m$ is the sum of distinct divisors of $m$. If $m$ is practical then let $h(m)$  be such that $h(m)$ many divisors always suffice.Are there infinitely many practical $m$ such that\\[h(m) < (\\log\\log m)^{O(1)}?\\]Is it true that $h(n!)<n^{o(1)}$? Or perhaps even $h(n!)<(\\log n)^{O(1)}$? Original question: https://www.erdosproblems.com/18"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cover (m h : ℕ) := ∀ t : ℕ, 1 ≤ t → t < m → ∃ S ⊆ m.divisors, S.sum id = t ∧ S.card ≤ h;\n(∃ C : ℝ, 0 < C ∧ {m : ℕ | ∃ h, cover m h ∧ (h : ℝ) < (Real.log (Real.log m))^C}.Infinite) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ h, cover n.factorial h ∧ (h : ℝ) < (n : ℝ)^ε) ∧\n(∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ h, cover n.factorial h ∧ (h : ℝ) < (Real.log n)^C)\n)",
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7511",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
