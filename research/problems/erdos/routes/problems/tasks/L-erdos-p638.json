@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p638",
+  "plain_statement": {
+    "zh": "Erdős #638 · 有限图族向无穷多色三角形的扩张",
+    "en": "Erdős #638 · Extending finite graph families to infinite-color triangle Ramsey graphs"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/638 。有限图族向无穷多色三角形的扩张。",
+    "en": "Let $S$ be a family of finite graphs such that for every $n$ there is some $G_n\\in S$ such that if the edges of $G_n$ are coloured with $n$ colours then there is a monochromatic triangle.Is it true that for every infinite cardinal $\\aleph$ there is a graph $G$ of which every finite subgraph is in $S$ and if the edges of $G$ are coloured with $\\aleph$ many colours then there is a monochromatic triangle. Original question: https://www.erdosproblems.com/638"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forces {V C : Type} (G : SimpleGraph V) :=\n  ∀ color : Sym2 V → C, ∃ x y z : V, G.Adj x y ∧ G.Adj y z ∧ G.Adj x z ∧\n    color s(x,y) = color s(y,z) ∧ color s(y,z) = color s(x,z);\nlet extendsFamily (family : (m : ℕ) → SimpleGraph (Fin m) → Prop) :=\n  (∀ (m : ℕ) (H K : SimpleGraph (Fin m)), Nonempty (H ≃g K) → (family m H ↔ family m K)) →\n  (∀ n : ℕ, 0 < n → ∃ (m : ℕ) (H : SimpleGraph (Fin m)), family m H ∧ @forces _ (Fin n) H) →\n  ∀ C : Type, Infinite C → ∃ (V : Type) (G : SimpleGraph V),\n    (∀ (m : ℕ) (H : SimpleGraph (Fin m)), (∃ e : Fin m ↪ V,\n      ∀ x y, H.Adj x y → G.Adj (e x) (e y)) → family m H) ∧ @forces V C G;\n∀ family, extendsFamily family\n)",
+  "source": "https://www.erdosproblems.com/638",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

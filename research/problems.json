@@ -33987,8 +33987,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1093",
         "file": "lean/Conjectures/Erdos/P1093.lean",
+        "module": "Conjectures.Erdos.P1093",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34107,8 +34107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P111",
         "file": "lean/Conjectures/Erdos/P111.lean",
+        "module": "Conjectures.Erdos.P111",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34187,8 +34187,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1132",
         "file": "lean/Conjectures/Erdos/P1132.lean",
+        "module": "Conjectures.Erdos.P1132",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34287,8 +34287,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1144",
         "file": "lean/Conjectures/Erdos/P1144.lean",
+        "module": "Conjectures.Erdos.P1144",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34507,8 +34507,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1174",
         "file": "lean/Conjectures/Erdos/P1174.lean",
+        "module": "Conjectures.Erdos.P1174",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34787,8 +34787,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1206",
         "file": "lean/Conjectures/Erdos/P1206.lean",
+        "module": "Conjectures.Erdos.P1206",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34807,8 +34807,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1209",
         "file": "lean/Conjectures/Erdos/P1209.lean",
+        "module": "Conjectures.Erdos.P1209",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34867,8 +34867,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1220",
         "file": "lean/Conjectures/Erdos/P1220.lean",
+        "module": "Conjectures.Erdos.P1220",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35713,6 +35713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p256",
+        "plain_statement": {
+          "zh": "Erdős #256 · 单位圆上二项式乘积的极小最大值",
+          "en": "Erdős #256 · Minimax bounds for products of binomials on the unit circle"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/256 。单位圆上二项式乘积的极小最大值。",
+          "en": "Let $n\\geq 1$ and $f(n)$ be maximal such that for any integers  $1\\leq a_1\\leq \\cdots \\leq a_n$ we have\\[\\max_{\\lvert z\\rvert=1}\\left\\lvert \\prod_{i}(1-z^{a_i})\\right\\rvert\\geq f(n).\\]Estimate $f(n)$ - in particular, is it true that there exists some constant $c>0$ such that\\[\\log f(n) \\gg n^c?\\] Original question: https://www.erdosproblems.com/256"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet best (n : ℕ) : ℝ := sInf {v : ℝ | ∃ a : Fin n → ℕ, (∀ i, 1 ≤ a i) ∧\n  Monotone a ∧ v = sSup {y : ℝ | ∃ z : ℂ, ‖z‖ = 1 ∧ y = ‖∏ i, (1 - z ^ a i)‖}};\n(∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, Real.sqrt (2*n) < best n ∧\n  Real.log (best n) ≤ C * (Real.log n)^4) ∧\n  ¬ ∃ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop, b*(n : ℝ)^c ≤ Real.log (best n)\n)",
+        "source": "https://www.erdosproblems.com/256",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P256",
+        "file": "lean/Conjectures/Erdos/P256.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p257",
         "statement": "letI := Classical.propDecidable;\n∀ (A : Set ℕ), A.Infinite →\n    Irrational (∑' n : A, (1 : ℝ) / (2 ^ n.1 - 1))",
         "plain_statement": {
@@ -36027,8 +36047,28 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P301",
         "file": "lean/Conjectures/Erdos/P301.lean",
+        "module": "Conjectures.Erdos.P301",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p302",
+        "plain_statement": {
+          "zh": "Erdős #302 · 避开三项单位分数等式的极大集合",
+          "en": "Erdős #302 · Extremal sets avoiding a three-term unit fraction equation"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/302 。避开三项单位分数等式的极大集合。",
+          "en": "Let $f(N)$ be the size of the largest $A\\subseteq \\{1,\\ldots,N\\}$ such that there are no solutions to\\[\\frac{1}{a}= \\frac{1}{b}+\\frac{1}{c}\\]with distinct $a,b,c\\in A$?Estimate $f(N)$. In particular, is $f(N)=(\\tfrac{1}{2}+o(1))N$? Original question: https://www.erdosproblems.com/302"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet ok (A : Finset ℕ) := ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, a ≠ b → b ≠ c → a ≠ c →\n  (1 : ℚ)/a ≠ (1 : ℚ)/b + (1 : ℚ)/c;\nlet f (N : ℕ) := ((Finset.Icc 1 N).powerset.filter ok).sup Finset.card;\n(∀ ε > (0 : ℝ), ∀ᶠ N : ℕ in atTop,\n  (5/8-ε)*(N : ℝ) ≤ f N ∧ (f N : ℝ) ≤ (9/10+ε)*N) ∧\n  ¬ Tendsto (fun N : ℕ => (f N : ℝ)/N) atTop (𝓝 ((1 : ℝ)/2))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/302.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P302",
+        "file": "lean/Conjectures/Erdos/P302.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36273,6 +36313,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p340",
+        "plain_statement": {
+          "zh": "Erdős #340 · 贪心西顿序列计数函数的增长指数",
+          "en": "Erdős #340 · The growth exponent of the greedy Sidon counting function"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/340 。贪心西顿序列计数函数的增长指数。",
+          "en": "Let $A=\\{1,2,4,8,13,21,31,45,66,81,97,\\ldots\\}$ be the greedy Sidon sequence: we begin with $1$ and iteratively include the next smallest integer that preserves the Sidon property (i.e. there are no non-trivial solutions to $a+b=c+d$). What is the order of growth of $A$? Is it true that\\[\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert \\gg N^{1/2-\\epsilon}\\]for all $\\epsilon>0$ and large $N$? Original question: https://www.erdosproblems.com/340"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sidon (S : Finset ℕ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ a : ℕ → ℕ, a 0 = 1 → (∀ k : ℕ,\n  let S := (Finset.range (k+1)).image a;\n  IsLeast {v : ℕ | a k < v ∧ sidon (insert v S)} (a (k+1))) →\n  let count (N : ℕ) := ((Set.range a) ∩ Set.Icc 1 N).ncard;\n  (∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (count N : ℝ) ≤ C * Real.sqrt N) ∧\n  ∀ ε > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ N : ℕ in atTop, b * (N : ℝ)^(1/2-ε) ≤ count N\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/340.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P340",
+        "file": "lean/Conjectures/Erdos/P340.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p345",
         "plain_statement": {
           "zh": "Erdős #345 · 幂序列完备阈值的下降",
@@ -36329,6 +36389,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P354.lean",
         "module": "Conjectures.Erdos.P354",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p357",
+        "plain_statement": {
+          "zh": "Erdős #357 · 不同连续区间和所允许的序列长度",
+          "en": "Erdős #357 · Lengths of increasing sequences with distinct interval sums"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/357 。不同连续区间和所允许的序列长度。",
+          "en": "Let $1\\leq a_1<\\cdots <a_k\\leq n$ be integers such that all sums of the shape $\\sum_{u\\leq i\\leq v}a_i$ are distinct. Let $f(n)$ be the maximal such $k$.How does $f(n)$ grow? Is $f(n)=o(n)$? Original question: https://www.erdosproblems.com/357"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := sSup {k : ℕ | ∃ a : Fin k → ℕ, StrictMono a ∧ (∀ i, a i ∈ Finset.Icc 1 n) ∧\n  ∀ i j u v : Fin k, i ≤ j → u ≤ v →\n    (∑ t ∈ Finset.Icc i j, a t) = (∑ t ∈ Finset.Icc u v, a t) → i = u ∧ j = v};\n(∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (2-ε) * Real.sqrt n ≤ f n) ∧\n  Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 0)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/357.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P357",
+        "file": "lean/Conjectures/Erdos/P357.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36693,6 +36773,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p400",
+        "plain_statement": {
+          "zh": "Erdős #400 · 阶乘乘积整除的平均值与典型值",
+          "en": "Erdős #400 · Mean and normal order for factorial product divisibility"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/400 。阶乘乘积整除的平均值与典型值。",
+          "en": "For any $k\\geq 2$ let $g_k(n)$ denote the maximum value of\\[(a_1+\\cdots+a_k)-n\\]where $a_1,\\ldots,a_k$ are integers such that $a_1!\\cdots a_k! \\mid n!$. Can one show that\\[\\sum_{n\\leq x}g_k(n) \\sim c_k x\\log x\\]for some constant $c_k$? Is it true that there is a constant $c_k$ such that for almost all $n<x$ we have\\[g_k(n)=c_k\\log x+o(\\log x)?\\] Original question: https://www.erdosproblems.com/400"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet g (k n : ℕ) := sSup {v : ℕ | ∃ a : Fin k → ℕ,\n  (∏ i, (a i).factorial) ∣ n.factorial ∧ v = (∑ i, a i) - n};\n∀ k : ℕ, 2 ≤ k →\n  (∃ c : ℝ, Asymptotics.IsEquivalent atTop\n    (fun x : ℕ => ∑ n ∈ Finset.Icc 1 x, (g k n : ℝ)) (fun x : ℕ => c*x*Real.log x)) ∧\n  (∃ c : ℝ, ∀ ε > (0 : ℝ), Tendsto (fun x : ℕ =>\n    (((Finset.Icc 1 x).filter (fun n => |(g k n : ℝ) - c*Real.log x| ≤ ε*Real.log x)).card : ℝ)/x)\n    atTop (𝓝 1))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/400.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P400",
+        "file": "lean/Conjectures/Erdos/P400.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p406",
         "statement": "letI := Classical.propDecidable;\n{ n | n.isPowerOfTwo ∧ Nat.digits 3 n ⊆ [0, 1] }.Finite",
         "plain_statement": {
@@ -36893,6 +36993,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p425",
+        "plain_statement": {
+          "zh": "Erdős #425 · 互异乘积集合的二元与多元极值界",
+          "en": "Erdős #425 · Extremal bounds for distinct pair and higher products"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/425 。互异乘积集合的二元与多元极值界。",
+          "en": "Let $F(n)$ be the maximum possible size of a subset $A\\subseteq\\{1,\\ldots,N\\}$ such that the products $ab$ are distinct for all $a<b$. Is there a constant $c$ such that\\[F(n)=\\pi(n)+(c+o(1))n^{3/4}(\\log n)^{-3/2}?\\]If $A\\subseteq \\{1,\\ldots,n\\}$ is such that all products $a_1\\cdots a_r$ are distinct for $a_1<\\cdots <a_r$ then is it true that\\[\\lvert A\\rvert \\leq \\pi(n)+O(n^{\\frac{r+1}{2r}})?\\] Original question: https://www.erdosproblems.com/425"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet distinct (r : ℕ) (A : Finset ℕ) :=\n  ∀ S ⊆ A, ∀ T ⊆ A, S.card = r → T.card = r → S.prod id = T.prod id → S = T;\nlet F (n : ℕ) := ((Finset.Icc 1 n).powerset.filter (distinct 2)).sup Finset.card;\n(∃ c > (0 : ℝ), Tendsto (fun n : ℕ => ((F n : ℝ)-Nat.primeCounting n) /\n  ((n : ℝ) ^ (3/4 : ℝ) * (Real.log n) ^ (-3/2 : ℝ))) atTop (𝓝 c)) ∧\n(∀ r : ℕ, 1 ≤ r → ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ A : Finset ℕ,\n  A ⊆ Finset.Icc 1 n → distinct r A → (A.card : ℝ) ≤ Nat.primeCounting n +\n    C*(n : ℝ)^(((r : ℝ)+1)/(2*r)))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/425.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P425",
+        "file": "lean/Conjectures/Erdos/P425.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p428",
         "statement": "letI := Classical.propDecidable;\nopen Nat Filter Set in\nlet primeDensityRatio (A : Set ℕ) (n : ℕ) : ℝ :=\n  (A ∩ Icc 1 n).ncard / (primeCounting n);\n∃ A : Set ℕ,\n      (∃ᶠ n in atTop, ∀ a ∈ A, 0 < a → a < n → (n - a).Prime) ∧\n      liminf (fun n ↦ primeDensityRatio A n) atTop > 0",
         "plain_statement": {
@@ -37049,6 +37169,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P458.lean",
         "module": "Conjectures.Erdos.P458",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p460",
+        "plain_statement": {
+          "zh": "Erdős #460 · 互素差贪心序列的三个倒数和",
+          "en": "Erdős #460 · Three reciprocal sums of the greedy coprime-difference sequence"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/460 。互素差贪心序列的三个倒数和。",
+          "en": "Let $a_0=0$ and $a_1=1$, and in general define $a_k$ to be the least integer $>a_{k-1}$ for which $(n-a_k,n-a_i)=1$ for all $0\\leq i<k$. Does\\[\\sum_{0<a_i< n}\\frac{1}{a_i}\\to \\infty\\]as $n\\to \\infty$? What about if we restrict the sum to those $i$ such that $n-a_j$ is divisible by some prime $\\leq a_j$, or the complement of such $i$? Original question: https://www.erdosproblems.com/460"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet greedy (n : ℕ) (A : Finset ℕ) := A ⊆ Finset.range n ∧\n  ∀ a < n, a ∈ A ↔ ∀ b ∈ A, b < a → Nat.Coprime (n-a) (n-b);\nlet small (n a : ℕ) := ∃ p : ℕ, p.Prime ∧ p ≤ a ∧ p ∣ n-a;\nlet total (A : Finset ℕ) : ℝ := ∑ a ∈ A.erase 0, (1 : ℝ)/a;\n∀ B : ℝ, ∀ᶠ n : ℕ in atTop, ∀ A : Finset ℕ, greedy n A →\n  B ≤ total A ∧ B ≤ total (A.filter (small n)) ∧ B ≤ total (A.filter (fun a => ¬ small n a))\n)",
+        "source": "https://www.erdosproblems.com/460",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P460",
+        "file": "lean/Conjectures/Erdos/P460.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37389,6 +37529,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P51.lean",
         "module": "Conjectures.Erdos.P51",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p510",
+        "plain_statement": {
+          "zh": "Erdős #510 · 整数集合余弦和的平方根界",
+          "en": "Erdős #510 · The square root bound for cosine sums on integer sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/510 。整数集合余弦和的平方根界。",
+          "en": "If $A\\subset \\mathbb{Z}$ is a finite set of size $N$ then is there some absolute constant $c>0$ and $\\theta$ such that\\[\\sum_{n\\in A}\\cos(n\\theta) < -cN^{1/2}?\\] Original question: https://www.erdosproblems.com/510"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∃ c > (0 : ℝ), ∀ᶠ N : ℕ in atTop, ∀ A : Finset ℤ, A.card = N →\n  ∃ θ : ℝ, (∑ n ∈ A, Real.cos ((n : ℝ)*θ)) < -c * Real.sqrt N\n)",
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7531",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P510",
+        "file": "lean/Conjectures/Erdos/P510.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38113,6 +38273,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p638",
+        "plain_statement": {
+          "zh": "Erdős #638 · 有限图族向无穷多色三角形的扩张",
+          "en": "Erdős #638 · Extending finite graph families to infinite-color triangle Ramsey graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/638 。有限图族向无穷多色三角形的扩张。",
+          "en": "Let $S$ be a family of finite graphs such that for every $n$ there is some $G_n\\in S$ such that if the edges of $G_n$ are coloured with $n$ colours then there is a monochromatic triangle.Is it true that for every infinite cardinal $\\aleph$ there is a graph $G$ of which every finite subgraph is in $S$ and if the edges of $G$ are coloured with $\\aleph$ many colours then there is a monochromatic triangle. Original question: https://www.erdosproblems.com/638"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forces {V C : Type} (G : SimpleGraph V) :=\n  ∀ color : Sym2 V → C, ∃ x y z : V, G.Adj x y ∧ G.Adj y z ∧ G.Adj x z ∧\n    color s(x,y) = color s(y,z) ∧ color s(y,z) = color s(x,z);\nlet extendsFamily (family : (m : ℕ) → SimpleGraph (Fin m) → Prop) :=\n  (∀ (m : ℕ) (H K : SimpleGraph (Fin m)), Nonempty (H ≃g K) → (family m H ↔ family m K)) →\n  (∀ n : ℕ, 0 < n → ∃ (m : ℕ) (H : SimpleGraph (Fin m)), family m H ∧ @forces _ (Fin n) H) →\n  ∀ C : Type, Infinite C → ∃ (V : Type) (G : SimpleGraph V),\n    (∀ (m : ℕ) (H : SimpleGraph (Fin m)), (∃ e : Fin m ↪ V,\n      ∀ x y, H.Adj x y → G.Adj (e x) (e y)) → family m H) ∧ @forces V C G;\n∀ family, extendsFamily family\n)",
+        "source": "https://www.erdosproblems.com/638",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P638",
+        "file": "lean/Conjectures/Erdos/P638.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p64",
         "statement": "(\nopen scoped Classical in\n∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.minDegree ≥ 3 →\n  ∃ (k : ℕ) (v : Fin n) (c : G.Walk v v), 2 ≤ k ∧ c.IsCycle ∧ c.length = 2^k\n)",
         "plain_statement": {
@@ -38209,6 +38389,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P647.lean",
         "module": "Conjectures.Erdos.P647",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p65",
+        "plain_statement": {
+          "zh": "Erdős #65 · 有限图中不同圈长倒数之和及完全二分图",
+          "en": "Erdős #65 · Distinct cycle length reciprocals and the complete bipartite comparison"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/65 。有限图中不同圈长倒数之和及完全二分图。",
+          "en": "Let $G$ be a graph with $n$ vertices and $kn$ edges, and $a_1<a_2<\\cdots $ be the lengths of cycles in $G$. Is it true that\\[\\sum\\frac{1}{a_i}\\gg \\log k?\\]Is the sum $\\sum\\frac{1}{a_i}$ minimised when $G$ is a complete bipartite graph? Original question: https://www.erdosproblems.com/65"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet weight {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  ∑ m ∈ (Finset.Icc 3 (Fintype.card V)).filter\n    (fun m => ∃ (v : V) (w : G.Walk v v), w.IsCycle ∧ w.length = m), (1 : ℝ)/m;\n(∃ c > (0 : ℝ), ∀ᶠ k : ℝ in atTop, ∀ n : ℕ, 0 < n → ∀ G : SimpleGraph (Fin n),\n  (G.edgeFinset.card : ℝ) = k*n → c*Real.log k ≤ weight G) ∧\n∀ a b : ℕ, 0 < a → 0 < b → ∀ G : SimpleGraph (Fin (a+b)), G.edgeFinset.card = a*b →\n  weight (completeBipartiteGraph (Fin a) (Fin b)) ≤ weight G\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/65.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P65",
+        "file": "lean/Conjectures/Erdos/P65.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38693,6 +38893,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p70",
+        "plain_statement": {
+          "zh": "Erdős #70 · 实数序的三元划分关系",
+          "en": "Erdős #70 · A triple partition relation on the real order"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/70 。实数序的三元划分关系。",
+          "en": "Let $\\mathfrak{c}$ be the ordinal of the real numbers, $\\beta$ be any countable ordinal, and $2\\leq n<\\omega$. Is it true that $\\mathfrak{c}\\to (\\beta, n)_2^3$? Original question: https://www.erdosproblems.com/70"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (β : Ordinal.{0}) (n : ℕ), β.card ≤ Cardinal.aleph0 → 2 ≤ n →\n  ∀ color : Finset ℝ → Bool,\n    let mono (S : Set ℝ) (b : Bool) := ∀ t : Finset ℝ, t.card = 3 → (t : Set ℝ) ⊆ S → color t = b;\n    (∃ e : β.ToType ↪o ℝ, mono (Set.range e) true) ∨\n      (∃ S : Finset ℝ, S.card = n ∧ mono (S : Set ℝ) false)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/70.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P70",
+        "file": "lean/Conjectures/Erdos/P70.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p711",
         "plain_statement": {
           "zh": "Erdős #711 · 容纳不同倍数的最短区间",
@@ -38727,8 +38947,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P713",
         "file": "lean/Conjectures/Erdos/P713.lean",
+        "module": "Conjectures.Erdos.P713",
         "track": "problems",
         "route_source": "problems"
       },
@@ -39053,6 +39273,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p78",
+        "plain_statement": {
+          "zh": "Erdős #78 · 多项式时间构造对角拉姆齐图",
+          "en": "Erdős #78 · Polynomial-time construction of diagonal Ramsey graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/78 。多项式时间构造对角拉姆齐图。",
+          "en": "Let $R(k)$ be the Ramsey number for $K_k$, the minimal $n$ such that every $2$-colouring of the edges of $K_n$ contains a monochromatic copy of $K_k$.Give a constructive proof that $R(k)>C^k$ for some constant $C>1$. Original question: https://www.erdosproblems.com/78"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet encode (x : ℕ × ℕ × ℕ) : List Bool :=\n  List.replicate x.1 true ++ [false] ++ List.replicate x.2.1 true ++ [false] ++ List.replicate x.2.2 true;\n∃ C > (0 : ℝ), ∃ adj : ℕ × ℕ × ℕ → Bool,\n  Nonempty (Turing.TM2ComputableInPolyTime encode (fun b : Bool => [b]) adj) ∧\n  ∀ᶠ n : ℕ in atTop,\n    let G : SimpleGraph (Fin n) := SimpleGraph.fromRel (fun i j : Fin n =>\n      adj (n, min i.val j.val, max i.val j.val) = true);\n    G.CliqueFree ⌈C * Real.log n⌉₊ ∧ Gᶜ.CliqueFree ⌈C * Real.log n⌉₊\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/78.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P78",
+        "file": "lean/Conjectures/Erdos/P78.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p782",
         "plain_statement": {
           "zh": "Erdős #782 · 平方数中的拟等差数列与希尔伯特立方体",
@@ -39089,6 +39329,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P790.lean",
         "module": "Conjectures.Erdos.P790",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p80",
+        "plain_statement": {
+          "zh": "Erdős #80 · 每边含三角形的稠密图中的书图",
+          "en": "Erdős #80 · Book size in dense graphs whose edges belong to triangles"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/80 。每边含三角形的稠密图中的书图。",
+          "en": "Let $c>0$ and let $f_c(n)$ be the maximal $m$ such that every graph $G$ with $n$ vertices and at least $cn^2$ edges, where each edge is contained in at least one triangle, must contain a book of size $m$, that is, an edge shared by at least $m$ different triangles. Estimate $f_c(n)$. In particular, is it true that $f_c(n)>n^{\\epsilon}$ for some $\\epsilon>0$? Or $f_c(n)\\gg \\log n$? Original question: https://www.erdosproblems.com/80"
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet book {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) :=\n  (Finset.univ.filter (fun w => G.Adj u w ∧ G.Adj v w)).card;\nlet ok {n : ℕ} (c : ℝ) (G : SimpleGraph (Fin n)) :=\n  c * (n : ℝ)^2 ≤ G.edgeFinset.card ∧ ∀ u v, G.Adj u v → 0 < book G u v;\nlet hasBook {n : ℕ} (G : SimpleGraph (Fin n)) (m : ℝ) :=\n  ∃ u v, G.Adj u v ∧ m ≤ (book G u v : ℝ);\n(∀ c ∈ Set.Ioo (0 : ℝ) (1/4), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∃ G : SimpleGraph (Fin n), ok c G ∧ ¬ hasBook G ((n : ℝ)^ε)) ∧\n(∀ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ∀ G : SimpleGraph (Fin n), ok c G → hasBook G (b * Real.log n)) ∧\n(∀ c > (1/4 : ℝ), ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n), ok c G → hasBook G ((n : ℝ)/6))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/80.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P80",
+        "file": "lean/Conjectures/Erdos/P80.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -40187,8 +40447,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P951",
         "file": "lean/Conjectures/Erdos/P951.lean",
+        "module": "Conjectures.Erdos.P951",
         "track": "problems",
         "route_source": "problems"
       },
@@ -41160,6 +41420,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p256",
+            "zh": "Erdős #256 · 单位圆上二项式乘积的极小最大值",
+            "en": "Erdős #256 · Minimax bounds for products of binomials on the unit circle",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p257",
             "zh": "Erdős #257 · 梅森数倒数的无穷子级数",
             "en": "Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?",
@@ -41256,6 +41522,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p302",
+            "zh": "Erdős #302 · 避开三项单位分数等式的极大集合",
+            "en": "Erdős #302 · Extremal sets avoiding a three-term unit fraction equation",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p307",
             "zh": "Erdős #307 · 两个有限素数集的倒数和之积",
             "en": "Erdős #307 · Main statement (erdos_307)",
@@ -41328,6 +41600,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p340",
+            "zh": "Erdős #340 · 贪心西顿序列计数函数的增长指数",
+            "en": "Erdős #340 · The growth exponent of the greedy Sidon counting function",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p345",
             "zh": "Erdős #345 · 幂序列完备阈值的下降",
             "en": "Erdős #345 · Decreasing completeness thresholds of power sequences",
@@ -41343,6 +41621,12 @@
             "id": "L-erdos-p354",
             "zh": "Erdős #354 · 两列取整几何数列并在一起的完备性",
             "en": "Erdős #354 · Completeness of two interleaved geometric floor sequences",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p357",
+            "zh": "Erdős #357 · 不同连续区间和所允许的序列长度",
+            "en": "Erdős #357 · Lengths of increasing sequences with distinct interval sums",
             "route_source": "problems"
           },
           {
@@ -41454,6 +41738,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p400",
+            "zh": "Erdős #400 · 阶乘乘积整除的平均值与典型值",
+            "en": "Erdős #400 · Mean and normal order for factorial product divisibility",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p406",
             "zh": "Erdős #406 · 二的幂的三进制数位",
             "en": "Erdős #406 · Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$?",
@@ -41514,6 +41804,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p425",
+            "zh": "Erdős #425 · 互异乘积集合的二元与多元极值界",
+            "en": "Erdős #425 · Extremal bounds for distinct pair and higher products",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p428",
             "zh": "Erdős #428 · 素数平移与集合密度",
             "en": "Erdős #428 · Is there a set $A\\subseteq \\mathbb{N}$ such that, for infinitely many $n$, all of $n-a$ are prime for all $a\\in A$ with $0 < a < n$ and $$\\liminf\\frac{\\lvert A\\cap [1,x]\\rvert}{\\pi(x)}>0?$$",
@@ -41559,6 +41855,12 @@
             "id": "L-erdos-p458",
             "zh": "Erdős #458 · 相邻素数间的最小公倍数增长",
             "en": "Erdős #458 · Main statement (erdos_458)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p460",
+            "zh": "Erdős #460 · 互素差贪心序列的三个倒数和",
+            "en": "Erdős #460 · Three reciprocal sums of the greedy coprime-difference sequence",
             "route_source": "problems"
           },
           {
@@ -41661,6 +41963,12 @@
             "id": "L-erdos-p51",
             "zh": "Erdős #51 · 欧拉函数值的最小原像",
             "en": "Erdős #51 · Is there an infinite set $A \\subset \\mathbb{N}$ such that for every $a \\in A$, there is an integer n such that $\\phi(n)=a$, and yet if $n_a$ is the smallest such integer, then $\\frac{n_a}{a} → \\infty$ as $a → ∞$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p510",
+            "zh": "Erdős #510 · 整数集合余弦和的平方根界",
+            "en": "Erdős #510 · The square root bound for cosine sums on integer sets",
             "route_source": "problems"
           },
           {
@@ -41880,6 +42188,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p638",
+            "zh": "Erdős #638 · 有限图族向无穷多色三角形的扩张",
+            "en": "Erdős #638 · Extending finite graph families to infinite-color triangle Ramsey graphs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p64",
             "zh": "Erdős #64 · 最小度至少三的图中的二次幂长圈",
             "en": "Erdős #64 · Power-of-two cycle lengths in graphs of minimum degree three",
@@ -41907,6 +42221,12 @@
             "id": "L-erdos-p647",
             "zh": "Erdős #647 · 整数加约数个数的最大值",
             "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p65",
+            "zh": "Erdős #65 · 有限图中不同圈长倒数之和及完全二分图",
+            "en": "Erdős #65 · Distinct cycle length reciprocals and the complete bipartite comparison",
             "route_source": "problems"
           },
           {
@@ -42054,6 +42374,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p70",
+            "zh": "Erdős #70 · 实数序的三元划分关系",
+            "en": "Erdős #70 · A triple partition relation on the real order",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p711",
             "zh": "Erdős #711 · 容纳不同倍数的最短区间",
             "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples",
@@ -42162,6 +42488,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p78",
+            "zh": "Erdős #78 · 多项式时间构造对角拉姆齐图",
+            "en": "Erdős #78 · Polynomial-time construction of diagonal Ramsey graphs",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p782",
             "zh": "Erdős #782 · 平方数中的拟等差数列与希尔伯特立方体",
             "en": "Erdős #782 · Quasi-progressions and Hilbert cubes among squares",
@@ -42171,6 +42503,12 @@
             "id": "L-erdos-p790",
             "zh": "Erdős #790 · 整数集中的大无和子集",
             "en": "Erdős #790 · Large subsets avoiding distinct subset sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p80",
+            "zh": "Erdős #80 · 每边含三角形的稠密图中的书图",
+            "en": "Erdős #80 · Book size in dense graphs whose edges belong to triangles",
             "route_source": "problems"
           },
           {

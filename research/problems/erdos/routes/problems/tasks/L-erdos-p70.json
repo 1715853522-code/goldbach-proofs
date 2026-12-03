@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p70",
+  "plain_statement": {
+    "zh": "Erdős #70 · 实数序的三元划分关系",
+    "en": "Erdős #70 · A triple partition relation on the real order"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/70 。实数序的三元划分关系。",
+    "en": "Let $\\mathfrak{c}$ be the ordinal of the real numbers, $\\beta$ be any countable ordinal, and $2\\leq n<\\omega$. Is it true that $\\mathfrak{c}\\to (\\beta, n)_2^3$? Original question: https://www.erdosproblems.com/70"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ (β : Ordinal.{0}) (n : ℕ), β.card ≤ Cardinal.aleph0 → 2 ≤ n →\n  ∀ color : Finset ℝ → Bool,\n    let mono (S : Set ℝ) (b : Bool) := ∀ t : Finset ℝ, t.card = 3 → (t : Set ℝ) ⊆ S → color t = b;\n    (∃ e : β.ToType ↪o ℝ, mono (Set.range e) true) ∨\n      (∃ S : Finset ℝ, S.card = n ∧ mono (S : Set ℝ) false)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/70.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

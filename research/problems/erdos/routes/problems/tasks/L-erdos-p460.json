@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p460",
+  "plain_statement": {
+    "zh": "Erdős #460 · 互素差贪心序列的三个倒数和",
+    "en": "Erdős #460 · Three reciprocal sums of the greedy coprime-difference sequence"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/460 。互素差贪心序列的三个倒数和。",
+    "en": "Let $a_0=0$ and $a_1=1$, and in general define $a_k$ to be the least integer $>a_{k-1}$ for which $(n-a_k,n-a_i)=1$ for all $0\\leq i<k$. Does\\[\\sum_{0<a_i< n}\\frac{1}{a_i}\\to \\infty\\]as $n\\to \\infty$? What about if we restrict the sum to those $i$ such that $n-a_j$ is divisible by some prime $\\leq a_j$, or the complement of such $i$? Original question: https://www.erdosproblems.com/460"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet greedy (n : ℕ) (A : Finset ℕ) := A ⊆ Finset.range n ∧\n  ∀ a < n, a ∈ A ↔ ∀ b ∈ A, b < a → Nat.Coprime (n-a) (n-b);\nlet small (n a : ℕ) := ∃ p : ℕ, p.Prime ∧ p ≤ a ∧ p ∣ n-a;\nlet total (A : Finset ℕ) : ℝ := ∑ a ∈ A.erase 0, (1 : ℝ)/a;\n∀ B : ℝ, ∀ᶠ n : ℕ in atTop, ∀ A : Finset ℕ, greedy n A →\n  B ≤ total A ∧ B ≤ total (A.filter (small n)) ∧ B ≤ total (A.filter (fun a => ¬ small n a))\n)",
+  "source": "https://www.erdosproblems.com/460",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

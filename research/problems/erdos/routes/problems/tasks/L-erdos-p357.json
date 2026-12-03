@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p357",
+  "plain_statement": {
+    "zh": "Erdős #357 · 不同连续区间和所允许的序列长度",
+    "en": "Erdős #357 · Lengths of increasing sequences with distinct interval sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/357 。不同连续区间和所允许的序列长度。",
+    "en": "Let $1\\leq a_1<\\cdots <a_k\\leq n$ be integers such that all sums of the shape $\\sum_{u\\leq i\\leq v}a_i$ are distinct. Let $f(n)$ be the maximal such $k$.How does $f(n)$ grow? Is $f(n)=o(n)$? Original question: https://www.erdosproblems.com/357"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := sSup {k : ℕ | ∃ a : Fin k → ℕ, StrictMono a ∧ (∀ i, a i ∈ Finset.Icc 1 n) ∧\n  ∀ i j u v : Fin k, i ≤ j → u ≤ v →\n    (∑ t ∈ Finset.Icc i j, a t) = (∑ t ∈ Finset.Icc u v, a t) → i = u ∧ j = v};\n(∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (2-ε) * Real.sqrt n ≤ f n) ∧\n  Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 0)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/357.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

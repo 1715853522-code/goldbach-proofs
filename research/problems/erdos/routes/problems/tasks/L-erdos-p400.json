@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p400",
+  "plain_statement": {
+    "zh": "Erdős #400 · 阶乘乘积整除的平均值与典型值",
+    "en": "Erdős #400 · Mean and normal order for factorial product divisibility"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/400 。阶乘乘积整除的平均值与典型值。",
+    "en": "For any $k\\geq 2$ let $g_k(n)$ denote the maximum value of\\[(a_1+\\cdots+a_k)-n\\]where $a_1,\\ldots,a_k$ are integers such that $a_1!\\cdots a_k! \\mid n!$. Can one show that\\[\\sum_{n\\leq x}g_k(n) \\sim c_k x\\log x\\]for some constant $c_k$? Is it true that there is a constant $c_k$ such that for almost all $n<x$ we have\\[g_k(n)=c_k\\log x+o(\\log x)?\\] Original question: https://www.erdosproblems.com/400"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet g (k n : ℕ) := sSup {v : ℕ | ∃ a : Fin k → ℕ,\n  (∏ i, (a i).factorial) ∣ n.factorial ∧ v = (∑ i, a i) - n};\n∀ k : ℕ, 2 ≤ k →\n  (∃ c : ℝ, Asymptotics.IsEquivalent atTop\n    (fun x : ℕ => ∑ n ∈ Finset.Icc 1 x, (g k n : ℝ)) (fun x : ℕ => c*x*Real.log x)) ∧\n  (∃ c : ℝ, ∀ ε > (0 : ℝ), Tendsto (fun x : ℕ =>\n    (((Finset.Icc 1 x).filter (fun n => |(g k n : ℝ) - c*Real.log x| ≤ ε*Real.log x)).card : ℝ)/x)\n    atTop (𝓝 1))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/400.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

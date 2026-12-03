@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p340",
+  "plain_statement": {
+    "zh": "Erdős #340 · 贪心西顿序列计数函数的增长指数",
+    "en": "Erdős #340 · The growth exponent of the greedy Sidon counting function"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/340 。贪心西顿序列计数函数的增长指数。",
+    "en": "Let $A=\\{1,2,4,8,13,21,31,45,66,81,97,\\ldots\\}$ be the greedy Sidon sequence: we begin with $1$ and iteratively include the next smallest integer that preserves the Sidon property (i.e. there are no non-trivial solutions to $a+b=c+d$). What is the order of growth of $A$? Is it true that\\[\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert \\gg N^{1/2-\\epsilon}\\]for all $\\epsilon>0$ and large $N$? Original question: https://www.erdosproblems.com/340"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sidon (S : Finset ℕ) := ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ d ∈ S,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ a : ℕ → ℕ, a 0 = 1 → (∀ k : ℕ,\n  let S := (Finset.range (k+1)).image a;\n  IsLeast {v : ℕ | a k < v ∧ sidon (insert v S)} (a (k+1))) →\n  let count (N : ℕ) := ((Set.range a) ∩ Set.Icc 1 N).ncard;\n  (∃ C > (0 : ℝ), ∀ᶠ N : ℕ in atTop, (count N : ℝ) ≤ C * Real.sqrt N) ∧\n  ∀ ε > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ N : ℕ in atTop, b * (N : ℝ)^(1/2-ε) ≤ count N\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/340.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
