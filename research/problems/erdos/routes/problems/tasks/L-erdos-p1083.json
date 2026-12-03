@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1083",
+  "plain_statement": {
+    "zh": "Erdős #1083 · 高维欧氏点集的不同距离数",
+    "en": "Erdős #1083 · Distinct distances of finite point sets in higher dimensions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1083 。高维欧氏点集的不同距离数。",
+    "en": "Let $d\\geq 3$, and let $f_d(n)$ be the minimal $m$ such that every set of $n$ points in $\\mathbb{R}^d$ determines at least $m$ distinct distances. Estimate $f_d(n)$ - in particular, is it true that\\[f_d(n)=n^{\\frac{2}{d}-o(1)}?\\] Original question: https://www.erdosproblems.com/1083"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\n∀ d : ℕ, 3 ≤ d →\n  let f (n : ℕ) := sInf {k : ℕ | ∃ A : Finset (EuclideanSpace ℝ (Fin d)), A.card=n ∧\n    (((A ×ˢ A).filter (fun p => p.1 ≠ p.2)).image (fun p => dist p.1 p.2)).card = k};\n  Tendsto (fun n : ℕ => Real.log (f n)/Real.log n) atTop (𝓝 ((2 : ℝ)/d))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1083.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1088",
+  "plain_statement": {
+    "zh": "Erdős #1088 · 高维点集中所有距离互异的子集",
+    "en": "Erdős #1088 · Subsets with all distances distinct in higher dimensions"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1088 。高维点集中所有距离互异的子集。",
+    "en": "Let $f_d(n)$ be the minimal $m$ such that any set of $m$ points in $\\mathbb{R}^d$ contains a set of $n$ points such that any two determined distances are distinct. Estimate $f_d(n)$. In particular, is it true that, for fixed $n\\geq 3$,\\[f_d(n)=2^{o(d)}?\\] Original question: https://www.erdosproblems.com/1088"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet good {d : ℕ} (S : Finset (EuclideanSpace ℝ (Fin d))) :=\n  ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ e ∈ S, a ≠ b → c ≠ e → dist a b = dist c e → s(a,b) = s(c,e);\nlet threshold (d n : ℕ) := sInf {m : ℕ | ∀ A : Finset (EuclideanSpace ℝ (Fin d)),\n  A.card = m → ∃ S ⊆ A, S.card = n ∧ good S};\n(∀ d : ℕ, 0 < d → ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (threshold d n : ℝ) ≤ (n : ℝ)^C) ∧\n  ∀ n : ℕ, 3 ≤ n → Tendsto (fun d : ℕ => Real.log (threshold d n)/d) atTop (𝓝 0)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1088.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

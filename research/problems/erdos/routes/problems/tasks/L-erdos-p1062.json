@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1062",
+  "plain_statement": {
+    "zh": "Erdős #1062 · 避开一元整除两个元素的集合及其密度",
+    "en": "Erdős #1062 · Extremal density of sets avoiding divisibility forks"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1062 。避开一元整除两个元素的集合及其密度。",
+    "en": "Let $f(n)$ be the size of the largest subset $A\\subseteq \\{1,\\ldots,n\\}$ such that there are no three distinct elements $a,b,c\\in A$ such that $a\\mid b$ and $a\\mid c$. How large can $f(n)$ be? Is $\\lim f(n)/n$ irrational? Original question: https://www.erdosproblems.com/1062"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet f (n : ℕ) := ((Finset.Icc 1 n).powerset.filter (fun A => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A,\n  a ≠ b → a ≠ c → b ≠ c → ¬ (a ∣ b ∧ a ∣ c))).sup Finset.card;\n(∀ᶠ n : ℕ in atTop, (6725/10000 : ℝ)*n ≤ f n ∧ (f n : ℝ) ≤ (6736/10000 : ℝ)*n) ∧\n  ∃ L : ℝ, Irrational L ∧ Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 L)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1062.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

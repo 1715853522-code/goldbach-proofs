@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p963",
+  "plain_statement": {
+    "zh": "Erdős #963 · 实数集中子集和互异的子集",
+    "en": "Erdős #963 · Dissociated subsets of arbitrary finite real sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/963 。实数集中子集和互异的子集。",
+    "en": "Let $f(n)$ be the maximal $k$ such that in any set $A\\subset \\mathbb{R}$ of size $n$ there is a subset $B\\subseteq A$ of size $\\lvert B\\rvert\\geq k$ which is dissociated that is, the sums $\\sum_{b\\in S}b$ are distinct for all $S\\subseteq B$. Estimate $f(n)$ - in particular, is it true that\\[f(n)\\geq \\lfloor \\log_2 n\\rfloor?\\] Original question: https://www.erdosproblems.com/963"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Topology in\nlet diss (S : Finset ℝ) := ∀ A ⊆ S, ∀ B ⊆ S, A.sum id = B.sum id → A = B;\nlet f (n : ℕ) := sInf {k : ℕ | ∃ S : Finset ℝ, S.card = n ∧ (S.powerset.filter diss).sup Finset.card = k};\n(Tendsto (fun n : ℕ => (f n : ℝ)/Real.logb 2 n) atTop (𝓝 1)) ∧\n  ∀ n : ℕ, 1 ≤ n → Nat.log 2 n ≤ f n\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/963.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

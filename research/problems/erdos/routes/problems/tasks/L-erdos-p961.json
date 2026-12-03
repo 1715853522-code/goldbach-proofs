@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p961",
+  "plain_statement": {
+    "zh": "Erdős #961 · 连续光滑整数段的长度阈值",
+    "en": "Erdős #961 · Lengths of runs of consecutive smooth integers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/961 。连续光滑整数段的长度阈值。",
+    "en": "Let $f(k)$ be the minimal $n$ such that every set of $n$ consecutive integers $>k$ contains an integer divisible by a prime $>k$. Estimate $f(k)$. Original question: https://www.erdosproblems.com/961"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k : ℕ) := sInf {n : ℕ | ∀ m : ℕ, k < m → ∃ i < n, ∃ p : ℕ,\n  p.Prime ∧ k < p ∧ p ∣ m+i};\n(∃ d : ℕ, ∀ᶠ k : ℕ in atTop, (f k : ℝ) < (Real.log k)^d) ∧\n  ∃ C > (0 : ℝ), ∀ᶠ k : ℕ in atTop, (f k : ℝ) ≤\n  C * (Real.log (Real.log (Real.log k)) / Real.log (Real.log k)) * (k / Real.log k)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/961.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p976",
+  "plain_statement": {
+    "zh": "Erdős #976 · 不可约整系数多项式值的最大素因子",
+    "en": "Erdős #976 · Largest prime divisors of values of irreducible integer polynomials"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/976 。不可约整系数多项式值的最大素因子。",
+    "en": "Let $f\\in \\mathbb{Z}[x]$ be an irreducible polynomial of degree $d\\geq 2$. Let $F_f(n)$ be maximal such that there exists $1\\leq m\\leq n$ with $f(m)$ is divisible by a prime $\\geq F_f(n)$. Equivalently, $F_f(n)$ is the greatest prime divisor of\\[\\prod_{1\\leq m\\leq n}f(m).\\]Estimate $F_f(n)$. In particular, is it true that $F_f(n)\\gg n^{1+c}$ for some constant $c>0$? Or even $\\gg n^d$? Original question: https://www.erdosproblems.com/976"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ f : Polynomial ℤ, Irreducible f → 2 ≤ f.natDegree →\n  let F (n : ℕ) := (Finset.Icc 1 n).sup (fun m => (f.eval (m : ℤ)).natAbs.primeFactors.sup id);\n  (∃ c > (0 : ℝ), ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop, b*(n : ℝ)^(1+c) ≤ F n) ∧\n  (∃ b > (0 : ℝ), ∃ C > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n    b*(n : ℝ)^f.natDegree ≤ F n ∧ (F n : ℝ) ≤ C*(n : ℝ)^f.natDegree)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/976.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1084",
+  "plain_statement": {
+    "zh": "Erdős #1084 · 分离点集的单位距离接触数",
+    "en": "Erdős #1084 · Contact numbers of separated Euclidean point sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1084 。分离点集的单位距离接触数。",
+    "en": "Let $f_d(n)$ be minimal such that in any collection of $n$ points in $\\mathbb{R}^d$, all of distance at least $1$ apart, there are at most $f_d(n)$ many pairs of points which are distance $1$ apart. Estimate $f_d(n)$. Original question: https://www.erdosproblems.com/1084"
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet contacts (d n : ℕ) := sSup {m : ℕ | ∃ A : Finset (EuclideanSpace ℝ (Fin d)),\n  A.card=n ∧ (∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y) ∧\n  ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card = 2*m};\n(∀ n : ℕ, contacts 1 n = n-1) ∧\n(∀ n : ℕ, 2 ≤ n → contacts 2 n = ⌊3*(n : ℝ) - Real.sqrt (12*n-3)⌋₊) ∧\n(∃ C > (0 : ℝ), ∀ d : ℕ, 1 ≤ d → ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop,\n  ((d : ℝ)-ε)*n ≤ contacts d n ∧ (contacts d n : ℝ) ≤ 2^(C*d)*n)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1084.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
